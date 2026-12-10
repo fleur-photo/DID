@@ -1,0 +1,6 @@
+# 個人データ・バックアップはリポジトリに含めない
+*-backup-*.json
+backup*.json
+*.sqlite
+.DS_Store
+Thumbs.db
