@@ -89,8 +89,11 @@ async function exportData(){
  }
 }
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data||!Array.isArray(obj.data.members)||!Array.isArray(obj.data.switches))throw Error();if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;data={...defaults,...obj.data,settings:{...defaults.settings,...obj.data.settings,lastBackupAt:obj.exportedAt||obj.data.settings?.lastBackupAt||'',lastRestoreAt:new Date().toISOString()}};await save();render();alert('復元しました')}catch(err){alert('バックアップファイルを読み込めませんでした')}e.target.value=''};
+
 async function start(){await load();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 start();
 </script>
+<script type="module" src="./firebase-init.js"></script>
 </body>
 </html>
+
