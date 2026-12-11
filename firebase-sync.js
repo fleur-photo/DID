@@ -38,6 +38,47 @@ function createUploadId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+function safeSettingsForSync(settings = {}) {
+  const source = settings && typeof settings === "object" ? settings : {};
+  const tasks = source.sharedTasks && typeof source.sharedTasks === "object"
+    ? source.sharedTasks
+    : {};
+
+  const sharedTasks = {};
+
+  for (const key of ["must", "please", "care"]) {
+    sharedTasks[key] = (Array.isArray(tasks[key]) ? tasks[key] : [])
+      .filter(item =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.text === "string"
+      )
+      .map(item => ({
+        id: item.id,
+        text: item.text,
+        ...(item.syncMeta && typeof item.syncMeta === "object"
+          ? { syncMeta: item.syncMeta }
+          : {})
+      }));
+  }
+
+  return {
+    systemName: typeof source.systemName === "string"
+      ? source.systemName
+      : "雫月家",
+    sharedTasks
+  };
+}
+
+function safeSyncState(sync = {}) {
+  const source = sync && typeof sync === "object" ? sync : {};
+
+  return {
+    tombstones: Array.isArray(source.tombstones) ? source.tombstones : [],
+    conflicts: Array.isArray(source.conflicts) ? source.conflicts : []
+  };
+}
+
 function validateEntries(entries) {
   const MAX_DOCUMENT_BYTES = 900 * 1024;
   const encoder = new TextEncoder();
@@ -118,8 +159,8 @@ export async function uploadInitialData(data) {
   entries.push({
     ref: doc(snapshotRef, "profile", "main"),
     value: {
-      currentMember: data.currentMember || "",
-      settings: data.settings || {},
+      settings: safeSettingsForSync(data.settings),
+      sync: safeSyncState(data.sync),
       updatedAt: new Date().toISOString()
     }
   });
@@ -259,8 +300,8 @@ export async function downloadCloudData() {
     messages: [],
     meds: [],
     doses: [],
-    currentMember: profile.currentMember || "",
-    settings: profile.settings || {}
+    settings: safeSettingsForSync(profile.settings),
+    sync: safeSyncState(profile.sync)
   };
 
   for (const name of COLLECTIONS) {
