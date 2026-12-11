@@ -83,11 +83,34 @@ async function exportData(){
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
    alert('バックアップファイルをダウンロードしました。ファイルアプリからiCloud Driveへ移動してください。');
   }
+ 
  }catch(err){
-  if(err&&err.name==='AbortError'){data.settings.lastBackupAt=previous;await save();return;}
-  alert('共有メニューを開けませんでした。もう一度お試しください。');
+  if(err&&err.name==='AbortError'){
+   data.settings.lastBackupAt=previous;
+   await save();
+   return;
+  }
+
+  try{
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=fileName;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+
+   alert('バックアップファイルをダウンロードしました。ダウンロードフォルダを確認してください。');
+  }catch(downloadErr){
+   data.settings.lastBackupAt=previous;
+   await save();
+   alert('バックアップを保存できませんでした。もう一度お試しください。');
+  }
  }
 }
+
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data||!Array.isArray(obj.data.members)||!Array.isArray(obj.data.switches))throw Error();if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;data={...defaults,...obj.data,settings:{...defaults.settings,...obj.data.settings,lastBackupAt:obj.exportedAt||obj.data.settings?.lastBackupAt||'',lastRestoreAt:new Date().toISOString()}};await save();render();alert('復元しました')}catch(err){alert('バックアップファイルを読み込めませんでした')}e.target.value=''};
 
 async function start(){await load();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
