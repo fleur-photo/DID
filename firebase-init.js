@@ -1,4 +1,3 @@
-
 import { db, auth } from "./firebase.js";
 
 import {
@@ -9,6 +8,12 @@ import {
   sendPasswordResetEmail
 } from "firebase/auth";
 
+import {
+  checkCloudData,
+  uploadInitialData,
+  downloadCloudData
+} from "./firebase-sync.js";
+
 window.firebaseDb = db;
 window.firebaseAuth = auth;
 
@@ -17,6 +22,12 @@ window.firebaseAuthApi = {
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail
+};
+
+window.firebaseSyncApi = {
+  checkCloudData,
+  uploadInitialData,
+  downloadCloudData
 };
 
 onAuthStateChanged(auth, (user) => {
