@@ -9,3 +9,4 @@ dist/
 index.html.before-*.bak
 *.bak
 firebase-backup/
+firebase-sync.before-merge.js
