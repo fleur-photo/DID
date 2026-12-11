@@ -8,3 +8,4 @@ node_modules/
 dist/
 index.html.before-*.bak
 *.bak
+firebase-backup/
