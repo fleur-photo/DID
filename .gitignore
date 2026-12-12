@@ -4,3 +4,9 @@ backup*.json
 *.sqlite
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+index.html.before-*.bak
+*.bak
+firebase-backup/
+firebase-sync.before-merge.js

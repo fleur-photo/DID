@@ -23,19 +23,198 @@
 </div>
 <nav class="mobilebar" id="mobileNav"></nav>
 <input type="file" id="importFile" accept="application/json" class="hidden">
+<input type="file" id="syncImportFiles" accept="application/json,.json" class="hidden" multiple>
 <script>
 const DB_NAME='shizukugikei-db', STORE='records';
-const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:''}};
+const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
+let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
+let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncVersion=0;
 const navItems=[['home','⌂','ホーム'],['switches','⇄','交代記録'],['members','♧','人格一覧'],['notes','▤','メモ'],['chat','☷','チャット'],['meds','＋','服薬'],['settings','⚙','設定']];
 function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function getDeviceId(){
+  const key='shizukugikei-device-id';
+  let id=localStorage.getItem(key);
+  if(!id){
+    id=crypto.randomUUID?crypto.randomUUID():uid();
+    localStorage.setItem(key,id);
+  }
+  return id;
+}
+const DEVICE_ID=getDeviceId();
+
+const SYNC_META_VERSION=1;
+
+function stampSyncRecord(record, previous=null){
+  const now=new Date().toISOString();
+  const oldMeta=previous?.syncMeta||record.syncMeta||{};
+  return {
+    ...record,
+    syncMeta:{
+      version:SYNC_META_VERSION,
+      createdAt:oldMeta.createdAt||now,
+      updatedAt:now,
+      deviceId:DEVICE_ID,
+      revision:Number(oldMeta.revision||0)+1
+    }
+  };
+}
+
+
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateTime(v){return new Date(v).toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function nowLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function memberName(id){return data.members.find(x=>x.id===id)?.name||'不明・未選択'}
 function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-async function save(){try{const db=await dbOpen();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(data,'main');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();document.getElementById('storageStatus').textContent='✓ 端末内に保存済み'}catch(e){alert('保存できませんでした。ブラウザのストレージ設定をご確認ください。')}}
-async function load(){try{const db=await dbOpen();data=await new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get('main');r.onsuccess=()=>res(r.result||{...defaults});r.onerror=()=>rej(r.error)});db.close()}catch(e){data={...defaults};}data={...defaults,...data,settings:{...defaults.settings,...data.settings}}}
+function syncFingerprint(){
+ return JSON.stringify({
+  members:data.members,
+  switches:data.switches,
+  notes:data.notes,
+  messages:data.messages,
+  meds:data.meds,
+  doses:data.doses,
+  sync:data.sync,
+  systemName:data.settings.systemName,
+  sharedTasks:data.settings.sharedTasks
+ });
+}
+function scheduleAutoSync(delay=1200){
+ clearTimeout(autoSyncTimer);
+ if(!data.settings.autoSyncEnabled)return;
+ if(!window.firebaseCurrentUser||!navigator.onLine)return;
+ autoSyncTimer=setTimeout(runAutoSync,delay);
+}
+async function runAutoSync(){
+ if(autoSyncRunning||!data.settings.autoSyncEnabled)return;
+ if(!window.firebaseCurrentUser||!navigator.onLine)return;
+
+ const api=window.firebaseSyncApi;
+ if(!api?.checkCloudData||!api?.syncCloudData||!api?.pullCloudData)return;
+
+ autoSyncRunning=true;
+ const version=autoSyncVersion;
+ const hadPending=Boolean(data.settings.autoSyncPending);
+ let retryAfterRun=false;
+
+ try{
+  const status=await api.checkCloudData();
+
+  if(status.legacyData||(status.hasData&&!status.activeUploadId)){
+   throw new Error('クラウドのデータ形式を確認できないため、自動同期を停止しました。手動で確認してください。');
+  }
+
+  if(!status.hasData)return;
+
+  const snapshot=structuredClone(data);
+  const merged=hadPending
+   ?await api.syncCloudData(snapshot)
+   :await api.pullCloudData(snapshot);
+
+  if(version!==autoSyncVersion){
+   data.settings.autoSyncPending=true;
+   await saveStrict();
+   retryAfterRun=true;
+   return;
+  }
+
+  const {applyMergedSyncData}=await import('./sync-merge.js');
+  data=applyMergedSyncData(data,merged);
+  data.settings.autoSyncPending=false;
+  await saveStrict();
+  render();
+
+ }catch(error){
+  console.warn('自動同期を保留しました:',error);
+
+  if(data.settings.autoSyncEnabled){
+   data.settings.autoSyncPending=hadPending;
+   try{
+    await saveStrict();
+   }catch(saveError){
+    console.error('同期保留状態を保存できませんでした:',saveError);
+   }
+  }
+ }finally{
+  autoSyncRunning=false;
+  if(retryAfterRun)scheduleAutoSync(500);
+ }
+}
+async function save(){
+ try{
+  const fingerprint=syncFingerprint();
+  const changed=lastSyncFingerprint!==null&&fingerprint!==lastSyncFingerprint;
+  if(changed){
+   autoSyncVersion++;
+   if(data.settings.autoSyncEnabled)data.settings.autoSyncPending=true;
+  }
+  const db=await dbOpen();
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put(data,'main');
+   tx.oncomplete=res;
+   tx.onerror=()=>rej(tx.error);
+  });
+  db.close();
+  lastSyncFingerprint=syncFingerprint();
+  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
+  if(changed)scheduleAutoSync();
+  return true;
+ }catch(e){
+  console.error('保存に失敗しました:',e);
+  alert('保存できませんでした。ブラウザのストレージ設定をご確認ください。');
+  return false;
+ }
+}
+
+async function saveStrict(){
+ const db=await dbOpen();
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put(data,'main');
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error('保存に失敗しました。'));
+   tx.onabort=()=>reject(tx.error||new Error('保存が中断されました。'));
+  });
+  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
+  lastSyncFingerprint=syncFingerprint();
+ }finally{
+  db.close();
+ }
+}
+async function load(){
+ try{
+  const db=await dbOpen();
+  data=await new Promise((res,rej)=>{
+   const r=db.transaction(STORE).objectStore(STORE).get('main');
+   r.onsuccess=()=>res(r.result||{...defaults});
+   r.onerror=()=>rej(r.error);
+  });
+  db.close();
+ }catch(e){
+  data={...defaults};
+ }
+ const loadedSettings={...defaults.settings,...data.settings};
+ const loadedTasks=loadedSettings.sharedTasks;
+ loadedSettings.sharedTasks={
+  must:Array.isArray(loadedTasks?.must)?loadedTasks.must:[],
+  please:Array.isArray(loadedTasks?.please)?loadedTasks.please:[],
+  care:Array.isArray(loadedTasks?.care)?loadedTasks.care:[]
+ };
+ data={
+  ...defaults,
+  ...data,
+  sync:{
+   ...defaults.sync,
+   ...data.sync,
+   tombstones:Array.isArray(data.sync?.tombstones)?data.sync.tombstones:[],
+   conflicts:Array.isArray(data.sync?.conflicts)?data.sync.conflicts:[]
+  },
+  settings:loadedSettings
+ };
+ lastSyncFingerprint=syncFingerprint();
+}
 function go(p){page=p;render()}
 function head(title,desc,action=''){return `<div class="head"><div><h1>${title}</h1><div class="muted tiny">${desc}</div></div>${action}</div>`}
 function selectMember(value='',includeUnknown=true){return `<option value="">${includeUnknown?'不明・未選択':'選択してください'}</option>`+data.members.map(m=>`<option value="${m.id}" ${m.id===value?'selected':''}>${esc(m.icon||'☾')} ${esc(m.name)}</option>`).join('')}
@@ -52,20 +231,359 @@ function chatPage(){return head('内部チャット','発言者を選んでメ�
 function chatMessages(){const list=data.messages.filter(m=>chatFilter==='all'||m.author===chatFilter);return list.map(m=>`<div class="bubble ${m.author===data.currentMember?'mine':''}"><small>${esc(memberName(m.author))} · ${dateTime(m.when)}</small>${esc(m.text)}</div>`).join('')||'<div class="empty">メッセージはまだありません。</div>'}
 function medsPage(){return head('服薬管理','薬の登録と服薬した記録の管理','<button class="primary" data-action="newMed">＋ 薬を登録</button>')+`<div class="grid two"><section class="card"><h2>登録済みの薬</h2>${data.meds.map(m=>`<div class="item"><div class="itemtop"><b>${esc(m.name)}</b><button class="small ghost" data-dose="${m.id}">服薬を記録</button></div><div class="tiny muted">${esc(m.dose||'用量未設定')} ${m.note?'· '+esc(m.note):''}</div><div class="actions" style="margin-top:7px"><button class="small ghost" data-edit-med="${m.id}">編集</button><button class="small danger" data-delete-med="${m.id}">削除</button></div></div>`).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}</section><section class="card"><h2>服薬履歴</h2>${data.doses.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(d=>`<div class="item"><b>${esc(data.meds.find(m=>m.id===d.med)?.name||d.medName||'登録削除済みの薬')}</b><div class="tiny muted">${dateTime(d.when)} · ${esc(memberName(d.by))}</div><div>${esc(d.status)} ${d.note?'· '+esc(d.note):''}</div><div class="actions"><button class="small danger" data-delete-dose="${d.id}">削除</button></div></div>`).join('')||'<div class="empty">服薬履歴はまだありません。</div>'}</section></div><div class="notice" style="margin-top:15px">服薬記録は自己申告のログです。記録がないことは未服用を意味せず、記録があることも実際の服用を保証しません。重複服用を避けるため、記録前に薬と処方指示を確認してください。</div>`}
 function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
-function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+`<section class="card"><h2>アプリ情報</h2><label>システム名</label><input id="systemName" value="${esc(data.settings.systemName)}"><div class="actions" style="margin-top:10px"><button class="primary" data-action="saveSettings">保存</button></div></section><section class="card" style="margin-top:15px"><h2>記録を検索</h2><p class="muted tiny">名前・メモ・チャット・薬名などから記録を探せます。</p><label>キーワード検索</label><input id="query" placeholder="検索したい言葉を入力"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存され、外部サーバーには送信されません。別のブラウザや端末とは自動同期されません。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
+function authArea(){
+  const user = window.firebaseCurrentUser;
+
+  if(user){
+    return `<section class="card" style="margin-bottom:15px">
+      <h2>アカウント</h2>
+      <p>ログイン中：${esc(user.email || '')}</p>
+      <button class="primary" data-action="syncNow">クラウドと同期</button>
+      <p class="tiny muted">このボタンを押したときだけ同期します。ログインしただけでは記録を送信しません。個人メモ・共有メモ・共有タスクなどを同期し、ホーム情報や端末ごとの設定は端末内に残します。</p>
+      <button class="ghost" data-action="logout">ログアウト</button>
+      <p class="tiny muted">ログアウトしても、この端末の記録は削除されません。</p>
+    </section>`;
+  }
+
+  return `<section class="card" style="margin-bottom:15px">
+    <h2>アカウント</h2>
+    <p class="muted tiny">メールアドレスでログイン、または新規登録できます。</p>
+    <label>メールアドレス</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+    <label>パスワード</label>
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード">
+    <div class="actions" style="margin-top:12px">
+      <button class="primary" data-action="login">ログイン</button>
+      <button class="ghost" data-action="register">新規登録</button>
+      <button class="ghost" data-action="resetPassword">パスワード再設定</button>
+    </div>
+    <p class="tiny muted">ログインは端末間同期の準備用です。現時点ではログインしても記録はクラウドに送信されません。</p>
+  </section>`;
+}
+
+
+function openConflictReview(){
+ const conflicts=(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved");
+ if(!conflicts.length){
+  alert("未解決の競合はありません。");
+  return;
+ }
+ const labels={
+  members:"人格プロフィール",
+  switches:"交代記録",
+  notes:"メモ",
+  messages:"チャット",
+  meds:"薬",
+  doses:"服薬記録",
+  "sharedTasks.must":"必ずやること",
+  "sharedTasks.please":"やっておいて欲しいこと",
+  "sharedTasks.care":"気をつけること"
+ };
+ const body=conflicts.map(item=>{
+  const versions=(item.versions||[]).map((version,i)=>{
+   const title=version.title||version.name||version.author||version.medName||"";
+   const content=version.body||version.text||version.memo||version.note||"";
+   return `<div class="item"><b>候補${i+1}</b>${title?`<p>${esc(title)}</p>`:""}<p style="white-space:pre-wrap">${esc(content||"（本文なし）")}</p><p class="tiny muted">更新：${esc(version.syncMeta?.updatedAt||"不明")}</p><button class="primary" data-resolve-conflict="${esc(item.id)}" data-version-index="${i}">候補${i+1}を採用</button></div>`;
+  }).join("");
+  return `<section class="card" style="margin-bottom:12px"><b>${esc(labels[item.collection]||item.collection)}</b><p class="tiny muted">記録ID：${esc(item.recordId)}</p>${versions}<p class="tiny muted">採用しなかった候補も競合履歴に残ります。</p></section>`;
+ }).join("");
+ const wrap=modal("未解決の競合",body,"閉じる");
+ wrap.querySelector("#modalSave").onclick=()=>wrap.remove();
+ wrap.querySelectorAll("[data-resolve-conflict]").forEach(button=>{
+  button.onclick=async()=>{
+   const conflict=data.sync.conflicts.find(item=>item.id===button.dataset.resolveConflict);
+   const index=Number(button.dataset.versionIndex);
+   const selected=conflict?.versions?.[index];
+   if(!conflict||!selected||conflict.status==="resolved")return;
+   if(!confirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`))return;
+
+   let records;
+   if(conflict.collection.startsWith("sharedTasks.")){
+    const group=conflict.collection.slice("sharedTasks.".length);
+    records=data.settings.sharedTasks?.[group];
+   }else{
+    records=data[conflict.collection];
+   }
+   if(!Array.isArray(records)){
+    alert("対象の記録一覧が見つかりません。変更していません。");
+    return;
+   }
+
+   if((data.sync.tombstones||[]).some(item=>
+    item.collection===conflict.collection&&item.id===conflict.recordId
+   )){
+    alert("この記録は削除済みのため、採用できません。削除記録は復活させません。");
+    return;
+   }
+
+   const existingIndex=records.findIndex(record=>record.id===conflict.recordId);
+   const previousRecord=existingIndex>=0?{...records[existingIndex]}:null;
+   const previousStatus=conflict.status;
+   const previousResolution=conflict.resolution;
+   const adopted=stampSyncRecord(selected,previousRecord||selected);
+
+   if(existingIndex>=0){
+    records[existingIndex]=adopted;
+   }else{
+    records.push(adopted);
+   }
+
+   conflict.status="resolved";
+   conflict.resolution={
+    record:{...adopted},
+    selectedAt:new Date().toISOString(),
+    selectedByDeviceId:DEVICE_ID
+   };
+
+   const saved=await save();
+   if(!saved){
+    if(existingIndex>=0){
+     records[existingIndex]=previousRecord;
+    }else{
+     const addedIndex=records.findIndex(record=>record.id===conflict.recordId);
+     if(addedIndex>=0)records.splice(addedIndex,1);
+    }
+    conflict.status=previousStatus;
+    if(previousResolution===undefined)delete conflict.resolution;
+    else conflict.resolution=previousResolution;
+    return;
+   }
+
+   wrap.remove();
+   alert("選択した候補を採用し、端末内に保存しました。自動同期が有効な場合はクラウドへの同期も予約されます。");
+  };
+ });
+}
+
+function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card"><h2>アプリ情報</h2><label>システム名</label><input id="systemName" value="${esc(data.settings.systemName)}"><div class="actions" style="margin-top:10px"><button class="primary" data-action="saveSettings">保存</button></div></section><section class="card" style="margin-top:15px"><h2>端末ID確認（一時表示）</h2><p class="muted tiny">この端末のID：</p><p>${esc(DEVICE_ID.slice(0,8))}…</p></section><section class="card" style="margin-top:15px"><h2>記録を検索</h2><p class="muted tiny">名前・メモ・チャット・薬名などから記録を探せます。</p><label>キーワード検索</label><input id="query" placeholder="検索したい言葉を入力"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
+
+function openInitialMergeReview(){
+ if(!pendingInitialMerge){
+  alert('確認できる統合結果がありません。');
+  return;
+ }
+
+ const merged=pendingInitialMerge;
+ const names=['members','switches','notes','messages','meds','doses'];
+ const labels={
+  members:'人格プロフィール',
+  switches:'交代記録',
+  notes:'メモ',
+  messages:'チャット',
+  meds:'薬',
+  doses:'服薬記録'
+ };
+ const summary=names.map(name=>
+  `<p>${labels[name]}：<b>${merged[name].length}件</b></p>`
+ ).join('');
+ const taskCount=Object.values(merged.settings.sharedTasks)
+  .reduce((sum,list)=>sum+list.length,0);
+ const conflictList=merged.sync.conflicts.length
+  ?merged.sync.conflicts.map(item=>
+    `<li>${esc(labels[item.collection]||item.collection)}：${esc(item.recordId)}（${item.status==='resolved'?'解決済み':'未解決'}）</li>`
+   ).join('')
+  :'<li>競合はありません。</li>';
+
+ const body=`
+  <p>2台分のデータを統合した結果です。</p>
+  ${summary}
+  <hr>
+  <p>共有タスク：<b>${taskCount}件</b></p>
+  <p>削除履歴：<b>${merged.sync.tombstones.length}件</b></p>
+  <p>競合：<b>${merged.sync.conflicts.length}件</b></p>
+  <details>
+   <summary>競合の内容を確認</summary>
+   <ul>${conflictList}</ul>
+  </details>
+  <div class="notice">
+   この操作では統合結果をこの端末内に保存します。
+   クラウドへの送信は行いません。
+   端末固有の設定は保持されます。
+  </div>
+ `;
+
+ const m=modal('統合結果の確認',body,'この端末に反映する');
+
+ m.querySelectorAll('[data-close]').forEach(button=>{
+  button.onclick=()=>{
+   pendingInitialMerge=null;
+   m.remove();
+  };
+ });
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  if(!pendingInitialMerge){
+   m.remove();
+   return;
+  }
+  if(!confirm('統合結果をこの端末に保存します。よろしいですか？')){
+   return;
+  }
+
+  const previous=data;
+  try{
+   const {applyMergedSyncData}=await import('./sync-merge.js');
+   data=applyMergedSyncData(data,pendingInitialMerge);
+   await saveStrict();
+   pendingInitialMerge=null;
+   m.remove();
+   alert('統合結果をこの端末に保存しました。クラウドへの送信は行っていません。');
+   render();
+  }catch(error){
+   data=previous;
+   pendingInitialMerge=null;
+   m.remove();
+   alert('保存できませんでした。元のデータは変更していません。\n'+(error?.message||'保存エラー'));
+   render();
+  }
+ };
+}
+
 function openSwitch(id){const old=data.switches.find(x=>x.id===id)||{};const m=modal(id?'交代記録を編集':'交代を記録',`<label>日時</label><input id="swWhen" type="datetime-local" value="${old.when||nowLocal()}"><div class="fieldrow"><div><label>交代前</label><select id="swFrom">${selectMember(old.from)}</select></div><div><label>交代後</label><select id="swTo">${selectMember(old.to)}</select></div></div><label>心の状態</label><div class="choice" id="mindChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="mind" data-value="${v}" class="${old.mind===v?'sel':''}">${v}</button>`).join('')}</div><label>体の状態</label><div class="choice" id="bodyChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="body" data-value="${v}" class="${old.body===v?'sel':''}">${v}</button>`).join('')}</div><div class="tiny muted" style="margin-top:5px">○ 良好 / △ 普通・少し不調 / × 不調。未選択でも保存できます。</div><label>自由記述</label><textarea id="swMemo" placeholder="交代時の状況や心身の様子など">${esc(old.memo||'')}</textarea>`);
-let mind=old.mind||'',body=old.body||'';m.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const k=b.dataset.choice;if(k==='mind')mind=b.dataset.value;else body=b.dataset.value;m.querySelectorAll(`[data-choice="${k}"]`).forEach(x=>x.classList.toggle('sel',x===b))});m.querySelector('#modalSave').onclick=async()=>{const obj={id:old.id||uid(),when:m.querySelector('#swWhen').value,from:m.querySelector('#swFrom').value,to:m.querySelector('#swTo').value,mind,body,memo:m.querySelector('#swMemo').value};if(!obj.when){alert('日時を入力してください');return}if(id)data.switches=data.switches.map(x=>x.id===id?obj:x);else data.switches.push(obj);if(obj.to)data.currentMember=obj.to;await save();m.remove();render()}}
-function openMember(id){const old=data.members.find(x=>x.id===id)||{};const m=modal(id?'プロフィールを編集':'人格を追加',`<label>名前</label><input id="memName" value="${esc(old.name||'')}" placeholder="名前"><div class="fieldrow"><div><label>アイコン（絵文字など）</label><input id="memIcon" value="${esc(old.icon||'☾')}"></div><div><label>役割・区分（任意）</label><input id="memRole" value="${esc(old.role||'')}"></div></div><div class="fieldrow"><div><label>年齢・年代（任意）</label><input id="memAge" value="${esc(old.age||'')}"></div><div><label>呼び方など（任意）</label><input id="memPronouns" value="${esc(old.pronouns||'')}"></div></div><label>プロフィール・メモ</label><textarea id="memProfile">${esc(old.profile||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#memName').value.trim();if(!name){alert('名前を入力してください');return}const obj={id:old.id||uid(),name,icon:m.querySelector('#memIcon').value,role:m.querySelector('#memRole').value,age:m.querySelector('#memAge').value,pronouns:m.querySelector('#memPronouns').value,profile:m.querySelector('#memProfile').value};if(id)data.members=data.members.map(x=>x.id===id?obj:x);else data.members.push(obj);await save();m.remove();render()}}
-function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){alert('本文を入力してください');return}const obj={id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()};if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
-function openMed(id){const old=data.meds.find(x=>x.id===id)||{};const m=modal(id?'薬を編集':'薬を登録',`<label>薬の名前</label><input id="medName" value="${esc(old.name||'')}" placeholder="薬の名前"><label>用量・服用方法（任意）</label><input id="medDose" value="${esc(old.dose||'')}"><label>メモ（任意）</label><textarea id="medNote">${esc(old.note||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#medName').value.trim();if(!name){alert('薬の名前を入力してください');return}const obj={id:old.id||uid(),name,dose:m.querySelector('#medDose').value,note:m.querySelector('#medNote').value};if(id)data.meds=data.meds.map(x=>x.id===id?obj:x);else data.meds.push(obj);await save();m.remove();render()}}
-function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value});await save();m.remove();render()}}
-function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){alert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?{...x,text}:x);else data.settings.sharedTasks[key].push({id:uid(),text});await save();m.remove();render()}}
+let mind=old.mind||'',body=old.body||'';m.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const k=b.dataset.choice;if(k==='mind')mind=b.dataset.value;else body=b.dataset.value;m.querySelectorAll(`[data-choice="${k}"]`).forEach(x=>x.classList.toggle('sel',x===b))});m.querySelector('#modalSave').onclick=async()=>{const obj=stampSyncRecord({id:old.id||uid(),when:m.querySelector('#swWhen').value,from:m.querySelector('#swFrom').value,to:m.querySelector('#swTo').value,mind,body,memo:m.querySelector('#swMemo').value},old);if(!obj.when){alert('日時を入力してください');return}if(id)data.switches=data.switches.map(x=>x.id===id?obj:x);else data.switches.push(obj);if(obj.to)data.currentMember=obj.to;await save();m.remove();render()}}
+function openMember(id){const old=data.members.find(x=>x.id===id)||{};const m=modal(id?'プロフィールを編集':'人格を追加',`<label>名前</label><input id="memName" value="${esc(old.name||'')}" placeholder="名前"><div class="fieldrow"><div><label>アイコン（絵文字など）</label><input id="memIcon" value="${esc(old.icon||'☾')}"></div><div><label>役割・区分（任意）</label><input id="memRole" value="${esc(old.role||'')}"></div></div><div class="fieldrow"><div><label>年齢・年代（任意）</label><input id="memAge" value="${esc(old.age||'')}"></div><div><label>呼び方など（任意）</label><input id="memPronouns" value="${esc(old.pronouns||'')}"></div></div><label>プロフィール・メモ</label><textarea id="memProfile">${esc(old.profile||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#memName').value.trim();if(!name){alert('名前を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),name,icon:m.querySelector('#memIcon').value,role:m.querySelector('#memRole').value,age:m.querySelector('#memAge').value,pronouns:m.querySelector('#memPronouns').value,profile:m.querySelector('#memProfile').value},old);if(id)data.members=data.members.map(x=>x.id===id?obj:x);else data.members.push(obj);await save();m.remove();render()}}
+function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){alert('本文を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()},old);if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
+function openMed(id){const old=data.meds.find(x=>x.id===id)||{};const m=modal(id?'薬を編集':'薬を登録',`<label>薬の名前</label><input id="medName" value="${esc(old.name||'')}" placeholder="薬の名前"><label>用量・服用方法（任意）</label><input id="medDose" value="${esc(old.dose||'')}"><label>メモ（任意）</label><textarea id="medNote">${esc(old.note||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#medName').value.trim();if(!name){alert('薬の名前を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),name,dose:m.querySelector('#medDose').value,note:m.querySelector('#medNote').value},old);if(id)data.meds=data.meds.map(x=>x.id===id?obj:x);else data.meds.push(obj);await save();m.remove();render()}}
+function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
+function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){alert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
 function openHomeInfo(){const info=data.settings.homeInfo||{},x=info[homeInfoTab]||{};const fields=homeInfoTab==='life'?`<label>暮らしについて</label><textarea id="hiText">${esc(x.text||'')}</textarea>`:homeInfoTab==='hospital'?`<label>病院名</label><input id="hiName" value="${esc(x.name||'')}"><label>住所</label><input id="hiAddress" value="${esc(x.address||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}">`:`<label>連絡先名</label><input id="hiName" value="${esc(x.name||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}"><label>メモ</label><textarea id="hiText">${esc(x.text||'')}</textarea>`;const m=modal('ホーム情報を修正',fields);m.querySelector('#modalSave').onclick=async()=>{data.settings.homeInfo=data.settings.homeInfo||{};const val=id=>m.querySelector('#'+id)?.value||'';data.settings.homeInfo[homeInfoTab]=homeInfoTab==='life'?{text:val('hiText')}:{name:val('hiName'),address:val('hiAddress'),phone:val('hiPhone'),url:val('hiUrl'),text:val('hiText')};await save();m.remove();render()}}
 function openFindMember(){const m=modal('呼び出す人を探す',`<label>人格を選択</label><select id="findMemberSelect">${selectMember('',false)}</select>`,'この人に切り替える');m.querySelector('#modalSave').onclick=async()=>{const id=m.querySelector('#findMemberSelect').value;if(!id){alert('人格を選択してください');return}data.currentMember=id;await save();m.remove();render()}}
-function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-delete-member]').forEach(b=>b.onclick=()=>confirmDelete('プロフィール',()=>{data.members=data.members.filter(x=>x.id!==b.dataset.deleteMember);if(data.currentMember===b.dataset.deleteMember)data.currentMember=''}));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-delete-member]').forEach(b=>b.onclick=()=>confirmDelete('プロフィール',()=>{recordDeletion('members',b.dataset.deleteMember);data.members=data.members.filter(x=>x.id!==b.dataset.deleteMember);if(data.currentMember===b.dataset.deleteMember)data.currentMember=''}));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+function recordDeletion(collection,id){
+  if(!id)return;
+  data.sync=data.sync||{tombstones:[],conflicts:[]};
+  data.sync.tombstones=data.sync.tombstones||[];
+  const existing=data.sync.tombstones.find(x=>x.collection===collection&&x.id===id);
+  if(existing)return;
+  data.sync.tombstones.push({
+    collection,
+    id,
+    deletedAt:new Date().toISOString(),
+    deviceId:DEVICE_ID
+  });
+}
 function confirmDelete(name,fn){if(confirm(name+'を削除しますか？')){fn();save().then(render)}}
-async function actions(a){if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{data.currentMember=m.querySelector('#currentSelect').value;await save();m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push({id:uid(),author,text:textval,when:new Date().toISOString()});await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='import')document.getElementById('importFile').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){data={...defaults};await save();render()}}
+
+async function syncNow(){
+  if(!window.firebaseCurrentUser){
+    alert('先にログインしてください。');
+    return;
+  }
+
+  const api=window.firebaseSyncApi;
+  if(!api?.checkCloudData||!api?.uploadInitialData||!api?.syncCloudData){
+    alert('同期機能を読み込めませんでした。ページを再読み込みしてください。');
+    return;
+  }
+
+  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、削除履歴、競合情報。\n\nホーム情報や現在の人など端末ごとの設定は送信しません。'))return;
+
+  let cloudPublished=false;
+  const previous=data;
+
+  try{
+    const status=await api.checkCloudData();
+
+    if(status.legacyData||(status.hasData&&!status.activeUploadId)){
+      throw new Error('クラウドに旧形式または確認できないデータがあります。安全のため同期を中止しました。既存データは上書きしていません。');
+    }
+
+    if(!status.hasData){
+      if(!confirm('クラウドに同期データはありません。\n\nこの端末の同期対象データを、初回データとしてクラウドにアップロードします。よろしいですか？'))return;
+      await api.uploadInitialData(data);
+      cloudPublished=true;
+      alert('初回アップロードが完了しました。ほかの端末では「クラウドと同期」を押すと、このデータと統合できます。');
+      render();
+      return;
+    }
+
+    const merged=await api.syncCloudData(data);
+    cloudPublished=true;
+    const {applyMergedSyncData}=await import('./sync-merge.js');
+    data=applyMergedSyncData(previous,merged);
+    await saveStrict();
+    alert('クラウドとの同期が完了しました。この端末にも統合結果を保存しました。');
+    render();
+  }catch(error){
+    if(cloudPublished){
+      data=previous;
+      alert('クラウド側の更新は完了しましたが、この端末への保存に失敗しました。端末の表示データは元に戻しました。もう一度同期すると統合できます。\n\n'+(error?.message||'保存エラー'));
+    }else{
+      alert('同期できませんでした。クラウドの正式なデータは更新されていません。\n\n'+(error?.message||'同期エラー'));
+    }
+    render();
+  }
+}
+
+async function actions(a){if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+  try{
+    const api=window.firebaseAuthApi;
+    const email=document.getElementById('authEmail')?.value.trim();
+    const password=document.getElementById('authPassword')?.value;
+
+    if(a==='login'){
+      if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
+      await api.signInWithEmailAndPassword(window.firebaseAuth,email,password);
+      alert('ログインしました');
+    }
+
+    if(a==='register'){
+      if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
+      if(password.length<6){alert('パスワードは6文字以上にしてください');return}
+      await api.createUserWithEmailAndPassword(window.firebaseAuth,email,password);
+      alert('アカウントを作成しました');
+    }
+
+    if(a==='resetPassword'){
+      if(!email){alert('メールアドレスを入力してください');return}
+      await api.sendPasswordResetEmail(window.firebaseAuth,email);
+      alert('パスワード再設定メールを送信しました');
+    }
+
+    if(a==='logout'){
+      await api.signOut(window.firebaseAuth);
+      alert('ログアウトしました');
+    }
+
+    render();
+  }catch(error){
+    const messages={
+      'auth/email-already-in-use':'このメールアドレスは既に登録されています。',
+      'auth/invalid-email':'メールアドレスの形式を確認してください。',
+      'auth/weak-password':'パスワードを6文字以上にしてください。',
+      'auth/invalid-credential':'メールアドレスまたはパスワードが違います。',
+      'auth/user-not-found':'アカウントが見つかりません。',
+      'auth/wrong-password':'パスワードが違います。',
+      'auth/too-many-requests':'試行回数が多すぎます。しばらく待ってください。',
+      'auth/unauthorized-domain':'このサイトからのログインはまだ許可されていません。'
+    };
+    alert(messages[error.code]||'エラーが発生しました。もう一度お試しください。');
+  }
+  return;
+}if(a==='reviewConflicts'){openConflictReview();return}if(a==='syncNow'){await syncNow();return}if(a==='toggleAutoSync'){
+ data.settings.autoSyncEnabled=!data.settings.autoSyncEnabled;
+ if(data.settings.autoSyncEnabled){
+  data.settings.autoSyncPending=false;
+ }else{
+  data.settings.autoSyncPending=false;
+  clearTimeout(autoSyncTimer);
+ }
+ await saveStrict();
+ if(data.settings.autoSyncEnabled)scheduleAutoSync(300);
+ render();
+ return;
+}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{data.currentMember=m.querySelector('#currentSelect').value;await save();m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+  for(const name of ['members','switches','notes','messages','meds','doses']){
+    for(const item of data[name]||[])recordDeletion(name,item.id);
+  }
+  for(const key of ['must','please','care']){
+    for(const item of data.settings.sharedTasks?.[key]||[])recordDeletion('sharedTasks.'+key,item.id);
+  }
+  const sync=data.sync||{tombstones:[],conflicts:[]};
+  data={...defaults,sync};
+  await save();render();
+}}
 function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+s.memo).toLowerCase().includes(q))results.push(['交代記録',dateTime(s.when),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
 async function exportData(){
  const previous=data.settings.lastBackupAt||'';
@@ -111,9 +629,252 @@ async function exportData(){
  }
 }
 
-document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.data||!Array.isArray(obj.data.members)||!Array.isArray(obj.data.switches))throw Error();if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;data={...defaults,...obj.data,settings:{...defaults.settings,...obj.data.settings,lastBackupAt:obj.exportedAt||obj.data.settings?.lastBackupAt||'',lastRestoreAt:new Date().toISOString()}};await save();render();alert('復元しました')}catch(err){alert('バックアップファイルを読み込めませんでした')}e.target.value=''};
+async function exportSyncPackage(){
+ const exportedAt=new Date().toISOString();
+ const shared=data.settings.sharedTasks||{};
+ const packageData={
+  members:data.members,
+  switches:data.switches,
+  notes:data.notes,
+  messages:data.messages,
+  meds:data.meds,
+  doses:data.doses,
+  settings:{
+   systemName:data.settings.systemName||'雫月家',
+   sharedTasks:{
+    must:shared.must||[],
+    please:shared.please||[],
+    care:shared.care||[]
+   }
+  },
+  sync:{
+   tombstones:data.sync?.tombstones||[],
+   conflicts:data.sync?.conflicts||[]
+  }
+ };
+ const payload={
+  app:'雫月家',
+  type:'sync-package',
+  version:1,
+  exportedAt,
+  deviceId:DEVICE_ID,
+  data:packageData
+ };
+ const fileName='shizukugikei-sync-'+exportedAt.slice(0,10)+'.json';
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const file=new File([blob],fileName,{type:'application/json'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({
+    files:[file],
+    title:'雫月家の同期用データ',
+    text:'同期用データです。通常バックアップとは別に保管してください。'
+   });
+   alert('共有メニューを閉じたら、ファイルが保存されたことを確認してください。');
+  }else{
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=fileName;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+   alert('同期用データを書き出しました。ダウンロードフォルダを確認してください。');
+  }
+ }catch(error){
+  if(error?.name==='AbortError')return;
+  try{
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=fileName;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+   alert('同期用データをダウンロードしました。ダウンロードフォルダを確認してください。');
+  }catch(downloadError){
+   alert('同期用データを書き出せませんでした。もう一度お試しください。');
+  }
+ }
+}
 
-async function start(){await load();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+document.getElementById('syncImportFiles').onchange=async e=>{
+ const files=Array.from(e.target.files||[]);
+ pendingInitialMerge=null;
+
+ try{
+  if(files.length!==2){
+   throw new Error('同期用ファイルは、MacとiPhoneの2つを選択してください。');
+  }
+
+  const MAX_SYNC_FILE_BYTES=20*1024*1024;
+  if(files.some(file=>file.size>MAX_SYNC_FILE_BYTES)){
+   throw new Error('同期用ファイルは1つ20MB以下にしてください。');
+  }
+
+  const packages=await Promise.all(files.map(async file=>{
+   const obj=JSON.parse(await file.text());
+
+   if(!obj||typeof obj!=='object'||Array.isArray(obj)||
+      obj.app!=='雫月家'||obj.type!=='sync-package'||obj.version!==1){
+    throw new Error('雫月家の同期用ファイルではないものが含まれています。');
+   }
+
+   if(typeof obj.exportedAt!=='string'||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(obj.exportedAt)||
+      !Number.isFinite(Date.parse(obj.exportedAt))||
+      new Date(obj.exportedAt).toISOString()!==obj.exportedAt){
+    throw new Error('同期用ファイルの書き出し日時が正しくありません。');
+   }
+
+   if(typeof obj.deviceId!=='string'||!obj.deviceId.trim()){
+    throw new Error('端末IDがない同期用ファイルが含まれています。');
+   }
+
+   if(!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data)){
+    throw new Error('同期用データの形式が正しくありません。');
+   }
+
+   return obj;
+  }));
+
+  if(packages[0].deviceId===packages[1].deviceId){
+   throw new Error('2つのファイルが同じ端末IDです。MacとiPhoneそれぞれから書き出してください。');
+  }
+
+  const {mergeSyncData}=await import('./sync-merge.js');
+  const merged=mergeSyncData(packages[0].data,packages[1].data);
+
+  pendingInitialMerge=merged;
+
+  const names=['members','switches','notes','messages','meds','doses'];
+  const summary=names.map(name=>name+'：'+merged[name].length+'件').join('\n');
+  const taskCount=Object.values(merged.settings.sharedTasks).reduce((sum,list)=>sum+list.length,0);
+
+  openInitialMergeReview();
+ }catch(error){
+  pendingInitialMerge=null;
+  alert('同期用データを読み込めませんでした。\n'+(error?.message||'ファイルを確認してください。'));
+ }finally{
+  e.target.value='';
+ }
+};
+
+document.getElementById('importFile').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+
+ try{
+  const obj=JSON.parse(await f.text());
+
+  if(!obj||typeof obj!=='object'||Array.isArray(obj)){
+   throw new Error('バックアップファイルの形式が正しくありません。');
+  }
+
+  if(obj.app!=='雫月家'||obj.version!==1){
+   throw new Error('未対応のバックアップ形式です。');
+  }
+
+  if(typeof obj.exportedAt!=='string'||
+     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(obj.exportedAt)||
+     !Number.isFinite(Date.parse(obj.exportedAt))||
+     new Date(obj.exportedAt).toISOString()!==obj.exportedAt){
+   throw new Error('バックアップ日時の形式が正しくありません。');
+  }
+
+  if(!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data)){
+   throw new Error('バックアップのデータ形式が正しくありません。');
+  }
+
+  const collections=['members','switches','notes','messages','meds','doses'];
+
+  for(const name of collections){
+   const records=obj.data[name];
+
+   if(!Array.isArray(records)){
+    throw new Error(name+' の形式が正しくありません。');
+   }
+
+   const ids=new Set();
+
+   for(const record of records){
+    if(!record||typeof record!=='object'||Array.isArray(record)||typeof record.id!=='string'||!record.id){
+     throw new Error(name+' にIDのない記録があります。');
+    }
+    if(ids.has(record.id)){
+     throw new Error(name+' に同じIDが重複しています。');
+    }
+    ids.add(record.id);
+   }
+  }
+
+  const backupSettings=obj.data.settings===undefined?{}:obj.data.settings;
+
+  if(!backupSettings||typeof backupSettings!=='object'||Array.isArray(backupSettings)){
+   throw new Error('設定情報の形式が正しくありません。');
+  }
+
+  const {validateSyncData}=await import('./sync-merge.js');
+  const syncInput=obj.data.sync===undefined?defaults.sync:obj.data.sync;
+  const validatedSync=validateSyncData(syncInput);
+
+  if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;
+
+  const restoredData={
+   ...defaults,
+   ...obj.data,
+   sync:validatedSync,
+   settings:{
+    ...defaults.settings,
+    ...backupSettings,
+    lastBackupAt:obj.exportedAt||backupSettings.lastBackupAt||'',
+    lastRestoreAt:new Date().toISOString()
+   }
+  };
+
+  const previousData=data;
+  data=restoredData;
+
+  try{
+   await saveStrict();
+  }catch(saveError){
+   data=previousData;
+   throw saveError;
+  }
+
+  render();
+  alert('復元しました');
+ }catch(err){
+  console.error('バックアップ復元エラー:',err);
+  alert('バックアップファイルを読み込めませんでした。形式や記録の内容を確認してください。');
+ }finally{
+  e.target.value='';
+ }
+};
+
+async function start(){
+ await load();
+ render();
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ }
+ scheduleAutoSync(500);
+ if(autoSyncInterval===null){
+  autoSyncInterval=setInterval(()=>{
+   if(!document.hidden)scheduleAutoSync(500);
+  },30000);
+ }
+}
+window.addEventListener('firebase-auth-changed',()=>{
+  if(page==='settings')render();
+  scheduleAutoSync(500);
+});
+window.addEventListener('online',()=>scheduleAutoSync(500));
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)scheduleAutoSync(500);
+});
 start();
 </script>
 <script type="module" src="./firebase-init.js"></script>

@@ -1,0 +1,651 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  writeBatch,
+  runTransaction
+} from "firebase/firestore";
+
+import { db, auth } from "./firebase.js";
+import { validateSyncData, mergeSyncData } from "./sync-merge.js";
+
+const COLLECTIONS = [
+  "members",
+  "switches",
+  "notes",
+  "messages",
+  "meds",
+  "doses"
+];
+
+const CHUNK_SIZE = 400;
+
+function getUserRef() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("ログインが必要です。");
+  }
+
+  return doc(db, "users", user.uid);
+}
+
+function createUploadId() {
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function validateRecords(records, label) {
+  if (!Array.isArray(records)) {
+    throw new Error(`${label} の形式が正しくありません。`);
+  }
+
+  const ids = new Set();
+
+  for (const record of records) {
+    if (
+      !record ||
+      typeof record !== "object" ||
+      Array.isArray(record) ||
+      typeof record.id !== "string" ||
+      !record.id
+    ) {
+      throw new Error(`${label} にIDのない記録があります。`);
+    }
+
+    if (ids.has(record.id)) {
+      throw new Error(`${label} に同じIDが重複しています。`);
+    }
+
+    ids.add(record.id);
+  }
+
+  return records;
+}
+
+function validateSyncState(sync, label = "同期情報") {
+  try {
+    return validateSyncData(sync);
+  } catch (error) {
+    throw new Error(`${label} の検証に失敗しました: ${error.message}`);
+  }
+}
+
+function validateSettingsForSync(settings) {
+  if (
+    !settings ||
+    typeof settings !== "object" ||
+    Array.isArray(settings) ||
+    typeof settings.systemName !== "string" ||
+    !settings.sharedTasks ||
+    typeof settings.sharedTasks !== "object" ||
+    Array.isArray(settings.sharedTasks)
+  ) {
+    throw new Error("同期する設定情報の形式が正しくありません。");
+  }
+
+  const sharedTasks = {};
+
+  for (const key of ["must", "please", "care"]) {
+    sharedTasks[key] = validateRecords(
+      settings.sharedTasks[key],
+      `sharedTasks.${key}`
+    );
+  }
+
+  return {
+    systemName: settings.systemName,
+    sharedTasks
+  };
+}
+
+function safeSettingsForSync(settings) {
+  const validated = validateSettingsForSync(settings);
+
+  const sharedTasks = {};
+
+  for (const key of ["must", "please", "care"]) {
+    sharedTasks[key] = validated.sharedTasks[key].map(item => {
+      if (
+        typeof item.text !== "string" ||
+        (item.syncMeta !== undefined &&
+          (!item.syncMeta ||
+           typeof item.syncMeta !== "object" ||
+           Array.isArray(item.syncMeta)))
+      ) {
+        throw new Error(
+          `sharedTasks.${key} に形式が正しくない記録があります。`
+        );
+      }
+
+      return {
+        id: item.id,
+        text: item.text,
+        ...(item.syncMeta !== undefined
+          ? { syncMeta: item.syncMeta }
+          : {})
+      };
+    });
+  }
+
+  return {
+    systemName: validated.systemName,
+    sharedTasks
+  };
+}
+
+function safeSyncState(sync) {
+  return validateSyncState(sync);
+}
+
+function validateEntries(entries) {
+  const MAX_DOCUMENT_BYTES = 900 * 1024;
+  const encoder = new TextEncoder();
+
+  for (const entry of entries) {
+    const serialized = JSON.stringify(entry.value);
+
+    if (typeof serialized !== "string") {
+      throw new Error("保存できない形式のデータがあります。");
+    }
+
+    const bytes = encoder.encode(serialized).length;
+
+    if (bytes > MAX_DOCUMENT_BYTES) {
+      throw new Error(
+        `1件のデータが大きすぎます（${Math.ceil(bytes / 1024)} KiB）。アップロードを中止しました。`
+      );
+    }
+  }
+}
+
+export async function checkCloudData() {
+  const userRef = getUserRef();
+
+  const syncSnapshot = await getDoc(doc(userRef, "sync", "main"));
+
+  const legacyProfile = await getDoc(
+    doc(userRef, "profile", "main")
+  );
+
+  const legacyCollections = await Promise.all(
+    COLLECTIONS.map(name =>
+      getDocs(collection(userRef, name))
+    )
+  );
+
+  const legacyCount = legacyCollections.reduce(
+    (total, snapshot) => total + snapshot.size,
+    0
+  );
+
+  return {
+    hasData:
+      syncSnapshot.exists() ||
+      legacyProfile.exists() ||
+      legacyCount > 0,
+
+    activeUploadId: syncSnapshot.exists()
+      ? syncSnapshot.data().uploadId || null
+      : null,
+
+    legacyData:
+      legacyProfile.exists() || legacyCount > 0
+  };
+}
+
+export async function uploadInitialData(data) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
+    throw new Error("アップロードする端末データの形式が正しくありません。");
+  }
+
+  const validatedCollections = {};
+
+  for (const name of COLLECTIONS) {
+    validatedCollections[name] = validateRecords(data[name], name);
+  }
+
+  const validatedSettings = safeSettingsForSync(data.settings);
+  const validatedSync = safeSyncState(data.sync);
+
+  const userRef = getUserRef();
+
+  const status = await checkCloudData();
+
+  if (status.hasData) {
+    throw new Error(
+      "クラウドに既存データがあります。上書きしません。"
+    );
+  }
+
+  const uploadId = createUploadId();
+
+  const snapshotRef = doc(
+    userRef,
+    "snapshots",
+    uploadId
+  );
+
+  const entries = [];
+
+  entries.push({
+    ref: doc(snapshotRef, "profile", "main"),
+    value: {
+      settings: validatedSettings,
+      sync: validatedSync,
+      updatedAt: new Date().toISOString()
+    }
+  });
+
+  for (const name of COLLECTIONS) {
+    const items = validatedCollections[name];
+
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error(
+          `${name} にIDのないデータがあります。`
+        );
+      }
+
+      entries.push({
+        ref: doc(
+          collection(snapshotRef, name),
+          String(item.id)
+        ),
+        value: item
+      });
+    }
+  }
+
+  validateEntries(entries);
+
+  const stagingRef = doc(
+    userRef,
+    "syncStaging",
+    uploadId
+  );
+
+  await setDoc(stagingRef, {
+    status: "uploading",
+    total: entries.length,
+    createdAt: new Date().toISOString()
+  });
+
+  try {
+    for (
+      let i = 0;
+      i < entries.length;
+      i += CHUNK_SIZE
+    ) {
+      const batch = writeBatch(db);
+      const chunk = entries.slice(i, i + CHUNK_SIZE);
+
+      for (const entry of chunk) {
+        batch.set(entry.ref, entry.value);
+      }
+
+      await batch.commit();
+
+      await setDoc(stagingRef, {
+        status: "uploading",
+        total: entries.length,
+        completed: Math.min(
+          i + chunk.length,
+          entries.length
+        ),
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    await setDoc(stagingRef, {
+      status: "completed",
+      total: entries.length,
+      completedAt: new Date().toISOString()
+    });
+
+    const pointerRef = doc(userRef, "sync", "main");
+
+    const published = await runTransaction(db, async transaction => {
+      const current = await transaction.get(pointerRef);
+
+      if (current.exists()) {
+        return false;
+      }
+
+      transaction.set(pointerRef, {
+        status: "ready",
+        uploadId,
+        updatedAt: new Date().toISOString()
+      });
+
+      return true;
+    });
+
+    if (!published) {
+      throw new Error(
+        "別の端末が先に初回アップロードを完了しました。クラウドのデータは上書きしていません。"
+      );
+    }
+
+    return true;
+
+  } catch (error) {
+    await setDoc(stagingRef, {
+      status: "failed",
+      total: entries.length,
+      error: String(error.message || error),
+      failedAt: new Date().toISOString()
+    }).catch(() => {});
+
+    throw error;
+  }
+}
+
+export async function downloadCloudData() {
+  const userRef = getUserRef();
+
+  const syncSnapshot = await getDoc(
+    doc(userRef, "sync", "main")
+  );
+
+  if (
+    !syncSnapshot.exists() ||
+    syncSnapshot.data().status !== "ready" ||
+    !syncSnapshot.data().uploadId
+  ) {
+    throw new Error(
+      "同期可能なクラウドデータがありません。"
+    );
+  }
+
+  const uploadId = syncSnapshot.data().uploadId;
+
+  const snapshotRef = doc(
+    userRef,
+    "snapshots",
+    uploadId
+  );
+
+  const profileSnapshot = await getDoc(
+    doc(snapshotRef, "profile", "main")
+  );
+
+  if (!profileSnapshot.exists()) {
+    throw new Error(
+      "プロフィールデータがありません。"
+    );
+  }
+
+  const profile = profileSnapshot.data();
+
+  const result = {
+    members: [],
+    switches: [],
+    notes: [],
+    messages: [],
+    meds: [],
+    doses: [],
+    settings: safeSettingsForSync(profile.settings),
+    sync: safeSyncState(profile.sync)
+  };
+
+  for (const name of COLLECTIONS) {
+    const snapshot = await getDocs(
+      collection(snapshotRef, name)
+    );
+
+    result[name] = snapshot.docs.map(item => {
+      const data = item.data();
+
+      if (
+        data.id !== undefined &&
+        data.id !== item.id
+      ) {
+        throw new Error(
+          `${name} にドキュメントIDと記録IDが一致しないデータがあります。`
+        );
+      }
+
+      return {
+        ...data,
+        id: item.id
+      };
+    });
+
+    validateRecords(result[name], name);
+  }
+
+  result.settings = safeSettingsForSync(profile.settings);
+  result.sync = safeSyncState(profile.sync);
+
+  return result;
+}
+
+
+// クラウドの内容を取得して端末データと統合する。
+// 受信専用のため、クラウドへの書き込みは行わない。
+export async function pullCloudData(localData) {
+  if (
+    !localData ||
+    typeof localData !== "object" ||
+    Array.isArray(localData)
+  ) {
+    throw new Error("端末データの形式が正しくありません。");
+  }
+
+  const localCollections = {};
+
+  for (const name of COLLECTIONS) {
+    localCollections[name] = validateRecords(localData[name], name);
+  }
+
+  const safeLocalData = {
+    ...localCollections,
+    settings: safeSettingsForSync(localData.settings),
+    sync: safeSyncState(localData.sync)
+  };
+
+  const userRef = getUserRef();
+  const pointerRef = doc(userRef, "sync", "main");
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const pointerSnapshot = await getDoc(pointerRef);
+
+    if (
+      !pointerSnapshot.exists() ||
+      pointerSnapshot.data().status !== "ready" ||
+      !pointerSnapshot.data().uploadId
+    ) {
+      throw new Error("同期可能なクラウドデータがありません。");
+    }
+
+    const baseUploadId = pointerSnapshot.data().uploadId;
+    const cloudData = await downloadCloudData();
+    const verifiedPointer = await getDoc(pointerRef);
+
+    if (
+      !verifiedPointer.exists() ||
+      verifiedPointer.data().status !== "ready" ||
+      verifiedPointer.data().uploadId !== baseUploadId
+    ) {
+      continue;
+    }
+
+    return mergeSyncData(safeLocalData, cloudData);
+  }
+
+  throw new Error(
+    "クラウドが更新され続けているため、受信を保留しました。"
+  );
+}
+
+
+// 端末とクラウドを統合し、新しいスナップショットとして公開する。
+// この関数は明示的に呼び出された場合のみクラウド通信を行う。
+export async function syncCloudData(localData) {
+  if (
+    !localData ||
+    typeof localData !== "object" ||
+    Array.isArray(localData)
+  ) {
+    throw new Error("端末データの形式が正しくありません。");
+  }
+
+  const localCollections = {};
+
+  for (const name of COLLECTIONS) {
+    localCollections[name] = validateRecords(localData[name], name);
+  }
+
+  const localSettings = safeSettingsForSync(localData.settings);
+  const localSync = safeSyncState(localData.sync);
+
+  const safeLocalData = {
+    ...localCollections,
+    settings: localSettings,
+    sync: localSync
+  };
+
+  const userRef = getUserRef();
+  const pointerRef = doc(userRef, "sync", "main");
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const pointerSnapshot = await getDoc(pointerRef);
+
+    if (
+      !pointerSnapshot.exists() ||
+      pointerSnapshot.data().status !== "ready" ||
+      !pointerSnapshot.data().uploadId
+    ) {
+      throw new Error(
+        "同期できるクラウドデータがありません。先に初回アップロードが必要です。"
+      );
+    }
+
+    const baseUploadId = pointerSnapshot.data().uploadId;
+    const cloudData = await downloadCloudData();
+
+    // ダウンロード中にクラウドの参照先が変わっていないか確認する。
+    const verifiedPointer = await getDoc(pointerRef);
+
+    if (
+      !verifiedPointer.exists() ||
+      verifiedPointer.data().status !== "ready" ||
+      verifiedPointer.data().uploadId !== baseUploadId
+    ) {
+      continue;
+    }
+
+    const mergedData = mergeSyncData(safeLocalData, cloudData);
+    const validatedSettings = safeSettingsForSync(mergedData.settings);
+    const validatedSync = safeSyncState(mergedData.sync);
+
+    const uploadId = createUploadId();
+    const snapshotRef = doc(userRef, "snapshots", uploadId);
+    const stagingRef = doc(userRef, "syncStaging", uploadId);
+    const entries = [{
+      ref: doc(snapshotRef, "profile", "main"),
+      value: {
+        settings: validatedSettings,
+        sync: validatedSync,
+        updatedAt: new Date().toISOString()
+      }
+    }];
+
+    for (const name of COLLECTIONS) {
+      for (const item of validateRecords(mergedData[name], name)) {
+        entries.push({
+          ref: doc(collection(snapshotRef, name), String(item.id)),
+          value: item
+        });
+      }
+    }
+
+    validateEntries(entries);
+
+    await setDoc(stagingRef, {
+      status: "uploading",
+      total: entries.length,
+      createdAt: new Date().toISOString()
+    });
+
+    try {
+      for (let i = 0; i < entries.length; i += CHUNK_SIZE) {
+        const batch = writeBatch(db);
+        const chunk = entries.slice(i, i + CHUNK_SIZE);
+
+        for (const entry of chunk) {
+          batch.set(entry.ref, entry.value);
+        }
+
+        await batch.commit();
+
+        await setDoc(stagingRef, {
+          status: "uploading",
+          total: entries.length,
+          completed: Math.min(i + chunk.length, entries.length),
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      await setDoc(stagingRef, {
+        status: "completed",
+        total: entries.length,
+        completedAt: new Date().toISOString()
+      });
+
+      const published = await runTransaction(db, async transaction => {
+        const current = await transaction.get(pointerRef);
+
+        if (
+          !current.exists() ||
+          current.data().status !== "ready" ||
+          current.data().uploadId !== baseUploadId
+        ) {
+          return false;
+        }
+
+        transaction.set(pointerRef, {
+          status: "ready",
+          uploadId,
+          updatedAt: new Date().toISOString()
+        });
+
+        return true;
+      });
+
+      if (published) {
+        return mergedData;
+      }
+
+      await setDoc(stagingRef, {
+        status: "conflict",
+        total: entries.length,
+        completedAt: new Date().toISOString(),
+        reason: "クラウドが別の端末によって更新されました。"
+      });
+    } catch (error) {
+      await setDoc(stagingRef, {
+        status: "failed",
+        total: entries.length,
+        error: String(error.message || error),
+        failedAt: new Date().toISOString()
+      }).catch(() => {});
+
+      throw error;
+    }
+  }
+
+  throw new Error(
+    "別の端末でクラウドが更新され続けています。少し待ってから再度同期してください。"
+  );
+}
