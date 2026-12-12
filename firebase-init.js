@@ -11,7 +11,9 @@ import {
 import {
   checkCloudData,
   uploadInitialData,
-  downloadCloudData
+  downloadCloudData,
+  syncCloudData,
+  pullCloudData
 } from "./firebase-sync.js";
 
 window.firebaseDb = db;
@@ -27,7 +29,9 @@ window.firebaseAuthApi = {
 window.firebaseSyncApi = {
   checkCloudData,
   uploadInitialData,
-  downloadCloudData
+  downloadCloudData,
+  syncCloudData,
+  pullCloudData
 };
 
 onAuthStateChanged(auth, (user) => {
