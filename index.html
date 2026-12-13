@@ -2504,6 +2504,646 @@ nav button.active .ni{
  .switchCompactDuration{font-size:10px}
 }
 
+
+.memoScreen{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.memoCalendar{
+ padding:12px;
+}
+.memoCalendarHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:4px;
+ flex-wrap:wrap;
+}
+.memoCalendarHeader button{
+ padding:6px 9px;
+}
+.memoCalendarGrid{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:4px;
+ margin-top:12px;
+}
+.memoWeekday{
+ text-align:center;
+ font-size:11px;
+ color:#8195a5;
+}
+.memoCalendarDay{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ padding:6px 0;
+ min-height:36px;
+ background:transparent;
+ border-radius:10px;
+}
+.memoCalendarDay.selected{
+ background:#dcecf7;
+ color:#426783;
+}
+.memoCalendarDay.outside{
+ color:#aebdc8;
+}
+.memoCalendarDot{
+ width:5px;
+ height:5px;
+ border-radius:50%;
+ background:transparent;
+}
+.memoCalendarDot.hasMemo{
+ background:#79b2d2;
+}
+.memoSelectedDate{
+ text-align:center;
+ font-size:12px;
+ color:#8195a5;
+}
+.memoTimeline{
+ display:flex;
+ flex-direction:column;
+ gap:14px;
+ min-height:140px;
+ padding:5px 0 16px;
+}
+.memoMessage{
+ display:flex;
+ align-items:flex-start;
+ gap:8px;
+}
+.memoMessage.mine{
+ flex-direction:row-reverse;
+}
+.memoMessage .rouletteHistoryIcon,
+.memoComposerAuthor .rouletteHistoryIcon{
+ width:32px;
+ height:32px;
+ font-size:16px;
+}
+.memoMessageContent{
+ max-width:78%;
+ min-width:0;
+}
+.memoMessageName{
+ font-size:11px;
+ color:#8195a5;
+ margin-bottom:4px;
+}
+.memoMessage.mine .memoMessageName{
+ text-align:right;
+}
+.memoMessageBubble{
+ background:#fff;
+ border:1px solid #e0eaf1;
+ border-radius:4px 14px 14px 14px;
+ padding:10px 13px;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.memoMessage.mine .memoMessageBubble{
+ background:#e2eff8;
+ border-color:#dceaf4;
+ border-radius:14px 4px 14px 14px;
+}
+.memoMessageMeta{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ font-size:10px;
+ color:#8195a5;
+ margin-top:4px;
+}
+.memoMessage.mine .memoMessageMeta{
+ justify-content:flex-end;
+}
+.memoMessageMeta button{
+ background:transparent;
+ padding:2px 4px;
+ color:#8195a5;
+ font-size:11px;
+}
+.memoComposer{
+ position:sticky;
+ bottom:0;
+ background:#fff;
+ border:1px solid #dce7ef;
+ border-radius:15px;
+ padding:10px;
+ margin-top:auto;
+}
+.memoComposerAuthor{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ font-size:12px;
+ margin-bottom:8px;
+}
+.memoComposerInput{
+ display:flex;
+ align-items:flex-end;
+ gap:8px;
+}
+.memoComposerInput textarea{
+ flex:1;
+ min-width:0;
+ min-height:44px;
+ height:60px;
+ resize:vertical;
+}
+.memoComposerInput button:disabled{
+ opacity:.4;
+}
+@media(max-width:760px){
+ .memoComposer{bottom:76px}
+ .memoCalendarHeader button{padding:5px 7px}
+}
+
+
+.memoCalendarHeader{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:nowrap;
+}
+.memoCalendarHeader b{
+ font-size:17px;
+}
+.memoCalendarModes{
+ display:flex;
+ background:#e8eff3;
+ padding:3px;
+ border-radius:11px;
+}
+.memoCalendarModes button{
+ background:transparent;
+ color:#8195a5;
+ min-width:36px;
+ padding:6px 10px;
+}
+.memoCalendarModes button.selected{
+ background:white;
+ color:#528eaf;
+ box-shadow:0 1px 3px #29445a18;
+}
+.memoCalendarNav{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin:12px 0 8px;
+}
+.memoCalendarNav button{
+ background:#e5f1f8;
+ color:#528eaf;
+ padding:7px 12px;
+}
+.memoCalendarNav [data-memo-today]{
+ background:white;
+ border:1px solid #dce7ef;
+ color:#354f60;
+ border-radius:20px;
+}
+.memoCalendarDay,
+.memoCalendarDay.selected{
+ background:transparent;
+ padding:3px 0;
+ gap:3px;
+}
+.memoDayNumber{
+ display:grid;
+ place-items:center;
+ width:32px;
+ height:32px;
+ border-radius:50%;
+ font-weight:500;
+}
+.memoCalendarDay.selected .memoDayNumber{
+ background:#80b6d1;
+ color:white;
+ font-weight:700;
+}
+.memoCalendarDot{
+ width:5px;
+ height:5px;
+ flex-shrink:0;
+}
+.memoCalendarDot.hasMemo{
+ background:#65a9ce;
+}
+.memoComposer{
+ padding:8px;
+}
+.memoComposerInput{
+ display:flex;
+ flex-wrap:nowrap;
+ align-items:flex-end;
+ gap:6px;
+}
+.memoRecipientButton{
+ flex:0 0 auto;
+ white-space:nowrap;
+ background:white;
+ border:1px solid #80b6d1;
+ color:#488aaa;
+ border-radius:24px;
+ font-size:12px;
+ padding:0 10px;
+ height:38px;
+}
+.memoComposerInput textarea{
+ flex:1 1 0;
+ width:0;
+ min-width:0;
+ min-height:38px;
+ max-height:120px;
+ height:38px;
+ padding:8px 10px;
+ border-radius:18px;
+ resize:none;
+ line-height:20px;
+ overflow-y:auto;
+ font-size:14px;
+}
+.memoComposerInput #memoSend{
+ flex:0 0 auto;
+ white-space:nowrap;
+ border-radius:24px;
+ height:38px;
+ padding:0 13px;
+}
+@media(max-width:760px){
+ .memoComposerInput{gap:5px}
+ .memoRecipientButton{padding:0 8px}
+ .memoComposerInput #memoSend{padding:0 11px}
+ .memoCalendarHeader b{font-size:16px}
+}
+
+
+.memoDisplayFilters{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.memoFilterSegments,
+.memoRecipientChoices{
+ display:flex;
+ gap:3px;
+ padding:3px;
+ background:#e7eef3;
+ border-radius:12px;
+}
+.memoFilterSegments button,
+.memoRecipientChoices button{
+ flex:1;
+ background:transparent;
+ color:#8195a5;
+ font-size:13px;
+ padding:8px 5px;
+}
+.memoFilterSegments button.selected,
+.memoRecipientChoices button.selected{
+ background:#fff;
+ color:#528eaf;
+ box-shadow:0 1px 3px #29445a18;
+}
+.memoFilterHint{
+ background:#eaf0f4;
+ color:#526e80;
+ padding:9px 12px;
+ border-radius:10px;
+ font-size:12px;
+}
+.memoAddressLabel{
+ color:#b77996;
+ background:#f9edf3;
+ border-radius:10px;
+ padding:2px 7px;
+ font-size:11px;
+ width:fit-content;
+ margin-bottom:4px;
+ overflow-wrap:anywhere;
+}
+.memoMessage.mine .memoAddressLabel{
+ margin-left:auto;
+}
+.memoRecipientButton{
+ max-width:105px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+#memoRecipientMembers{
+ margin-top:12px;
+}
+.memoRecipientGrid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:8px;
+ margin-top:12px;
+}
+.memoRecipientGrid button{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ padding:8px 3px;
+ background:#f5f8fa;
+ font-size:11px;
+ overflow-wrap:anywhere;
+ border:1px solid transparent;
+}
+.memoRecipientGrid button.selected{
+ background:#e0eff8;
+ border-color:#80b6d1;
+}
+.memoRecipientGrid .rouletteHistoryIcon{
+ width:42px;
+ height:42px;
+}
+.memoRecipientGrid button[hidden],
+#memoRecipientMembers[hidden]{
+ display:none!important;
+}
+
+
+.memoRecipientTop{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+ margin:8px 0 18px;
+}
+.memoRecipientHeading{
+ font-size:13px;
+ font-weight:600;
+ color:#8195a5;
+ margin:8px 0;
+}
+.memoRecipientGrid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+ margin-top:8px;
+}
+.memoRecipientTop button,
+.memoRecipientGrid button{
+ display:block;
+ width:100%;
+ min-width:0;
+ min-height:36px;
+ padding:7px 3px;
+ border:1px solid #dce6ed;
+ border-radius:30px;
+ background:#fff;
+ color:#354f60;
+ font-size:13px;
+ font-weight:500;
+ overflow-wrap:anywhere;
+}
+.memoRecipientTop button.selected,
+.memoRecipientGrid button.selected{
+ background:#79b3d0;
+ border-color:#79b3d0;
+ color:white;
+ font-weight:600;
+}
+.memoRecipientModal #modalSave{
+ width:100%;
+ min-height:44px;
+ border-radius:30px;
+ background:#79b3d0;
+ color:white;
+}
+.memoAddressFilterRow{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ flex-wrap:nowrap;
+}
+.memoAddressFilterRow button{
+ flex:0 0 auto;
+ border:1px solid #79b3d0;
+ border-radius:30px;
+ background:white;
+ color:#528eaf;
+ padding:6px 11px;
+ font-size:12px;
+ white-space:nowrap;
+}
+.memoAddressFilterRow button.selected{
+ background:#79b3d0;
+ color:white;
+}
+.memoAddressFilterRow span{
+ margin-left:auto;
+ color:#8195a5;
+ font-size:11px;
+ white-space:nowrap;
+}
+@media(max-width:760px){
+ .memoRecipientGrid{gap:6px}
+ .memoRecipientGrid button{font-size:12px}
+ .memoAddressFilterRow button{padding:6px 9px}
+}
+
+
+.memoCompletionStatus{
+ display:block;
+ background:transparent;
+ color:#8195a5;
+ padding:3px 0;
+ margin-top:2px;
+ font-size:11px;
+ font-weight:500;
+ text-align:left;
+}
+.memoCompletionStatus.done{
+ color:#548eaf;
+}
+.memoMessage.mine .memoCompletionStatus{
+ margin-left:auto;
+ text-align:right;
+}
+.memoCompletionList{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.memoCompletionPerson{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 12px;
+ background:#f5f8fa;
+ border-radius:10px;
+ font-size:13px;
+}
+.memoCompletionPerson span:last-child{
+ color:#8195a5;
+ font-size:12px;
+}
+.memoCompletionPerson span.done{
+ color:#548eaf;
+}
+.memoThreadOriginal{
+ background:#f3f7fa;
+ border:1px solid #e0eaf1;
+ border-radius:14px;
+ padding:12px;
+}
+.memoThreadLabel{
+ color:#8195a5;
+ font-size:12px;
+ font-weight:600;
+ margin-bottom:10px;
+}
+.memoThreadReplies{
+ display:flex;
+ flex-direction:column;
+ gap:14px;
+ padding:16px 0;
+ min-height:100px;
+}
+.memoThreadComposer{
+ display:flex;
+ align-items:flex-end;
+ flex-wrap:nowrap;
+ gap:6px;
+ position:sticky;
+ bottom:0;
+ background:#fff;
+ padding:8px 0;
+}
+.memoThreadComposer textarea{
+ flex:1 1 0;
+ width:0;
+ min-width:0;
+ min-height:38px;
+ max-height:120px;
+ height:38px;
+ resize:none;
+ padding:8px 10px;
+ line-height:20px;
+ border-radius:20px;
+ font-size:14px;
+}
+.memoThreadComposer button{
+ flex:0 0 auto;
+ white-space:nowrap;
+ height:38px;
+ border-radius:24px;
+ padding:0 13px;
+}
+
+
+.memoMessageMeta button.memoReplyIncoming{
+ background:#ffecd9;
+ color:#b77538;
+ border-radius:30px;
+ padding:3px 9px;
+ font-weight:600;
+}
+.memoReplyShortcut{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ width:100%;
+ padding:8px 12px;
+ background:#fff0e1;
+ color:#b77538;
+ border-radius:10px;
+ font-size:12px;
+ font-weight:600;
+}
+.memoIncomingList{
+ display:flex;
+ flex-direction:column;
+}
+.memoIncomingItem{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ text-align:left;
+ background:white;
+ border-bottom:1px solid #e5edf2;
+ border-radius:0;
+ padding:12px 4px;
+}
+.memoIncomingItem>div{
+ flex:1;
+ min-width:0;
+}
+.memoIncomingDate{
+ color:#8195a5;
+ font-size:11px;
+ margin-bottom:4px;
+}
+.memoIncomingBody{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ color:#354f60;
+ font-size:13px;
+}
+.memoIncomingCount{
+ color:#b77538;
+ font-size:11px;
+ margin-top:5px;
+}
+.memoEditLabel{
+ color:#8195a5;
+ font-size:12px;
+ margin:12px 0 6px;
+}
+.memoEditRecipients{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ width:100%;
+ text-align:left;
+ background:#edf5fa;
+ color:#548eaf;
+ border-radius:12px;
+ padding:12px;
+}
+.memoEditRecipients span:first-child{
+ overflow-wrap:anywhere;
+}
+
+
+/* MEMORIA - ホーム交代時刻と滞在時間 */
+.todayHistoryName{
+ display:flex;
+ align-items:baseline;
+ flex-wrap:wrap;
+ column-gap:10px;
+ row-gap:2px;
+}
+.todayHistoryStart{
+ font-size:14px;
+ font-weight:750;
+ color:#456b83;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.todayHistoryTime{
+ font-size:13px;
+ font-weight:650;
+}
+@media(max-width:480px){
+ .todayHistoryName{column-gap:8px;}
+ .todayHistoryStart{font-size:13px;}
+ .todayHistoryTime{font-size:12px;}
+}
+
 </style>
 
 </head>
@@ -2811,6 +3451,19 @@ function switchDay(record){
  ).toISOString().slice(0,10);
 }
 
+function compareSwitchChronology(a,b){
+ const timeOrder=new Date(a.when)-new Date(b.when);
+ if(timeOrder)return timeOrder;
+
+ const createdA=Date.parse(a.syncMeta?.createdAt||'');
+ const createdB=Date.parse(b.syncMeta?.createdAt||'');
+
+ if(Number.isFinite(createdA)&&Number.isFinite(createdB)){
+  return createdA-createdB;
+ }
+ return 0;
+}
+
 function compareSwitchHistory(a,b){
  const dayOrder=switchDay(b).localeCompare(switchDay(a));
  if(dayOrder)return dayOrder;
@@ -2820,14 +3473,12 @@ function compareSwitchHistory(a,b){
    return a.timeUnknown?-1:1;
   }
 
-  const createdA=a.syncMeta?.createdAt||'';
-  const createdB=b.syncMeta?.createdAt||'';
-
-  return createdB.localeCompare(createdA)||
+  return String(b.syncMeta?.createdAt||'')
+   .localeCompare(String(a.syncMeta?.createdAt||''))||
    String(b.id).localeCompare(String(a.id));
  }
 
- return new Date(b.when)-new Date(a.when)||
+ return compareSwitchChronology(b,a)||
   String(b.id).localeCompare(String(a.id));
 }
 
@@ -2842,16 +3493,15 @@ function currentSwitchState(){
  const own=records.filter(x=>x.to===data.currentMember);
  if(!own.length)return {last:null,uncertain:false};
 
- const latestDay=own.map(switchDay).sort().pop();
-
- const latest=own.filter(x=>switchDay(x)===latestDay)
-  .sort((a,b)=>new Date(b.when)-new Date(a.when))[0];
+ const latest=own.slice().sort(compareSwitchHistory)[0];
+ const latestDay=switchDay(latest);
 
  const uncertain=records.some(x=>
   x.timeUnknown&&switchDay(x)>=latestDay
  )||records.some(x=>
+  x.id!==latest.id&&
   x.to!==data.currentMember&&
-  new Date(x.when)>=new Date(latest.when)
+  compareSwitchChronology(x,latest)>=0
  );
 
  return {last:latest,uncertain};
@@ -3093,6 +3743,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
 function homeTodayHistory(){
  const today=new Date();
  const day=today.toDateString();
+ const durations=switchHistoryDurations();
  const records=data.switches
   .filter(x=>Number.isFinite(new Date(x.when).getTime()))
   .slice()
@@ -3104,23 +3755,12 @@ function homeTodayHistory(){
 
  const items=records.slice()
  .sort(compareSwitchHistory).map(record=>{
-  const index=records.indexOf(record);
   if(new Date(record.when).toDateString()!==day)return '';
 
   const member=data.members.find(m=>m.id===record.to);
-  const next=records[index+1];
-  const ambiguous=records.some(x=>
-   x.timeUnknown&&
-   switchDay(x)>=switchDay(record)&&
-   switchDay(x)<=(next?switchDay(next):nowLocal().slice(0,10))
-  );
 
-  const finish=ambiguous
-   ?'終了時刻不明'
-   :next
-    ?(switchDay(next)===switchDay(record)
-      ?time(next.when):dateTime(next.when))
-    :record.to===data.currentMember?'現在':'終了不明';
+  const duration=durations.get(record.id)||'時間不明';
+  const durationLabel=duration==='0分'?'1分未満':duration;
 
   return `
    <div class="todayHistoryItem">
@@ -3130,14 +3770,17 @@ function homeTodayHistory(){
      </div>
      <div class="todayHistoryPerson">
       <div class="todayHistoryName">
-       ${esc(memberName(record.to))}
+       <span>${esc(memberName(record.to))}</span>
+       <span class="todayHistoryStart">
+        ${record.timeUnknown?'時刻不明':esc(time(record.when))}
+       </span>
       </div>
       <div class="todayHistoryCondition">
        心 ${esc(record.mind||'—')}　体 ${esc(record.body||'—')}
       </div>
      </div>
      <div class="todayHistoryTime">
-      ${record.timeUnknown?'時刻不明・順序不明':esc(time(record.when))+' 〜 '+esc(finish)}
+      ${esc(durationLabel)}
      </div>
     </div>
     ${record.method?`<div class="tiny muted">${esc(record.method)}</div>`:''}
@@ -3351,7 +3994,7 @@ function switchPage(){
 
 function switchHistoryDurations(){
  const records=data.switches.filter(r=>switchDay(r))
-  .slice().sort((a,b)=>new Date(a.when)-new Date(b.when));
+  .slice().sort(compareSwitchChronology);
  const unknownDays=[...new Set(
   records.filter(r=>r.timeUnknown).map(switchDay)
  )];
@@ -3368,7 +4011,9 @@ function switchHistoryDurations(){
   if(r.timeUnknown||next?.timeUnknown||
    unknownDays.some(d=>d>=switchDay(r)&&d<=endDay)||
    end<begin||end>now||
-   (next&&end===begin)||
+   (next&&end===begin&&
+    compareSwitchChronology(r,next)>=0)||
+   (i>0&&compareSwitchChronology(records[i-1],r)===0)||
    (!next&&r.to!==data.currentMember)){
    result.set(r.id,'時間不明');
    return;
@@ -3381,7 +4026,7 @@ function switchHistoryDurations(){
 
   const minutes=Math.floor((end-begin)/60000);
   const hours=Math.floor(minutes/60);
-  result.set(r.id,
+  result.set(r.id,minutes===0?'1分未満':
    (hours?hours+'時間':'')+(minutes%60)+'分'
   );
  });
@@ -4113,7 +4758,1150 @@ function membersPage(){
   </div>
  `;
 }
-function notesPage(){return head('メモ','個人メモと全体共有メモ','<button class="primary" data-action="newNote">＋ メモを書く</button>')+`<div class="tabs"><button class="${noteFilter==='all'?'sel':''}" data-note-filter="all">すべて</button><button class="${noteFilter==='personal'?'sel':''}" data-note-filter="personal">個人</button><button class="${noteFilter==='shared'?'sel':''}" data-note-filter="shared">共有</button></div><section class="card">${data.notes.filter(n=>noteFilter==='all'||n.scope===noteFilter).slice().sort((a,b)=>b.updated.localeCompare(a.updated)).map(n=>`<div class="item"><div class="itemtop"><b>${esc(n.title||'無題')}</b><span class="pill">${n.scope==='shared'?'共有':'個人'}</span></div><div class="tiny muted">${n.scope==='personal'?esc(memberName(n.owner))+' · ':''}${dateTime(n.updated)}</div><p style="white-space:pre-wrap">${esc(n.body)}</p><div class="actions"><button class="small ghost" data-edit-note="${n.id}">編集</button><button class="small danger" data-delete-note="${n.id}">削除</button></div></div>`).join('')||'<div class="empty">該当するメモはありません。</div>'}</section>`}
+
+let memoDate='';
+let memoCalendarMode='week';
+let memoCalendarCollapsed=false;
+
+let memoView='calendar';
+let memoAddressFilters=new Set(['self','all','others']);
+let memoRecipientMode='none';
+let memoRecipients=[];
+
+let memoDraft='';
+let memoSaving=false;
+
+function memoDay(value=new Date()){
+ const d=new Date(value);
+ if(!Number.isFinite(d.getTime()))return '';
+ return new Date(
+  d.getTime()-d.getTimezoneOffset()*60000
+ ).toISOString().slice(0,10);
+}
+
+function memoShift(day,amount){
+ const d=new Date(day+'T12:00:00');
+ d.setDate(d.getDate()+amount);
+ return memoDay(d);
+}
+
+function memoRecords(){
+ return data.notes.filter(n=>
+  n.kind==='memo-v2'&&typeof n.body==='string'
+ );
+}
+
+function memoCalendar(){
+ const selected=memoDate||memoDay();
+ const d=new Date(selected+'T12:00:00');
+ const monthMode=memoCalendarMode==='month';
+
+ const first=new Date(d);
+ if(monthMode)first.setDate(1);
+ first.setDate(first.getDate()-first.getDay());
+
+ const days=monthMode
+  ?Math.ceil((new Date(
+    d.getFullYear(),d.getMonth(),1
+   ).getDay()+new Date(
+    d.getFullYear(),d.getMonth()+1,0
+   ).getDate())/7)*7
+  :7;
+
+ const recorded=new Set(
+  memoRecords().map(n=>memoDay(n.when))
+ );
+
+ return `<section class="memoCalendar card">
+
+  <div class="memoCalendarHeader">
+   <b>${d.getFullYear()}年${d.getMonth()+1}月</b>
+   <div class="memoCalendarModes">
+    <button data-memo-mode="week"
+     class="${!monthMode?'selected':''}">週</button>
+    <button data-memo-mode="month"
+     class="${monthMode?'selected':''}">月</button>
+   </div>
+  </div>
+  <div class="memoCalendarNav">
+   <button data-memo-nav="-1">
+    ‹ 前${monthMode?'月':'週'}
+   </button>
+   <button data-memo-today>今日</button>
+   <button data-memo-nav="1">
+    翌${monthMode?'月':'週'} ›
+   </button>
+  </div>
+   <div class="memoCalendarGrid">
+    ${['日','月','火','水','木','金','土']
+     .map(x=>`<span class="memoWeekday">${x}</span>`).join('')}
+    ${Array.from({length:days},(_,i)=>{
+     const day=memoShift(memoDay(first),i);
+     const date=new Date(day+'T12:00:00');
+     return `<button type="button"
+      class="memoCalendarDay
+       ${day===selected?'selected':''}
+       ${date.getMonth()!==d.getMonth()?'outside':''}"
+      data-memo-date="${day}"
+      aria-label="${day}"
+      aria-pressed="${day===selected}">
+      <span class="memoDayNumber">${date.getDate()}</span>
+      <span class="memoCalendarDot
+       ${recorded.has(day)?'hasMemo':''}"></span>
+     </button>`;
+    }).join('')}
+   </div>
+ </section>`;
+}
+
+
+function memoRecipientLabel(){
+ if(memoRecipientMode==='all')return '全員';
+ if(memoRecipientMode==='individual'){
+  return memoRecipients.length===1
+   ?memberName(memoRecipients[0])
+   :`${memoRecipients.length}人指定`;
+ }
+ return '宛先なし';
+}
+
+
+function openMemoRecipients(options=null){
+ let mode=options?.mode??memoRecipientMode;
+ const selected=new Set(options?.recipients??memoRecipients);
+
+ const m=modal('宛先',`
+  <div class="memoRecipientTop">
+   <button type="button" data-recipient-mode="none">なし</button>
+   <button type="button" data-recipient-mode="all">@全員</button>
+  </div>
+
+  <div class="memoRecipientHeading">
+   個別（複数選択可）
+  </div>
+
+  <div class="memoRecipientGrid">
+   ${data.members.slice().sort((a,b)=>
+    (a.reading||a.name||'').localeCompare(
+     b.reading||b.name||'','ja'
+    )
+   ).map(x=>`
+    <button type="button"
+     data-recipient-member="${esc(x.id)}">
+     @${esc(x.name)}
+    </button>
+   `).join('')}
+  </div>
+ `,'完了');
+
+ m.classList.add('memoRecipientModal');
+
+ const refresh=()=>{
+  m.querySelectorAll('[data-recipient-mode]').forEach(b=>{
+   const active=b.dataset.recipientMode===mode;
+   b.classList.toggle('selected',active);
+   b.setAttribute('aria-pressed',String(active));
+  });
+
+  m.querySelectorAll('[data-recipient-member]').forEach(b=>{
+   const active=mode==='individual'&&
+    selected.has(b.dataset.recipientMember);
+
+   b.classList.toggle('selected',active);
+   b.setAttribute('aria-pressed',String(active));
+  });
+ };
+
+ m.querySelectorAll('[data-recipient-mode]').forEach(b=>{
+  b.onclick=()=>{
+   mode=b.dataset.recipientMode;
+   selected.clear();
+   refresh();
+  };
+ });
+
+ m.querySelectorAll('[data-recipient-member]').forEach(b=>{
+  b.onclick=()=>{
+   const id=b.dataset.recipientMember;
+
+   if(mode!=='individual')selected.clear();
+
+   if(selected.has(id))selected.delete(id);
+   else selected.add(id);
+
+   mode=selected.size?'individual':'none';
+   refresh();
+  };
+ });
+
+
+ const close=()=>{
+  const recipients=mode==='individual'
+   ?[...selected].filter(id=>
+     data.members.some(x=>x.id===id)
+    )
+   :[];
+
+  const finalMode=mode==='individual'&&!recipients.length
+   ?'none':mode;
+
+  m.remove();
+
+  if(options?.onComplete){
+   options.onComplete(finalMode,recipients);
+  }else{
+   memoRecipientMode=finalMode;
+   memoRecipients=recipients;
+   render();
+  }
+ };
+
+ m.querySelector('#modalSave').onclick=close;
+
+ const cancel=m.querySelector('#modalSave')
+  .parentElement.querySelector('[data-close]');
+
+ if(cancel)cancel.remove();
+
+ m.querySelectorAll('[data-close]').forEach(b=>{
+  b.onclick=close;
+ });
+
+ refresh();
+}
+
+function memoAddressLabel(n){
+ if(n.recipientMode==='all')return '@全員';
+ if(n.recipientMode==='individual'){
+  return (n.recipients||[]).map(id=>'@'+memberName(id)).join(' ');
+ }
+ return '';
+}
+
+function memoCompletionLatest(n,records=data.notes){
+ const latest=new Map();
+
+ for(const x of records){
+  if(x.kind!=='memo-completion'||x.parentId!==n.id||
+   !x.memberId)continue;
+
+  const old=latest.get(x.memberId);
+
+  const revision=Number(x.completionRevision||0);
+  const oldRevision=Number(old?.completionRevision||0);
+
+  const time=String(x.updated||x.syncMeta?.updatedAt||'');
+  const oldTime=String(old?.updated||old?.syncMeta?.updatedAt||'');
+
+  if(!old||revision>oldRevision||
+   (revision===oldRevision&&(
+    time>oldTime||
+    (time===oldTime&&String(x.id)>String(old.id))
+   ))){
+   latest.set(x.memberId,x);
+  }
+ }
+
+ return latest;
+}
+
+function memoCompletedMembers(n,records=data.notes){
+ const completed=new Set();
+
+ for(const [memberId,event] of memoCompletionLatest(n,records)){
+  if(event.completed!==true)continue;
+
+  if(n.recipientMode==='all'||
+   (n.recipientMode==='individual'&&
+    (n.recipients||[]).includes(memberId))){
+   completed.add(memberId);
+  }
+ }
+
+ return completed;
+}
+
+function memoCompletionEvent(n,memberId,completed,records){
+ const previous=memoCompletionLatest(n,records).get(memberId);
+
+ return stampSyncRecord({
+  id:uid(),
+  kind:'memo-completion',
+  parentId:n.id,
+  memberId,
+  completed,
+  completionRevision:Number(previous?.completionRevision||0)+1,
+  updated:new Date().toISOString()
+ });
+}
+
+function memoCompletionStatus(n){
+ const completed=memoCompletedMembers(n);
+ const recipients=[...new Set(n.recipients||[])];
+
+ if(n.recipientMode==='all'){
+  return {
+   done:completed.size>0,
+   label:completed.size
+    ?'✓ 対応済み（'+[...completed].map(memberName).join('、')+'）'
+    :'○ 未対応'
+  };
+ }
+
+ const count=recipients.filter(id=>completed.has(id)).length;
+ const done=recipients.length>0&&count===recipients.length;
+
+ return {
+  done,
+  label:done
+   ?'✓ 全員対応済み'
+   :`${count?'✓':'○'} ${count}/${recipients.length}人対応済み`
+ };
+}
+
+function memoCompletionMarkup(n){
+ if(!['all','individual'].includes(n.recipientMode))return '';
+
+ const status=memoCompletionStatus(n);
+
+ return `<button type="button"
+  class="memoCompletionStatus ${status.done?'done':''}"
+  data-memo-completion="${esc(n.id)}">
+  ${esc(status.label)}
+ </button>`;
+}
+
+function openMemoCompletion(id){
+ const n=memoRecords().find(x=>x.id===id);
+ if(!n)return;
+
+ const completed=memoCompletedMembers(n);
+ const current=data.currentMember;
+ const recipients=[...new Set(n.recipients||[])];
+ const registered=data.members.some(x=>x.id===current);
+ const mine=completed.has(current);
+
+ const allowed=registered&&(
+  n.recipientMode==='all'
+   ?mine||completed.size===0
+   :n.recipientMode==='individual'&&recipients.includes(current)
+ );
+
+ const people=n.recipientMode==='all'
+  ?[...completed]:recipients;
+
+ const m=modal('対応状況',`
+  <div class="memoCompletionList">
+   ${people.map(person=>`
+    <div class="memoCompletionPerson">
+     <span>${esc(memberName(person))}</span>
+     <span class="${completed.has(person)?'done':''}">
+      ${completed.has(person)?'✓ 対応済み':'未対応'}
+     </span>
+    </div>
+   `).join('')||'<div class="empty">まだ対応されていません。</div>'}
+  </div>
+ `,mine?'対応済みを取り消す':'対応済みにする');
+
+ const button=m.querySelector('#modalSave');
+
+ if(!allowed){
+  button.textContent='閉じる';
+  button.onclick=()=>m.remove();
+  return;
+ }
+
+ button.onclick=async()=>{
+  if(memoSaving)return;
+  button.disabled=true;
+
+  const saved=await memoCommit(records=>{
+   const root=records.find(x=>x.id===id&&x.kind==='memo-v2');
+
+   if(!root||data.currentMember!==current||
+    !data.members.some(x=>x.id===current)){
+    throw new Error('現在の状態を確認してください。');
+   }
+
+   const active=memoCompletedMembers(root,records);
+
+   if(active.has(current)!==mine){
+    throw new Error('対応状況が変更されています。');
+   }
+
+   if(root.recipientMode==='individual'){
+    if(!(root.recipients||[]).includes(current)){
+     throw new Error('このメモの宛先ではありません。');
+    }
+   }else if(root.recipientMode==='all'){
+    if(!mine&&active.size){
+     throw new Error('すでに対応済みです。');
+    }
+   }else{
+    throw new Error('宛先が変更されています。');
+   }
+
+   return [
+    ...records,
+    memoCompletionEvent(root,current,!mine,records)
+   ];
+  }).catch(error=>{
+   alert(error.message);
+   return false;
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function memoReplies(id){
+ return data.notes.filter(x=>
+  x.kind==='memo-reply'&&
+  x.parentId===id&&typeof x.body==='string'
+ ).sort((a,b)=>
+  new Date(a.when)-new Date(b.when)||
+  a.id.localeCompare(b.id)
+ );
+}
+
+function memoReplyBubble(n){
+ const mine=n.author===data.currentMember;
+ const member=data.members.find(x=>x.id===n.author);
+
+ return `<div class="memoMessage ${mine?'mine':''}">
+  <span class="rouletteHistoryIcon">
+   ${memberAvatar(member)}
+  </span>
+  <div class="memoMessageContent">
+   <div class="memoMessageName">
+    ${esc(memberName(n.author))}
+   </div>
+   <div class="memoMessageBubble">${esc(n.body)}</div>
+   <div class="memoMessageMeta">
+    ${esc(new Date(n.when).toLocaleString('ja-JP',{
+     month:'numeric',day:'numeric',
+     hour:'2-digit',minute:'2-digit'
+    }))}
+   </div>
+  </div>
+ </div>`;
+}
+
+function openMemoThread(id){
+ const root=memoRecords().find(x=>x.id===id);
+ if(!root)return;
+
+ memoMarkRepliesRead(root);
+ render();
+
+ const member=data.members.find(x=>x.id===data.currentMember);
+
+ const m=modal('返信',`
+  <div class="memoThreadOriginal">
+   <div class="memoThreadLabel">元のメモ</div>
+   ${memoReplyBubble(root)}
+   ${memoAddressLabel(root)?`
+    <div class="memoAddressLabel">
+     ${esc(memoAddressLabel(root))}
+    </div>
+   `:''}
+  </div>
+
+  <div class="memoThreadReplies">
+   <div class="memoThreadLabel">
+    返信 ${memoReplies(id).length}件
+   </div>
+   ${memoReplies(id).map(memoReplyBubble).join('')||
+    '<div class="empty">まだ返信はありません。</div>'}
+  </div>
+
+  <div class="memoThreadComposer">
+   <textarea id="memoReplyDraft" rows="1"
+    placeholder="${esc(member?.name||'現在の人が未設定')} として返信"
+    aria-label="返信本文"></textarea>
+   <button type="button" class="primary"
+    id="memoReplySend" ${member?'':'disabled'}>送信</button>
+  </div>
+ `);
+
+ m.classList.add('memoThreadModal');
+
+ const footer=m.querySelector('#modalSave').parentElement;
+ footer.remove();
+
+ const draft=m.querySelector('#memoReplyDraft');
+ const button=m.querySelector('#memoReplySend');
+
+ draft.oninput=()=>{
+  draft.style.height='auto';
+  draft.style.height=Math.min(
+   120,Math.max(38,draft.scrollHeight)
+  )+'px';
+ };
+
+ button.onclick=async()=>{
+  if(memoSaving)return;
+
+  const body=draft.value.trim();
+  const author=data.currentMember;
+
+  if(!body)return;
+
+  if(!data.members.some(x=>x.id===author)){
+   alert('現在の人を設定してください。');
+   return;
+  }
+
+  const now=new Date().toISOString();
+
+  const record=stampSyncRecord({
+   id:uid(),
+   kind:'memo-reply',
+   parentId:id,
+   author,
+   body,
+   when:now,
+   updated:now
+  });
+
+  button.disabled=true;
+  draft.disabled=true;
+
+  const saved=await memoCommit(records=>{
+   if(!records.some(x=>x.id===id&&x.kind==='memo-v2')){
+    throw new Error('元のメモが見つかりません。');
+   }
+
+   if(data.currentMember!==author){
+    throw new Error('現在の人が変更されています。');
+   }
+
+   return [...records,record];
+  }).catch(error=>{
+   alert(error.message);
+   return false;
+  });
+
+  if(saved){
+   const reopen=m.isConnected;
+   m.remove();
+   render();
+   if(reopen)openMemoThread(id);
+  }else{
+   button.disabled=false;
+   draft.disabled=false;
+  }
+ };
+}
+
+function memoMatchesAddress(n){
+ const completed=memoCompletedMembers(n);
+
+ if(n.recipientMode==='all'){
+  return memoAddressFilters.has('all')&&completed.size===0;
+ }
+
+ if(n.recipientMode!=='individual')return false;
+
+ const pending=(n.recipients||[]).filter(
+  id=>!completed.has(id)
+ );
+
+ return (
+  memoAddressFilters.has('self')&&
+  pending.includes(data.currentMember)
+ )||(
+  memoAddressFilters.has('others')&&
+  pending.some(id=>id!==data.currentMember)
+ );
+}
+
+
+
+
+const MEMO_READ_KEY='memoria-memo-read-v1';
+
+function memoReadIds(memberId){
+ try{
+  const stored=JSON.parse(
+   localStorage.getItem(MEMO_READ_KEY)||'{}'
+  );
+  const ids=stored[memberId];
+  return new Set(Array.isArray(ids)?ids:[]);
+ }catch(error){
+  return new Set();
+ }
+}
+
+function memoMarkRepliesRead(root){
+ const current=data.currentMember;
+
+ if(!current||root.author!==current)return;
+
+ try{
+  const stored=JSON.parse(
+   localStorage.getItem(MEMO_READ_KEY)||'{}'
+  );
+
+  const read=memoReadIds(current);
+
+  memoReplies(root.id).forEach(reply=>{
+   if(reply.author!==current){
+    read.add(reply.id);
+   }
+  });
+
+  stored[current]=[...read];
+
+  localStorage.setItem(
+   MEMO_READ_KEY,JSON.stringify(stored)
+  );
+ }catch(error){
+  console.error('返信の既読保存エラー',error);
+ }
+}
+
+function memoIncomingReplies(n){
+ if(!data.currentMember||n.author!==data.currentMember){
+  return [];
+ }
+
+ const read=memoReadIds(data.currentMember);
+
+ return memoReplies(n.id).filter(
+  r=>r.author!==data.currentMember&&
+   !read.has(r.id)
+ );
+}
+
+function memoIncomingThreads(){
+ return memoRecords().map(n=>({
+  root:n,
+  replies:memoIncomingReplies(n)
+ })).filter(x=>x.replies.length)
+ .sort((a,b)=>
+  new Date(b.replies[b.replies.length-1].when)-
+  new Date(a.replies[a.replies.length-1].when)
+ );
+}
+
+function memoReplyShortcut(){
+ const threads=memoIncomingThreads();
+
+ const count=threads.reduce(
+  (sum,x)=>sum+x.replies.length,0
+ );
+
+ if(!count)return '';
+
+ return `<button type="button"
+  id="memoReplyShortcut" class="memoReplyShortcut">
+  <span>自分への返信　${count}件</span>
+  <span>›</span>
+ </button>`;
+}
+
+function openMemoIncomingThreads(){
+ const threads=memoIncomingThreads();
+
+ const m=modal('自分への返信',`
+  <div class="memoIncomingList">
+   ${threads.map(({root,replies})=>`
+    <button type="button"
+     class="memoIncomingItem"
+     data-memo-jump="${esc(root.id)}">
+     <div>
+      <div class="memoIncomingDate">
+       ${esc(new Date(root.when).toLocaleString(
+        'ja-JP',{
+         month:'numeric',day:'numeric',
+         hour:'2-digit',minute:'2-digit'
+        }
+       ))} のメモ
+      </div>
+      <div class="memoIncomingBody">
+       ${esc(root.body)}
+      </div>
+      <div class="memoIncomingCount">
+       返信 ${replies.length}件
+      </div>
+     </div>
+     <span>›</span>
+    </button>
+   `).join('')||'<div class="empty">返信はありません。</div>'}
+  </div>
+ `,'閉じる');
+
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+
+ m.querySelectorAll('[data-memo-jump]').forEach(b=>{
+  b.onclick=()=>{
+   const id=b.dataset.memoJump;
+   const root=memoRecords().find(x=>x.id===id);
+
+   if(!root){
+    alert('元のメモが見つかりません。');
+    return;
+   }
+
+   memoDate=memoDay(root.when);
+   memoView='calendar';
+
+   m.remove();
+   render();
+
+   const target=[...document.querySelectorAll(
+    '[data-memo-root]'
+   )].find(x=>x.dataset.memoRoot===id);
+
+   if(target){
+    target.scrollIntoView({block:'center'});
+   }
+
+   openMemoThread(id);
+  };
+ });
+}
+
+function memoDisplayFilters(){
+ return `<div class="memoDisplayFilters">
+  <div class="tiny muted">表示</div>
+
+  <div class="memoFilterSegments">
+   <button data-memo-view="calendar"
+    class="${memoView==='calendar'?'selected':''}">
+    すべて
+   </button>
+   <button data-memo-view="addressed"
+    class="${memoView==='addressed'?'selected':''}">
+    宛先あり
+   </button>
+  </div>
+
+  ${memoView==='addressed'?`
+   <div class="memoAddressFilterRow">
+    ${[['self','自分'],['all','全員'],['others','ほかの人']]
+     .map(([key,label])=>`
+      <button data-memo-address="${key}"
+       aria-pressed="${memoAddressFilters.has(key)}"
+       class="${memoAddressFilters.has(key)?'selected':''}">
+       ${label}
+      </button>
+     `).join('')}
+    <span>全部の日</span>
+   </div>
+  `:`
+   ${memoReplyShortcut()}
+   <div class="memoFilterHint">
+    ${esc(new Date(memoDate+'T12:00:00').toLocaleDateString(
+     'ja-JP',{month:'numeric',day:'numeric',weekday:'short'}
+    ))} を表示中
+   </div>
+  `}
+ </div>`;
+}
+
+function memoBubble(n){
+ const mine=n.author===data.currentMember;
+ const member=data.members.find(m=>m.id===n.author);
+ const time=new Date(n.when).toLocaleTimeString(
+  'ja-JP',{hour:'2-digit',minute:'2-digit'}
+ );
+
+ return `<div class="memoMessage ${mine?'mine':''}"
+  data-memo-root="${esc(n.id)}">
+  <span class="rouletteHistoryIcon">
+   ${memberAvatar(member)}
+  </span>
+  <div class="memoMessageContent">
+   <div class="memoMessageName">
+    ${esc(memberName(n.author))}
+   </div>
+   ${memoAddressLabel(n)?`
+    <div class="memoAddressLabel">${esc(memoAddressLabel(n))}</div>
+   `:''}
+   <div class="memoMessageBubble">${esc(n.body)}</div>
+   <div class="memoMessageMeta">
+    <span>${esc(time)}</span>
+    ${mine?`<button type="button"
+     data-memo-edit="${esc(n.id)}">編集</button>`:''}
+    <button type="button"
+     data-memo-thread="${esc(n.id)}"
+     class="${memoIncomingReplies(n).length?'memoReplyIncoming':''}">
+     返信${memoReplies(n.id).length
+      ?' '+memoReplies(n.id).length+'件':''}
+    </button>
+   </div>
+   ${memoCompletionMarkup(n)}
+  </div>
+ </div>`;
+}
+
+function notesPage(){
+ if(!memoDate)memoDate=memoDay();
+
+ const list=memoRecords()
+  .filter(n=>memoView==='calendar'
+   ?memoDay(n.when)===memoDate
+   :memoMatchesAddress(n))
+  .sort((a,b)=>new Date(a.when)-new Date(b.when));
+
+ const member=data.members.find(
+  m=>m.id===data.currentMember
+ );
+
+ return head('メモ','')+`
+  <div class="memoScreen">
+
+   ${memoCalendar()}
+   ${memoDisplayFilters()}
+   <div class="memoTimeline">
+    ${list.map((n,i)=>`
+     ${i===0||memoDay(list[i-1].when)!==memoDay(n.when)
+      ?`<div class="memoSelectedDate">
+        ${esc(new Date(n.when).toLocaleDateString('ja-JP',{
+         month:'numeric',day:'numeric',weekday:'short'
+        }))}
+       </div>`:''}
+     ${memoBubble(n)}
+    `).join('')||`<div class="empty">
+     ${memoView==='calendar'
+      ?'この日のメモはありません。'
+      :'該当する未対応メモはありません。'}
+    </div>`}
+   </div>
+
+   <section class="memoComposer">
+    <div class="memoComposerInput">
+     <button type="button" id="memoRecipient"
+      class="memoRecipientButton">${esc(memoRecipientLabel())} ▾</button>
+     <textarea id="memoDraft" rows="1"
+      placeholder="${esc(member?.name||'現在の人が未設定')} として送る"
+      aria-label="メモ本文">${esc(memoDraft)}</textarea>
+     <button class="primary" id="memoSend"
+      ${!member||memoSaving?'disabled':''}>送信</button>
+    </div>
+   </section>
+
+  </div>`;
+}
+
+async function memoCommit(next){
+ if(memoSaving)return false;
+ memoSaving=true;
+
+ try{
+  return await withAutoSyncPaused(async()=>{
+   const previous=data.notes;
+   const pending=data.settings.autoSyncPending;
+
+   data.notes=next(data.notes);
+
+   try{
+    if(data.settings.autoSyncEnabled){
+     data.settings.autoSyncPending=true;
+    }
+    await saveStrict();
+    return true;
+   }catch(error){
+    data.notes=previous;
+    data.settings.autoSyncPending=pending;
+    console.error('メモ保存エラー',error);
+    alert('メモを保存できませんでした。');
+    return false;
+   }
+  });
+ }finally{
+  memoSaving=false;
+ }
+}
+
+async function sendMemo(){
+ if(memoSaving)return;
+
+ const body=memoDraft.trim();
+ const author=data.currentMember;
+
+ if(!body)return;
+ if(!data.members.some(m=>m.id===author)){
+  alert('現在の人を設定してください。');
+  return;
+ }
+
+ const now=new Date().toISOString();
+ const record=stampSyncRecord({
+  id:uid(),
+  kind:'memo-v2',
+  author,
+  body,
+  when:now,
+  updated:now,
+  recipientMode:memoRecipientMode,
+  recipients:memoRecipientMode==='individual'
+   ?memoRecipients.filter(id=>
+     data.members.some(m=>m.id===id)
+    )
+   :[]
+ });
+
+ if(record.recipientMode==='individual'&&!record.recipients.length){
+  alert('宛先を選び直してください。');
+  return;
+ }
+
+ const button=document.getElementById('memoSend');
+ if(button)button.disabled=true;
+
+ const saved=await memoCommit(
+  records=>[...records,record]
+ );
+
+ if(saved){
+  if(memoDraft.trim()===body)memoDraft='';
+  memoDate=memoDay(now);
+  memoView='calendar';
+  memoRecipientMode='none';
+  memoRecipients=[];
+ }
+
+ render();
+}
+
+
+function editMemo(id){
+ const old=memoRecords().find(n=>n.id===id);
+ if(!old||old.author!==data.currentMember)return;
+
+ let mode=old.recipientMode||'none';
+ let recipients=[...(old.recipients||[])];
+
+ const label=()=>{
+  if(mode==='all')return '@全員';
+  if(mode==='individual'){
+   return recipients.map(
+    id=>'@'+memberName(id)
+   ).join(' ');
+  }
+  return '宛先なし';
+ };
+
+ const m=modal('メモを編集',`
+  <div class="memoEditLabel">宛先</div>
+
+  <button type="button" id="memoEditRecipients"
+   class="memoEditRecipients">
+   <span>${esc(label())}</span>
+   <span>›</span>
+  </button>
+
+  <div class="memoEditLabel">本文</div>
+
+  <textarea id="memoEditBody"
+   style="min-height:140px">${esc(old.body)}</textarea>
+ `);
+
+ const recipientButton=m.querySelector('#memoEditRecipients');
+
+ recipientButton.onclick=()=>{
+  m.style.display='none';
+
+  openMemoRecipients({
+   mode,
+   recipients,
+   onComplete:(nextMode,nextRecipients)=>{
+    mode=nextMode;
+    recipients=nextRecipients;
+    recipientButton.querySelector('span').textContent=label();
+    m.style.display='grid';
+   }
+  });
+ };
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const body=m.querySelector('#memoEditBody').value.trim();
+
+  if(!body||memoSaving)return;
+
+  if(mode==='individual'&&!recipients.length){
+   alert('宛先を選択してください。');
+   return;
+  }
+
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+
+  const saved=await memoCommit(records=>{
+   const latest=records.find(n=>n.id===id);
+
+   if(!latest||latest.author!==data.currentMember||
+    JSON.stringify(latest)!==JSON.stringify(old)){
+    throw new Error('メモが変更されています。');
+   }
+
+   const now=new Date().toISOString();
+
+   const validRecipients=mode==='individual'
+    ?[...new Set(recipients)].filter(
+      id=>data.members.some(x=>x.id===id)
+     )
+    :[];
+
+   if(mode==='individual'&&
+    validRecipients.length!==recipients.length){
+    throw new Error('宛先を選び直してください。');
+   }
+
+   const previousMode=latest.recipientMode||'none';
+   const previousRecipients=latest.recipients||[];
+
+   const addressChanged=
+    previousMode!==mode||
+    JSON.stringify([...previousRecipients].sort())!==
+    JSON.stringify([...validRecipients].sort());
+
+   const updated=stampSyncRecord({
+    ...latest,
+    body,
+    recipientMode:mode,
+    recipients:validRecipients,
+    updated:now
+   },latest);
+
+   const resets=[];
+
+   if(addressChanged){
+    for(const memberId of memoCompletedMembers(latest,records)){
+     const keep=
+      previousMode==='individual'&&
+      mode==='individual'&&
+      previousRecipients.includes(memberId)&&
+      validRecipients.includes(memberId);
+
+     if(!keep){
+      resets.push(
+       memoCompletionEvent(latest,memberId,false,records)
+      );
+     }
+    }
+   }
+
+   return [
+    ...records.map(n=>n.id===id?updated:n),
+    ...resets
+   ];
+  }).catch(error=>{
+   alert(error.message);
+   return false;
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function bindMemoPage(){
+ const draft=document.getElementById('memoDraft');
+ if(!draft)return;
+
+ const resizeDraft=()=>{
+  draft.style.height='auto';
+  draft.style.height=Math.min(120,Math.max(38,draft.scrollHeight))+'px';
+ };
+ draft.oninput=()=>{
+  memoDraft=draft.value;
+  resizeDraft();
+ };
+ resizeDraft();
+
+ document.getElementById('memoSend').onclick=sendMemo;
+ document.getElementById('memoRecipient').onclick=()=>openMemoRecipients();
+
+ const shortcut=document.getElementById('memoReplyShortcut');
+ if(shortcut)shortcut.onclick=openMemoIncomingThreads;
+
+ document.querySelectorAll('[data-memo-view]').forEach(b=>{
+  b.onclick=()=>{
+   memoView=b.dataset.memoView;
+   render();
+  };
+ });
+
+ document.querySelectorAll('[data-memo-address]').forEach(b=>{
+  b.onclick=()=>{
+   const key=b.dataset.memoAddress;
+   if(memoAddressFilters.has(key)){
+    memoAddressFilters.delete(key);
+   }else{
+    memoAddressFilters.add(key);
+   }
+   render();
+  };
+ });
+
+ document.querySelectorAll('[data-memo-date]').forEach(b=>{
+  b.onclick=()=>{
+   memoDate=b.dataset.memoDate;
+   render();
+  };
+ });
+
+ document.querySelectorAll('[data-memo-nav]').forEach(b=>{
+  b.onclick=()=>{
+   const amount=Number(b.dataset.memoNav);
+
+   if(memoCalendarMode==='week'){
+    memoDate=memoShift(memoDate,amount*7);
+   }else{
+    const d=new Date(memoDate+'T12:00:00');
+    const day=d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth()+amount);
+    const max=new Date(
+     d.getFullYear(),d.getMonth()+1,0
+    ).getDate();
+    d.setDate(Math.min(day,max));
+    memoDate=memoDay(d);
+   }
+
+   render();
+  };
+ });
+
+ document.querySelector('[data-memo-today]').onclick=()=>{
+  memoDate=memoDay();
+  render();
+ };
+
+
+ document.querySelectorAll('[data-memo-mode]').forEach(b=>{
+  b.onclick=()=>{
+   memoCalendarMode=b.dataset.memoMode;
+   render();
+  };
+ });
+
+ document.querySelectorAll('[data-memo-edit]').forEach(b=>{
+  b.onclick=()=>editMemo(b.dataset.memoEdit);
+ });
+
+ document.querySelectorAll('[data-memo-completion]').forEach(b=>{
+  b.onclick=()=>openMemoCompletion(b.dataset.memoCompletion);
+ });
+
+ document.querySelectorAll('[data-memo-thread]').forEach(b=>{
+  b.onclick=()=>openMemoThread(b.dataset.memoThread);
+ });
+}
+
 function chatPage(){return head('内部チャット','発言者を選んでメッセージを残せます')+`<section class="card"><div class="fieldrow"><div><label>表示する会話</label><select id="chatFilter"><option value="all">全体チャット</option>${data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div><div><label>発言者</label><select id="chatAuthor">${selectMember(data.currentMember,false)}</select></div></div><div class="chatlog" id="chatLog" style="margin:14px 0">${chatMessages()}</div><label>メッセージ</label><textarea id="chatText" placeholder="メッセージを入力…"></textarea><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="primary" data-action="sendMessage">送信</button></div></section>`}
 function chatMessages(){const list=data.messages.filter(m=>chatFilter==='all'||m.author===chatFilter);return list.map(m=>`<div class="bubble ${m.author===data.currentMember?'mine':''}"><small>${esc(memberName(m.author))} · ${dateTime(m.when)}</small>${esc(m.text)}</div>`).join('')||'<div class="empty">メッセージはまだありません。</div>'}
 function medsPage(){return head('服薬管理','薬の登録と服薬した記録の管理','<button class="primary" data-action="newMed">＋ 薬を登録</button>')+`<div class="grid two"><section class="card"><h2>登録済みの薬</h2>${data.meds.map(m=>`<div class="item"><div class="itemtop"><b>${esc(m.name)}</b><button class="small ghost" data-dose="${m.id}">服薬を記録</button></div><div class="tiny muted">${esc(m.dose||'用量未設定')} ${m.note?'· '+esc(m.note):''}</div><div class="actions" style="margin-top:7px"><button class="small ghost" data-edit-med="${m.id}">編集</button><button class="small danger" data-delete-med="${m.id}">削除</button></div></div>`).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}</section><section class="card"><h2>服薬履歴</h2>${data.doses.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(d=>`<div class="item"><b>${esc(data.meds.find(m=>m.id===d.med)?.name||d.medName||'登録削除済みの薬')}</b><div class="tiny muted">${dateTime(d.when)} · ${esc(memberName(d.by))}</div><div>${esc(d.status)} ${d.note?'· '+esc(d.note):''}</div><div class="actions"><button class="small danger" data-delete-dose="${d.id}">削除</button></div></div>`).join('')||'<div class="empty">服薬履歴はまだありません。</div>'}</section></div><div class="notice" style="margin-top:15px">服薬記録は自己申告のログです。記録がないことは未服用を意味せず、記録があることも実際の服用を保証しません。重複服用を避けるため、記録前に薬と処方指示を確認してください。</div>`}
@@ -6747,6 +8535,7 @@ function openFindMember(){
 }
 
 function bind(){
+ bindMemoPage();
  const memberSearch=document.getElementById('memberSearch');
  if(memberSearch){
   const roleFilter=document.getElementById('memberRoleFilter');
