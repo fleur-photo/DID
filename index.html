@@ -1213,7 +1213,1080 @@ nav button.active .ni{
  gap:4px;
 }
 
+
+.findMemberForm{
+ display:grid;
+ gap:12px;
+ margin-top:12px;
+}
+.findMemberFilters{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+}
+.findMemberFilters select{
+ width:100%;
+ min-width:0;
+ font-size:12px;
+ padding:9px 5px;
+}
+.findAbilityBox{
+ background:#f1f7fb;
+ border-radius:12px;
+ padding:12px;
+}
+.findAbilityBox summary{
+ cursor:pointer;
+ font-weight:600;
+ font-size:13px;
+}
+.findAbilityChip{
+ background:#fff;
+ border:1px solid #dbe8f0;
+ border-radius:20px;
+ padding:7px 12px;
+ margin:8px 4px 0 0;
+ font-size:12px;
+}
+.findAbilityChip.selected{
+ background:#d9ebf6;
+ border-color:#82afca;
+ color:#416b87;
+}
+.findMemberHeading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.findMemberItem{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px 4px;
+ border-bottom:1px solid #eaf0f4;
+}
+.findMemberAvatar{
+ width:48px;
+ height:48px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ border-radius:50%;
+ background:#e7f2f9;
+ color:#7099b6;
+ font-size:24px;
+}
+.findMemberAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.findMemberInfo{
+ flex:1;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.findMemberModal #modalSave{
+ border-radius:24px;
+ background:#82afca;
+}
+.findMemberModal .actions > [data-close]{
+ display:none;
+}
+\n
+.findMemberNameRow{
+ display:flex;
+ align-items:baseline;
+ flex-wrap:wrap;
+ gap:4px 9px;
+}
+.findMemberStats{
+ font-size:11px;
+ line-height:1.7;
+ color:#7099b6;
+ margin-top:3px;
+ overflow-wrap:anywhere;
+}
+
+
+.findRecent{
+ display:grid;
+ gap:10px;
+}
+.findRecentToggle{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ position:relative;
+ cursor:pointer;
+ font-size:14px;
+ color:#29343c;
+}
+.findRecentToggle input{
+ position:absolute;
+ width:44px;
+ height:26px;
+ opacity:0;
+ margin:0;
+}
+.findRecentTrack{
+ width:44px;
+ height:26px;
+ flex-shrink:0;
+ border-radius:30px;
+ background:#c6cdd2;
+ position:relative;
+ transition:background .15s;
+}
+.findRecentTrack::after{
+ content:'';
+ position:absolute;
+ width:20px;
+ height:20px;
+ top:3px;
+ left:3px;
+ border-radius:50%;
+ background:#fff;
+ transition:transform .15s;
+}
+.findRecentToggle input:checked+.findRecentTrack{
+ background:#82afca;
+}
+.findRecentToggle input:checked+.findRecentTrack::after{
+ transform:translateX(18px);
+}
+.findRecentToggle input:focus-visible+.findRecentTrack{
+ outline:2px solid #416b87;
+ outline-offset:3px;
+}
+.findRecentPanel{
+ background:#f1f7fb;
+ border-radius:16px;
+ padding:12px;
+ display:grid;
+ gap:10px;
+}
+.findRecentModes{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+}
+.findRecentModes button{
+ border:1px solid #dbe4ea;
+ border-radius:24px;
+ background:#fff;
+ padding:8px 11px;
+ font-size:12px;
+ color:#29343c;
+}
+.findRecentModes button.selected{
+ background:#82afca;
+ border-color:#82afca;
+ color:#fff;
+}
+.findRecentLine{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:6px;
+ font-size:12px;
+ color:#8298a8;
+}
+.findRecentUnit{
+ display:flex;
+ align-items:center;
+ gap:5px;
+}
+.findStepper{
+ display:inline-flex;
+ align-items:center;
+ justify-content:space-between;
+ background:#fff;
+ border:1px solid #dbe4ea;
+ border-radius:12px;
+ overflow:hidden;
+}
+.findStepper button{
+ background:transparent;
+ color:#629bb9;
+ font-size:18px;
+ padding:5px;
+ width:30px;
+ min-height:36px;
+}
+.findStepper span{
+ min-width:28px;
+ text-align:center;
+ font-size:17px;
+ color:#29343c;
+ font-variant-numeric:tabular-nums;
+}
+.findRecent [hidden]{
+ display:none!important;
+}
+
+
+.findRouletteButton{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ width:100%;
+ min-height:50px;
+ border-radius:32px;
+ background:#82afca;
+ color:#fff;
+ font-size:15px;
+ font-weight:700;
+}
+.findRouletteButton svg{
+ width:21px;
+ height:21px;
+ flex-shrink:0;
+}
+.findRouletteButton:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+}
+.rouletteResultModal{
+ align-items:end!important;
+ padding-bottom:max(15px,env(safe-area-inset-bottom))!important;
+}
+.rouletteResultModal > section{
+ border-radius:22px;
+ padding:0;
+ overflow:hidden!important;
+}
+.rouletteResultModal > section > .itemtop{
+ padding:16px;
+ border-bottom:1px solid #dbe8f0;
+}
+.rouletteResultModal > section > .actions{
+ display:none;
+}
+.rouletteResultBody{
+ display:grid;
+ justify-items:center;
+ gap:12px;
+ padding:28px 16px 18px;
+}
+.rouletteResultAvatar{
+ width:94px;
+ height:94px;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ border:2px solid #dbe8f0;
+ border-radius:50%;
+ background:#e7f2f9;
+ color:#7099b6;
+ font-size:38px;
+}
+.rouletteResultAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.rouletteResultName{
+ font-size:28px;
+ font-weight:750;
+ margin:4px 0 8px;
+}
+.rouletteConfirm,.rouletteAgain{
+ width:100%;
+ min-height:50px;
+ border-radius:32px;
+ font-size:14px;
+ font-weight:700;
+}
+.rouletteConfirm{
+ background:#82afca;
+ color:#fff;
+}
+.rouletteConfirm:disabled{
+ opacity:.55;
+}
+.rouletteAgain{
+ background:#fff;
+ border:1px solid #dbe8f0;
+ color:#29343c;
+}
+
+
+.rouletteResultAvatar{
+ position:relative;
+ overflow:visible;
+}
+.rouletteResultAvatar img{
+ border-radius:50%;
+}
+.rouletteResultAvatar::after{
+ content:'';
+ position:absolute;
+ inset:-7px;
+ border:2px solid transparent;
+ border-top-color:#82afca;
+ border-right-color:#c7e1f0;
+ border-radius:50%;
+ opacity:0;
+ pointer-events:none;
+}
+.rouletteRolling .rouletteResultAvatar::after{
+ opacity:1;
+ animation:rouletteSpin .65s linear infinite;
+}
+.rouletteRolling .rouletteResultName{
+ color:#8298a8;
+}
+.rouletteFinished .rouletteResultAvatar,
+.rouletteFinished .rouletteResultName{
+ animation:rouletteReveal .4s ease-out both;
+}
+.rouletteAgain:disabled{
+ opacity:.55;
+ cursor:default;
+}
+@keyframes rouletteSpin{
+ to{transform:rotate(360deg)}
+}
+@keyframes rouletteReveal{
+ from{opacity:.5;transform:scale(.92)}
+ to{opacity:1;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .rouletteRolling .rouletteResultAvatar::after,
+ .rouletteFinished .rouletteResultAvatar,
+ .rouletteFinished .rouletteResultName{
+  animation:none;
+ }
+}
+
+
+.pendingCallCard{
+ background:#fffdf4;
+ border:1px solid #e9d88c;
+ border-radius:16px;
+ padding:13px;
+ margin-bottom:12px;
+}
+.pendingCallTop{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+.pendingCallAvatar{
+ width:52px;
+ height:52px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ border-radius:50%;
+ background:#e7f2f9;
+ color:#7099b6;
+ font-size:25px;
+}
+.pendingCallAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.pendingCallInfo{
+ flex:1;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.pendingCallLabel{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ color:#8298a8;
+ font-size:11px;
+}
+.pendingCallLabel svg{
+ width:15px;
+ height:15px;
+ color:#7099b6;
+}
+.pendingCallName{
+ font-size:18px;
+ font-weight:700;
+ margin:3px 0;
+}
+.pendingCallRemaining{
+ font-size:11px;
+ color:#8298a8;
+ margin-top:3px;
+}
+.pendingCallActions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ margin-top:12px;
+}
+.pendingCallActions button{
+ min-width:0;
+ min-height:42px;
+ border-radius:24px;
+ font-size:12px;
+ overflow-wrap:anywhere;
+}
+.pendingCallRecord{
+ background:#82afca;
+ color:#fff;
+}
+.pendingCallRecord:disabled{
+ opacity:.55;
+}
+.pendingCallCancel{
+ background:#fff;
+ border:1px solid #e4dfcc;
+ color:#29343c;
+}
+
 </style>
+
+<style>
+.connectionForm{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.connectionForm>label{
+ margin-top:8px;
+}
+.connectionForm select{
+ min-height:46px;
+ border-radius:12px;
+}
+.connectionDirection{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.connectionDirection button{
+ background:white;
+ border:1px solid #d6e5ed;
+ border-radius:999px;
+ padding:10px 14px;
+ font-size:13px;
+ font-weight:500;
+}
+.connectionDirection button.selected{
+ background:#dceef7;
+ border-color:#b1d5e6;
+ color:#326d89;
+ font-weight:650;
+}
+.connectionToggle{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ position:relative;
+ padding:8px 0;
+ cursor:pointer;
+}
+.connectionToggle input{
+ position:absolute;
+ opacity:0;
+ width:46px;
+ height:28px;
+}
+.connectionTrack{
+ display:inline-block;
+ position:relative;
+ width:46px;
+ height:28px;
+ flex-shrink:0;
+ background:#cdd8df;
+ border-radius:999px;
+ transition:background .15s;
+}
+.connectionTrack:after{
+ content:"";
+ position:absolute;
+ width:22px;
+ height:22px;
+ top:3px;
+ left:3px;
+ background:white;
+ border-radius:50%;
+ transition:transform .15s;
+}
+.connectionToggle input:checked+.connectionTrack{
+ background:#8fc8e0;
+}
+.connectionToggle input:checked+.connectionTrack:after{
+ transform:translateX(18px);
+}
+.connectionToggle input:focus-visible+.connectionTrack{
+ outline:2px solid #326d89;
+ outline-offset:3px;
+}
+.connectionForm #deleteConnection{
+ margin-top:12px;
+}
+#modal:has(.connectionForm) #modalSave{
+ flex:1;
+ border-radius:999px;
+ min-height:46px;
+}
+</style>
+
+
+<style>
+.candidateForm{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.candidateHeading{
+ font-size:13px;
+ font-weight:650;
+ color:#628da6;
+ margin:16px 0 10px;
+}
+.candidateGrid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:8px;
+}
+.candidateItem{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-width:0;
+ padding:12px 5px;
+ background:#fff;
+ border:1px solid #dce7ee;
+ border-radius:14px;
+}
+.candidateItem.selected{
+ background:#e4f1f8;
+ border-color:#85b8d2;
+ box-shadow:0 0 0 1px #85b8d2;
+}
+.candidateAvatar{
+ position:relative;
+ display:block;
+ width:52px;
+ height:52px;
+}
+.candidateFace{
+ display:grid;
+ place-items:center;
+ width:100%;
+ height:100%;
+ border-radius:50%;
+ overflow:hidden;
+ background:#eaf3f8;
+ font-size:25px;
+}
+.candidateFace .memberPhoto{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
+}
+.candidateLightning{
+ position:absolute;
+ top:-5px;
+ right:-6px;
+ font-size:17px;
+ filter:drop-shadow(0 1px 1px white);
+}
+.candidateName{
+ max-width:100%;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.candidateEmpty{
+ color:#8b9da9;
+ font-size:12px;
+ padding:8px;
+}
+</style>
+
+
+<style>
+.switchTargetButton{
+ width:100%;
+ min-height:42px;
+ background:#fff;
+ border:1px solid #d6e5ed;
+ border-radius:11px;
+ text-align:left;
+ font-weight:500;
+}
+</style>
+
+
+<style>
+.directSwitchPicker .candidateGrid{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:18px 8px;
+}
+.directSwitchPicker .candidateItem{
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ border-radius:12px;
+ padding:4px 0;
+ font-weight:500;
+}
+.directSwitchPicker .candidateAvatar{
+ width:100%;
+ max-width:76px;
+ height:auto;
+ aspect-ratio:1;
+}
+.directSwitchPicker .candidateFace{
+ border:1px solid #d6e5ed;
+}
+.directSwitchPicker .candidateLightning{
+ background:#fff;
+ border:1px solid #d6e5ed;
+ border-radius:50%;
+ width:23px;
+ height:23px;
+ display:grid;
+ place-items:center;
+ font-size:14px;
+}
+.directSwitchPicker .candidateHeading{
+ margin:16px 0 12px;
+}
+.directSwitchPicker .candidateItem:active{
+ background:#eaf4fa;
+}
+.directSwitchPicker .candidateForm + .actions{
+ display:none;
+}
+</style>
+
+
+<style>
+.switchDetailModal > section{
+ padding-bottom:0;
+}
+.switchDetailForm{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.switchDetailForm label{
+ margin-top:8px;
+ font-weight:500;
+}
+.switchPersonCard{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ padding:14px;
+ border:1px solid #dce8ef;
+ border-radius:18px;
+ margin-top:8px;
+}
+.switchPersonAvatar{
+ display:grid;
+ place-items:center;
+ width:64px;
+ height:64px;
+ flex-shrink:0;
+ overflow:hidden;
+ border-radius:50%;
+ background:#eaf3f8;
+ font-size:30px;
+}
+.switchPersonAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.switchPersonInfo{
+ flex:1;
+ min-width:0;
+}
+#swPersonName{
+ font-size:21px;
+ font-weight:650;
+ overflow-wrap:anywhere;
+}
+#swChangePerson{
+ border:1px solid #d5e4ed;
+ background:white;
+ color:#628da6;
+ border-radius:999px;
+}
+.switchDetailHeading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-top:8px;
+}
+.switchDetailHeading label{
+ margin:0;
+}
+.switchDetailForm input[hidden]{
+ display:none!important;
+}
+.switchCondition{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ padding:4px 0;
+}
+.switchCondition button{
+ width:54px;
+ height:54px;
+ padding:0;
+ border-radius:50%;
+ border:1px solid #d7e5ed;
+ background:#fff;
+ font-size:26px;
+ font-weight:400;
+}
+.switchMethodChoices{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.switchMethodChoices button{
+ background:white;
+ border:1px solid #d7e5ed;
+ border-radius:999px;
+ font-size:13px;
+ font-weight:500;
+}
+.switchCondition button.selected,
+.switchMethodChoices button.selected{
+ background:#e1eff7;
+ border-color:#85b8d2;
+ color:#487b98;
+}
+.switchDetailModal > section > .actions{
+ position:sticky;
+ bottom:0;
+ background:white;
+ padding:12px 0;
+ border-top:1px solid #e3edf3;
+}
+.switchDetailModal #modalSave{
+ flex:1;
+ min-height:46px;
+ border-radius:999px;
+}
+</style>
+
+
+<style>
+.switchDetailForm{
+ gap:8px;
+}
+.switchDetailForm label{
+ margin-top:4px;
+}
+.switchPersonCard{
+ padding:10px 12px;
+ margin-top:0;
+}
+.switchPersonAvatar{
+ width:52px;
+ height:52px;
+ font-size:25px;
+}
+.switchDateRow{
+ display:flex;
+ gap:8px;
+}
+.switchDateRow input{
+ min-width:0;
+ margin:0;
+}
+.switchDateRow #swDate{
+ flex:3;
+ width:0;
+}
+.switchDateRow #swTime{
+ flex:2;
+ width:0;
+}
+.switchConditionRow{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:3px 0;
+}
+.switchConditionRow label{
+ margin:0;
+ flex:1;
+}
+.switchCondition{
+ justify-content:flex-end;
+ gap:8px;
+ padding:0;
+}
+.switchCondition button{
+ width:38px;
+ height:38px;
+ font-size:21px;
+}
+.switchMethodChoices{
+ gap:6px;
+}
+.switchMethodChoices button{
+ padding:7px 10px;
+ font-size:12px;
+}
+.switchDetailForm textarea{
+ min-height:65px;
+}
+.switchDetailModal > section > .actions{
+ margin-top:10px;
+}
+@media(max-width:380px){
+ .switchCondition button{
+  width:34px;
+  height:34px;
+ }
+ .switchCondition{
+  gap:5px;
+ }
+}
+</style>
+
+
+<style>
+.switchMethodHeading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+#swEditMethods{
+ background:transparent;
+ color:#628da6;
+ padding:5px 9px;
+ font-size:12px;
+}
+.switchMethodChoices.editing{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ padding:10px;
+ border:1px solid #dce8ef;
+ border-radius:12px;
+ background:#f8fbfd;
+}
+.switchMethodEditRow{
+ display:flex;
+ align-items:center;
+ gap:4px;
+ padding:5px 0;
+ border-bottom:1px solid #e3edf3;
+}
+.switchMethodEditRow span{
+ flex:1;
+ min-width:0;
+ overflow-wrap:anywhere;
+ font-size:13px;
+}
+.switchMethodEditRow button{
+ padding:5px 7px;
+ font-size:12px;
+ border-radius:8px;
+}
+.switchMethodEditRow button:disabled{
+ opacity:.3;
+}
+.switchMethodEditRow .removeMethod{
+ color:#b87575;
+}
+.switchMethodAddRow{
+ display:flex;
+ gap:6px;
+ align-items:center;
+}
+.switchMethodAddRow input{
+ flex:1;
+ min-width:0;
+}
+.switchMethodAddRow button{
+ flex-shrink:0;
+ background:#e1eff7;
+}
+#swCancelMethods{
+ background:transparent;
+ color:#628da6;
+ border:0;
+ align-self:center;
+}
+
+.historyTabs{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:5px;
+ padding:5px;
+ background:#f0f5f9;
+ border-radius:13px;
+ margin-bottom:16px;
+}
+.historyTabs button{
+ background:transparent;
+ color:#718494;
+}
+.historyTabs button.sel{
+ background:#dcecf7;
+ color:#426783;
+}
+.rouletteHistoryItem{
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+.rouletteHistoryIcon{
+ width:44px;
+ height:44px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ background:#edf5fa;
+ color:#7099b6;
+}
+.rouletteHistoryIcon svg{
+ width:23px;
+ height:23px;
+}
+.rouletteHistoryInfo{
+ flex:1;
+ min-width:0;
+}
+.rouletteHistoryNames{
+ font-size:15px;
+ font-weight:650;
+ margin:5px 0;
+ overflow-wrap:anywhere;
+}
+.rouletteHistoryStatus{
+ font-size:12px;
+ color:#89949c;
+}
+.rouletteHistoryStatus.pending{
+ color:#a68a45;
+}
+.rouletteHistoryStatus.recorded{
+ color:#528c76;
+}
+.rouletteHistoryStatus.replaced{
+ color:#7099b6;
+}
+
+
+.rouletteHistoryItem{
+ gap:12px;
+ padding:14px 0;
+}
+.rouletteHistoryIcon{
+ width:48px;
+ height:48px;
+ border:1px solid #d9e6ef;
+ background:#f0f6fa;
+ overflow:hidden;
+ font-size:23px;
+}
+.rouletteHistoryIcon img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
+ display:block;
+}
+.rouletteHistoryTitle{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-bottom:4px;
+}
+.rouletteHistoryNames{
+ font-size:16px;
+ font-weight:700;
+ margin:0;
+}
+.rouletteHistoryStatus{
+ display:inline-flex;
+ align-items:center;
+ padding:3px 9px;
+ border-radius:20px;
+ background:#edf0f2;
+ color:#788994;
+ font-size:11px;
+ line-height:1.4;
+}
+.rouletteHistoryStatus.recorded{
+ background:#e4f3fa;
+ color:#468ba9;
+}
+.rouletteHistoryStatus.pending{
+ background:#fff5dc;
+ color:#a68a45;
+}
+.rouletteHistoryStatus.replaced{
+ background:#edf0f2;
+ color:#788994;
+}
+.rouletteHistoryMeta{
+ font-size:12px;
+ color:#8195a5;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+
+
+.rouletteHistoryHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:8px;
+}
+.rouletteHistoryHeader h2{margin:0}
+.rouletteHistoryCheckbox{
+ width:19px;
+ height:19px;
+ flex-shrink:0;
+ accent-color:#80b5d4;
+ cursor:pointer;
+}
+.rouletteHistoryCheckbox:disabled{
+ opacity:.35;
+ cursor:default;
+}
+.rouletteEditTools{
+ display:flex;
+ gap:8px;
+ margin:12px 0 8px;
+}
+.rouletteEditFooter{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ flex-wrap:wrap;
+ padding:12px 0;
+ font-size:12px;
+}
+.rouletteEditFooter button:disabled{
+ opacity:.4;
+ cursor:default;
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
@@ -1239,6 +2312,10 @@ const navItems=[
  ['master','▦','マスタ']
 ];
 let masterTab='members';
+let historyTab='switches';
+let rouletteHistoryEditing=false;
+let rouletteHistorySelected=new Set();
+let rouletteHistoryDeleting=false;
 function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function getDeviceId(){
   const key='shizukugikei-device-id';
@@ -1270,10 +2347,30 @@ function stampSyncRecord(record, previous=null){
 
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function switchDateTime(record){
+ if(record.timeUnknown){
+  const date=new Date(record.when).toLocaleDateString(
+   'ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}
+  );
+  return date+' 時刻不明';
+ }
+ return dateTime(record.when);
+}
+
 function dateTime(v){return new Date(v).toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function nowLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function memberName(id){return data.members.find(x=>x.id===id)?.name||'不明・未選択'}
 function dbOpen(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function rouletteSyncFields(){
+ return {
+  ...(data.settings.rouletteHistory!==undefined
+   ?{rouletteHistory:data.settings.rouletteHistory}:{}),
+  ...(data.settings.pendingCall!==undefined
+   ?{pendingCall:data.settings.pendingCall}:{})
+ };
+}
+
 function syncFingerprint(){
  return JSON.stringify({
   members:data.members,
@@ -1285,7 +2382,12 @@ function syncFingerprint(){
   sync:data.sync,
   systemName:data.settings.systemName,
   sharedTasks:data.settings.sharedTasks,
+  connections:data.settings.connections??[],
   abilityItems:data.settings.abilityItems??[],
+  ...(data.settings.switchMethodItems !== undefined
+   ? {switchMethodItems:data.settings.switchMethodItems}
+   : {}),
+  ...rouletteSyncFields(),
   profileOptions:data.settings.profileOptions??{}
  });
 }
@@ -1355,7 +2457,11 @@ async function runAutoSync(){
   console.warn('自動同期を保留しました:',error);
 
   if(data.settings.autoSyncEnabled){
-   data.settings.autoSyncPending=hadPending;
+   data.settings.autoSyncPending=Boolean(
+     data.settings.autoSyncPending||
+     hadPending||
+     version!==autoSyncVersion
+    );
    try{
     await saveStrict();
    }catch(saveError){
@@ -1443,6 +2549,12 @@ async function load(){
  lastSyncFingerprint=syncFingerprint();
 }
 function go(p){
+ if(rouletteHistoryDeleting)return;
+ if(p!==page){
+  rouletteHistoryEditing=false;
+  rouletteHistorySelected.clear();
+ }
+
  if(p==='members'||p==='settings'){
   masterTab=p;
   p='master';
@@ -1470,13 +2582,261 @@ function navIcon(id){
 
 function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
 function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();bind()}
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),last=data.switches.filter(x=>x.to===data.currentMember).slice().sort((a,b)=>b.when.localeCompare(a.when))[0],elapsed=last?elapsedText(last.when):'記録なし',mind=last?.mind||'—',body=last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+`<div class="homeTop"><section class="hero currentCard">
+function switchDay(record){
+ const date=new Date(record.when);
+ if(!Number.isFinite(date.getTime()))return '';
+ return new Date(
+  date.getTime()-date.getTimezoneOffset()*60000
+ ).toISOString().slice(0,10);
+}
+
+function compareSwitchHistory(a,b){
+ const dayOrder=switchDay(b).localeCompare(switchDay(a));
+ if(dayOrder)return dayOrder;
+
+ if(a.timeUnknown||b.timeUnknown){
+  if(Boolean(a.timeUnknown)!==Boolean(b.timeUnknown)){
+   return a.timeUnknown?-1:1;
+  }
+
+  const createdA=a.syncMeta?.createdAt||'';
+  const createdB=b.syncMeta?.createdAt||'';
+
+  return createdB.localeCompare(createdA)||
+   String(b.id).localeCompare(String(a.id));
+ }
+
+ return new Date(b.when)-new Date(a.when)||
+  String(b.id).localeCompare(String(a.id));
+}
+
+function currentSwitchState(){
+ const records=data.switches.filter(record=>
+  switchDay(record)&&
+  (record.timeUnknown
+   ?switchDay(record)<=nowLocal().slice(0,10)
+   :new Date(record.when).getTime()<=Date.now())
+ );
+
+ const own=records.filter(x=>x.to===data.currentMember);
+ if(!own.length)return {last:null,uncertain:false};
+
+ const latestDay=own.map(switchDay).sort().pop();
+
+ const latest=own.filter(x=>switchDay(x)===latestDay)
+  .sort((a,b)=>new Date(b.when)-new Date(a.when))[0];
+
+ const uncertain=records.some(x=>
+  x.timeUnknown&&switchDay(x)>=latestDay
+ )||records.some(x=>
+  x.to!==data.currentMember&&
+  new Date(x.when)>=new Date(latest.when)
+ );
+
+ return {last:latest,uncertain};
+}
+
+function rouletteHistoryRecords(){
+ const records=data.settings.rouletteHistory;
+ return Array.isArray(records)?records:[];
+}
+
+function rouletteHistoryStatus(record){
+ if(record.status==='pending'&&
+    record.expiresAt<=Date.now()){
+  return 'expired';
+ }
+ return record.status;
+}
+
+function rouletteHistoryLabel(record){
+ const labels={
+  pending:'呼び出し待ち',
+  recorded:'交代済み',
+  cancelled:'取り消し',
+  expired:'期限切れ',
+  replaced:'変更により解除'
+ };
+ return labels[rouletteHistoryStatus(record)]||'不明';
+}
+
+function rouletteHistoryWithPending(){
+ const records=rouletteHistoryRecords().slice();
+ const pending=data.settings.pendingCall;
+
+ if(pending?.id&&
+    !records.some(x=>x.id===pending.id)){
+  records.push({
+   ...pending,
+   status:'pending',
+   memberName:memberName(pending.memberId),
+   callerName:memberName(pending.callerId)
+  });
+ }
+
+ return records;
+}
+
+function rouletteHistoryTransition(records,id,status,extra={}){
+ return records.map(record=>{
+  if(record.id!==id)return record;
+
+  return stampSyncRecord({
+   ...record,
+   ...extra,
+   status,
+   statusChangedAt:Date.now()
+  },record);
+ });
+}
+
+function activePendingCall(){
+ const pending=data.settings.pendingCall;
+ if(!pending||!pending.memberId)return null;
+ if(!Number.isFinite(pending.expiresAt))return null;
+ if(pending.expiresAt<=Date.now())return null;
+ if(!data.members.some(m=>m.id===pending.memberId))return null;
+ return pending;
+}
+
+function pendingCallRemaining(pending){
+ const minutes=Math.max(0,Math.ceil(
+  (pending.expiresAt-Date.now())/60000
+ ));
+ return Math.floor(minutes/60)+'時間'+
+  minutes%60+'分';
+}
+
+function updateRouletteHistoryClock(){
+ const labels=document.querySelectorAll(
+  '[data-roulette-history-id]'
+ );
+
+ if(!labels.length)return;
+
+ const records=new Map(
+  rouletteHistoryWithPending().map(
+   record=>[String(record.id),record]
+  )
+ );
+
+ labels.forEach(element=>{
+  const record=records.get(
+   element.dataset.rouletteHistoryId
+  );
+
+  if(!record)return;
+
+  const status=rouletteHistoryStatus(record);
+  const label=rouletteHistoryLabel(record);
+  const className='rouletteHistoryStatus '+status;
+
+  if(element.className!==className){
+   element.className=className;
+  }
+
+  if(element.textContent.trim()!==label){
+   element.textContent=label;
+  }
+
+  const checkbox=element.closest('.rouletteHistoryItem')
+   ?.querySelector('[data-roulette-select]');
+
+  if(checkbox){
+   const disabled=status==='pending'||rouletteHistoryDeleting;
+
+   if(checkbox.disabled!==disabled){
+    checkbox.disabled=disabled;
+   }
+  }
+ });
+}
+
+function updatePendingCallClock(){
+ updateRouletteHistoryClock();
+
+ const card=document.getElementById('pendingCallCard');
+ const pending=activePendingCall();
+
+ if(!pending){
+  if(card)card.remove();
+  return;
+ }
+
+ const remaining=document.getElementById(
+  'pendingCallRemaining'
+ );
+
+ if(remaining){
+  const text='あと'+pendingCallRemaining(pending)+'で消える';
+
+  if(remaining.textContent.trim()!==text){
+   remaining.textContent=text;
+  }
+ }
+}
+
+function pendingCallHome(){
+ const pending=activePendingCall();
+ if(!pending)return '';
+
+ const member=data.members.find(
+  m=>m.id===pending.memberId
+ );
+ const caller=data.members.find(
+  m=>m.id===pending.callerId
+ );
+ const time=new Date(pending.createdAt)
+  .toLocaleTimeString('ja-JP',{
+   hour:'2-digit',minute:'2-digit'
+  });
+
+ return `
+  <section class="pendingCallCard"
+   id="pendingCallCard">
+   <div class="pendingCallTop">
+    <div class="pendingCallAvatar">
+     ${memberAvatar(member)}
+    </div>
+    <div class="pendingCallInfo">
+     <div class="pendingCallLabel">
+      ${rouletteDiceIcon()}
+      呼び出し待ち
+     </div>
+     <div class="pendingCallName">
+      ${esc(member.name)}
+     </div>
+     <div class="tiny muted">
+      ${esc(time)} に
+      ${esc(caller?.name||'不明')} が回した
+     </div>
+     <div class="pendingCallRemaining"
+      id="pendingCallRemaining">
+      あと${esc(pendingCallRemaining(pending))}で消える
+     </div>
+    </div>
+   </div>
+   <div class="pendingCallActions">
+    <button type="button" class="pendingCallRecord"
+     data-action="recordPendingCall">
+     ${esc(member.name)} として記録
+    </button>
+    <button type="button" class="pendingCallCancel"
+     data-action="cancelPendingCall">
+     取り消す
+    </button>
+   </div>
+  </section>
+ `;
+}
+
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(last.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
   <div class="currentAvatar">${esc(current?.icon||'☾')}</div>
   <div class="currentDetails">
    <div class="currentName">${esc(current?.name||'未設定')}</div>
-   <div class="currentSince">${last?new Date(last.when).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' から':''}</div>
+   <div class="currentSince">${last?(state.uncertain?'交代時刻不明':new Date(last.when).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' から'):''}</div>
    <div class="currentElapsed">${esc(elapsed)}</div>
    <div class="currentCondition">
     <span>心 ${esc(mind)}</span>
@@ -1514,14 +2874,25 @@ function homeTodayHistory(){
   'ja-JP',{hour:'2-digit',minute:'2-digit'}
  );
 
- const items=records.map((record,index)=>{
+ const items=records.slice()
+ .sort(compareSwitchHistory).map(record=>{
+  const index=records.indexOf(record);
   if(new Date(record.when).toDateString()!==day)return '';
 
   const member=data.members.find(m=>m.id===record.to);
   const next=records[index+1];
-  const finish=next
-   ?time(next.when)
-   :record.to===data.currentMember?'現在':'終了不明';
+  const ambiguous=records.some(x=>
+   x.timeUnknown&&
+   switchDay(x)>=switchDay(record)&&
+   switchDay(x)<=(next?switchDay(next):nowLocal().slice(0,10))
+  );
+
+  const finish=ambiguous
+   ?'終了時刻不明'
+   :next
+    ?(switchDay(next)===switchDay(record)
+      ?time(next.when):dateTime(next.when))
+    :record.to===data.currentMember?'現在':'終了不明';
 
   return `
    <div class="todayHistoryItem">
@@ -1538,15 +2909,16 @@ function homeTodayHistory(){
       </div>
      </div>
      <div class="todayHistoryTime">
-      ${esc(time(record.when))} 〜 ${esc(finish)}
+      ${record.timeUnknown?'時刻不明・順序不明':esc(time(record.when))+' 〜 '+esc(finish)}
      </div>
     </div>
+    ${record.method?`<div class="tiny muted">${esc(record.method)}</div>`:''}
     ${record.memo?.trim()?`
      <div class="todayHistoryMemo">${esc(record.memo)}</div>
     `:''}
    </div>
   `;
- }).reverse().join('');
+ }).join('');
 
  return `
   <section class="card todayHistory">
@@ -1612,7 +2984,146 @@ function sharedMemoHome(){
  </section>`;
 }
 function homeInfoContent(info,tab){const x=info[tab]||{};const fields=tab==='life'?[['生活について',x.text]]:tab==='hospital'?[['病院名',x.name],['住所',x.address],['電話',x.phone],['URL',x.url]]:[['連絡先',x.name],['電話',x.phone],['URL',x.url],['メモ',x.text]];const html=fields.filter(f=>f[1]).map(([k,v])=>{let value=esc(v);if(k==='電話')value='<a href="tel:'+esc(v.replace(/[^+0-9]/g,''))+'">'+esc(v)+'</a>';if(k==='URL')value='<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>';return '<p><b>'+k+'：</b>'+value+'</p>'}).join('');return html||'<span class="muted tiny">情報はまだ登録されていません。「修正」から追加できます。</span>'}
-function switchPage(){return head('交代記録・履歴','交代と、その時点の心身の状態を記録します','<button class="primary" data-action="newSwitch">＋ 記録する</button>')+`<section class="card"><h2>交代履歴</h2>${data.switches.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(s=>`<div class="item"><div class="itemtop"><b>${esc(data.members.find(m=>m.id===s.from)?.icon||'☾')} ${esc(memberName(s.from))} → ${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.to))}</b><span class="tiny muted">${dateTime(s.when)}</span></div><div style="margin:7px 0"><span class="pill">心 ${s.mind||'—'}</span> <span class="pill">体 ${s.body||'—'}</span></div>${s.memo?`<div>${esc(s.memo)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="small ghost" data-edit-switch="${s.id}">編集</button><button class="small danger" data-delete-switch="${s.id}">削除</button></div></div>`).join('')||'<div class="empty">交代記録はまだありません。「＋ 記録する」から追加できます。</div>'}</section>`}
+function rouletteHistoryContent(){
+ const records=rouletteHistoryWithPending()
+  .sort((a,b)=>
+   (b.rolledAt??b.createdAt)-
+   (a.rolledAt??a.createdAt)||
+   String(b.id).localeCompare(String(a.id)));
+
+ const rows=records.map(record=>{
+  const status=rouletteHistoryStatus(record);
+  const caller=record.callerName||
+   memberName(record.callerId);
+  const member=record.memberName||
+   memberName(record.memberId);
+
+  const profile=data.members.find(
+   x=>x.id===record.memberId
+  );
+
+  const avatar=profile
+   ?memberAvatar(profile)
+   :'☾';
+
+  const date=new Date(
+   record.rolledAt??record.createdAt
+  );
+
+  const time=Number.isFinite(date.getTime())
+   ?date.toLocaleString('ja-JP',{
+    month:'numeric',
+    day:'numeric',
+    hour:'2-digit',
+    minute:'2-digit',
+    hour12:false
+   })
+   :'日時不明';
+
+  const count=Number.isInteger(record.candidateCount)
+   &&record.candidateCount>0
+   ?record.candidateCount+'人から'
+   :'人数不明';
+
+  const selectable=status!=='pending';
+  const checked=rouletteHistorySelected.has(record.id);
+
+  const selection=rouletteHistoryEditing
+   ?`<input type="checkbox"
+      class="rouletteHistoryCheckbox"
+      data-roulette-select="${esc(record.id)}"
+      aria-label="${esc(member)}の履歴を選択"
+      ${checked?'checked':''}
+      ${selectable?'':'disabled'}>`
+   :'';
+
+  return `<div class="item rouletteHistoryItem">
+   ${selection}
+   <div class="rouletteHistoryIcon">
+    ${avatar}
+   </div>
+   <div class="rouletteHistoryInfo">
+    <div class="rouletteHistoryTitle">
+     <span class="rouletteHistoryNames">
+      ${esc(member)}
+     </span>
+     <span class="rouletteHistoryStatus ${esc(status)}"
+      data-roulette-history-id="${esc(record.id)}">
+      ${esc(rouletteHistoryLabel(record))}
+     </span>
+    </div>
+    <div class="rouletteHistoryMeta">
+     ${esc(time)}・回した人：${esc(caller)}・${esc(count)}
+    </div>
+   </div>
+  </div>`;
+ }).join('');
+
+ const controls=rouletteHistoryEditing
+  ?`<div class="rouletteEditTools">
+    <button class="ghost small"
+     data-action="rouletteSelectAll">すべて選択</button>
+    <button class="ghost small"
+     data-action="rouletteDeselectAll">選択解除</button>
+   </div>
+   <div class="tiny muted">
+    呼び出し待ちの履歴は選択できません。
+   </div>`
+  :'';
+
+ const footer=rouletteHistoryEditing
+  ?`<div class="rouletteEditFooter">
+    <span>${rouletteHistorySelected.size}件選択中</span>
+    <button class="danger"
+     data-action="rouletteDeleteSelected"
+     ${rouletteHistorySelected.size===0?'disabled':''}>
+     選択した履歴を削除
+    </button>
+   </div>`
+  :'';
+
+ return `<section class="card">
+  <div class="rouletteHistoryHeader">
+   <h2>ルーレット履歴</h2>
+   <button class="ghost small"
+    data-action="rouletteToggleEdit">
+    ${rouletteHistoryEditing?'完了':'編集'}
+   </button>
+  </div>
+  ${controls}
+  ${footer}
+  ${rows||'<div class="empty">ルーレット履歴はまだありません。</div>'}
+ </section>`;
+}
+
+function switchPage(){
+ const tabs=`<div class="tabs historyTabs">
+  <button type="button"
+   class="${historyTab==='switches'?'sel':''}"
+   data-action="historySwitches">
+   交代履歴
+  </button>
+  <button type="button"
+   class="${historyTab==='roulette'?'sel':''}"
+   data-action="historyRoulette">
+   ルーレット履歴
+  </button>
+ </div>`;
+
+ if(historyTab==='roulette'){
+  return head('履歴','ルーレットで確定した結果を確認できます')
+   +tabs+rouletteHistoryContent();
+ }
+
+ const content=switchHistoryContent();
+ const start=content.indexOf('<section class="card">');
+
+ return head('履歴','交代と、その時点の心身の状態を記録します',
+  '<button class="primary" data-action="newSwitch">＋ 記録する</button>')
+  +tabs+(start>=0?content.slice(start):content);
+}
+
+function switchHistoryContent(){return head('交代記録・履歴','交代と、その時点の心身の状態を記録します','<button class="primary" data-action="newSwitch">＋ 記録する</button>')+`<section class="card"><h2>交代履歴</h2>${data.switches.slice().sort(compareSwitchHistory).map(s=>`<div class="item"><div class="itemtop"><b>${esc(data.members.find(m=>m.id===s.from)?.icon||'☾')} ${esc(memberName(s.from))} → ${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.to))}</b><span class="tiny muted">${esc(switchDateTime(s))}</span></div><div style="margin:7px 0"><span class="pill">心 ${s.mind||'—'}</span> <span class="pill">体 ${s.body||'—'}</span></div>${s.method?`<div class="tiny muted">${esc(s.method)}</div>`:''}${s.memo?`<div>${esc(s.memo)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="small ghost" data-edit-switch="${s.id}">編集</button><button class="small danger" data-delete-switch="${s.id}">削除</button></div></div>`).join('')||'<div class="empty">交代記録はまだありません。「＋ 記録する」から追加できます。</div>'}</section>`}
 
 
 function abilityItems(){
@@ -1712,6 +3223,244 @@ async function archiveAbility(id){
  render();
 }
 
+
+function connectionId(from,to){
+ return 'connection:'+encodeURIComponent(from)+':'+encodeURIComponent(to);
+}
+
+function connectionRecords(){
+ return Array.isArray(data.settings.connections)
+  ?data.settings.connections:[];
+}
+
+function activeConnections(){
+ const ids=new Set(data.members.map(m=>m.id));
+ return connectionRecords().filter(x=>
+  ids.has(x.from)&&ids.has(x.to)&&
+  (x.easy===true||x.instant===true)
+ );
+}
+
+function connectionPairs(){
+ const pairs=new Map();
+ for(const item of activeConnections()){
+  const ids=[item.from,item.to].sort();
+  const key=JSON.stringify(ids);
+  pairs.set(key,ids);
+ }
+ return [...pairs.values()].sort((a,b)=>
+  memberName(a[0]).localeCompare(memberName(b[0]),'ja')
+ );
+}
+
+function connectionDirection(from,to){
+ return connectionRecords().find(x=>
+  x.from===from&&x.to===to
+ )||{};
+}
+
+function connectionsPage(){
+ const pairs=connectionPairs();
+
+ return `
+  <button class="memberAdd" data-action="newConnection">
+   ＋ つながりを追加
+  </button>
+  <div class="memberListCount">
+   登録済み ${pairs.length}組
+  </div>
+  ${pairs.map(([a,b],i)=>{
+   const directions=[[a,b],[b,a]].map(([from,to])=>{
+    const item=connectionDirection(from,to);
+    return `
+     <div class="tiny" style="margin-top:8px">
+      ${esc(memberName(from))} → ${esc(memberName(to))}
+      <div class="muted">
+       ${item.easy?'交代しやすい':''}
+       ${item.instant?' ⚡ 瞬時交代':''}
+       ${!item.easy&&!item.instant?'設定なし':''}
+      </div>
+     </div>`;
+   }).join('');
+
+   return `
+    <section class="card" style="margin-bottom:10px">
+     <div class="itemtop">
+      <b>${esc(memberName(a))}・${esc(memberName(b))}</b>
+      <button class="small ghost"
+       data-action="editConnection:${i}">編集</button>
+     </div>
+     ${directions}
+    </section>`;
+  }).join('')}
+  ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}
+ `;
+}
+
+
+function openConnection(pair){
+ if(data.members.length<2){
+  alert('人格を2人以上登録してください。');
+  return;
+ }
+
+ let selected=pair?[...pair]:['',''];
+
+ if(pair){
+  const forward=connectionDirection(selected[0],selected[1]);
+  const reverse=connectionDirection(selected[1],selected[0]);
+  if(!forward.easy&&!forward.instant&&(reverse.easy||reverse.instant)){
+   selected.reverse();
+  }
+ }
+
+ const members=[...data.members].sort((a,b)=>
+  String(a.reading||a.name).localeCompare(
+   String(b.reading||b.name),'ja'
+  )
+ );
+
+ const options=value=>
+  '<option value="">選択してください</option>'+
+  members.map(m=>`
+   <option value="${esc(m.id)}"
+    ${m.id===value?'selected':''}>
+    ${esc(m.name)}
+   </option>
+  `).join('');
+
+ const m=modal(pair?'つながりを編集':'つながりを追加',`
+  <div class="connectionForm">
+   <label>この人から</label>
+   <select id="connectionA" ${pair?'disabled':''}>
+    ${options(selected[0])}
+   </select>
+
+   <label>向き</label>
+   <div class="connectionDirection">
+    <button type="button" data-direction="both">
+     ⇄ 両方向
+    </button>
+    <button type="button" data-direction="forward">
+     → 片方向（上の人から下の人）
+    </button>
+   </div>
+
+   <label>この人へ</label>
+   <select id="connectionB" ${pair?'disabled':''}>
+    ${options(selected[1])}
+   </select>
+
+   <label class="connectionToggle">
+    <input type="checkbox" id="connectionInstant">
+    <span class="connectionTrack"></span>
+    <span>⚡ 瞬時交代</span>
+   </label>
+
+   ${pair?`
+    <button type="button" class="danger"
+     id="deleteConnection">つながりを削除</button>
+   `:''}
+  </div>
+ `);
+
+ const a=m.querySelector('#connectionA');
+ const b=m.querySelector('#connectionB');
+ const instant=m.querySelector('#connectionInstant');
+ const saveButton=m.querySelector('#modalSave');
+ const buttons=m.querySelectorAll('[data-direction]');
+ let direction='both';
+
+ function paint(){
+  buttons.forEach(button=>{
+   const active=button.dataset.direction===direction;
+   button.classList.toggle('selected',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  saveButton.disabled=!a.value||!b.value||a.value===b.value;
+ }
+
+ function loadPair(){
+  const f=connectionDirection(a.value,b.value);
+  const r=connectionDirection(b.value,a.value);
+
+  direction=(f.easy||f.instant)&&!(r.easy||r.instant)
+   ?'forward':'both';
+
+  instant.checked=!!(f.instant||r.instant);
+  paint();
+ }
+
+ buttons.forEach(button=>{
+  button.onclick=()=>{
+   direction=button.dataset.direction;
+   paint();
+  };
+ });
+
+ a.onchange=loadPair;
+ b.onchange=loadPair;
+ loadPair();
+
+ async function commit(remove=false){
+  const ids=new Set(data.members.map(x=>x.id));
+
+  if(!ids.has(a.value)||!ids.has(b.value)||a.value===b.value){
+   alert('異なる人格を2人選択してください。');
+   return;
+  }
+
+  const previous=data.settings.connections;
+  let list=[...connectionRecords()];
+
+  for(const [i,[from,to]] of
+   [[a.value,b.value],[b.value,a.value]].entries()){
+
+   const enabled=!remove&&(i===0||direction==='both');
+   const easy=enabled;
+   const fast=enabled&&instant.checked;
+   const id=connectionId(from,to);
+   const old=list.find(x=>x.id===id);
+
+   if(!old&&!easy&&!fast)continue;
+   if(old&&old.easy===easy&&old.instant===fast)continue;
+
+   list=list.filter(x=>x.id!==id);
+   list.push(stampSyncRecord(
+    {id,from,to,easy,instant:fast},old
+   ));
+  }
+
+  saveButton.disabled=true;
+  const deleteButton=m.querySelector('#deleteConnection');
+  if(deleteButton)deleteButton.disabled=true;
+
+  data.settings.connections=list;
+
+  if(!await save()){
+   if(previous===undefined)delete data.settings.connections;
+   else data.settings.connections=previous;
+   saveButton.disabled=false;
+   if(deleteButton)deleteButton.disabled=false;
+   return;
+  }
+
+  m.remove();
+  render();
+ }
+
+ saveButton.onclick=()=>commit();
+
+ const deleteButton=m.querySelector('#deleteConnection');
+ if(deleteButton){
+  deleteButton.onclick=()=>{
+   if(confirm('このつながりを削除しますか？')){
+    commit(true);
+   }
+  };
+ }
+}
+
 function masterPage(){
  const tabs=[
   ['members','人格'],
@@ -1726,7 +3475,7 @@ function masterPage(){
   meds:masterMedsPage,
   settings:settingsPage,
   abilities:abilitiesPage,
-  connections:()=>'<section class="card"><h2>つながり</h2><div class="empty">これから追加する機能です。</div></section>'
+  connections:connectionsPage
  };
 
  return head('マスタ','登録情報・アプリの管理')+`
@@ -1771,8 +3520,12 @@ function memberRoles(m){
 function memberFilterOptions(values){
  return [...new Set(values.filter(v=>
   typeof v==='string'&&v.trim()
- ))].sort((a,b)=>a.localeCompare(b,'ja'))
-  .map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)
+ ))].sort((a,b)=>{
+  if(a===b)return 0;
+  if(a==='未登録')return 1;
+  if(b==='未登録')return -1;
+  return a.localeCompare(b,'ja');
+ }).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)
   .join('');
 }
 
@@ -1940,12 +3693,22 @@ function openConflictReview(){
   "sharedTasks.must":"必ずやること",
   "sharedTasks.please":"やっておいて欲しいこと",
   "sharedTasks.care":"気をつけること",
-  "abilityItems":"できる・できないのマスタ"
+  "abilityItems":"できる・できないのマスタ",
+  "switchMethodItems":"交代方法",
+  "connections":"つながり"
  };
  const body=conflicts.map(item=>{
   const versions=(item.versions||[]).map((version,i)=>{
    const title=version.title||version.name||version.author||version.medName||"";
-   const content=item.collection==="abilityItems"
+   const content=item.collection==="connections"
+     ?[
+       memberName(version.from)+" → "+memberName(version.to),
+       "交代しやすい："+(version.easy?"はい":"いいえ"),
+       "瞬時交代："+(version.instant?"はい":"いいえ")
+      ].join("\n")
+     :item.collection==="switchMethodItems"
+      ?`${version.name||''} / 並び順：${Number(version.order)+1} / ${version.archived?'削除済み':'有効'}`
+     :item.collection==="abilityItems"
     ?(version.archived?"削除済み":"登録中")
     :(version.body||version.text||version.memo||version.note||"");
    const profileDetails=item.collection==="members"
@@ -1972,8 +3735,12 @@ function openConflictReview(){
    if(!confirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`))return;
 
    let records;
-   if(conflict.collection==="abilityItems"){
-    records=data.settings.abilityItems;
+   if(conflict.collection==="connections"){
+     records=data.settings.connections;
+    }else if(conflict.collection==="switchMethodItems"){
+     records=data.settings.switchMethodItems;
+    }else if(conflict.collection==="abilityItems"){
+     records=data.settings.abilityItems;
    }else if(conflict.collection.startsWith("sharedTasks.")){
     const group=conflict.collection.slice("sharedTasks.".length);
     records=data.settings.sharedTasks?.[group];
@@ -1995,7 +3762,8 @@ function openConflictReview(){
    const existingIndex=records.findIndex(record=>record.id===conflict.recordId);
    const previousRecord=existingIndex>=0?{...records[existingIndex]}:null;
    if(
-    conflict.collection==="abilityItems" &&
+    (conflict.collection==="abilityItems" ||
+     conflict.collection==="switchMethodItems") &&
     selected.archived!==true &&
     (
      previousRecord?.archived===true ||
@@ -2136,8 +3904,491 @@ function openInitialMergeReview(){
  };
 }
 
-function openSwitch(id){const old=data.switches.find(x=>x.id===id)||{};const m=modal(id?'交代記録を編集':'交代を記録',`<label>日時</label><input id="swWhen" type="datetime-local" value="${old.when||nowLocal()}"><div class="fieldrow"><div><label>交代前</label><select id="swFrom">${selectMember(old.from)}</select></div><div><label>交代後</label><select id="swTo">${selectMember(old.to)}</select></div></div><label>心の状態</label><div class="choice" id="mindChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="mind" data-value="${v}" class="${old.mind===v?'sel':''}">${v}</button>`).join('')}</div><label>体の状態</label><div class="choice" id="bodyChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="body" data-value="${v}" class="${old.body===v?'sel':''}">${v}</button>`).join('')}</div><div class="tiny muted" style="margin-top:5px">○ 良好 / △ 普通・少し不調 / × 不調。未選択でも保存できます。</div><label>自由記述</label><textarea id="swMemo" placeholder="交代時の状況や心身の様子など">${esc(old.memo||'')}</textarea>`);
-let mind=old.mind||'',body=old.body||'';m.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const k=b.dataset.choice;if(k==='mind')mind=b.dataset.value;else body=b.dataset.value;m.querySelectorAll(`[data-choice="${k}"]`).forEach(x=>x.classList.toggle('sel',x===b))});m.querySelector('#modalSave').onclick=async()=>{const obj=stampSyncRecord({id:old.id||uid(),when:m.querySelector('#swWhen').value,from:m.querySelector('#swFrom').value,to:m.querySelector('#swTo').value,mind,body,memo:m.querySelector('#swMemo').value},old);if(!obj.when){alert('日時を入力してください');return}if(id)data.switches=data.switches.map(x=>x.id===id?obj:x);else data.switches.push(obj);if(obj.to)data.currentMember=obj.to;await save();m.remove();render()}}
+function openSwitch(id){
+ if(id){
+  openSwitchDetails(id);
+  return;
+ }
+
+ const from=data.currentMember||'';
+
+ openCandidatePicker(from,'',selected=>{
+  openSwitchDetails(null,selected,from);
+  return true;
+ },true);
+}
+
+
+function openSwitchDetails(id,target='',source='',pendingCallId=''){
+ const old=data.switches.find(x=>x.id===id)||{};
+ let selected=id?(old.to||''):target;
+ let mind=old.mind||'';
+ let body=old.body||'';
+ let method=old.method||
+  (pendingCallId?'呼出（ルーレット）':'');
+
+
+ const defaultMethods=[
+  '呼出（指名）',
+  '呼出（ルーレット）',
+  '自然交代',
+  '寝起き',
+  '中途覚醒'
+ ];
+
+ let methodItems=Array.isArray(data.settings.switchMethodItems)
+  ?data.settings.switchMethodItems.filter(x=>!x.archived)
+   .slice().sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id))
+   .map(x=>({...x}))
+  :defaultMethods.map((name,order)=>({
+   id:'switch-method-default-'+order,
+   name,order,archived:false
+  })).filter(item=>
+   !(data.sync?.tombstones||[]).some(t=>
+    t.collection==='switchMethodItems'&&t.id===item.id
+   )
+  );
+
+ let editingMethods=false;
+ let editingMethodId='';
+ let methodDraft=[];
+ let draftName='';
+
+ const choices=(key,value)=>['×','△','○','◎']
+  .map(v=>`
+   <button type="button"
+    data-condition="${key}"
+    data-value="${v}"
+    aria-pressed="${value===v}"
+    class="${value===v?'selected':''}">
+    ${v}
+   </button>
+  `).join('');
+
+ const m=modal(id?'交代記録を編集':'交代を記録',`
+  <div class="switchDetailForm">
+
+   <div class="switchPersonCard">
+    <div class="switchPersonAvatar" id="swAvatar"></div>
+    <div class="switchPersonInfo">
+     <div class="tiny muted">人格</div>
+     <div id="swPersonName"></div>
+    </div>
+    <button type="button" id="swChangePerson">変更</button>
+   </div>
+
+   <input type="hidden" id="swFrom"
+    value="${esc(id?(old.from||''):source)}">
+
+   <div class="switchDetailHeading">
+    <label>時刻</label>
+    <label class="connectionToggle">
+     <input type="checkbox" id="swUnknown"
+      ${old.timeUnknown?'checked':''}>
+     <span class="connectionTrack"></span>
+     <span>不明</span>
+    </label>
+   </div>
+
+   <div class="switchDateRow">
+    <input type="date" id="swDate"
+     value="${esc((old.when||nowLocal()).slice(0,10))}">
+    <input type="time" id="swTime"
+     value="${esc((old.when||nowLocal()).slice(11,16))}">
+   </div>
+
+   <div class="switchConditionRow">
+    <label>体調</label>
+    <div class="switchCondition">
+     ${choices('body',body)}
+    </div>
+   </div>
+
+   <div class="switchConditionRow">
+    <label>メンタル</label>
+    <div class="switchCondition">
+     ${choices('mind',mind)}
+    </div>
+   </div>
+
+   <div class="switchMethodHeading">
+    <label>交代のしかた</label>
+    <button type="button" id="swEditMethods">編集</button>
+   </div>
+   <div class="switchMethodChoices" id="swMethods"></div>
+
+   <label>備考</label>
+   <textarea id="swMemo" rows="4"
+    placeholder="共有事項・メモなど">${esc(old.memo||'')}</textarea>
+
+  </div>
+ `);
+
+ m.classList.add('switchDetailModal');
+
+ const saveButton=m.querySelector('#modalSave');
+ const fromField=m.querySelector('#swFrom');
+ const dateField=m.querySelector('#swDate');
+ const timeField=m.querySelector('#swTime');
+ const unknown=m.querySelector('#swUnknown');
+
+ function drawPerson(){
+  const member=data.members.find(x=>x.id===selected);
+  m.querySelector('#swAvatar').innerHTML=memberAvatar(member);
+  m.querySelector('#swPersonName').textContent=memberName(selected);
+ }
+
+ drawPerson();
+
+ m.querySelector('#swChangePerson').onclick=()=>{
+  openCandidatePicker(fromField.value,selected,next=>{
+   selected=next;
+   drawPerson();
+   return true;
+  },true);
+ };
+
+ function drawTime(){
+  timeField.hidden=unknown.checked;
+  timeField.disabled=unknown.checked;
+ }
+
+ unknown.onchange=drawTime;
+ drawTime();
+
+ m.querySelectorAll('[data-condition]').forEach(button=>{
+  button.onclick=()=>{
+   const key=button.dataset.condition;
+   const value=button.dataset.value;
+
+   if(key==='mind')mind=mind===value?'':value;
+   else body=body===value?'':value;
+
+   m.querySelectorAll('[data-condition]').forEach(b=>{
+    const active=b.dataset.value===
+     (b.dataset.condition==='mind'?mind:body);
+
+    b.classList.toggle('selected',active);
+    b.setAttribute('aria-pressed',String(active));
+   });
+  };
+ });
+
+
+ const editMethodsButton=m.querySelector('#swEditMethods');
+
+ function drawMethods(){
+  const area=m.querySelector('#swMethods');
+
+  area.classList.toggle('editing',editingMethods);
+  editMethodsButton.textContent=editingMethods?'完了':'編集';
+
+  if(!editingMethods){
+   const list=[...new Set([
+    ...methodItems.map(x=>x.name),
+    ...(method?[method]:[])
+   ])];
+
+   area.innerHTML=list.map(value=>`
+    <button type="button"
+     data-method="${esc(value)}"
+     aria-pressed="${method===value}"
+     class="${method===value?'selected':''}">
+     ${esc(value)}
+    </button>
+   `).join('');
+
+   area.querySelectorAll('[data-method]').forEach(button=>{
+    button.onclick=()=>{
+     const value=button.dataset.method;
+     method=method===value?'':value;
+     drawMethods();
+    };
+   });
+
+   return;
+  }
+
+  area.innerHTML=`
+   ${methodDraft.map((item,i)=>`
+    <div class="switchMethodEditRow">
+     <span>${esc(item.name)}</span>
+     <button type="button" data-up="${i}"
+      aria-label="上へ" ${i===0?'disabled':''}>↑</button>
+     <button type="button" data-down="${i}"
+      aria-label="下へ" ${i===methodDraft.length-1?'disabled':''}>↓</button>
+     <button type="button" data-rename="${i}">編集</button>
+     <button type="button" data-remove="${i}"
+      class="removeMethod">削除</button>
+    </div>
+   `).join('')}
+   <div class="switchMethodAddRow">
+    <input id="swMethodName"
+     placeholder="交代方法の名前"
+     maxlength="60"
+     value="${esc(draftName)}">
+    <button type="button" id="swAddMethod">
+     ${editingMethodId?'変更':'＋ 追加'}
+    </button>
+   </div>
+   <div class="tiny muted">
+    過去の交代記録は変更されません。
+   </div>
+   <button type="button" id="swCancelMethods">
+    編集をキャンセル
+   </button>
+  `;
+
+  const nameField=area.querySelector('#swMethodName');
+  nameField.oninput=()=>{draftName=nameField.value;};
+
+  function move(i,j){
+   if(j<0||j>=methodDraft.length)return;
+   [methodDraft[i],methodDraft[j]]=
+    [methodDraft[j],methodDraft[i]];
+   drawMethods();
+  }
+
+  area.querySelectorAll('[data-up]').forEach(b=>{
+   b.onclick=()=>move(Number(b.dataset.up),Number(b.dataset.up)-1);
+  });
+
+  area.querySelectorAll('[data-down]').forEach(b=>{
+   b.onclick=()=>move(Number(b.dataset.down),Number(b.dataset.down)+1);
+  });
+
+  area.querySelectorAll('[data-rename]').forEach(b=>{
+   b.onclick=()=>{
+    const item=methodDraft[Number(b.dataset.rename)];
+    editingMethodId=item.id;
+    draftName=item.name;
+    drawMethods();
+    area.querySelector('#swMethodName').focus();
+   };
+  });
+
+  area.querySelectorAll('[data-remove]').forEach(b=>{
+   b.onclick=()=>{
+    const i=Number(b.dataset.remove);
+    if(!confirm('この選択肢を削除しますか？'))return;
+
+    if(methodDraft[i].id===editingMethodId){
+     editingMethodId='';
+     draftName='';
+    }
+
+    methodDraft.splice(i,1);
+    drawMethods();
+   };
+  });
+
+  area.querySelector('#swAddMethod').onclick=()=>{
+   const name=draftName.trim();
+
+   if(!name){
+    alert('交代方法の名前を入力してください。');
+    return;
+   }
+
+   if(methodDraft.some(x=>
+    x.name===name&&x.id!==editingMethodId
+   )){
+    alert('同じ名前の選択肢があります。');
+    return;
+   }
+
+   if(editingMethodId){
+    const item=methodDraft.find(x=>x.id===editingMethodId);
+    if(item)item.name=name;
+   }else{
+    methodDraft.push({
+     id:uid(),name,archived:false
+    });
+   }
+
+   editingMethodId='';
+   draftName='';
+   drawMethods();
+  };
+
+  area.querySelector('#swCancelMethods').onclick=()=>{
+   editingMethods=false;
+   editingMethodId='';
+   draftName='';
+   saveButton.disabled=false;
+   drawMethods();
+  };
+ }
+
+ editMethodsButton.onclick=async()=>{
+  if(!editingMethods){
+   methodDraft=methodItems.map(x=>({...x}));
+   editingMethods=true;
+   editingMethodId='';
+   draftName='';
+   saveButton.disabled=true;
+   drawMethods();
+   return;
+  }
+
+  if(draftName.trim()||editingMethodId){
+   alert('入力中の項目を追加・変更してから完了してください。');
+   return;
+  }
+
+  const previous=data.settings.switchMethodItems;
+  const oldItems=previous??methodItems;
+  const next=[];
+
+  for(const [order,item] of methodDraft.entries()){
+   const oldItem=oldItems.find(x=>x.id===item.id);
+
+   if(oldItem&&oldItem.name===item.name&&
+      oldItem.order===order&&!oldItem.archived&&
+      oldItem.syncMeta){
+    next.push(oldItem);
+   }else{
+    next.push(stampSyncRecord({
+     id:item.id,
+     name:item.name,
+     order,
+     archived:false
+    },oldItem));
+   }
+  }
+
+  for(const item of oldItems){
+   if(next.some(x=>x.id===item.id))continue;
+
+   next.push(item.archived?item:
+    stampSyncRecord({...item,archived:true},item));
+  }
+
+  const selectedItem=methodItems.find(x=>x.name===method);
+  const updatedItem=selectedItem
+   ?methodDraft.find(x=>x.id===selectedItem.id)
+   :null;
+
+  editMethodsButton.disabled=true;
+
+  data.settings.switchMethodItems=next;
+
+  if(!await save()){
+   if(previous===undefined){
+    delete data.settings.switchMethodItems;
+   }else{
+    data.settings.switchMethodItems=previous;
+   }
+   editMethodsButton.disabled=false;
+   return;
+  }
+
+  if(selectedItem){
+   method=updatedItem?.name||'';
+  }
+
+  methodItems=next.filter(x=>!x.archived)
+   .sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+
+  editingMethods=false;
+  editingMethodId='';
+  draftName='';
+  editMethodsButton.disabled=false;
+  saveButton.disabled=false;
+
+  drawMethods();
+ };
+
+ drawMethods();
+
+ saveButton.onclick=async()=>{
+  if(!dateField.value||(!unknown.checked&&!timeField.value)){
+   alert('日時を入力してください。');
+   return;
+  }
+
+  if(!data.members.some(x=>x.id===selected)){
+   alert('人格を選択してください。');
+   return;
+  }
+
+  if(pendingCallId){
+   const pending=activePendingCall();
+
+   if(!pending||pending.id!==pendingCallId){
+    alert('呼び出し待ちが変更されたか、有効期限が切れました。画面を閉じて確認してください。');
+    return;
+   }
+  }
+
+  const when=dateField.value+'T'+
+   (unknown.checked?'00:00':timeField.value);
+
+  const obj=stampSyncRecord({
+   ...old,
+   id:old.id||uid(),
+   when,
+   timeUnknown:unknown.checked,
+   from:fromField.value,
+   to:selected,
+   mind,
+   body,
+   method,
+   memo:m.querySelector('#swMemo').value
+  },old);
+
+  const previousSwitches=data.switches;
+  const previousMember=data.currentMember;
+  const previousPending=data.settings.pendingCall;
+  const previousHistory=data.settings.rouletteHistory;
+
+  const clearPending=Boolean(
+   !id&&pendingCallId&&
+   previousPending?.id===pendingCallId&&
+   previousPending.memberId===selected
+  );
+
+  saveButton.disabled=true;
+
+  data.switches=id
+   ?data.switches.map(x=>x.id===id?obj:x)
+   :[...data.switches,obj];
+
+  if(!id)data.currentMember=selected;
+
+  if(clearPending){
+   data.settings.rouletteHistory=rouletteHistoryTransition(
+    rouletteHistoryWithPending(),
+    pendingCallId,
+    'recorded',
+    {switchId:obj.id}
+   );
+   data.settings.pendingCall=null;
+  }
+
+  if(!await save()){
+   data.switches=previousSwitches;
+   data.currentMember=previousMember;
+
+   if(clearPending){
+    data.settings.pendingCall=previousPending;
+
+    if(previousHistory===undefined){
+     delete data.settings.rouletteHistory;
+    }else{
+     data.settings.rouletteHistory=previousHistory;
+    }
+   }
+
+   saveButton.disabled=false;
+   return;
+  }
+
+  m.remove();
+  render();
+ };
+}
+
 function validMemberPhoto(value){
  return typeof value==='string'
   && value.length<=68300
@@ -3314,7 +5565,715 @@ function openHomeInfoView(key){
 }
 
 function openHomeInfo(){if(homeInfoTab==='contacts'){openContactList();return;}if(homeInfoTab==='hospital'){openHospitalList();return;}if(homeInfoTab==='life'){openLifeEditor();return;}const info=data.settings.homeInfo||{},x=info[homeInfoTab]||{};const fields=homeInfoTab==='life'?`<label>暮らしについて</label><textarea id="hiText">${esc(x.text||'')}</textarea>`:homeInfoTab==='hospital'?`<label>病院名</label><input id="hiName" value="${esc(x.name||'')}"><label>住所</label><input id="hiAddress" value="${esc(x.address||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}">`:`<label>連絡先名</label><input id="hiName" value="${esc(x.name||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}"><label>メモ</label><textarea id="hiText">${esc(x.text||'')}</textarea>`;const m=modal('ホーム情報を修正',fields);m.querySelector('#modalSave').onclick=async()=>{data.settings.homeInfo=data.settings.homeInfo||{};const val=id=>m.querySelector('#'+id)?.value||'';data.settings.homeInfo[homeInfoTab]=homeInfoTab==='life'?{text:val('hiText')}:{name:val('hiName'),address:val('hiAddress'),phone:val('hiPhone'),url:val('hiUrl'),text:val('hiText')};await save();m.remove();render()}}
-function openFindMember(){const m=modal('呼び出す人を探す',`<label>人格を選択</label><select id="findMemberSelect">${selectMember('',false)}</select>`,'この人に切り替える');m.querySelector('#modalSave').onclick=async()=>{const id=m.querySelector('#findMemberSelect').value;if(!id){alert('人格を選択してください');return}data.currentMember=id;await save();m.remove();render()}}
+
+function switchCandidateGroups(from,query=''){
+ const normalize=value=>String(value||'')
+  .normalize('NFKC').toLowerCase()
+  .replace(/[\u30a1-\u30f6]/g,c=>
+   String.fromCharCode(c.charCodeAt(0)-96)
+  );
+
+ const q=normalize(query.trim());
+
+ const members=[...data.members]
+  .filter(m=>
+   normalize(m.name).includes(q)||
+   normalize(m.reading).includes(q)
+  )
+  .sort((a,b)=>
+   normalize(a.reading||a.name).localeCompare(
+    normalize(b.reading||b.name),'ja'
+   )
+  );
+
+ const connected=[];
+ const others=[];
+
+ for(const member of members){
+  const relation=connectionDirection(from,member.id);
+  const item={
+   member,
+   instant:member.instantSwitch===true||
+    relation.instant===true
+  };
+
+  if(relation.easy===true)connected.push(item);
+  else others.push(item);
+ }
+
+ return {connected,others};
+}
+
+function openCandidatePicker(from,initial,onSelect,direct=false){
+ let selected=initial||'';
+
+ const m=modal(direct?'交代を記録':'人格を選択',`
+  <div class="candidateForm">
+   <input id="candidateSearch"
+    placeholder="名前・読み仮名で検索"
+    autocomplete="off">
+   <div id="candidateResults"></div>
+  </div>
+ `,'この人を選択');
+
+ m.style.zIndex='20';
+
+ if(direct){
+  m.classList.add('directSwitchPicker');
+ }
+
+ const search=m.querySelector('#candidateSearch');
+ const results=m.querySelector('#candidateResults');
+ const saveButton=m.querySelector('#modalSave');
+
+ function draw(){
+  const groups=switchCandidateGroups(from,search.value);
+
+  const section=(title,items)=>`
+   <div class="candidateHeading">${esc(title)}</div>
+   ${items.length?`
+    <div class="candidateGrid">
+     ${items.map(({member,instant})=>`
+      <button type="button"
+       class="candidateItem ${selected===member.id?'selected':''}"
+       data-candidate="${esc(member.id)}"
+       aria-pressed="${selected===member.id}">
+       <span class="candidateAvatar">
+        <span class="candidateFace">
+         ${memberAvatar(member)}
+        </span>
+        ${instant?'<span class="candidateLightning" title="瞬時交代">⚡</span>':''}
+       </span>
+       <span class="candidateName">${esc(member.name)}</span>
+      </button>
+     `).join('')}
+    </div>
+   `:'<div class="candidateEmpty">該当する人はいません</div>'}
+  `;
+
+  results.innerHTML=
+   section(
+    'つながりのある人（前：'+memberName(from)+'）',
+    groups.connected
+   )+
+   section(direct?'ほかのみんな':'その他の人',groups.others);
+
+  results.querySelectorAll('[data-candidate]').forEach(button=>{
+   button.onclick=async()=>{
+    selected=button.dataset.candidate;
+
+    if(direct){
+     if(!data.members.some(x=>x.id===selected))return;
+     m.remove();
+     await onSelect(selected);
+     return;
+    }
+
+    draw();
+   };
+  });
+
+  saveButton.disabled=!selected;
+ }
+
+ search.oninput=()=>{
+  selected='';
+  draw();
+ };
+
+ saveButton.onclick=async()=>{
+  if(!data.members.some(x=>x.id===selected))return;
+
+  saveButton.disabled=true;
+  if(await onSelect(selected)===false){
+   saveButton.disabled=false;
+   return;
+  }
+
+  m.remove();
+ };
+
+ draw();
+}
+
+function recentSwitchStats(days=7){
+ const now=Date.now();
+ const start=now-days*86400000;
+ const startDay=switchDay({when:new Date(start)});
+ const today=switchDay({when:new Date(now)});
+ const stats=new Map();
+
+ const get=id=>{
+  if(!stats.has(id)){
+   stats.set(id,{
+    count:0,
+    duration:0,
+    uncertain:false,
+    lastDay:''
+   });
+  }
+  return stats.get(id);
+ };
+
+ const records=data.switches.filter(record=>{
+  const day=switchDay(record);
+  return day&&record.to&&
+   (record.timeUnknown
+    ?day<=today
+    :new Date(record.when).getTime()<=now);
+ }).sort((a,b)=>new Date(a.when)-new Date(b.when));
+
+ const unknownDays=new Set(
+  records.filter(r=>r.timeUnknown).map(switchDay)
+ );
+
+ records.forEach((record,index)=>{
+  const day=switchDay(record);
+  const stat=get(record.to);
+  const time=new Date(record.when).getTime();
+
+  if(day>stat.lastDay)stat.lastDay=day;
+
+  if(record.timeUnknown?day>=startDay:time>=start){
+   stat.count++;
+  }
+
+  const next=records[index+1];
+  const end=next?new Date(next.when).getTime():now;
+  const endDay=next?switchDay(next):today;
+
+  if(end<start)return;
+
+  const ambiguous=
+   record.timeUnknown||
+   Boolean(next?.timeUnknown)||
+   [...unknownDays].some(d=>d>=day&&d<=endDay)||
+   Boolean(next&&end===time)||
+   Boolean(!next&&record.to!==data.currentMember);
+
+  if(ambiguous){
+   stat.uncertain=true;
+   return;
+  }
+
+  stat.duration+=Math.max(
+   0,Math.min(end,now)-Math.max(time,start)
+  );
+ });
+
+ return stats;
+}
+
+function recentSwitchStatsText(stat){
+ const value=stat||{
+  count:0,duration:0,uncertain:false,lastDay:''
+ };
+ const minutes=Math.floor(value.duration/60000);
+ const hours=Math.floor(minutes/60);
+ const rest=minutes%60;
+
+ let duration=hours
+  ?hours+'時間'+rest+'分'
+  :rest+'分';
+
+ if(value.uncertain){
+  duration=minutes?duration+'＋不明':'時間不明';
+ }
+
+ const last=value.lastDay
+  ?Number(value.lastDay.slice(5,7))+'/'+
+   Number(value.lastDay.slice(8,10))
+  :'—';
+
+ return value.count+'回　'+duration+'　最後：'+last;
+}
+
+function rouletteDiceIcon(){
+ return `<svg viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.7"
+  aria-hidden="true">
+  <rect x="3" y="3" width="18" height="18" rx="4"/>
+  <g fill="currentColor" stroke="none">
+   <circle cx="8" cy="8" r="1.4"/>
+   <circle cx="16" cy="8" r="1.4"/>
+   <circle cx="12" cy="12" r="1.4"/>
+   <circle cx="8" cy="16" r="1.4"/>
+   <circle cx="16" cy="16" r="1.4"/>
+  </g>
+ </svg>`;
+}
+
+function openRouletteResult(candidates){
+ if(!candidates.length)return;
+
+ const m=modal('ルーレット',`
+  <div class="rouletteResultBody">
+   <div class="rouletteResultAvatar"
+    id="rouletteAvatar"></div>
+   <div class="rouletteResultName"
+    id="rouletteName"></div>
+   <button type="button" class="rouletteConfirm"
+    id="rouletteConfirm" disabled>
+    この人に決める（呼び出し待ちにする）
+   </button>
+   <button type="button" class="rouletteAgain"
+    id="rouletteAgain">もう一度回す</button>
+  </div>
+ `);
+
+ m.classList.add('rouletteResultModal');
+ m.style.zIndex='30';
+
+ const get=id=>m.querySelector('#'+id);
+ let selected=null;
+ let rolling=false;
+ let rollInfo=null;
+
+ function showMember(member){
+  get('rouletteAvatar').innerHTML=memberAvatar(member);
+  get('rouletteName').textContent=member.name;
+ }
+
+ async function roll(){
+  if(rolling||!m.isConnected)return;
+
+  rolling=true;
+  selected=null;
+
+  rollInfo={
+   rolledAt:Date.now(),
+   callerId:data.currentMember||'',
+   callerName:memberName(data.currentMember||''),
+   candidateCount:candidates.length
+  };
+
+  const again=get('rouletteAgain');
+  const confirm=get('rouletteConfirm');
+
+  again.disabled=true;
+  confirm.disabled=true;
+  again.textContent='ルーレット中…';
+
+  m.classList.remove('rouletteFinished');
+  m.classList.add('rouletteRolling');
+
+  const winner=candidates[
+   Math.floor(Math.random()*candidates.length)
+  ];
+
+  const delays=[
+   65,65,65,65,70,75,80,90,
+   110,135,165,210,270,350
+  ];
+
+  for(const delay of delays){
+   if(!m.isConnected)return;
+
+   const preview=candidates[
+    Math.floor(Math.random()*candidates.length)
+   ];
+
+   showMember(preview);
+
+   await new Promise(resolve=>
+    setTimeout(resolve,delay)
+   );
+  }
+
+  if(!m.isConnected)return;
+
+  selected=winner;
+  showMember(selected);
+
+  m.classList.remove('rouletteRolling');
+  m.classList.add('rouletteFinished');
+
+  again.textContent='もう一度回す';
+  again.disabled=false;
+  confirm.disabled=false;
+  rolling=false;
+ }
+
+ get('rouletteConfirm').onclick=async()=>{
+  if(rolling||!selected||!rollInfo)return;
+
+  if(selected.id===data.currentMember){
+   alert('現在の人格は呼び出し待ちにできません。');
+   return;
+  }
+
+  if(!data.members.some(x=>x.id===selected.id)){
+   alert('選ばれた人格が見つかりません。');
+   return;
+  }
+
+  if(activePendingCall()&&
+   !window.confirm('現在の呼び出し待ちを変更しますか？')){
+   return;
+  }
+
+  const confirmButton=get('rouletteConfirm');
+  const againButton=get('rouletteAgain');
+
+  confirmButton.disabled=true;
+  againButton.disabled=true;
+
+  const previous=data.settings.pendingCall;
+  const previousHistory=data.settings.rouletteHistory;
+  const now=Date.now();
+
+  let history=rouletteHistoryWithPending();
+
+  if(previous?.id){
+   const status=previous.expiresAt<=now
+    ?'expired':'replaced';
+
+   history=rouletteHistoryTransition(
+    history,previous.id,status
+   );
+  }
+
+  const pending={
+   id:uid(),
+   memberId:selected.id,
+   callerId:rollInfo.callerId,
+   callerName:rollInfo.callerName,
+   rolledAt:rollInfo.rolledAt,
+   candidateCount:rollInfo.candidateCount,
+   createdAt:now,
+   expiresAt:now+12*60*60*1000
+  };
+
+  const record=stampSyncRecord({
+   ...pending,
+   memberName:memberName(pending.memberId),
+   callerName:rollInfo.callerName,
+   status:'pending',
+   statusChangedAt:now
+  });
+
+  data.settings.pendingCall=pending;
+  data.settings.rouletteHistory=[...history,record];
+
+  if(!await save()){
+   if(previousHistory===undefined){
+    delete data.settings.rouletteHistory;
+   }else{
+    data.settings.rouletteHistory=previousHistory;
+   }
+
+   if(previous===undefined){
+    delete data.settings.pendingCall;
+   }else{
+    data.settings.pendingCall=previous;
+   }
+   confirmButton.disabled=false;
+   againButton.disabled=false;
+   return;
+  }
+
+  m.remove();
+  document.querySelectorAll('.findMemberModal')
+   .forEach(element=>element.remove());
+
+  page='home';
+  render();
+ };
+
+ get('rouletteAgain').onclick=roll;
+ roll();
+}
+
+function openFindMember(){
+ const roleOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.roles||[]),
+  ...data.members.flatMap(memberRoles)
+ ]);
+ const genderOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.genders||
+   ['女性','男性','無性','中性','未登録']),
+  ...data.members.map(m=>m.gender||'')
+ ]);
+
+ const filters=new Map();
+ let rouletteCandidates=[];
+
+ const recent={
+  enabled:false,
+  mode:'or',
+  days:7,
+  hours:12,
+  count:5
+ };
+
+ const stepper=(key,value,label)=>`
+  <div class="findStepper">
+   <button type="button" data-step="${key}"
+    data-delta="-1" aria-label="${label}を減らす">−</button>
+   <span id="findValue_${key}">${value}</span>
+   <button type="button" data-step="${key}"
+    data-delta="1" aria-label="${label}を増やす">＋</button>
+  </div>
+ `;
+
+
+ const m=modal('呼び出す人を探す',`
+  <div class="findMemberForm">
+   <input id="findSearch"
+    placeholder="名前・よみがなで検索"
+    aria-label="候補者を検索">
+
+   <div class="findMemberFilters">
+    <select id="findRole" aria-label="役割">
+     <option value="">役割：すべて</option>
+     ${roleOptions}
+    </select>
+    <select id="findGender" aria-label="性別">
+     <option value="">性別：すべて</option>
+     ${genderOptions}
+    </select>
+    <select id="findStatus" aria-label="呼び出し可否">
+     <option value="">状態：すべて</option>
+     <option value="呼び出せる">呼び出せる</option>
+     <option value="今は休み">今は休み</option>
+     <option value="基本出ない">基本出ない</option>
+     <option value="__unset__">未設定</option>
+    </select>
+   </div>
+
+   <details class="findAbilityBox">
+    <summary>できることで絞り込み</summary>
+    ${abilityItems().map(item=>`
+     <button type="button"
+      class="findAbilityChip"
+      data-ability="${esc(item.id)}"
+      aria-pressed="false">
+      ${esc(item.name)}
+     </button>
+    `).join('')||'<p class="tiny muted">登録項目はありません</p>'}
+   </details>
+
+   <div class="findRecent">
+    <label class="findRecentToggle">
+     <input type="checkbox" id="findRecentEnabled">
+     <span class="findRecentTrack"></span>
+     <span>最近たくさん出た人を外す</span>
+    </label>
+
+    <div class="findRecentPanel" id="findRecentPanel" hidden>
+     <div class="findRecentModes">
+      ${[
+       ['or','どちらか'],
+       ['and','両方'],
+       ['hours','時間だけ'],
+       ['count','回数だけ']
+      ].map(([key,label])=>`
+       <button type="button" data-recent-mode="${key}"
+        class="${key==='or'?'selected':''}"
+        aria-pressed="${key==='or'}">${label}</button>
+      `).join('')}
+     </div>
+
+     <div class="findRecentLine">
+      ${stepper('days',7,'日数')}
+      <span>日で</span>
+     </div>
+
+     <div class="findRecentLine">
+      <div class="findRecentUnit" id="findHoursUnit">
+       ${stepper('hours',12,'時間')}
+       <span>時間以上</span>
+      </div>
+      <b id="findRecentJoin">または</b>
+      <div class="findRecentUnit" id="findCountUnit">
+       ${stepper('count',5,'回数')}
+       <span>回以上</span>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <button type="button" id="findRoulette"
+    class="findRouletteButton">
+    ${rouletteDiceIcon()}
+    <span id="findRouletteLabel">ルーレット</span>
+   </button>
+
+   <div class="findMemberHeading">
+    <b id="findCount">候補者一覧</b>
+    <button type="button" class="small ghost"
+     id="findReset">条件をリセット</button>
+   </div>
+
+   <div id="findResults"></div>
+  </div>
+ `,'閉じる');
+
+ m.classList.add('findMemberModal');
+
+ const get=id=>m.querySelector('#'+id);
+ const normalize=value=>String(value||'')
+  .normalize('NFKC').toLowerCase()
+  .replace(/[\\u30a1-\\u30f6]/g,
+   c=>String.fromCharCode(c.charCodeAt(0)-96));
+
+ function draw(){
+  const stats=recentSwitchStats(recent.days);
+
+  const excluded=member=>{
+   if(!recent.enabled)return false;
+   const stat=stats.get(member.id);
+   const hours=(stat?.duration||0)>=recent.hours*3600000;
+   const count=(stat?.count||0)>=recent.count;
+
+   if(recent.mode==='hours')return hours;
+   if(recent.mode==='count')return count;
+   if(recent.mode==='and')return hours&&count;
+   return hours||count;
+  };
+  const q=normalize(get('findSearch').value.trim());
+  const role=get('findRole').value;
+  const gender=get('findGender').value;
+  const status=get('findStatus').value;
+
+  const candidates=data.members.filter(member=>
+   !excluded(member)&&
+   (normalize(member.name).includes(q)||
+    normalize(member.reading).includes(q))&&
+   (!role||memberRoles(member).includes(role))&&
+   (!gender||member.gender===gender)&&
+   (!status||(status==='__unset__'
+    ?!member.availability:member.availability===status))&&
+   [...filters.keys()].every(id=>
+    Array.isArray(member.abilities)&&
+    member.abilities.some(a=>a.id===id&&a.status==='○')
+   )
+  ).sort((a,b)=>
+   normalize(a.reading||a.name)
+    .localeCompare(normalize(b.reading||b.name),'ja')
+  );
+
+  rouletteCandidates=candidates.filter(
+   member=>member.id!==data.currentMember
+  );
+  get('findRoulette').disabled=!rouletteCandidates.length;
+  get('findRouletteLabel').textContent=
+   'ルーレット（'+rouletteCandidates.length+'人から）';
+
+  get('findCount').textContent=
+   '候補者一覧　'+candidates.length+'人';
+
+  get('findResults').innerHTML=candidates.map(member=>`
+   <div class="findMemberItem">
+    <div class="findMemberAvatar">
+     ${memberAvatar(member)}
+    </div>
+    <div class="findMemberInfo">
+     <div class="findMemberNameRow">
+      <b>${esc(member.name)}</b>
+      <span class="tiny muted">
+       ${esc(member.availability||'呼び出し可否未設定')}
+      </span>
+     </div>
+     <div class="findMemberStats">
+      ${esc(recentSwitchStatsText(stats.get(member.id)))}
+     </div>
+    </div>
+   </div>
+  `).join('')||
+   '<div class="empty">条件に一致する人はいません。</div>';
+ }
+
+ function drawRecent(){
+  get('findRecentEnabled').checked=recent.enabled;
+  get('findRecentPanel').hidden=!recent.enabled;
+  get('findHoursUnit').hidden=recent.mode==='count';
+  get('findCountUnit').hidden=recent.mode==='hours';
+  get('findRecentJoin').hidden=
+   recent.mode==='hours'||recent.mode==='count';
+
+  get('findRecentJoin').textContent=
+   recent.mode==='and'?'かつ':'または';
+
+  ['days','hours','count'].forEach(key=>{
+   get('findValue_'+key).textContent=recent[key];
+  });
+
+  m.querySelectorAll('[data-recent-mode]').forEach(button=>{
+   const selected=button.dataset.recentMode===recent.mode;
+   button.classList.toggle('selected',selected);
+   button.setAttribute('aria-pressed',String(selected));
+  });
+
+  draw();
+ }
+
+ get('findRecentEnabled').onchange=()=>{
+  recent.enabled=get('findRecentEnabled').checked;
+  drawRecent();
+ };
+
+ m.querySelectorAll('[data-recent-mode]').forEach(button=>{
+  button.onclick=()=>{
+   recent.mode=button.dataset.recentMode;
+   drawRecent();
+  };
+ });
+
+ m.querySelectorAll('[data-step]').forEach(button=>{
+  button.onclick=()=>{
+   const key=button.dataset.step;
+   const max=key==='days'?365:9999;
+   recent[key]=Math.max(1,Math.min(
+    max,recent[key]+Number(button.dataset.delta)
+   ));
+   drawRecent();
+  };
+ });
+
+ get('findSearch').oninput=draw;
+
+ ['findRole','findGender','findStatus'].forEach(id=>{
+  get(id).onchange=draw;
+ });
+
+ const chips=m.querySelectorAll('[data-ability]');
+
+ chips.forEach(button=>{
+  button.onclick=()=>{
+   const id=button.dataset.ability;
+   if(filters.has(id))filters.delete(id);
+   else filters.set(id,true);
+   button.classList.toggle('selected',filters.has(id));
+   button.setAttribute('aria-pressed',String(filters.has(id)));
+   draw();
+  };
+ });
+
+ get('findReset').onclick=()=>{
+  ['findSearch','findRole','findGender','findStatus']
+   .forEach(id=>get(id).value='');
+  filters.clear();
+  Object.assign(recent,{
+   enabled:false,mode:'or',days:7,hours:12,count:5
+  });
+  chips.forEach(button=>{
+   button.classList.remove('selected');
+   button.setAttribute('aria-pressed','false');
+  });
+  drawRecent();
+ };
+
+ get('findRoulette').onclick=()=>{
+  draw();
+  if(!rouletteCandidates.length)return;
+  openRouletteResult(rouletteCandidates.slice());
+ };
+
+ get('modalSave').onclick=()=>m.remove();
+ draw();
+}
+
 function bind(){
  const memberSearch=document.getElementById('memberSearch');
  if(memberSearch){
@@ -3412,8 +6371,31 @@ function bind(){
    masterTab=b.dataset.masterTab;
    render();
   };
- });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
-function recordDeletion(collection,id){
+ });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-roulette-select]').forEach(input=>{
+ input.onchange=()=>{
+  if(!rouletteHistoryEditing||rouletteHistoryDeleting)return;
+
+  const id=input.dataset.rouletteSelect;
+  const record=rouletteHistoryWithPending().find(
+   item=>item.id===id
+  );
+
+  if(!record||rouletteHistoryStatus(record)==='pending'){
+   render();
+   return;
+  }
+
+  if(input.checked){
+   rouletteHistorySelected.add(id);
+  }else{
+   rouletteHistorySelected.delete(id);
+  }
+
+  render();
+ };
+});
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
   data.sync.tombstones=data.sync.tombstones||[];
@@ -3423,7 +6405,12 @@ function recordDeletion(collection,id){
     collection,
     id,
     deletedAt:new Date().toISOString(),
-    deviceId:DEVICE_ID
+    deviceId:DEVICE_ID,
+    ...(collection==='rouletteHistory'&&
+       Number.isSafeInteger(rouletteCreatedAt)&&
+       rouletteCreatedAt>=0
+      ?{rouletteCreatedAt}
+      :{})
   });
 }
 function confirmDelete(name,fn){if(confirm(name+'を削除しますか？')){fn();save().then(render)}}
@@ -3446,7 +6433,7 @@ async function syncNow(){
     return;
   }
 
-  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、削除履歴、競合情報。\n\nホーム情報や現在の人など端末ごとの設定は送信しません。'))return;
+  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\nホーム情報や現在の人など端末ごとの設定は送信しません。'))return;
 
   manualSyncRunning=true;
   try{
@@ -3502,6 +6489,181 @@ async function syncNow(){
 }
 
 async function actions(a){
+ if(rouletteHistoryDeleting)return;
+
+ if(a==='rouletteToggleEdit'){
+  rouletteHistoryEditing=!rouletteHistoryEditing;
+  rouletteHistorySelected.clear();
+  render();
+  return;
+ }
+
+ if(a==='rouletteSelectAll'){
+  if(!rouletteHistoryEditing)return;
+
+  rouletteHistorySelected=new Set(
+   rouletteHistoryWithPending()
+    .filter(record=>rouletteHistoryStatus(record)!=='pending')
+    .map(record=>record.id)
+  );
+
+  render();
+  return;
+ }
+
+ if(a==='rouletteDeselectAll'){
+  rouletteHistorySelected.clear();
+  render();
+  return;
+ }
+
+ if(a==='rouletteDeleteSelected'){
+  if(!rouletteHistoryEditing||rouletteHistoryDeleting)return;
+
+  if(autoSyncRunning||manualSyncRunning||autoSyncPaused){
+   alert('同期処理中です。完了してから削除してください。');
+   return;
+  }
+
+  const records=rouletteHistoryWithPending();
+  const targets=records.filter(record=>
+   rouletteHistorySelected.has(record.id)&&
+   rouletteHistoryStatus(record)!=='pending'
+  );
+
+  if(!targets.length)return;
+
+  if(!window.confirm(
+   targets.length+'件のルーレット履歴を削除しますか？\\n交代記録は削除されません。'
+  ))return;
+
+  const ids=new Set(targets.map(record=>record.id));
+  const previousHistory=data.settings.rouletteHistory;
+  const previousPending=data.settings.pendingCall;
+  const previousSync=structuredClone(data.sync);
+  const previousSelected=new Set(rouletteHistorySelected);
+
+  rouletteHistoryDeleting=true;
+
+  try{
+   targets.forEach(record=>{
+    recordDeletion('rouletteHistory',record.id,record.createdAt);
+   });
+
+   data.settings.rouletteHistory=records.filter(
+    record=>!ids.has(record.id)
+   );
+
+   if(ids.has(data.settings.pendingCall?.id)){
+    data.settings.pendingCall=null;
+   }
+
+   if(!await save()){
+    throw new Error('保存に失敗しました');
+   }
+
+   rouletteHistorySelected.clear();
+   rouletteHistoryEditing=false;
+
+  }catch(error){
+   if(previousHistory===undefined){
+    delete data.settings.rouletteHistory;
+   }else{
+    data.settings.rouletteHistory=previousHistory;
+   }
+
+   if(previousPending===undefined){
+    delete data.settings.pendingCall;
+   }else{
+    data.settings.pendingCall=previousPending;
+   }
+
+   data.sync=previousSync;
+   rouletteHistorySelected=previousSelected;
+
+   console.error('ルーレット履歴の削除失敗:',error);
+
+  }finally{
+   rouletteHistoryDeleting=false;
+   render();
+  }
+
+  return;
+ }
+
+
+ if(a==='historySwitches'||a==='historyRoulette'){
+  rouletteHistoryEditing=false;
+  rouletteHistorySelected.clear();
+
+  historyTab=a==='historyRoulette'
+   ?'roulette':'switches';
+  render();
+  return;
+ }
+
+ if(a==='recordPendingCall'){
+  const pending=activePendingCall();
+
+  if(!pending){
+   alert('呼び出し待ちの有効期限が切れました。');
+   render();
+   return;
+  }
+
+  openSwitchDetails(
+   null,
+   pending.memberId,
+   data.currentMember||'',
+   pending.id
+  );
+
+  return;
+ }
+
+ if(a==='cancelPendingCall'){
+  const previous=data.settings.pendingCall;
+  const previousHistory=data.settings.rouletteHistory;
+  if(!activePendingCall())return;
+
+  if(!window.confirm('呼び出し待ちを取り消しますか？')){
+   return;
+  }
+
+  data.settings.rouletteHistory=rouletteHistoryTransition(
+   rouletteHistoryWithPending(),
+   previous.id,
+   'cancelled'
+  );
+
+  data.settings.pendingCall=null;
+
+  if(!await save()){
+   data.settings.pendingCall=previous;
+
+   if(previousHistory===undefined){
+    delete data.settings.rouletteHistory;
+   }else{
+    data.settings.rouletteHistory=previousHistory;
+   }
+
+   return;
+  }
+
+  render();
+  return;
+ }
+
+ if(a==='newConnection'){
+  openConnection();
+  return;
+ }
+ if(a.startsWith('editConnection:')){
+  const pair=connectionPairs()[Number(a.slice(15))];
+  if(pair)openConnection(pair);
+  return;
+ }
+
  if(a==='newAbility'){
   openAbility();
   return;
@@ -3581,12 +6743,21 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   for(const item of data.settings.abilityItems||[]){
     recordDeletion('abilityItems',item.id);
   }
+  for(const item of data.settings.switchMethodItems||[]){
+    recordDeletion('switchMethodItems',item.id);
+  }
+  for(const item of data.settings.connections||[]){
+    recordDeletion('connections',item.id);
+  }
+   for(const item of rouletteHistoryWithPending()){
+     recordDeletion('rouletteHistory',item.id,item.createdAt);
+   }
   clearTimeout(autoSyncTimer);
   const sync=data.sync||{tombstones:[],conflicts:[]};
   data={...structuredClone(defaults),sync};
   await save();render();
 }}
-function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+s.memo).toLowerCase().includes(q))results.push(['交代記録',dateTime(s.when),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
+function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
 async function exportData(){
  const previous=data.settings.lastBackupAt||'';
  const exportedAt=new Date().toISOString();
@@ -3643,7 +6814,12 @@ async function exportSyncPackage(){
   doses:data.doses,
   settings:{
    systemName:data.settings.systemName||'雫月家',
-   abilityItems:data.settings.abilityItems??[],
+   connections:data.settings.connections??[],
+  abilityItems:data.settings.abilityItems??[],
+  ...(data.settings.switchMethodItems !== undefined
+   ? {switchMethodItems:data.settings.switchMethodItems}
+   : {}),
+   ...rouletteSyncFields(),
    profileOptions:data.settings.profileOptions??{},
    sharedTasks:{
     must:shared.must||[],
@@ -3820,9 +6996,59 @@ document.getElementById('importFile').onchange=async e=>{
    throw new Error('設定情報の形式が正しくありません。');
   }
 
-  const {validateSyncData}=await import('./sync-merge.js');
+  const {
+   validateSyncData,
+   validateSwitchMethodItems,
+   validateRouletteHistory,
+   validatePendingCall,
+   normalizeRouletteSettings
+  }=await import('./sync-merge.js');
+
+  validateSwitchMethodItems(backupSettings.switchMethodItems);
+  validateRouletteHistory(backupSettings.rouletteHistory);
+  validatePendingCall(backupSettings.pendingCall);
+
   const syncInput=obj.data.sync===undefined?defaults.sync:obj.data.sync;
   const validatedSync=validateSyncData(syncInput);
+
+  const normalizedBackupSettings=normalizeRouletteSettings(
+   backupSettings,
+   obj.data.members,
+   validatedSync.tombstones
+  );
+
+  if(Array.isArray(normalizedBackupSettings.rouletteHistory)){
+   const originalRecords=new Map(
+    (backupSettings.rouletteHistory??[])
+     .map(record=>[record.id,record])
+   );
+
+   normalizedBackupSettings.rouletteHistory=
+    normalizedBackupSettings.rouletteHistory.map(record=>{
+     const previous=originalRecords.get(record.id);
+
+     const changed=
+      !previous||
+      previous.status!==record.status||
+      previous.statusChangedAt!==record.statusChangedAt;
+
+     if(changed||!record.syncMeta){
+      return stampSyncRecord(record,previous);
+     }
+
+     return record;
+    });
+
+   const pending=normalizedBackupSettings.pendingCall;
+
+   if(pending){
+    const active=normalizedBackupSettings.rouletteHistory
+     .find(record=>record.id===pending.id);
+
+    normalizedBackupSettings.pendingCall=
+     active?{...active}:null;
+   }
+  }
 
   if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;
 
@@ -3832,7 +7058,7 @@ document.getElementById('importFile').onchange=async e=>{
    sync:validatedSync,
    settings:{
     ...defaults.settings,
-    ...backupSettings,
+    ...normalizedBackupSettings,
     autoSyncEnabled:false,
     autoSyncPending:false,
     lastBackupAt:obj.exportedAt||backupSettings.lastBackupAt||'',
@@ -3865,6 +7091,14 @@ document.getElementById('importFile').onchange=async e=>{
 async function start(){
  await load();
  render();
+
+ updatePendingCallClock();
+
+ setInterval(()=>{
+  if(!document.hidden){
+   updatePendingCallClock();
+  }
+ },1000);
  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
  }
@@ -3881,7 +7115,10 @@ window.addEventListener('firebase-auth-changed',()=>{
 });
 window.addEventListener('online',()=>scheduleAutoSync(500));
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)scheduleAutoSync(500);
+ if(!document.hidden){
+  updatePendingCallClock();
+  scheduleAutoSync(500);
+ }
 });
 start();
 </script>

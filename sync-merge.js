@@ -71,6 +71,474 @@ function validRecords(records, label) {
   return records;
 }
 
+
+export function validateSwitchMethodItems(items){
+  if(items === undefined)return;
+
+  validRecords(items,"switchMethodItems");
+
+  for(const item of items){
+    if(
+      typeof item.name !== "string" ||
+      !item.name.trim() ||
+      !Number.isSafeInteger(item.order) ||
+      item.order < 0 ||
+      typeof item.archived !== "boolean" ||
+      (item.syncMeta !== undefined &&
+       (!item.syncMeta ||
+        typeof item.syncMeta !== "object" ||
+        Array.isArray(item.syncMeta)))
+    ){
+      throw new Error("交代方法の形式が正しくありません。");
+    }
+  }
+}
+
+export function validateRouletteHistory(items){
+  if(items === undefined)return;
+
+  validRecords(items,"rouletteHistory");
+
+  const statuses=[
+    "pending",
+    "recorded",
+    "cancelled",
+    "expired",
+    "replaced"
+  ];
+
+  const validTime=value=>
+    Number.isSafeInteger(value)&&
+    value>=0&&
+    Number.isFinite(new Date(value).getTime());
+
+  for(const item of items){
+    if(
+      typeof item.memberId!=="string"||
+      !item.memberId.trim()||
+      typeof item.callerId!=="string"||
+      !statuses.includes(item.status)||
+      !validTime(item.createdAt)||
+      !validTime(item.expiresAt)||
+      item.expiresAt<=item.createdAt||
+      (item.rolledAt!==undefined&&
+       !validTime(item.rolledAt))||
+      (item.statusChangedAt!==undefined&&
+       !validTime(item.statusChangedAt))||
+      (item.candidateCount!==undefined&&
+       (!Number.isSafeInteger(item.candidateCount)||
+        item.candidateCount<1))||
+      (item.memberName!==undefined&&
+       typeof item.memberName!=="string")||
+      (item.callerName!==undefined&&
+       typeof item.callerName!=="string")||
+      (item.switchId!==undefined&&
+       typeof item.switchId!=="string")||
+      (item.syncMeta!==undefined&&
+       (!item.syncMeta||
+        typeof item.syncMeta!=="object"||
+        Array.isArray(item.syncMeta)))
+    ){
+      throw new Error(
+        "ルーレット履歴の形式が正しくありません。"
+      );
+    }
+  }
+}
+
+export function validatePendingCall(pending){
+  if(pending===undefined||pending===null)return;
+
+  if(
+    typeof pending!=="object"||
+    Array.isArray(pending)
+  ){
+    throw new Error(
+      "呼び出し待ちの形式が正しくありません。"
+    );
+  }
+
+  validateRouletteHistory([
+    {...pending,status:"pending"}
+  ]);
+}
+
+export function normalizeRouletteSettings(
+ settings,
+ members,
+ tombstones=[],
+ now=Date.now()
+){
+ validateRouletteHistory(settings.rouletteHistory);
+ validatePendingCall(settings.pendingCall);
+
+ const result={...settings};
+
+ if(
+  settings.rouletteHistory===undefined&&
+  settings.pendingCall===undefined
+ ){
+  return result;
+ }
+
+ const deletedIds=new Set(
+  tombstones
+   .filter(t=>t.collection==="rouletteHistory")
+   .map(t=>t.id)
+ );
+
+ const memberIds=new Set(
+  members.map(member=>member.id)
+ );
+
+ const memberNames=new Map(
+  members.map(member=>[member.id,member.name])
+ );
+
+ let records=(settings.rouletteHistory??[])
+  .filter(record=>!deletedIds.has(record.id))
+  .map(record=>({...record}));
+
+ const pending=settings.pendingCall;
+
+ if(
+  pending&&
+  !deletedIds.has(pending.id)&&
+  !records.some(record=>record.id===pending.id)
+ ){
+  records.push({
+   ...pending,
+   status:"pending",
+   memberName:memberNames.get(pending.memberId)||"不明",
+   callerName:pending.callerName||
+    memberNames.get(pending.callerId)||"不明"
+  });
+ }
+
+ const latest=records.slice().sort((a,b)=>
+  b.createdAt-a.createdAt||
+  String(b.id).localeCompare(String(a.id))
+ )[0];
+
+ records=records.map(record=>{
+  if(record.status!=="pending")return record;
+
+  let status="pending";
+
+  if(record.expiresAt<=now){
+   status="expired";
+  }else if(!memberIds.has(record.memberId)){
+   status="cancelled";
+  }else if(
+   record.id!==latest?.id||
+   record.id!==pending?.id
+  ){
+   status="replaced";
+  }
+
+  if(status==="pending")return record;
+
+  return {
+   ...record,
+   status,
+   statusChangedAt:now
+  };
+ });
+
+ const active=records.find(record=>
+  record.id===pending?.id&&
+  record.status==="pending"
+ );
+
+ result.rouletteHistory=records;
+ result.pendingCall=active?{...active}:null;
+
+ return result;
+}
+
+export function chooseRouletteRecord(left, right, switches=[]){
+  validateRouletteHistory([left]);
+  validateRouletteHistory([right]);
+
+  if(left.id!==right.id){
+    throw new Error("異なるルーレット履歴は比較できません。");
+  }
+
+  const switchIds=new Set(switches.map(item=>item.id));
+
+  function priority(record){
+    if(
+      record.status==="recorded"&&
+      record.switchId&&
+      switchIds.has(record.switchId)
+    ){
+      return 3;
+    }
+
+    if(record.status==="recorded")return 2;
+    if(record.status!=="pending")return 1;
+
+    return 0;
+  }
+
+  function compare(a,b){
+    return (
+      priority(a)-priority(b)||
+      (a.statusChangedAt??a.createdAt)-
+        (b.statusChangedAt??b.createdAt)||
+      (Number(a.syncMeta?.revision)||0)-
+        (Number(b.syncMeta?.revision)||0)||
+      (Date.parse(a.syncMeta?.updatedAt)||0)-
+        (Date.parse(b.syncMeta?.updatedAt)||0)||
+      stableStringify(a).localeCompare(stableStringify(b))
+    );
+  }
+
+  return {...(compare(left,right)>=0?left:right)};
+}
+
+export function enrichRouletteTombstones(
+  tombstones=[],
+  ...histories
+){
+  const deletedIds=new Set(
+    tombstones
+      .filter(item=>item.collection==="rouletteHistory")
+      .map(item=>item.id)
+  );
+
+  const confirmedTimes=new Map();
+
+  for(const history of histories){
+    validateRouletteHistory(history);
+
+    for(const record of history){
+      if(!deletedIds.has(record.id))continue;
+
+      if(
+        confirmedTimes.has(record.id)&&
+        confirmedTimes.get(record.id)!==record.createdAt
+      ){
+        throw new Error(
+          "同じルーレット履歴の確定日時が一致しません。"
+        );
+      }
+
+      confirmedTimes.set(record.id,record.createdAt);
+    }
+  }
+
+  return tombstones.map(item=>{
+    if(
+      item.collection!=="rouletteHistory"||
+      !confirmedTimes.has(item.id)
+    ){
+      return {...item};
+    }
+
+    const createdAt=confirmedTimes.get(item.id);
+
+    if(
+      item.rouletteCreatedAt!==undefined&&
+      item.rouletteCreatedAt!==createdAt
+    ){
+      throw new Error(
+        "ルーレット履歴と削除記録の確定日時が一致しません。"
+      );
+    }
+
+    return {
+      ...item,
+      rouletteCreatedAt:createdAt
+    };
+  });
+}
+
+export function mergeRouletteHistory(
+  left=[],
+  right=[],
+  tombstones=[],
+  switches=[]
+){
+  validateRouletteHistory(left);
+  validateRouletteHistory(right);
+
+  const deletedIds=new Set(
+    tombstones
+      .filter(item=>item.collection==="rouletteHistory")
+      .map(item=>item.id)
+  );
+
+  const records=new Map();
+
+  for(const record of [...left,...right]){
+    if(deletedIds.has(record.id))continue;
+
+    const existing=records.get(record.id);
+
+    records.set(
+      record.id,
+      existing
+        ?chooseRouletteRecord(existing,record,switches)
+        :{...record}
+    );
+  }
+
+  return [...records.values()].sort((a,b)=>
+    b.createdAt-a.createdAt||
+    String(b.id).localeCompare(String(a.id))
+  );
+}
+
+function stampMergedRouletteRecord(
+  record,
+  status,
+  changedAt
+){
+  const previous=record.syncMeta||{};
+
+  const previousUpdatedAt=Date.parse(
+    previous.updatedAt||""
+  );
+
+  const updatedAt=Math.max(
+    record.createdAt,
+    changedAt,
+    Number.isFinite(previousUpdatedAt)
+      ?previousUpdatedAt
+      :0
+  );
+
+  const revision=
+    Number.isSafeInteger(previous.revision)&&
+    previous.revision>=0
+      ?previous.revision
+      :0;
+
+  if(revision>=Number.MAX_SAFE_INTEGER){
+    throw new Error(
+      "ルーレット履歴の更新回数が上限に達しました。"
+    );
+  }
+
+  return {
+    ...record,
+    status,
+    statusChangedAt:changedAt,
+    syncMeta:{
+      version:1,
+      createdAt:previous.createdAt||
+        new Date(record.createdAt).toISOString(),
+      updatedAt:new Date(updatedAt).toISOString(),
+      deviceId:"system-sync",
+      revision:revision+1
+    }
+  };
+}
+
+export function normalizeMergedRouletteHistory(
+  history,
+  members,
+  now=Date.now(),
+  tombstones=[]
+){
+  validateRouletteHistory(history);
+
+  const memberIds=new Set(
+    members.map(member=>member.id)
+  );
+
+  const sorted=history.slice().sort((a,b)=>
+    b.createdAt-a.createdAt||
+    String(b.id).localeCompare(String(a.id))
+  );
+
+  const deletedHistory=tombstones
+    .filter(item=>
+      item.collection==="rouletteHistory"
+    );
+
+  const deletedIds=new Set(
+    deletedHistory.map(item=>item.id)
+  );
+
+  const deletedResults=deletedHistory
+    .filter(item=>
+      Number.isSafeInteger(item.rouletteCreatedAt)&&
+      item.rouletteCreatedAt>=0&&
+      Number.isFinite(
+        new Date(item.rouletteCreatedAt).getTime()
+      )
+    )
+    .map(item=>({
+      id:item.id,
+      createdAt:item.rouletteCreatedAt
+    }));
+
+  const latest=[
+    ...sorted,
+    ...deletedResults
+  ].sort((a,b)=>
+    b.createdAt-a.createdAt||
+    String(b.id).localeCompare(String(a.id))
+  )[0];
+
+  const records=sorted
+    .filter(record=>!deletedIds.has(record.id))
+    .map(record=>{
+    if(record.status!=="pending"){
+      return {...record};
+    }
+
+    let status="pending";
+    let changedAt=now;
+
+    if(record.id!==latest?.id){
+      status="replaced";
+      changedAt=latest.createdAt;
+    }else if(record.expiresAt<=now){
+      status="expired";
+      changedAt=record.expiresAt;
+    }else if(!memberIds.has(record.memberId)){
+      status="cancelled";
+
+      const deletionTimes=tombstones
+        .filter(item=>
+          item.collection==="members"&&
+          item.id===record.memberId
+        )
+        .map(item=>Date.parse(item.deletedAt))
+        .filter(value=>Number.isFinite(value));
+
+      if(deletionTimes.length){
+        changedAt=Math.max(
+          record.createdAt,
+          ...deletionTimes
+        );
+      }
+    }
+
+    if(status==="pending"){
+      return {...record};
+    }
+
+    return stampMergedRouletteRecord(
+      record,
+      status,
+      changedAt
+    );
+  });
+
+  const active=records.find(
+    record=>record.status==="pending"
+  );
+
+  return {
+    rouletteHistory:records,
+    pendingCall:active?{...active}:null
+  };
+}
+
 function validateDeviceData(device, label) {
   if (
     !device ||
@@ -113,6 +581,10 @@ function validateDeviceData(device, label) {
     throw new Error(`${label} の同期情報が正しくありません。`);
   }
 
+  validateSwitchMethodItems(device.settings.switchMethodItems);
+  validateRouletteHistory(device.settings.rouletteHistory);
+  validatePendingCall(device.settings.pendingCall);
+
   return { ...device, sync: validSyncState(device.sync) };
 }
 
@@ -142,7 +614,10 @@ function mergeTombstones(...groups) {
         "sharedTasks.must",
         "sharedTasks.please",
         "sharedTasks.care",
-    "abilityItems"
+    "abilityItems",
+    "switchMethodItems",
+    "rouletteHistory",
+    "connections"
       ].includes(item.collection) ||
       typeof item.id !== "string" ||
       !item.id ||
@@ -155,9 +630,45 @@ function mergeTombstones(...groups) {
     const key = `${item.collection}\u0000${item.id}`;
     const old = result.get(key);
 
-    if (!old || item.deletedAt > old.deletedAt) {
-      result.set(key, { ...item });
+    if (
+      item.collection === "rouletteHistory" &&
+      item.rouletteCreatedAt !== undefined &&
+      (
+        !Number.isSafeInteger(item.rouletteCreatedAt) ||
+        item.rouletteCreatedAt < 0 ||
+        !Number.isFinite(
+          new Date(item.rouletteCreatedAt).getTime()
+        )
+      )
+    ) {
+      throw new Error(
+        "ルーレットの削除記録の確定日時が正しくありません。"
+      );
     }
+
+    const selected =
+      !old || item.deletedAt > old.deletedAt
+        ? { ...item }
+        : { ...old };
+
+    if (item.collection === "rouletteHistory") {
+      const times = [
+        old?.rouletteCreatedAt,
+        item.rouletteCreatedAt
+      ].filter(value => value !== undefined);
+
+      if (new Set(times).size > 1) {
+        throw new Error(
+          "同じルーレット削除記録の確定日時が一致しません。"
+        );
+      }
+
+      if (times.length) {
+        selected.rouletteCreatedAt = times[0];
+      }
+    }
+
+    result.set(key, selected);
   }
 
   return [...result.values()];
@@ -171,7 +682,10 @@ function mergeConflicts(...groups) {
     "sharedTasks.must",
     "sharedTasks.please",
     "sharedTasks.care",
-    "abilityItems"
+    "abilityItems",
+    "switchMethodItems",
+    "rouletteHistory",
+    "connections"
   ];
 
   for (const item of groups.flat()) {
@@ -433,7 +947,7 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     }
 
     if (
-      name === "abilityItems" &&
+      (name === "abilityItems" || name === "switchMethodItems") &&
       existing.archived !== record.archived &&
       (existing.archived === true || record.archived === true)
     ) {
@@ -526,13 +1040,60 @@ export function mergeProfileOptions(...groups) {
   return result;
 }
 
+export function collectRouletteHistory(settings,members=[]){
+  validateRouletteHistory(settings.rouletteHistory);
+  validatePendingCall(settings.pendingCall);
+
+  const records=(settings.rouletteHistory??[])
+    .map(record=>({...record}));
+
+  const pending=settings.pendingCall;
+
+  if(!pending){
+    return records;
+  }
+
+  if(records.some(record=>record.id===pending.id)){
+    return records;
+  }
+
+  const names=new Map(
+    members.map(member=>[member.id,member.name])
+  );
+
+  records.push({
+    ...pending,
+    status:"pending",
+    memberName:pending.memberName||
+      names.get(pending.memberId)||"不明",
+    callerName:pending.callerName||
+      names.get(pending.callerId)||"不明"
+  });
+
+  return records;
+}
+
 export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
 
-  const tombstones = mergeTombstones(
-    syncA.sync.tombstones,
-    syncB.sync.tombstones
+  const rouletteA=collectRouletteHistory(
+    deviceA.settings,
+    deviceA.members
+  );
+
+  const rouletteB=collectRouletteHistory(
+    deviceB.settings,
+    deviceB.members
+  );
+
+  const tombstones=enrichRouletteTombstones(
+    mergeTombstones(
+      syncA.sync.tombstones,
+      syncB.sync.tombstones
+    ),
+    rouletteA,
+    rouletteB
   );
 
   const conflicts = mergeConflicts(
@@ -583,6 +1144,57 @@ export function mergeSyncData(deviceA, deviceB) {
     tombstones,
     conflicts
   );
+
+  if (
+    deviceA.settings.switchMethodItems !== undefined ||
+    deviceB.settings.switchMethodItems !== undefined
+  ) {
+    result.settings.switchMethodItems = mergeCollection(
+      "switchMethodItems",
+      deviceA.settings.switchMethodItems ?? [],
+      deviceB.settings.switchMethodItems ?? [],
+      tombstones,
+      conflicts
+    );
+  }
+
+  result.settings.connections = mergeCollection(
+    "connections",
+    deviceA.settings.connections ?? [],
+    deviceB.settings.connections ?? [],
+    tombstones,
+    conflicts
+  );
+
+  if(
+    deviceA.settings.rouletteHistory!==undefined||
+    deviceB.settings.rouletteHistory!==undefined||
+    deviceA.settings.pendingCall!==undefined||
+    deviceB.settings.pendingCall!==undefined||
+    tombstones.some(
+      item=>item.collection==="rouletteHistory"
+    )
+  ){
+    const mergedRoulette=mergeRouletteHistory(
+      rouletteA,
+      rouletteB,
+      tombstones,
+      result.switches
+    );
+
+    const normalized=normalizeMergedRouletteHistory(
+      mergedRoulette,
+      result.members,
+      Date.now(),
+      tombstones
+    );
+
+    result.settings.rouletteHistory=
+      normalized.rouletteHistory;
+
+    result.settings.pendingCall=
+      normalized.pendingCall;
+  }
 
   result.sync.conflicts = mergeConflicts(conflicts);
 
@@ -640,6 +1252,30 @@ export function applyMergedSyncData(localData, mergedData) {
 
   const localSettings = localData.settings || {};
 
+  validateRouletteHistory(
+    mergedData.settings.rouletteHistory
+  );
+
+  validatePendingCall(
+    mergedData.settings.pendingCall
+  );
+
+  const hasRoulette=
+    mergedData.settings.rouletteHistory!==undefined||
+    mergedData.settings.pendingCall!==undefined;
+
+  const rouletteSettings=hasRoulette
+    ?normalizeMergedRouletteHistory(
+      collectRouletteHistory(
+        mergedData.settings,
+        mergedData.members
+      ),
+      mergedData.members,
+      Date.now(),
+      syncState.tombstones
+    )
+    :{};
+
   return {
     ...localData,
     ...Object.fromEntries(
@@ -658,7 +1294,13 @@ export function applyMergedSyncData(localData, mergedData) {
         mergedData.settings.profileOptions
       ),
       abilityItems: mergedData.settings.abilityItems
-        ?? localSettings.abilityItems ?? []
+        ?? localSettings.abilityItems ?? [],
+      ...(mergedData.settings.switchMethodItems !== undefined
+        ? { switchMethodItems: mergedData.settings.switchMethodItems }
+        : {}),
+      connections: mergedData.settings.connections
+        ?? localSettings.connections ?? [],
+      ...rouletteSettings
     }
   };
 }
