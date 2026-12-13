@@ -3144,6 +3144,207 @@ nav button.active .ni{
  .todayHistoryTime{font-size:12px;}
 }
 
+
+/* Talk redesign */
+.talkCurrent{
+ color:#7891a3;
+ font-size:12px;
+ margin:0 0 12px;
+}
+.talkNewButton{
+ background:#e4f1fa;
+ color:#547f9e;
+ font-size:22px;
+ width:42px;
+ height:42px;
+ padding:0;
+ border-radius:14px;
+}
+.talkList{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:18px;
+ overflow:hidden;
+}
+.talkRoomRow{
+ display:flex;
+ align-items:center;
+ text-align:left;
+ width:100%;
+ gap:12px;
+ padding:15px;
+ background:white;
+ border-radius:0;
+ border-bottom:1px solid #edf2f6;
+}
+.talkRoomRow:last-child{border-bottom:0}
+.talkRoomRow.group{background:#edf6fc}
+.talkAvatar{
+ width:46px;
+ height:46px;
+ flex:0 0 46px;
+ border-radius:50%;
+ background:#e2eff8;
+ color:#648ba8;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ font-size:23px;
+}
+.talkAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.talkRoomInfo{
+ display:flex;
+ flex-direction:column;
+ flex:1;
+ min-width:0;
+ gap:5px;
+}
+.talkRoomInfo strong{font-size:15px}
+.talkPreview{
+ font-size:12px;
+ font-weight:400;
+ color:#8497a6;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+.talkRoomTime{
+ font-size:11px;
+ color:#8497a6;
+ font-weight:400;
+}
+.talkEmpty{
+ padding:25px 12px;
+ text-align:center;
+ color:#92a5b3;
+ font-size:13px;
+}
+.talkRoomHeader{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px 0 15px;
+}
+.talkRoomHeader strong{font-size:17px}
+.talkRoomHeader button{
+ font-size:25px;
+ line-height:1;
+ padding:6px 14px;
+}
+.talkTimeline{
+ display:flex;
+ flex-direction:column;
+ gap:15px;
+ min-height:45vh;
+ padding:8px 0 20px;
+}
+.talkDate{
+ align-self:center;
+ background:#eaf1f6;
+ color:#7890a2;
+ border-radius:20px;
+ padding:5px 13px;
+ font-size:11px;
+}
+.talkComposer{
+ position:sticky;
+ bottom:12px;
+ z-index:3;
+ display:flex;
+ align-items:flex-end;
+ gap:8px;
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:8px;
+}
+.talkComposer textarea{
+ flex:1;
+ min-width:0;
+ min-height:40px;
+ max-height:120px;
+ resize:none;
+ border-radius:12px;
+ margin:0;
+}
+.talkComposer button{
+ min-height:40px;
+ flex-shrink:0;
+}
+.talkMemberGrid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:8px;
+ margin-top:15px;
+}
+.talkMemberGrid button{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:7px;
+ min-width:0;
+ padding:12px 3px;
+ background:#f5f9fc;
+ font-size:12px;
+ overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+ .talkComposer{bottom:76px}
+ .talkRoomRow{padding:13px 10px;gap:10px}
+ .talkAvatar{width:42px;height:42px;flex-basis:42px}
+}
+
+
+/* Talk threads and search */
+.talkSearchButton{
+ margin-left:auto;
+ font-size:12px!important;
+ padding:8px 12px!important;
+}
+.talkEndedToggle{
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ gap:6px;
+ color:#7891a3;
+ font-size:12px;
+ margin:0 0 10px;
+}
+.talkEndedToggle input{
+ width:16px;
+ height:16px;
+ accent-color:#79a9ca;
+}
+.talkEndedMessage{opacity:.65}
+.talkEndedLabel{
+ color:#8295a4;
+ font-size:11px;
+ margin-top:5px;
+}
+.talkSearchResult{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:6px;
+ width:100%;
+ margin-top:8px;
+ padding:12px;
+ background:#f3f8fc;
+ text-align:left;
+ font-weight:400;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+}
+.talkSearchHighlight .memoMessageBubble{
+ outline:2px solid #83b4d6;
+ outline-offset:3px;
+}
+
 </style>
 
 </head>
@@ -5981,8 +6182,690 @@ function bindMemoPage(){
  });
 }
 
-function chatPage(){return head('内部チャット','発言者を選んでメッセージを残せます')+`<section class="card"><div class="fieldrow"><div><label>表示する会話</label><select id="chatFilter"><option value="all">全体チャット</option>${data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div><div><label>発言者</label><select id="chatAuthor">${selectMember(data.currentMember,false)}</select></div></div><div class="chatlog" id="chatLog" style="margin:14px 0">${chatMessages()}</div><label>メッセージ</label><textarea id="chatText" placeholder="メッセージを入力…"></textarea><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="primary" data-action="sendMessage">送信</button></div></section>`}
-function chatMessages(){const list=data.messages.filter(m=>chatFilter==='all'||m.author===chatFilter);return list.map(m=>`<div class="bubble ${m.author===data.currentMember?'mine':''}"><small>${esc(memberName(m.author))} · ${dateTime(m.when)}</small>${esc(m.text)}</div>`).join('')||'<div class="empty">メッセージはまだありません。</div>'}
+
+let talkRoom=null;
+let talkOwner='';
+let talkDraft='';
+let talkSaving=false;
+let talkShowEnded=false;
+
+function talkReplies(id){
+ return data.messages.filter(m=>
+  m.kind==='talk-reply'&&m.parentId===id
+ ).sort(talkSort);
+}
+
+function talkLatestEnd(id,records=data.messages){
+ let latest=null;
+
+ for(const m of records){
+  if(m.kind!=='talk-end'||m.parentId!==id)continue;
+
+  const revision=Number(m.endRevision||0);
+  const previous=Number(latest?.endRevision||0);
+
+  if(!latest||revision>previous||
+   (revision===previous&&(
+    String(m.updated)>String(latest.updated)||
+    (m.updated===latest.updated&&
+     String(m.id)>String(latest.id))
+   ))){
+   latest=m;
+  }
+ }
+
+ return latest;
+}
+
+function talkEnded(id){
+ return talkLatestEnd(id)?.ended===true;
+}
+
+function isTalkGroupRoot(m,id){
+ return m.id===id&&!m.recipient&&
+  (!m.kind||m.kind==='talk-message')&&
+  typeof m.text==='string';
+}
+
+async function toggleTalkEnd(id){
+ const author=data.currentMember;
+ const root=talkRoomMessages('group').find(m=>m.id===id);
+
+ if(!root||!author||talkSaving)return;
+
+ const ended=talkEnded(id);
+
+ if(!confirm(ended
+  ?'やり取りを再開しますか？'
+  :'このやり取りを終了しますか？'))return;
+
+ const saved=await talkCommit(records=>{
+  if(data.currentMember!==author||
+     !data.members.some(m=>m.id===author)||
+     !records.some(m=>isTalkGroupRoot(m,id))){
+   throw new Error('対象が変更されています。');
+  }
+
+  const previous=talkLatestEnd(id,records);
+
+  if((previous?.ended===true)!==ended){
+   throw new Error('終了状態が変更されています。');
+  }
+
+  return [...records,stampSyncRecord({
+   id:uid(),
+   kind:'talk-end',
+   parentId:id,
+   author,
+   ended:!ended,
+   endRevision:Number(previous?.endRevision||0)+1,
+   updated:new Date().toISOString()
+  })];
+ });
+
+ if(saved)render();
+}
+
+function talkThreadBubble(m){
+ return `<div class="memoMessage ${
+  m.author===data.currentMember?'mine':''
+ }">
+  <span class="rouletteHistoryIcon">${
+   memberAvatar(data.members.find(x=>x.id===m.author))
+  }</span>
+  <div class="memoMessageContent">
+   <div class="memoMessageName">
+    ${esc(memberName(m.author))}
+   </div>
+   <div class="memoMessageBubble">${esc(m.text)}</div>
+   <div class="memoMessageMeta">
+    ${esc(dateTime(m.when))}
+   </div>
+  </div>
+ </div>`;
+}
+
+function openTalkThread(id){
+ const root=talkRoomMessages('group').find(m=>m.id===id);
+ if(!root)return;
+
+ const ended=talkEnded(id);
+ const author=data.currentMember;
+
+ const m=modal('返信',`
+  <div class="memoThreadOriginal">
+   <div class="memoThreadLabel">元のメッセージ</div>
+   ${talkThreadBubble(root)}
+  </div>
+  <div class="memoThreadReplies">
+   <div class="memoThreadLabel">
+    返信 ${talkReplies(id).length}件
+   </div>
+   ${talkReplies(id).map(talkThreadBubble).join('')||
+    '<div class="empty">まだ返信はありません。</div>'}
+  </div>
+  ${ended?'<div class="talkEmpty">終了したやり取りです。</div>':`
+   <div class="memoThreadComposer">
+    <textarea id="talkReplyText" rows="1"
+     placeholder="${esc(author?memberName(author):'現在の人格が未設定')}として返信"
+     ${author?'':'disabled'}></textarea>
+    <button class="primary" id="talkReplySend"
+     ${author?'':'disabled'}>送信</button>
+   </div>
+  `}
+ `);
+
+ m.classList.add('memoThreadModal');
+ m.querySelector('#modalSave').parentElement.remove();
+
+ const draft=m.querySelector('#talkReplyText');
+ const button=m.querySelector('#talkReplySend');
+
+ if(!draft||!button)return;
+
+ draft.oninput=()=>{
+  draft.style.height='auto';
+  draft.style.height=Math.min(
+   120,Math.max(38,draft.scrollHeight)
+  )+'px';
+ };
+
+ button.onclick=async()=>{
+  const text=draft.value.trim();
+
+  if(!text||!author||talkSaving)return;
+
+  button.disabled=true;
+  draft.disabled=true;
+
+  const saved=await talkCommit(records=>{
+   if(data.currentMember!==author||
+      !data.members.some(x=>x.id===author)||
+      !records.some(x=>isTalkGroupRoot(x,id))||
+      talkLatestEnd(id,records)?.ended===true){
+    throw new Error('返信先の状態が変更されています。');
+   }
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:'talk-reply',
+    parentId:id,
+    author,
+    text,
+    when:new Date().toISOString()
+   })];
+  });
+
+  if(saved){
+   const reopen=m.isConnected;
+   m.remove();
+   render();
+   if(reopen)openTalkThread(id);
+  }else{
+   button.disabled=false;
+   draft.disabled=false;
+  }
+ };
+}
+
+function openTalkSearch(){
+ const room=talkRoom;
+ const owner=data.currentMember;
+ if(!room)return;
+
+ const m=modal('トーク内検索',`
+  <input id="talkSearchQuery"
+   placeholder="キーワードを入力">
+  <div id="talkSearchResults"></div>
+ `);
+
+ m.querySelector('#modalSave').parentElement.remove();
+
+ const input=m.querySelector('#talkSearchQuery');
+ const results=m.querySelector('#talkSearchResults');
+
+ function draw(){
+  const q=input.value.trim().normalize('NFKC').toLowerCase();
+
+  if(!q){
+   results.innerHTML='<div class="talkEmpty">キーワードを入力してください。</div>';
+   return;
+  }
+
+  const roots=talkRoomMessages(room,owner);
+  const matches=[];
+
+  for(const root of roots){
+   const records=room==='group'
+    ?[root,...talkReplies(root.id)]:[root];
+
+   for(const record of records){
+    const text=(record.text+' '+memberName(record.author))
+     .normalize('NFKC').toLowerCase();
+
+    if(text.includes(q))matches.push({root,record});
+   }
+  }
+
+  matches.sort((a,b)=>talkSort(b.record,a.record));
+
+  results.innerHTML=matches.map(({root,record})=>`
+   <button class="talkSearchResult"
+    data-talk-result="${esc(root.id)}"
+    data-talk-is-reply="${record.id!==root.id?'1':'0'}">
+    <span class="tiny muted">
+     ${esc(memberName(record.author))}
+     · ${esc(dateTime(record.when))}
+     ${record.id!==root.id?' · 返信':''}
+     ${talkEnded(root.id)?' · 終了済み':''}
+    </span>
+    <span>${esc(record.text)}</span>
+   </button>
+  `).join('')||'<div class="talkEmpty">一致するメッセージはありません。</div>';
+
+  results.querySelectorAll('[data-talk-result]').forEach(button=>{
+   button.onclick=()=>{
+    if(data.currentMember!==owner||talkRoom!==room){
+     m.remove();
+     return;
+    }
+
+    const id=button.dataset.talkResult;
+    const reply=button.dataset.talkIsReply==='1';
+
+    m.remove();
+
+    if(talkEnded(id))talkShowEnded=true;
+
+    render();
+
+    requestAnimationFrame(()=>{
+     const target=[...document.querySelectorAll('[data-talk-message]')]
+      .find(x=>x.dataset.talkMessage===id);
+
+     target?.scrollIntoView({block:'center'});
+     target?.classList.add('talkSearchHighlight');
+
+     if(target)setTimeout(()=>{
+      target.classList.remove('talkSearchHighlight');
+     },1800);
+    });
+
+    if(reply)openTalkThread(id);
+   };
+  });
+ }
+
+ input.oninput=draw;
+ draw();
+}
+
+
+function talkMessages(){
+ return data.messages.filter(m=>
+  (!m.kind||m.kind==='talk-message')&&
+  typeof m.text==='string'
+ );
+}
+
+function talkSort(a,b){
+ return (Date.parse(a.when)||0)-(Date.parse(b.when)||0)||
+  String(a.id).localeCompare(String(b.id));
+}
+
+function talkRoomMessages(room,owner=data.currentMember){
+ return talkMessages().filter(m=>{
+  if(room==='group')return !m.recipient;
+  return (m.author===owner&&m.recipient===room)||
+   (m.author===room&&m.recipient===owner);
+ }).sort(talkSort);
+}
+
+function talkTime(value){
+ const date=new Date(value);
+ return Number.isFinite(date.getTime())
+  ?date.toLocaleTimeString('ja-JP',{
+    hour:'2-digit',minute:'2-digit'
+   }):'';
+}
+
+function talkPreview(value){
+ return String(value||'').replace(/\s+/g,' ').slice(0,60);
+}
+
+function talkRoomRow(room,member){
+ const group=room==='group';
+ const records=talkRoomMessages(room).filter(m=>
+  !group||!talkEnded(m.id)
+ );
+ const last=records[records.length-1];
+
+ return `<button type="button"
+  class="talkRoomRow ${group?'group':''}"
+  data-talk-room="${esc(room)}">
+  <span class="talkAvatar">
+   ${group?'♧':memberAvatar(member)}
+  </span>
+  <span class="talkRoomInfo">
+   <strong>${group?'グループトーク':esc(member.name)}</strong>
+   <span class="talkPreview">${
+    last?esc(talkPreview(last.text)):
+    group?'みんなで共有する会話':''
+   }</span>
+  </span>
+  <span class="talkRoomTime">
+   ${last?esc(memoDay(last.when)===memoDay()
+    ?talkTime(last.when):memoDay(last.when).slice(5)):''}
+  </span>
+ </button>`;
+}
+
+function talkListPage(){
+ const owner=data.currentMember;
+ const members=data.members.filter(m=>
+  m.id!==owner&&talkRoomMessages(m.id).length
+ ).sort((a,b)=>{
+  const aa=talkRoomMessages(a.id);
+  const bb=talkRoomMessages(b.id);
+  return talkSort(bb[bb.length-1],aa[aa.length-1]);
+ });
+
+ return head('トーク','',`
+  <button class="talkNewButton"
+   id="talkNew" aria-label="新規トーク">＋</button>
+ `)+`
+ <div class="talkCurrent">
+  現在の人格：${esc(owner?memberName(owner):'未設定')}
+ </div>
+ <section class="talkList">
+  ${talkRoomRow('group')}
+  ${owner?members.map(m=>talkRoomRow(m.id,m)).join(''):''}
+  ${owner&&!members.length
+   ?'<div class="talkEmpty">個別トークはまだありません。</div>':''}
+ </section>`;
+}
+
+function talkBubble(m){
+ const mine=m.author===data.currentMember;
+ const member=data.members.find(x=>x.id===m.author);
+
+ return `<div class="memoMessage ${mine?'mine':''}
+  ${talkEnded(m.id)?'talkEndedMessage':''}"
+  data-talk-message="${esc(m.id)}">
+  <span class="rouletteHistoryIcon">${memberAvatar(member)}</span>
+  <div class="memoMessageContent">
+   <div class="memoMessageName">${esc(memberName(m.author))}</div>
+   <div class="memoMessageBubble">${esc(m.text)}</div>
+   <div class="memoMessageMeta">
+    <span>${esc(talkTime(m.when))}</span>
+    ${mine?`<button type="button"
+     data-talk-edit="${esc(m.id)}">編集</button>`:''}
+    ${talkRoom==='group'?`
+     <button type="button" data-talk-thread="${esc(m.id)}">
+      返信${talkReplies(m.id).length?' '+talkReplies(m.id).length+'件':''}
+     </button>
+     ${data.currentMember?`
+      <button type="button" data-talk-end="${esc(m.id)}">
+       ${talkEnded(m.id)?'終了を取り消す':'やり取り終了'}
+      </button>
+     `:''}
+    `:''}
+   </div>
+   ${talkEnded(m.id)?'<div class="talkEndedLabel">やり取り終了済み</div>':''}
+  </div>
+ </div>`;
+}
+
+function chatPage(){
+ const owner=data.currentMember;
+
+ if(talkOwner!==owner){
+  talkOwner=owner;
+  talkRoom=null;
+  talkDraft='';
+ }
+
+ if(!talkRoom)return talkListPage();
+
+ if(talkRoom!=='group'&&
+    !data.members.some(m=>m.id===talkRoom)){
+  talkRoom=null;
+  return talkListPage();
+ }
+
+ const allRecords=talkRoomMessages(talkRoom);
+ const endedCount=talkRoom==='group'
+  ?allRecords.filter(m=>talkEnded(m.id)).length:0;
+
+ const records=talkRoom==='group'&&!talkShowEnded
+  ?allRecords.filter(m=>!talkEnded(m.id)):allRecords;
+
+ let previousDay='';
+
+ const timeline=records.map(m=>{
+  const day=memoDay(m.when);
+  const separator=day!==previousDay
+   ?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';
+  previousDay=day;
+  return separator+talkBubble(m);
+ }).join('');
+
+ return `
+ <div class="talkRoomHeader">
+  <button class="ghost" id="talkBack"
+   aria-label="トーク一覧へ戻る">‹</button>
+  <strong>${talkRoom==='group'
+   ?'グループトーク':esc(memberName(talkRoom))}</strong>
+  <button class="ghost talkSearchButton" id="talkSearch">検索</button>
+ </div>
+ ${talkRoom==='group'?`
+  <label class="talkEndedToggle">
+   <input type="checkbox" id="talkShowEnded"
+    ${talkShowEnded?'checked':''}>
+   終わったものも表示（${endedCount}件）
+  </label>
+ `:''}
+ <div class="talkTimeline" id="talkTimeline">
+  ${timeline||'<div class="talkEmpty">メッセージはまだありません。</div>'}
+ </div>
+ <section class="talkComposer">
+  ${owner?`
+   <textarea id="talkText" rows="1"
+    placeholder="${esc(memberName(owner))}として入力…">${esc(talkDraft)}</textarea>
+   <button class="primary" id="talkSend">送信</button>
+  `:'<div class="talkEmpty">現在の人格を設定してください。</div>'}
+ </section>`;
+}
+
+function openTalkRoom(room){
+ talkShowEnded=false;
+ talkRoom=room;
+ talkOwner=data.currentMember;
+ talkDraft='';
+ render();
+ requestAnimationFrame(()=>{
+  document.getElementById('talkTimeline')
+   ?.lastElementChild?.scrollIntoView({block:'nearest'});
+ });
+}
+
+function openTalkPicker(){
+ const owner=data.currentMember;
+
+ if(!owner){
+  alert('先に現在の人格を設定してください。');
+  return;
+ }
+
+ const m=modal('新規トーク',`
+  <input id="talkMemberSearch"
+   placeholder="名前・よみがなで検索">
+  <div class="talkMemberGrid" id="talkMemberGrid"></div>
+ `);
+
+ m.querySelector('#modalSave').parentElement.remove();
+
+ function draw(){
+  const query=m.querySelector('#talkMemberSearch').value
+   .normalize('NFKC').toLowerCase();
+
+  const members=data.members.filter(member=>
+   member.id!==owner&&
+   (String(member.name||'')+' '+String(member.reading||''))
+    .normalize('NFKC').toLowerCase().includes(query)
+  ).sort((a,b)=>String(a.reading||a.name||'')
+   .localeCompare(String(b.reading||b.name||''),'ja'));
+
+  const grid=m.querySelector('#talkMemberGrid');
+
+  grid.innerHTML=members.map(member=>`
+   <button type="button" data-talk-person="${esc(member.id)}">
+    <span class="talkAvatar">${memberAvatar(member)}</span>
+    <span>${esc(member.name)}</span>
+   </button>
+  `).join('')||'<div class="talkEmpty">該当する人がいません。</div>';
+
+  grid.querySelectorAll('[data-talk-person]').forEach(button=>{
+   button.onclick=()=>{
+    m.remove();
+    if(data.currentMember!==owner)return;
+    openTalkRoom(button.dataset.talkPerson);
+   };
+  });
+ }
+
+ m.querySelector('#talkMemberSearch').oninput=draw;
+ draw();
+}
+
+async function talkCommit(next){
+ if(talkSaving)return false;
+ talkSaving=true;
+
+ try{
+  return await withAutoSyncPaused(async()=>{
+   const previous=data.messages;
+   const pending=data.settings.autoSyncPending;
+
+   try{
+    data.messages=next(previous);
+
+    if(data.settings.autoSyncEnabled){
+     data.settings.autoSyncPending=true;
+    }
+
+    await saveStrict();
+    return true;
+   }catch(error){
+    data.messages=previous;
+    data.settings.autoSyncPending=pending;
+    console.error('トーク保存エラー',error);
+    alert('トークを保存できませんでした。');
+    return false;
+   }
+  });
+ }finally{
+  talkSaving=false;
+ }
+}
+
+async function sendTalk(){
+ const author=data.currentMember;
+ const room=talkRoom;
+ const input=document.getElementById('talkText');
+ const button=document.getElementById('talkSend');
+ const text=input?.value.trim();
+
+ if(!author||!room||!text||talkSaving)return;
+
+ button.disabled=true;
+
+ const message=stampSyncRecord({
+  id:uid(),
+  kind:'talk-message',
+  author,
+  ...(room==='group'?{}:{recipient:room}),
+  text,
+  when:new Date().toISOString()
+ });
+
+ const saved=await talkCommit(records=>{
+  if(data.currentMember!==author||
+     !data.members.some(m=>m.id===author)||
+     (room!=='group'&&!data.members.some(m=>m.id===room))){
+   throw new Error('送信者または宛先が変更されました。');
+  }
+  return [...records,message];
+ });
+
+ if(saved){
+  talkDraft='';
+  render();
+  requestAnimationFrame(()=>{
+   document.getElementById('talkTimeline')
+    ?.lastElementChild?.scrollIntoView({block:'nearest'});
+  });
+ }else{
+  button.disabled=false;
+ }
+}
+
+function editTalk(id){
+ const original=data.messages.find(m=>m.id===id);
+
+ if(!original||original.author!==data.currentMember)return;
+
+ const m=modal('メッセージを編集',`
+  <textarea id="talkEditText" rows="5">${esc(original.text)}</textarea>
+ `);
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const text=m.querySelector('#talkEditText').value.trim();
+  if(!text||talkSaving)return;
+
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+
+  const saved=await talkCommit(records=>{
+   const latest=records.find(x=>x.id===id);
+
+   if(!latest||latest.author!==data.currentMember||
+      JSON.stringify(latest)!==JSON.stringify(original)){
+    throw new Error('メッセージが変更されています。');
+   }
+
+   return records.map(x=>x.id===id
+    ?stampSyncRecord({...x,text},x):x);
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function bindTalkPage(){
+ document.getElementById('talkSearch')
+  ?.addEventListener('click',openTalkSearch);
+
+ const endedToggle=document.getElementById('talkShowEnded');
+
+ if(endedToggle){
+  endedToggle.onchange=()=>{
+   talkShowEnded=endedToggle.checked;
+   render();
+  };
+ }
+
+ document.querySelectorAll('[data-talk-thread]').forEach(button=>{
+  button.onclick=()=>openTalkThread(button.dataset.talkThread);
+ });
+
+ document.querySelectorAll('[data-talk-end]').forEach(button=>{
+  button.onclick=()=>toggleTalkEnd(button.dataset.talkEnd);
+ });
+
+ document.getElementById('talkNew')
+  ?.addEventListener('click',openTalkPicker);
+
+ document.getElementById('talkBack')
+  ?.addEventListener('click',()=>{
+   talkRoom=null;
+   talkDraft='';
+   render();
+  });
+
+ document.querySelectorAll('[data-talk-room]').forEach(button=>{
+  button.onclick=()=>openTalkRoom(button.dataset.talkRoom);
+ });
+
+ document.querySelectorAll('[data-talk-edit]').forEach(button=>{
+  button.onclick=()=>editTalk(button.dataset.talkEdit);
+ });
+
+ const input=document.getElementById('talkText');
+
+ if(input){
+  const resize=()=>{
+   input.style.height='auto';
+   input.style.height=Math.min(120,Math.max(40,input.scrollHeight))+'px';
+  };
+
+  input.oninput=()=>{
+   talkDraft=input.value;
+   resize();
+  };
+
+  resize();
+ }
+
+ document.getElementById('talkSend')
+  ?.addEventListener('click',sendTalk);
+}
+
 function medsPage(){return head('服薬管理','薬の登録と服薬した記録の管理','<button class="primary" data-action="newMed">＋ 薬を登録</button>')+`<div class="grid two"><section class="card"><h2>登録済みの薬</h2>${data.meds.map(m=>`<div class="item"><div class="itemtop"><b>${esc(m.name)}</b><button class="small ghost" data-dose="${m.id}">服薬を記録</button></div><div class="tiny muted">${esc(m.dose||'用量未設定')} ${m.note?'· '+esc(m.note):''}</div><div class="actions" style="margin-top:7px"><button class="small ghost" data-edit-med="${m.id}">編集</button><button class="small danger" data-delete-med="${m.id}">削除</button></div></div>`).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}</section><section class="card"><h2>服薬履歴</h2>${data.doses.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(d=>`<div class="item"><b>${esc(data.meds.find(m=>m.id===d.med)?.name||d.medName||'登録削除済みの薬')}</b><div class="tiny muted">${dateTime(d.when)} · ${esc(memberName(d.by))}</div><div>${esc(d.status)} ${d.note?'· '+esc(d.note):''}</div><div class="actions"><button class="small danger" data-delete-dose="${d.id}">削除</button></div></div>`).join('')||'<div class="empty">服薬履歴はまだありません。</div>'}</section></div><div class="notice" style="margin-top:15px">服薬記録は自己申告のログです。記録がないことは未服用を意味せず、記録があることも実際の服用を保証しません。重複服用を避けるため、記録前に薬と処方指示を確認してください。</div>`}
 function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
 function authArea(){
@@ -8620,6 +9503,7 @@ function openFindMember(){
 }
 
 function bind(){
+ bindTalkPage();
  bindMemoPage();
  const memberSearch=document.getElementById('memberSearch');
  if(memberSearch){
@@ -8743,7 +9627,7 @@ function bind(){
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-switch-detail]').forEach(b=>{
  b.onclick=()=>openSwitchHistoryDetail(b.dataset.switchDetail);
 });
-document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
@@ -9111,7 +9995,7 @@ if(!await save()){
  }
  return;
 }
-m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
@@ -9140,7 +10024,13 @@ m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById
   setCurrentMemberState('');
   await save();render();
 }}
-function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
+function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if(
+ typeof n.body==='string'&&
+ ((n.title||'')+n.body+memberName(n.author||n.owner)).toLowerCase().includes(q)
+ )results.push(['メモ',dateTime(n.when||n.updated),`${n.title||''} ${n.body}`.trim()]);for(const m of data.messages)if(
+ typeof m.text==='string'&&
+ (!m.recipient||m.author===data.currentMember||m.recipient===data.currentMember)&&
+ (m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
 async function exportData(){
  const previous=data.settings.lastBackupAt||'';
  const exportedAt=new Date().toISOString();
