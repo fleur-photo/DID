@@ -2415,7 +2415,7 @@ async function withAutoSyncPaused(callback){
  }
 }
 async function runAutoSync(){
- if(autoSyncPaused||autoSyncRunning||!data.settings.autoSyncEnabled)return;
+ if(autoSyncPaused||autoSyncRunning||rouletteHistoryDeleting||!data.settings.autoSyncEnabled)return;
  if(!window.firebaseCurrentUser||!navigator.onLine)return;
 
  const api=window.firebaseSyncApi;
@@ -2440,14 +2440,15 @@ async function runAutoSync(){
    ?await api.syncCloudData(snapshot)
    :await api.pullCloudData(snapshot);
 
-  if(version!==autoSyncVersion){
+  const {applyMergedSyncData}=await import('./sync-merge.js');
+
+  if(version!==autoSyncVersion||!data.settings.autoSyncEnabled){
    data.settings.autoSyncPending=true;
    await saveStrict();
    retryAfterRun=true;
    return;
   }
 
-  const {applyMergedSyncData}=await import('./sync-merge.js');
   data=applyMergedSyncData(data,merged);
   data.settings.autoSyncPending=false;
   await saveStrict();
@@ -6520,9 +6521,20 @@ async function actions(a){
  if(a==='rouletteDeleteSelected'){
   if(!rouletteHistoryEditing||rouletteHistoryDeleting)return;
 
-  if(autoSyncRunning||manualSyncRunning||autoSyncPaused){
+  if(manualSyncRunning||autoSyncPaused){
    alert('同期処理中です。完了してから削除してください。');
    return;
+  }
+
+  rouletteHistoryDeleting=true;
+  clearTimeout(autoSyncTimer);
+  try{
+   while(autoSyncRunning){
+    await new Promise(resolve=>setTimeout(resolve,50));
+   }
+  }finally{
+   rouletteHistoryDeleting=false;
+   if(data.settings.autoSyncEnabled)scheduleAutoSync(500);
   }
 
   const records=rouletteHistoryWithPending();
@@ -6585,6 +6597,7 @@ async function actions(a){
 
   }finally{
    rouletteHistoryDeleting=false;
+   if(data.settings.autoSyncEnabled)scheduleAutoSync(500);
    render();
   }
 
@@ -6723,10 +6736,10 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   return;
 }if(a==='reviewConflicts'){openConflictReview();return}if(a==='syncNow'){await syncNow();return}if(a==='toggleAutoSync'){
  data.settings.autoSyncEnabled=!data.settings.autoSyncEnabled;
+ autoSyncVersion++;
  if(data.settings.autoSyncEnabled){
-  data.settings.autoSyncPending=false;
+  data.settings.autoSyncPending=true;
  }else{
-  data.settings.autoSyncPending=false;
   clearTimeout(autoSyncTimer);
  }
  await saveStrict();
