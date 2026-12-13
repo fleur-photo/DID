@@ -1,6 +1,6 @@
 {
-  "name": "雫月家 | System Record",
-  "short_name": "雫月家",
+  "name": "MEMORIA",
+  "short_name": "MEMORIA",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
@@ -9,10 +9,10 @@
   "theme_color": "#eaf3fa",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

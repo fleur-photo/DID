@@ -9,7 +9,8 @@ import {
 } from "firebase/firestore";
 
 import { db, auth } from "./firebase.js";
-import { validateSyncData, mergeSyncData } from "./sync-merge.js";
+import { validateSyncData, mergeSyncData, mergeProfileOptions } from "./sync-merge.js";
+import { serializeHistory, restoreHistory, restoreLegacyHistory } from "./history-storage.js";
 
 const COLLECTIONS = [
   "members",
@@ -21,6 +22,40 @@ const COLLECTIONS = [
 ];
 
 const CHUNK_SIZE = 400;
+const MAX_CHUNK_BYTES = 4 * 1024 * 1024;
+
+function splitEntries(entries) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let chunk = [];
+  let bytes = 0;
+
+  for (const entry of entries) {
+    const size =
+      encoder.encode(JSON.stringify(entry.value)).length +
+      encoder.encode(entry.ref.path).length +
+      1024;
+
+    if (
+      chunk.length &&
+      (
+        chunk.length >= CHUNK_SIZE ||
+        bytes + size > MAX_CHUNK_BYTES
+      )
+    ) {
+      chunks.push(chunk);
+      chunk = [];
+      bytes = 0;
+    }
+
+    chunk.push(entry);
+    bytes += size;
+  }
+
+  if (chunk.length) chunks.push(chunk);
+
+  return chunks;
+}
 
 function getUserRef() {
   const user = auth.currentUser;
@@ -100,7 +135,12 @@ function validateSettingsForSync(settings) {
 
   return {
     systemName: settings.systemName,
-    sharedTasks
+    sharedTasks,
+    profileOptions: mergeProfileOptions(settings.profileOptions),
+    abilityItems: validateRecords(
+      settings.abilityItems ?? [],
+      "abilityItems"
+    )
   };
 }
 
@@ -135,12 +175,80 @@ function safeSettingsForSync(settings) {
 
   return {
     systemName: validated.systemName,
-    sharedTasks
+    sharedTasks,
+    profileOptions: validated.profileOptions,
+    abilityItems: validated.abilityItems.map(item => {
+      if (
+        typeof item.name !== "string" ||
+        !item.name.trim() ||
+        (item.archived !== undefined &&
+         typeof item.archived !== "boolean") ||
+        (item.syncMeta !== undefined &&
+         (!item.syncMeta ||
+          typeof item.syncMeta !== "object" ||
+          Array.isArray(item.syncMeta)))
+      ) {
+        throw new Error("マスタ項目の形式が正しくありません。");
+      }
+
+      return {
+        id: item.id,
+        name: item.name,
+        ...(item.archived !== undefined
+          ? { archived: item.archived } : {}),
+        ...(item.syncMeta !== undefined
+          ? { syncMeta: item.syncMeta } : {})
+      };
+    })
   };
 }
 
 function safeSyncState(sync) {
   return validateSyncState(sync);
+}
+
+function buildHistoryEntries(snapshotRef, sync) {
+  const serialized = serializeHistory(sync);
+  const entries = [];
+
+  for (const name of ["tombstones", "conflicts"]) {
+    for (const item of serialized.records[name]) {
+      entries.push({
+        ref: doc(snapshotRef, name, item.id),
+        value: item.value
+      });
+    }
+  }
+
+  return {
+    entries,
+    historyCounts: serialized.historyCounts
+  };
+}
+
+async function readSnapshotHistory(snapshotRef, profile, version) {
+  if (version === 1) {
+    return restoreLegacyHistory(profile.sync);
+  }
+
+  if (version !== 2) {
+    throw new Error("未対応の保存形式です。");
+  }
+
+  const records = {};
+
+  for (const name of ["tombstones", "conflicts"]) {
+    const snapshot = await getDocs(
+      collection(snapshotRef, name)
+    );
+
+    records[name] = snapshot.docs.map(item => ({
+      id: item.id,
+      value: item.data()
+    }));
+  }
+
+  return restoreHistory(profile.historyCounts, records);
 }
 
 function validateEntries(entries) {
@@ -235,13 +343,14 @@ export async function uploadInitialData(data) {
     uploadId
   );
 
-  const entries = [];
+  const history = buildHistoryEntries(snapshotRef, validatedSync);
+  const entries = [...history.entries];
 
   entries.push({
     ref: doc(snapshotRef, "profile", "main"),
     value: {
       settings: validatedSettings,
-      sync: validatedSync,
+      historyCounts: history.historyCounts,
       updatedAt: new Date().toISOString()
     }
   });
@@ -281,13 +390,9 @@ export async function uploadInitialData(data) {
   });
 
   try {
-    for (
-      let i = 0;
-      i < entries.length;
-      i += CHUNK_SIZE
-    ) {
+    let i = 0;
+    for (const chunk of splitEntries(entries)) {
       const batch = writeBatch(db);
-      const chunk = entries.slice(i, i + CHUNK_SIZE);
 
       for (const entry of chunk) {
         batch.set(entry.ref, entry.value);
@@ -295,13 +400,12 @@ export async function uploadInitialData(data) {
 
       await batch.commit();
 
+      i += chunk.length;
+
       await setDoc(stagingRef, {
         status: "uploading",
         total: entries.length,
-        completed: Math.min(
-          i + chunk.length,
-          entries.length
-        ),
+        completed: i,
         createdAt: new Date().toISOString()
       });
     }
@@ -309,6 +413,7 @@ export async function uploadInitialData(data) {
     await setDoc(stagingRef, {
       status: "completed",
       total: entries.length,
+      completed: entries.length,
       completedAt: new Date().toISOString()
     });
 
@@ -322,6 +427,7 @@ export async function uploadInitialData(data) {
       }
 
       transaction.set(pointerRef, {
+        schemaVersion: 2,
         status: "ready",
         uploadId,
         updatedAt: new Date().toISOString()
@@ -387,6 +493,14 @@ export async function downloadCloudData() {
 
   const profile = profileSnapshot.data();
 
+  const version = syncSnapshot.data().schemaVersion ?? 1;
+
+  const history = await readSnapshotHistory(
+    snapshotRef,
+    profile,
+    version
+  );
+
   const result = {
     members: [],
     switches: [],
@@ -395,7 +509,7 @@ export async function downloadCloudData() {
     meds: [],
     doses: [],
     settings: safeSettingsForSync(profile.settings),
-    sync: safeSyncState(profile.sync)
+    sync: history
   };
 
   for (const name of COLLECTIONS) {
@@ -425,7 +539,7 @@ export async function downloadCloudData() {
   }
 
   result.settings = safeSettingsForSync(profile.settings);
-  result.sync = safeSyncState(profile.sync);
+  result.sync = history;
 
   return result;
 }
@@ -552,11 +666,12 @@ export async function syncCloudData(localData) {
     const uploadId = createUploadId();
     const snapshotRef = doc(userRef, "snapshots", uploadId);
     const stagingRef = doc(userRef, "syncStaging", uploadId);
-    const entries = [{
+    const history = buildHistoryEntries(snapshotRef, validatedSync);
+    const entries = [...history.entries, {
       ref: doc(snapshotRef, "profile", "main"),
       value: {
         settings: validatedSettings,
-        sync: validatedSync,
+        historyCounts: history.historyCounts,
         updatedAt: new Date().toISOString()
       }
     }];
@@ -579,9 +694,9 @@ export async function syncCloudData(localData) {
     });
 
     try {
-      for (let i = 0; i < entries.length; i += CHUNK_SIZE) {
+      let i = 0;
+      for (const chunk of splitEntries(entries)) {
         const batch = writeBatch(db);
-        const chunk = entries.slice(i, i + CHUNK_SIZE);
 
         for (const entry of chunk) {
           batch.set(entry.ref, entry.value);
@@ -589,10 +704,12 @@ export async function syncCloudData(localData) {
 
         await batch.commit();
 
+        i += chunk.length;
+
         await setDoc(stagingRef, {
           status: "uploading",
           total: entries.length,
-          completed: Math.min(i + chunk.length, entries.length),
+          completed: i,
           createdAt: new Date().toISOString()
         });
       }
@@ -600,6 +717,7 @@ export async function syncCloudData(localData) {
       await setDoc(stagingRef, {
         status: "completed",
         total: entries.length,
+        completed: entries.length,
         completedAt: new Date().toISOString()
       });
 
@@ -615,6 +733,7 @@ export async function syncCloudData(localData) {
         }
 
         transaction.set(pointerRef, {
+          schemaVersion: 2,
           status: "ready",
           uploadId,
           updatedAt: new Date().toISOString()

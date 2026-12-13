@@ -6,17 +6,1155 @@
 <meta name="theme-color" content="#eaf3fa">
 <meta name="description" content="交代・メモ・チャット・服薬を端末内に記録するアプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>雫月家 | System Record</title>
+<link rel="icon" href="icon.png" type="image/png">
+<title>MEMORIA</title>
 <style>
 :root{color-scheme:light;--bg:#f4f8fb;--panel:#fff;--ink:#38566d;--muted:#8298a8;--line:#e3edf3;--blue:#e5f0f7;--blue2:#f0f6fa;--accent:#7099b6;--danger:#a85d63;--shadow:0 8px 28px rgba(78,112,137,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Noto Sans JP",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:var(--ink);font-weight:650}button.primary{background:var(--accent);color:white}button.ghost{background:#f2f6f9}button.danger{background:#fff0f0;color:var(--danger)}button.small{padding:7px 10px;font-size:12px}input,textarea,select{width:100%;border:1px solid var(--line);background:#fbfdfe;border-radius:10px;padding:11px;color:var(--ink);outline:none}textarea{min-height:90px;resize:vertical}label{display:block;font-size:12px;color:#6f8798;font-weight:650;margin:12px 0 6px}.muted{color:var(--muted)}.tiny{font-size:11px}.top{height:62px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:4;backdrop-filter:blur(10px)}.brand{font-size:17px;font-weight:800;letter-spacing:.04em;display:flex;gap:10px;align-items:center}.logo{width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#d8eaf6,#f5f9fc);display:grid;place-items:center}.shell{display:grid;grid-template-columns:214px minmax(0,1fr);max-width:1400px;margin:auto;min-height:calc(100vh - 62px)}aside{padding:20px 12px;border-right:1px solid var(--line);background:#f8fbfd}nav button{display:flex;width:100%;text-align:left;align-items:center;gap:11px;background:transparent;color:#6c8496;margin:3px 0;padding:11px;border-radius:11px}nav button.active,nav button:hover{background:#e8f2f9;color:#426783}.ni{width:20px;text-align:center}main{padding:28px;max-width:1120px;width:100%;margin:auto}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}h1{font-size:24px;margin:0 0 5px}h2{font-size:16px;margin:0 0 13px}h3{font-size:14px;margin:0 0 9px}.grid{display:grid;gap:15px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0}.hero{background:linear-gradient(135deg,#e4f0f8,#f9fcfe);border:1px solid #d9e8f2;border-radius:18px;padding:21px}.heroName{font-size:23px;font-weight:750;margin:6px 0}.stat{font-size:27px;font-weight:750;margin-top:7px}.statlabel{font-size:12px;color:var(--muted)}.pill{display:inline-flex;background:#eef5f9;color:#6a879c;border-radius:30px;padding:5px 9px;font-size:11px}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{padding:22px;text-align:center;color:var(--muted);background:#f8fbfd;border-radius:12px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{display:flex;gap:8px}.choice button{flex:1;background:#f1f6f9}.choice button.sel{background:#7099b6;color:white}.chatlog{height:340px;overflow:auto;background:#f8fbfd;border-radius:13px;padding:12px}.bubble{max-width:85%;background:white;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin:8px 0}.bubble.mine{margin-left:auto;background:#e8f2f9}.bubble small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:#f0f5f8}.tabs button.sel{background:#7099b6;color:white}.sharedBox{background:#fff9df;border:1px solid #f0e3a9;border-radius:17px;padding:15px 17px;margin-bottom:16px}.sharedHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.sharedGroup{padding:10px 0;border-top:1px solid #f0e7c4}.sharedEntry{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 0}.sharedEntryText{white-space:pre-wrap;overflow-wrap:anywhere;flex:1}.homeTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.8fr);gap:14px}.quickTabs{display:flex;gap:5px;flex-wrap:wrap}.quickTabs button{padding:7px 9px;font-size:11px}.quickTabs button.sel{background:#7099b6;color:#fff}.quickInfo{margin-top:10px;padding:10px;background:#f8fbfd;border-radius:11px;min-height:72px;overflow-wrap:anywhere}.quickInfo a{color:#527e9b}.quickInfo p{margin:5px 0}.notice{background:#fff9e9;border:1px solid #f0e6c9;color:#88764e;padding:12px;border-radius:12px;font-size:12px;line-height:1.6}.foot{color:var(--muted);font-size:11px;margin-top:20px;line-height:1.6}.hidden{display:none!important}.mobilebar{display:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Noto Sans JP",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:var(--ink);font-weight:650}button.primary{background:var(--accent);color:white}button.ghost{background:#f2f6f9}button.danger{background:#fff0f0;color:var(--danger)}button.small{padding:7px 10px;font-size:12px}input,textarea,select{width:100%;border:1px solid var(--line);background:#fbfdfe;border-radius:10px;padding:11px;color:var(--ink);outline:none}textarea{min-height:90px;resize:vertical}label{display:block;font-size:12px;color:#6f8798;font-weight:650;margin:12px 0 6px}.muted{color:var(--muted)}.tiny{font-size:11px}.top{height:62px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:4;backdrop-filter:blur(10px)}.brand{font-size:17px;font-weight:800;letter-spacing:.04em;display:flex;gap:10px;align-items:center}.logo{width:36px;height:36px;object-fit:cover;border-radius:11px;display:block}.shell{display:grid;grid-template-columns:214px minmax(0,1fr);max-width:1400px;margin:auto;min-height:calc(100vh - 62px)}aside{padding:20px 12px;border-right:1px solid var(--line);background:#f8fbfd}nav button{display:flex;width:100%;text-align:left;align-items:center;gap:11px;background:transparent;color:#6c8496;margin:3px 0;padding:11px;border-radius:11px}nav button.active,nav button:hover{background:#e8f2f9;color:#426783}.ni{width:20px;text-align:center}main{padding:28px;max-width:1120px;width:100%;margin:auto}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}h1{font-size:24px;margin:0 0 5px}h2{font-size:16px;margin:0 0 13px}h3{font-size:14px;margin:0 0 9px}.grid{display:grid;gap:15px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0}.hero{background:linear-gradient(135deg,#e4f0f8,#f9fcfe);border:1px solid #d9e8f2;border-radius:18px;padding:21px}.heroName{font-size:23px;font-weight:750;margin:6px 0}.stat{font-size:27px;font-weight:750;margin-top:7px}.statlabel{font-size:12px;color:var(--muted)}.pill{display:inline-flex;background:#eef5f9;color:#6a879c;border-radius:30px;padding:5px 9px;font-size:11px}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{padding:22px;text-align:center;color:var(--muted);background:#f8fbfd;border-radius:12px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{display:flex;gap:8px}.choice button{flex:1;background:#f1f6f9}.choice button.sel{background:#7099b6;color:white}.chatlog{height:340px;overflow:auto;background:#f8fbfd;border-radius:13px;padding:12px}.bubble{max-width:85%;background:white;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin:8px 0}.bubble.mine{margin-left:auto;background:#e8f2f9}.bubble small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:#f0f5f8}.tabs button.sel{background:#7099b6;color:white}.sharedBox{background:#fff9df;border:1px solid #f0e3a9;border-radius:17px;padding:15px 17px;margin-bottom:16px}.sharedHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.sharedGroup{padding:10px 0;border-top:1px solid #f0e7c4}.sharedEntry{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 0}.sharedEntryText{white-space:pre-wrap;overflow-wrap:anywhere;flex:1}.homeTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.8fr);gap:14px}.quickTabs{display:flex;gap:5px;flex-wrap:wrap}.quickTabs button{padding:7px 9px;font-size:11px}.quickTabs button.sel{background:#7099b6;color:#fff}.quickInfo{margin-top:10px;padding:10px;background:#f8fbfd;border-radius:11px;min-height:72px;overflow-wrap:anywhere}.quickInfo a{color:#527e9b}.quickInfo p{margin:5px 0}.notice{background:#fff9e9;border:1px solid #f0e6c9;color:#88764e;padding:12px;border-radius:12px;font-size:12px;line-height:1.6}.foot{color:var(--muted);font-size:11px;margin-top:20px;line-height:1.6}.hidden{display:none!important}.mobilebar{display:none}
 @media(max-width:760px){.homeTop{grid-template-columns:minmax(0,1fr) minmax(145px,.85fr);gap:8px}.homeTop .hero{padding:14px}.homeTop .heroName{font-size:18px}.homeTop .card{padding:12px}.quickTabs{gap:3px}.quickTabs button{padding:7px 6px;font-size:10px}.top{padding:0 14px}.shell{display:block}aside{display:none}main{padding:19px 14px 90px}.two,.three{grid-template-columns:1fr 1fr}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fffffff2;border-top:1px solid var(--line);overflow-x:auto;padding:7px 5px env(safe-area-inset-bottom)}.mobilebar button{background:transparent;min-width:65px;padding:7px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}.mobilebar button.active{background:#e8f2f9}.mobilebar .ni{font-size:17px}.head{align-items:center}h1{font-size:21px}.card{padding:15px}.fieldrow{grid-template-columns:1fr}.headerhint{display:none}}
 @media(max-width:390px){.two,.three{grid-template-columns:1fr}.head button{padding:8px}}
+
+/* MEMORIA home design */
+.sharedBox{
+  background:#f4f8fc;
+  border:1px solid #e2edf5;
+  border-radius:18px;
+  padding:17px 19px;
+  margin-bottom:18px;
+}
+.sharedGroup{border-top:1px solid #e4edf4}
+.homeTop{align-items:stretch;gap:16px}
+.homeTop .hero{
+  background:linear-gradient(145deg,#eaf4fa,#f8fbfe 85%);
+  border:1px solid #dceaf3;
+  border-radius:20px;
+  padding:24px;
+}
+.homeTop .card{
+  border:1px solid #e5edf3;
+  border-radius:20px;
+  box-shadow:0 5px 20px rgba(78,112,137,.045);
+}
+.card{
+  border-radius:18px;
+  box-shadow:0 5px 20px rgba(78,112,137,.045);
+}
+.homeTop .hero .actions button{
+  border-radius:12px;
+}
+.grid.two>.card{border-color:#e5edf3}
+.stat{color:#557f9c}
+.quickInfo{
+  background:#f5f9fc;
+  border:1px solid #edf3f7;
+  border-radius:13px;
+}
+@media(max-width:760px){
+  .sharedBox{padding:14px}
+  .homeTop{gap:10px}
+  .homeTop .hero{border-radius:16px}
+  .homeTop .card{border-radius:16px}
+}
+
+
+/* MEMORIA shared memo */
+.sharedBox{
+ background:#fcfbf2;
+ border:1px solid #e9e2c5;
+ border-radius:18px;
+ padding:15px;
+}
+.sharedHead{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+}
+.memoHeading{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:5px;
+}
+.memoControls{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ flex-shrink:0;
+}
+.memoEdit{
+ background:#fff;
+ color:#7099b6;
+ border:1px solid #a8c9dc;
+ border-radius:30px;
+ padding:5px 12px;
+ font-size:12px;
+}
+.memoToggle{
+ background:transparent;
+ padding:5px;
+ font-size:12px;
+}
+.memoGroup{
+ margin-top:16px;
+}
+.memoGroup .itemtop>b{
+ color:#96803c;
+ font-size:14px;
+}
+.memoEntry{
+ display:flex;
+ align-items:flex-start;
+ gap:8px;
+ margin-top:7px;
+ line-height:1.65;
+}
+.memoText{
+ flex:1;
+ min-width:0;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.memoEntry .actions{
+ flex-shrink:0;
+}
+
+
+/* MEMORIA current state */
+.homeTop .currentCard{
+ background:#fff;
+ border:1px solid #dce9f2;
+ border-radius:20px;
+ padding:20px;
+ display:flex;
+ flex-direction:column;
+ gap:16px;
+}
+.currentLabel{
+ color:#83a6bb;
+ font-size:10px;
+ font-weight:650;
+ letter-spacing:1.5px;
+}
+.currentProfile{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+.currentAvatar{
+ width:64px;
+ height:64px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ background:#e7f2f9;
+ border-radius:50%;
+ font-size:30px;
+ color:#7099b6;
+}
+.currentDetails{
+ flex:1;
+ min-width:0;
+}
+.currentName{
+ font-size:21px;
+ font-weight:700;
+ overflow-wrap:anywhere;
+}
+.currentSince,.currentElapsed{
+ font-size:11px;
+ color:#8298a8;
+ line-height:1.6;
+}
+.currentCondition{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:6px;
+ font-size:13px;
+}
+.currentActions{
+ display:grid;
+ gap:8px;
+ margin-top:auto;
+}
+.currentActions button{
+ width:100%;
+ border-radius:30px;
+ padding:11px 5px;
+ font-size:13px;
+}
+.currentActions .primary{
+ background:#82afca;
+ color:#fff;
+}
+.currentSearch{
+ background:#fff;
+ color:#648fa9;
+ border:1px solid #c9dfed;
+}
+@media(max-width:760px){
+ .homeTop .currentCard{padding:12px;gap:12px}
+ .currentAvatar{width:42px;height:42px;font-size:23px}
+ .currentProfile{gap:7px}
+ .currentName{font-size:16px}
+ .currentActions button{font-size:11px}
+}
+
+
+/* MEMORIA information cards */
+.homeInfoCards{
+ display:grid;
+ grid-template-rows:repeat(3,minmax(0,1fr));
+ gap:10px;
+ min-width:0;
+}
+.homeInfoCard{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ width:100%;
+ min-width:0;
+ background:#fff;
+ border:1px solid #dce9f2;
+ border-radius:17px;
+ padding:15px;
+ text-align:left;
+ box-shadow:0 4px 15px rgba(78,112,137,.04);
+}
+.homeInfoIcon{
+ display:grid;
+ place-items:center;
+ width:38px;
+ height:38px;
+ flex-shrink:0;
+ border-radius:12px;
+ background:#eaf4fa;
+ color:#79a8c4;
+ font-size:23px;
+}
+.homeInfoTitle{
+ flex:1;
+ min-width:0;
+ font-size:14px;
+ font-weight:650;
+}
+.homeInfoArrow{
+ color:#92b2c7;
+ font-size:23px;
+}
+.homeInfoDetail{
+ padding:12px 0;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+ .homeInfoCards{gap:8px}
+ .homeInfoCard{padding:10px 7px;gap:6px;border-radius:14px}
+ .homeInfoIcon{width:27px;height:27px;font-size:17px}
+ .homeInfoTitle{font-size:11px}
+ .homeInfoArrow{font-size:18px}
+}
+
+
+/* MEMORIA life details */
+.lifeSection{
+ display:table;
+ background:#e7f3fa;
+ color:#6499b8;
+ border-radius:30px;
+ padding:6px 13px;
+ font-weight:650;
+ margin:20px 0 12px;
+}
+.lifeRow{
+ display:grid;
+ grid-template-columns:85px minmax(0,1fr);
+ gap:10px;
+ padding:14px 0;
+ border-bottom:1px solid #e8eef2;
+ line-height:1.7;
+}
+.lifeRow>span{
+ color:#8298a8;
+ font-size:13px;
+}
+.lifeRow>div{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.lifeTools{
+ display:flex;
+ justify-content:flex-end;
+ margin:10px 0;
+}
+.lifeOutline{
+ background:#fff;
+ color:#6499b8;
+ border:1px solid #a8c9dc;
+ border-radius:30px;
+ font-size:12px;
+}
+.lifeMap{
+ width:100%;
+ background:#fff;
+ border:1px solid #dce7ef;
+ border-radius:30px;
+ margin-top:18px;
+ padding:12px;
+}
+
+
+/* MEMORIA hospital details */
+.hospitalList{
+ display:grid;
+ gap:10px;
+ margin-top:16px;
+}
+.hospitalItem{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ width:100%;
+ background:#fff;
+ border:1px solid #dce7ef;
+ border-radius:16px;
+ padding:14px;
+ text-align:left;
+}
+.hospitalIcon{
+ display:grid;
+ place-items:center;
+ width:44px;
+ height:44px;
+ flex-shrink:0;
+ background:#e7f3fa;
+ color:#79a8c4;
+ border-radius:50%;
+ font-size:23px;
+}
+.hospitalTitle{
+ flex:1;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.hospitalTitle small{
+ display:block;
+ color:#8298a8;
+ margin-top:4px;
+}
+.hospitalBack{
+ background:transparent;
+ color:#7099b6;
+ padding:8px 0;
+}
+.hospitalHeading{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:15px 0;
+}
+.hospitalChecklist{
+ background:#fcfbf2;
+ border:1px solid #e9e2c5;
+ border-radius:15px;
+ padding:13px;
+}
+.hospitalCheckHead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ color:#96803c;
+ gap:8px;
+}
+.hospitalCheckRow{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:12px 0;
+ border-top:1px solid #e9e2c5;
+ margin:0;
+}
+.hospitalCheckRow input{
+ width:19px;
+ height:19px;
+ flex-shrink:0;
+ accent-color:#82afca;
+}
+.hospitalCheckRow span{
+ overflow-wrap:anywhere;
+}
+.hospitalCheckRow input:checked+span{
+ text-decoration:line-through;
+ color:#8298a8;
+}
+.hospitalTools{
+ display:flex;
+ gap:8px;
+ margin-top:18px;
+}
+.hospitalTools button{
+ flex:1;
+ padding:12px;
+}
+
+
+/* MEMORIA contact details */
+.contactRelation{
+ display:inline-block;
+ background:#e7f3fa;
+ color:#6499b8;
+ border-radius:30px;
+ padding:4px 10px;
+ font-size:12px;
+ margin-top:5px;
+ overflow-wrap:anywhere;
+}
+
+
+/* MEMORIA - 今日の交代履歴 */
+.todayHistory{
+ margin-top:16px;
+}
+.todayHistoryHead{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.todayHistoryHead h2{
+ margin:0;
+ font-size:16px;
+}
+.todayHistoryLink{
+ background:transparent;
+ color:var(--accent);
+ font-size:12px;
+ font-weight:500;
+ padding:6px 0;
+ white-space:nowrap;
+}
+.todayHistoryDate{
+ color:var(--muted);
+ font-size:12px;
+ margin:12px 0 10px;
+}
+.todayHistoryList{
+ display:grid;
+ gap:10px;
+}
+.todayHistoryItem{
+ background:#fff;
+ border:1px solid #dfeaf2;
+ border-radius:14px;
+ padding:12px;
+}
+.todayHistoryTop{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+.todayHistoryAvatar{
+ width:40px;
+ height:40px;
+ flex:0 0 40px;
+ border-radius:50%;
+ background:#eaf3fa;
+ color:var(--accent);
+ display:grid;
+ place-items:center;
+ font-size:21px;
+}
+.todayHistoryPerson{
+ flex:1;
+ min-width:0;
+}
+.todayHistoryName{
+ font-size:14px;
+ font-weight:650;
+ overflow-wrap:anywhere;
+}
+.todayHistoryCondition{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:4px;
+}
+.todayHistoryTime{
+ font-size:12px;
+ color:var(--accent);
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.todayHistoryMemo{
+ margin-top:9px;
+ padding:8px 10px;
+ background:#f4f8fb;
+ border-radius:8px;
+ font-size:11px;
+ font-weight:400;
+ line-height:1.7;
+ color:#718797;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+ .todayHistoryItem{padding:10px;}
+ .todayHistoryTop{gap:8px;}
+ .todayHistoryTime{font-size:11px;}
+ .todayHistoryAvatar{
+  width:36px;
+  height:36px;
+  flex-basis:36px;
+  font-size:18px;
+ }
+}
+
+
+/* MEMORIA - マスタ */
+.masterTabs{
+ display:grid;
+ grid-template-columns:1fr 1.8fr 1.2fr .8fr 1fr;
+ gap:5px;
+ margin-bottom:18px;
+ padding:5px;
+ border:1px solid var(--line);
+ background:#fff;
+ border-radius:15px;
+}
+.masterTab{
+ min-width:0;
+ padding:10px 3px;
+ border-radius:10px;
+ background:transparent;
+ color:var(--muted);
+ font-size:12px;
+ font-weight:500;
+}
+.masterTab.active{
+ background:#e5f0f7;
+ color:#527f9e;
+ font-weight:650;
+}
+.masterContent{
+ min-width:0;
+}
+@media(max-width:480px){
+ .masterTabs{gap:3px;padding:4px;}
+ .masterTab{font-size:10px;padding:10px 2px;}
+}
+
+
+/* MEMORIA - ナビゲーション */
+.ni{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:24px;
+ height:24px;
+ flex-shrink:0;
+ color:#91a5b4;
+}
+.ni svg{
+ width:21px;
+ height:21px;
+ display:block;
+}
+nav button{
+ font-weight:500;
+}
+nav button.active .ni{
+ color:#7099b6;
+}
+.mobilebar{
+ background:#fff;
+ border-top:1px solid #e3edf3;
+}
+.mobilebar button{
+ flex:1;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ padding:6px 0;
+ background:transparent;
+ color:#91a5b4;
+ font-size:10px;
+ font-weight:400;
+ border-radius:0;
+}
+.mobilebar .ni{
+ width:40px;
+ height:30px;
+ border-radius:10px;
+}
+.mobilebar button.active{
+ background:transparent;
+ color:#7099b6;
+ font-weight:600;
+}
+.mobilebar button.active .ni{
+ background:#e5f0f7;
+ color:#7099b6;
+}
+.navText{
+ white-space:nowrap;
+}
+
+
+/* MEMORIA - 人格一覧 */
+.memberAdd{
+ width:100%;
+ padding:16px;
+ border:1.5px dashed #bfd3e1;
+ border-radius:15px;
+ background:transparent;
+ color:#7099b6;
+ font-size:15px;
+ font-weight:600;
+ margin-bottom:14px;
+}
+.memberSearch{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ background:#fff;
+ border:1px solid #dfeaf2;
+ border-radius:12px;
+ padding:0 12px;
+ margin-bottom:14px;
+}
+.memberSearch svg{
+ width:19px;
+ height:19px;
+ flex-shrink:0;
+ color:#91a5b4;
+}
+.memberSearch input{
+ border:0;
+ background:transparent;
+ min-width:0;
+ width:100%;
+ padding:12px 0;
+ outline:none;
+}
+.memberListCount{
+ color:var(--muted);
+ font-size:12px;
+ margin:12px 2px;
+}
+.memberGrid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+}
+.memberTile{
+ background:#fff;
+ border:1px solid #dfeaf2;
+ border-radius:17px;
+ overflow:hidden;
+ min-width:0;
+}
+.memberTile[hidden],#memberListEmpty[hidden]{
+ display:none!important;
+}
+.memberTileOpen{
+ width:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ padding:16px 6px 8px;
+ background:transparent;
+}
+.memberTileAvatar{
+ display:grid;
+ place-items:center;
+ width:clamp(54px,17vw,88px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:#e7f1f8;
+ border:2px solid #dce9f2;
+ color:#82a9c3;
+ font-size:32px;
+ overflow:hidden;
+}
+.memberTileName{
+ color:var(--ink);
+ font-size:14px;
+ font-weight:650;
+ overflow-wrap:anywhere;
+ max-width:100%;
+}
+.memberTileDelete{
+ display:block;
+ margin:0 auto 8px;
+ padding:4px 8px;
+ background:transparent;
+ color:var(--danger);
+ font-size:10px;
+ font-weight:400;
+}
+@media(max-width:480px){
+ .memberGrid{gap:8px}
+ .memberTile{border-radius:14px}
+ .memberTileOpen{padding-top:12px}
+ .memberTileName{font-size:13px}
+}
+
+
+/* MEMORIA - 顔画像 */
+.memberPhoto{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
+ display:block;
+}
+.memberPhotoEditor{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:12px;
+ padding:16px 0 20px;
+ margin-bottom:12px;
+ border-bottom:1px solid var(--line);
+}
+.memberPhotoPreview{
+ width:108px;
+ height:108px;
+ border-radius:50%;
+ background:#e7f1f8;
+ border:2px solid #dce9f2;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ color:#82a9c3;
+ font-size:42px;
+}
+.memberPhotoActions{
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.memberPhotoActions button{
+ border-radius:999px;
+ font-size:12px;
+}
+.memberPhotoEditor input[hidden]{
+ display:none!important;
+}
+
+
+/* MEMORIA - プロフィールスイッチ */
+.profileSwitchRow{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ padding:15px 2px;
+ border-bottom:1px solid var(--line);
+}
+.profileSwitchTitle{
+ color:var(--ink);
+ font-size:14px;
+ font-weight:500;
+}
+.profileSwitch{
+ position:relative;
+ display:inline-block;
+ width:48px;
+ height:28px;
+ flex:0 0 48px;
+ margin:0;
+ cursor:pointer;
+}
+.profileSwitch input{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ margin:0;
+ opacity:0;
+ cursor:pointer;
+ z-index:1;
+}
+.profileSwitchTrack{
+ position:absolute;
+ inset:0;
+ border-radius:999px;
+ background:#dce4ea;
+ transition:background .18s ease;
+}
+.profileSwitchTrack::after{
+ content:'';
+ position:absolute;
+ top:3px;
+ left:3px;
+ width:22px;
+ height:22px;
+ border-radius:50%;
+ background:#fff;
+ box-shadow:0 1px 4px #38566d20;
+ transition:transform .18s ease;
+}
+.profileSwitch input:checked + .profileSwitchTrack{
+ background:#82adc9;
+}
+.profileSwitch input:checked + .profileSwitchTrack::after{
+ transform:translateX(20px);
+}
+.profileSwitch input:focus-visible + .profileSwitchTrack{
+ outline:2px solid #527f9e;
+ outline-offset:3px;
+}
+.memberStar{
+ color:#d6b66d;
+ font-size:15px;
+ margin-left:3px;
+}
+
+
+/* MEMORIA - プロフィール基本情報 */
+.profileAgeRow{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.profileAgeRow input{
+ flex:1;
+ min-width:0;
+ width:0;
+}
+.profileAgeRow span{
+ color:var(--muted);
+ white-space:nowrap;
+ font-size:12px;
+}
+.profileChoices{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin:8px 0;
+}
+.profileChoice{
+ border:1px solid #dfeaf2;
+ border-radius:999px;
+ padding:8px 13px;
+ background:#fff;
+ color:#527f9e;
+ font-size:12px;
+ font-weight:500;
+}
+.profileChoice.selected{
+ background:#7099b6;
+ border-color:#7099b6;
+ color:#fff;
+}
+.profileOptionAdd{
+ background:transparent;
+ color:var(--accent);
+ margin-bottom:10px;
+}
+
+
+/* MEMORIA - プロフィールの簡素化 */
+.profileAgeRow input[type=number]{
+ appearance:textfield;
+ -moz-appearance:textfield;
+}
+.profileAgeRow input::-webkit-inner-spin-button,
+.profileAgeRow input::-webkit-outer-spin-button{
+ -webkit-appearance:none;
+ margin:0;
+}
+#memAgeNote{
+ margin-top:8px;
+}
+#memLikes,#memDislikes,#memRemarks{
+ min-height:80px;
+ resize:vertical;
+}
+
+
+/* MEMORIA - MBTI・呼び出し状態 */
+.profileMbtiSection{
+ padding:15px 0;
+ border-bottom:1px solid var(--line);
+ margin-bottom:14px;
+}
+.profileMbtiHead{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.profileMbtiHead label{
+ margin:0;
+}
+.profileMbtiHead button{
+ background:transparent;
+ color:var(--accent);
+}
+.mbtiRecord{
+ padding:10px 12px;
+ margin:8px 0;
+ border-radius:10px;
+ background:#f4f8fb;
+}
+.mbtiLatest{
+ background:#edf5fa;
+}
+.mbtiRecordMain{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.mbtiRecordMain strong{
+ font-size:16px;
+ color:#527f9e;
+}
+.mbtiLatest strong{
+ font-size:21px;
+}
+.mbtiRecordMain span{
+ font-size:11px;
+ color:var(--muted);
+}
+.mbtiRecordActions{
+ display:flex;
+ justify-content:flex-end;
+ gap:4px;
+ margin-top:5px;
+}
+.mbtiRecordActions button{
+ background:transparent;
+ font-size:11px;
+ font-weight:400;
+ padding:3px 7px;
+}
+#memMbtiHistory summary{
+ cursor:pointer;
+ color:var(--muted);
+ font-size:12px;
+ padding:8px 0;
+}
+#memMbtiEditor{
+ padding:14px;
+ background:#f4f8fb;
+ border-radius:12px;
+ margin-top:10px;
+}
+#memMbtiEditor .actions{
+ justify-content:flex-end;
+ margin-top:12px;
+}
+#memMbtiEditor[hidden],
+#memMbtiHistory[hidden]{
+ display:none!important;
+}
+#memAvailabilityNote{
+ min-height:65px;
+}
+.memberRestBadge{
+ display:inline-block;
+ border-radius:999px;
+ background:#edf1f4;
+ color:#8298a8;
+ font-size:10px;
+ font-weight:400;
+ padding:3px 9px;
+ margin-top:4px;
+}
+
+
+/* MEMORIA - プロフィール削除ボタン */
+.profileDeleteArea{
+ display:flex;
+ justify-content:center;
+ margin-top:18px;
+ padding-top:12px;
+ border-top:1px solid #e5edf3;
+}
+.profileDeleteButton{
+ background:transparent;
+ color:#c46b73;
+ font-size:12px;
+ font-weight:400;
+ padding:10px 14px;
+}
+
+
+/* MEMORIA - できるできない */
+.abilityList{
+ display:grid;
+ gap:10px;
+}
+.abilityMasterItem{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ background:#f0f6fa;
+ border:1px solid #e3edf4;
+ border-radius:12px;
+ padding:12px 14px;
+}
+.abilityMasterItem>span{
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.abilityMasterItem .actions{
+ flex-shrink:0;
+}
+
+
+/* MEMORIA - できる・できない */
+.memberAbilities{
+ display:grid;
+ gap:10px;
+ margin:8px 0 18px;
+}
+.memberAbility{
+ background:#f3f8fb;
+ border:1px solid #e3edf4;
+ border-radius:12px;
+ padding:12px;
+}
+.memberAbilityName{
+ font-weight:600;
+ color:#38566d;
+ margin-bottom:10px;
+ overflow-wrap:anywhere;
+}
+.memberAbilityChoices{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+}
+.memberAbilityChoice{
+ background:#fff;
+ border:1px solid #dfeaf2;
+ color:#8298a8;
+ font-size:12px;
+ padding:9px 3px;
+ font-weight:500;
+}
+.abilityChoice0.selected{
+ background:#dceee4;
+ border-color:#c4dfd0;
+ color:#4e8067;
+}
+.abilityChoice1.selected{
+ background:#f5e1e3;
+ border-color:#e9cbd0;
+ color:#a76b72;
+}
+.abilityChoice2.selected{
+ background:#f6ebcf;
+ border-color:#eadcb7;
+ color:#9c8246;
+}
+.memberAbilityNote{
+ width:100%;
+ min-height:54px;
+ margin-top:8px;
+ background:#fff;
+ font-size:13px;
+}
+.memberAbilityNote[hidden]{
+ display:none !important;
+}
+
+
+/* MEMORIA - 能力設定のコンパクト表示 */
+.memberAbilities{
+ gap:5px;
+}
+.memberAbility{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+ gap:5px 8px;
+ padding:7px 9px;
+ border-radius:8px;
+}
+.memberAbilityName{
+ font-size:12px;
+ font-weight:500;
+ margin:0;
+}
+.memberAbilityChoices{
+ grid-template-columns:repeat(3,auto);
+ gap:3px;
+}
+.memberAbilityChoice{
+ font-size:10px;
+ padding:6px 7px;
+ border-radius:6px;
+ white-space:nowrap;
+}
+.memberAbilityNote{
+ grid-column:1 / -1;
+ margin-top:2px;
+ min-height:44px;
+ font-size:12px;
+}
+
+
+/* MEMORIA - 能力設定の省スペース化 */
+.memberAbilities{
+ gap:3px;
+ margin:5px 0 12px;
+}
+.memberAbility{
+ padding:3px 6px;
+ gap:3px 5px;
+ border-radius:5px;
+}
+.memberAbilityName{
+ font-size:11px;
+ line-height:1.3;
+}
+.memberAbilityChoices{
+ gap:2px;
+}
+.memberAbilityChoice{
+ font-size:10px;
+ line-height:1.2;
+ padding:4px 5px;
+ min-height:24px;
+ border-radius:4px;
+}
+.memberAbilityNote{
+ min-height:32px;
+ padding:5px 6px;
+ margin-top:0;
+ font-size:11px;
+}
+
+
+/* MEMORIA - 能力設定の記号表示 */
+.memberAbilityChoice{
+ width:30px;
+ min-height:24px;
+ padding:3px 0;
+ font-size:14px;
+ font-weight:600;
+ line-height:1;
+}
+.memberAbilityChoices{
+ gap:4px;
+}
+
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">☾</span> 雫月家 <span class="muted tiny">SYSTEM RECORD</span></div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
 <div class="shell">
 <aside><nav id="sideNav"></nav><div class="foot">このアプリの記録は、このブラウザの端末内に保存されます。</div></aside>
 <main id="app"></main>
@@ -29,8 +1167,16 @@ const DB_NAME='shizukugikei-db', STORE='records';
 const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
-let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncVersion=0;
-const navItems=[['home','⌂','ホーム'],['switches','⇄','交代記録'],['members','♧','人格一覧'],['notes','▤','メモ'],['chat','☷','チャット'],['meds','＋','服薬'],['settings','⚙','設定']];
+let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncPaused=false,autoSyncVersion=0;
+const navItems=[
+ ['home','⌂','ホーム'],
+ ['switches','◷','履歴'],
+ ['notes','▤','メモ'],
+ ['chat','☷','トーク'],
+ ['meds','＋','服薬'],
+ ['master','▦','マスタ']
+];
+let masterTab='members';
 function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function getDeviceId(){
   const key='shizukugikei-device-id';
@@ -76,17 +1222,36 @@ function syncFingerprint(){
   doses:data.doses,
   sync:data.sync,
   systemName:data.settings.systemName,
-  sharedTasks:data.settings.sharedTasks
+  sharedTasks:data.settings.sharedTasks,
+  abilityItems:data.settings.abilityItems??[],
+  profileOptions:data.settings.profileOptions??{}
  });
 }
 function scheduleAutoSync(delay=1200){
  clearTimeout(autoSyncTimer);
+ if(autoSyncPaused)return;
  if(!data.settings.autoSyncEnabled)return;
  if(!window.firebaseCurrentUser||!navigator.onLine)return;
  autoSyncTimer=setTimeout(runAutoSync,delay);
 }
+async function withAutoSyncPaused(callback){
+ autoSyncPaused=true;
+ autoSyncVersion++;
+ clearTimeout(autoSyncTimer);
+
+ while(autoSyncRunning){
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+
+ try{
+  return await callback();
+ }finally{
+  autoSyncPaused=false;
+  if(data.settings.autoSyncEnabled)scheduleAutoSync(500);
+ }
+}
 async function runAutoSync(){
- if(autoSyncRunning||!data.settings.autoSyncEnabled)return;
+ if(autoSyncPaused||autoSyncRunning||!data.settings.autoSyncEnabled)return;
  if(!window.firebaseCurrentUser||!navigator.onLine)return;
 
  const api=window.firebaseSyncApi;
@@ -215,17 +1380,378 @@ async function load(){
  };
  lastSyncFingerprint=syncFingerprint();
 }
-function go(p){page=p;render()}
+function go(p){
+ if(p==='members'||p==='settings'){
+  masterTab=p;
+  p='master';
+ }
+ page=p;
+ render();
+}
 function head(title,desc,action=''){return `<div class="head"><div><h1>${title}</h1><div class="muted tiny">${desc}</div></div>${action}</div>`}
 function selectMember(value='',includeUnknown=true){return `<option value="">${includeUnknown?'不明・未選択':'選択してください'}</option>`+data.members.map(m=>`<option value="${m.id}" ${m.id===value?'selected':''}>${esc(m.icon||'☾')} ${esc(m.name)}</option>`).join('')}
-function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${ic}</span>${t}</button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${ic}</span>${t}</button>`).join('')}
-function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage};el.innerHTML=(pages[page]||homePage)();bind()}
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),last=data.switches.filter(x=>x.to===data.currentMember).slice().sort((a,b)=>b.when.localeCompare(a.when))[0],elapsed=last?elapsedText(last.when):'記録なし',mind=last?.mind||'—',body=last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+`<div class="homeTop"><section class="hero"><span class="pill">CURRENT STATE</span><div class="heroName">${esc(current?.icon||'☾')} ${esc(current?.name||'現在の状態は未設定')}</div><div class="muted tiny">交代から ${elapsed}</div><div style="margin-top:8px;font-weight:700">心 ${mind}　/　体 ${body}</div><div class="actions" style="margin-top:12px"><button class="primary" data-action="newSwitch">交代を記録</button><button class="small ghost" data-action="findMember">呼び出す人を探す</button></div></section><section class="card"><h2>暮らし・病院・連絡先</h2><div class="quickTabs">${[['life','暮らしのこと'],['hospital','病院'],['contacts','連絡先']].map(([k,t])=>`<button class="${tab===k?'sel':''}" data-home-tab="${k}">${t}</button>`).join('')}</div><div class="quickInfo">${homeInfoContent(info,tab)}</div><div class="actions" style="justify-content:flex-end;margin-top:8px"><button class="small ghost" data-action="editHomeInfo">修正</button></div></section></div><div class="grid two" style="margin-top:16px"><section class="card"><h2>今日の交代履歴</h2>${data.switches.filter(x=>new Date(x.when).toDateString()===today).slice().sort((a,b)=>b.when.localeCompare(a.when)).map(s=>`<div class="item"><div class="itemtop"><b>${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.from))} → ${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.to))}</b><span class="tiny muted">${dateTime(s.when)}</span></div><div class="tiny muted">心 ${s.mind||'—'} / 体 ${s.body||'—'}</div></div>`).join('')||'<div class="empty">今日の交代記録はありません</div>'}</section><section class="card"><h2>今日の記録</h2><div class="statlabel">交代記録</div><div class="stat">${sw}<span class="tiny"> 件</span></div><div class="statlabel" style="margin-top:12px">服薬記録</div><div class="stat">${doses}<span class="tiny"> 件</span></div></section></div><div class="foot">記録はこの端末内に保存されます。大切な情報は定期的にバックアップしてください。</div>`}
+
+function navIcon(id){
+ const icons={
+  home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/>',
+  switches:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/><path d="M12 7v5l3 2"/>',
+  notes:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6M10 16h4"/>',
+  chat:'<path d="M20 11a7 7 0 0 1-7 7H8l-5 3 1.5-5A7 7 0 0 1 3 11V9a7 7 0 0 1 7-7h3a7 7 0 0 1 7 7z"/><path d="M8 10h7M8 13h5"/>',
+  meds:'<path d="M8 20a5.7 5.7 0 0 1-4-9.7l6.3-6.3a5.7 5.7 0 0 1 8 8l-6.3 6.3A5.7 5.7 0 0 1 8 20zM7 7l10 10"/>',
+  master:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+ };
+ return `<svg viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.6"
+  stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true">${icons[id]||''}</svg>`;
+}
+
+function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
+function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();bind()}
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),last=data.switches.filter(x=>x.to===data.currentMember).slice().sort((a,b)=>b.when.localeCompare(a.when))[0],elapsed=last?elapsedText(last.when):'記録なし',mind=last?.mind||'—',body=last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+`<div class="homeTop"><section class="hero currentCard">
+ <div class="currentLabel">CURRENT STATE</div>
+ <div class="currentProfile">
+  <div class="currentAvatar">${esc(current?.icon||'☾')}</div>
+  <div class="currentDetails">
+   <div class="currentName">${esc(current?.name||'未設定')}</div>
+   <div class="currentSince">${last?new Date(last.when).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' から':''}</div>
+   <div class="currentElapsed">${esc(elapsed)}</div>
+   <div class="currentCondition">
+    <span>心 ${esc(mind)}</span>
+    <span>体 ${esc(body)}</span>
+   </div>
+  </div>
+ </div>
+ <div class="currentActions">
+  <button class="primary" data-action="newSwitch">＋ 交代を記録</button>
+  <button class="currentSearch" data-action="findMember">⌕ 呼び出す人を探す</button>
+ </div>
+</section><div class="homeInfoCards">
+ ${[
+  ['life','⌂','暮らしのこと'],
+  ['hospital','✚','病院'],
+  ['contacts','☎','連絡先']
+ ].map(([key,icon,title])=>`
+  <button class="homeInfoCard" data-view-info="${key}">
+   <span class="homeInfoIcon">${icon}</span>
+   <span class="homeInfoTitle">${title}</span>
+   <span class="homeInfoArrow">›</span>
+  </button>
+ `).join('')}
+</div></div>${homeTodayHistory()}<div class="foot">記録はこの端末内に保存されます。大切な情報は定期的にバックアップしてください。</div>`}
+
+function homeTodayHistory(){
+ const today=new Date();
+ const day=today.toDateString();
+ const records=data.switches
+  .filter(x=>Number.isFinite(new Date(x.when).getTime()))
+  .slice()
+  .sort((a,b)=>new Date(a.when)-new Date(b.when));
+
+ const time=value=>new Date(value).toLocaleTimeString(
+  'ja-JP',{hour:'2-digit',minute:'2-digit'}
+ );
+
+ const items=records.map((record,index)=>{
+  if(new Date(record.when).toDateString()!==day)return '';
+
+  const member=data.members.find(m=>m.id===record.to);
+  const next=records[index+1];
+  const finish=next
+   ?time(next.when)
+   :record.to===data.currentMember?'現在':'終了不明';
+
+  return `
+   <div class="todayHistoryItem">
+    <div class="todayHistoryTop">
+     <div class="todayHistoryAvatar">
+      ${esc(member?.icon||'☾')}
+     </div>
+     <div class="todayHistoryPerson">
+      <div class="todayHistoryName">
+       ${esc(memberName(record.to))}
+      </div>
+      <div class="todayHistoryCondition">
+       心 ${esc(record.mind||'—')}　体 ${esc(record.body||'—')}
+      </div>
+     </div>
+     <div class="todayHistoryTime">
+      ${esc(time(record.when))} 〜 ${esc(finish)}
+     </div>
+    </div>
+    ${record.memo?.trim()?`
+     <div class="todayHistoryMemo">${esc(record.memo)}</div>
+    `:''}
+   </div>
+  `;
+ }).reverse().join('');
+
+ return `
+  <section class="card todayHistory">
+   <div class="todayHistoryHead">
+    <h2>今日の交代履歴</h2>
+    <button class="todayHistoryLink" data-go="switches">
+     履歴で見る ›
+    </button>
+   </div>
+   <div class="todayHistoryDate">
+    ${today.toLocaleDateString('ja-JP',{
+     month:'long',day:'numeric',weekday:'short'
+    })}
+   </div>
+   <div class="todayHistoryList">
+    ${items||'<div class="empty">今日の交代記録はありません</div>'}
+   </div>
+  </section>
+ `;
+}
+
 function elapsedText(v){const ms=Math.max(0,Date.now()-new Date(v).getTime()),h=Math.floor(ms/3600000),d=Math.floor(h/24);return d?`${d}日 ${h%24}時間`:`${h}時間`}
-function sharedMemoHome(){const groups=[['must','必ずやること'],['please','やっておいて欲しいこと'],['care','気をつけること']],tasks=data.settings.sharedTasks||{must:[],please:[],care:[]},collapsed=!!data.settings.sharedCollapsed;return `<section class="sharedBox"><div class="sharedHead"><b>☀ 共有メモ</b><button class="small ghost" data-action="toggleShared">${collapsed?'開く':'折り畳む'}</button></div>${collapsed?'':groups.map(([key,title])=>`<div class="sharedGroup"><div class="itemtop"><b>${title}</b><button class="small ghost" data-add-shared="${key}">＋ 追加</button></div>${(tasks[key]||[]).map(x=>`<div class="sharedEntry"><div class="sharedEntryText">${esc(x.text)}</div><div class="actions"><button class="small ghost" data-edit-shared="${key}:${x.id}">修正</button><button class="small danger" data-delete-shared="${key}:${x.id}">削除</button></div></div>`).join('')||'<div class="tiny muted">まだ登録されていません</div>'}</div>`).join('')}</section>`}
+let sharedMemoEditing=false;
+
+function sharedMemoHome(){
+ const groups=[
+  ['must','必ずやること'],
+  ['please','やっておいて欲しいこと'],
+  ['care','気をつけること']
+ ];
+ const tasks=data.settings.sharedTasks||{must:[],please:[],care:[]};
+ const collapsed=!!data.settings.sharedCollapsed;
+
+ return `<section class="sharedBox">
+  <div class="sharedHead">
+   <div class="memoHeading">
+    <b>📌 共有メモ</b>
+    <span class="muted tiny">必ずやること ほか</span>
+   </div>
+   <div class="memoControls">
+    ${collapsed?'':`<button class="memoEdit" data-action="editSharedMemo">${sharedMemoEditing?'完了':'修正'}</button>`}
+    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${collapsed?'▼':'▲'}</button>
+   </div>
+  </div>
+  ${collapsed?'':groups.map(([key,title])=>`
+   <div class="memoGroup">
+    <div class="itemtop">
+     <b>${title}</b>
+     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">＋ 追加</button>`:''}
+    </div>
+    ${(tasks[key]||[]).map(x=>`
+     <div class="memoEntry">
+      <span>•</span>
+      <div class="memoText">${esc(x.text)}</div>
+      ${sharedMemoEditing?`<div class="actions">
+       <button class="small ghost" data-edit-shared="${key}:${x.id}">修正</button>
+       <button class="small danger" data-delete-shared="${key}:${x.id}">削除</button>
+      </div>`:''}
+     </div>
+    `).join('')||'<div class="tiny muted">まだ登録されていません</div>'}
+   </div>
+  `).join('')}
+ </section>`;
+}
 function homeInfoContent(info,tab){const x=info[tab]||{};const fields=tab==='life'?[['生活について',x.text]]:tab==='hospital'?[['病院名',x.name],['住所',x.address],['電話',x.phone],['URL',x.url]]:[['連絡先',x.name],['電話',x.phone],['URL',x.url],['メモ',x.text]];const html=fields.filter(f=>f[1]).map(([k,v])=>{let value=esc(v);if(k==='電話')value='<a href="tel:'+esc(v.replace(/[^+0-9]/g,''))+'">'+esc(v)+'</a>';if(k==='URL')value='<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>';return '<p><b>'+k+'：</b>'+value+'</p>'}).join('');return html||'<span class="muted tiny">情報はまだ登録されていません。「修正」から追加できます。</span>'}
 function switchPage(){return head('交代記録・履歴','交代と、その時点の心身の状態を記録します','<button class="primary" data-action="newSwitch">＋ 記録する</button>')+`<section class="card"><h2>交代履歴</h2>${data.switches.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(s=>`<div class="item"><div class="itemtop"><b>${esc(data.members.find(m=>m.id===s.from)?.icon||'☾')} ${esc(memberName(s.from))} → ${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.to))}</b><span class="tiny muted">${dateTime(s.when)}</span></div><div style="margin:7px 0"><span class="pill">心 ${s.mind||'—'}</span> <span class="pill">体 ${s.body||'—'}</span></div>${s.memo?`<div>${esc(s.memo)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="small ghost" data-edit-switch="${s.id}">編集</button><button class="small danger" data-delete-switch="${s.id}">削除</button></div></div>`).join('')||'<div class="empty">交代記録はまだありません。「＋ 記録する」から追加できます。</div>'}</section>`}
-function membersPage(){return head('人格一覧','プロフィールの登録・編集','<button class="primary" data-action="newMember">＋ 人格を追加</button>')+`<div class="grid two">${data.members.map(m=>`<section class="card"><div class="itemtop"><div><span class="pill">${m.role?esc(m.role):'プロフィール'}</span><h2 style="margin:8px 0 3px">${esc(m.name)}</h2></div><div style="font-size:26px">${esc(m.icon||'☾')}</div></div><div class="muted tiny">${m.pronouns?esc(m.pronouns)+' · ':''}${m.age?esc(m.age):''}</div><p>${esc(m.profile||'')}</p><div class="actions"><button class="small ghost" data-edit-member="${m.id}">編集</button><button class="small danger" data-delete-member="${m.id}">削除</button></div></section>`).join('')}</div>${data.members.length?'':'<div class="empty">人格プロフィールはまだありません。</div>'}`}
+
+
+function abilityItems(){
+ return Array.isArray(data.settings.abilityItems)
+  ?data.settings.abilityItems.filter(x=>x&&!x.archived):[];
+}
+
+function abilitiesPage(){
+ return `
+  <button class="memberAdd" data-action="newAbility">
+   ＋ 項目を追加
+  </button>
+  <div class="memberListCount">
+   登録項目　${abilityItems().length}件
+  </div>
+  <div class="abilityList">
+   ${abilityItems().map(item=>`
+    <div class="abilityMasterItem">
+     <span>${esc(item.name)}</span>
+     <div class="actions">
+      <button class="small ghost"
+       data-action="editAbility:${esc(item.id)}">編集</button>
+      <button class="small danger"
+       data-action="deleteAbility:${esc(item.id)}">削除</button>
+     </div>
+    </div>
+   `).join('')}
+  </div>
+  ${abilityItems().length?'':'<div class="empty">項目はまだ登録されていません。</div>'}
+ `;
+}
+
+function openAbility(id){
+ const old=abilityItems().find(x=>x.id===id);
+ if(id&&!old)return;
+
+ const m=modal(old?'項目を編集':'項目を追加',`
+  <label>項目名</label>
+  <input id="abilityName"
+   value="${esc(old?.name||'')}">
+ `);
+
+ const b=m.querySelector('#modalSave');
+ b.onclick=async()=>{
+  const name=m.querySelector('#abilityName').value.trim();
+
+  if(!name){
+   alert('項目名を入力してください。');
+   return;
+  }
+
+  if(abilityItems().some(x=>x.name===name&&x.id!==id)){
+   alert('同じ名前の項目が登録されています。');
+   return;
+  }
+
+  b.disabled=true;
+  const previous=data.settings.abilityItems;
+  const list=Array.isArray(previous)?previous:[];
+
+  data.settings.abilityItems=old
+   ?list.map(x=>x.id===id?stampSyncRecord({...x,name},x):x)
+   :[...list,stampSyncRecord({id:uid(),name})];
+
+  if(!await save()){
+   if(previous===undefined){
+    delete data.settings.abilityItems;
+   }else{
+    data.settings.abilityItems=previous;
+   }
+   b.disabled=false;
+   return;
+  }
+
+  m.remove();
+  render();
+ };
+}
+
+async function archiveAbility(id){
+ const item=abilityItems().find(x=>x.id===id);
+ if(!item)return;
+
+ if(!confirm('「'+item.name+'」を一覧から削除しますか？'))return;
+
+ const previous=data.settings.abilityItems;
+
+ data.settings.abilityItems=previous.map(x=>
+  x.id===id?stampSyncRecord({...x,archived:true},x):x
+ );
+
+ if(!await save()){
+  data.settings.abilityItems=previous;
+  return;
+ }
+
+ render();
+}
+
+function masterPage(){
+ const tabs=[
+  ['members','人格'],
+  ['abilities','できるできない'],
+  ['connections','つながり'],
+  ['meds','薬'],
+  ['settings','設定']
+ ];
+
+ const contents={
+  members:membersPage,
+  meds:masterMedsPage,
+  settings:settingsPage,
+  abilities:abilitiesPage,
+  connections:()=>'<section class="card"><h2>つながり</h2><div class="empty">これから追加する機能です。</div></section>'
+ };
+
+ return head('マスタ','登録情報・アプリの管理')+`
+  <div class="masterTabs">
+   ${tabs.map(([id,label])=>`
+    <button class="masterTab ${masterTab===id?'active':''}"
+     data-master-tab="${id}">${label}</button>
+   `).join('')}
+  </div>
+  <div class="masterContent">
+   ${(contents[masterTab]||membersPage)()}
+  </div>
+ `;
+}
+
+function masterMedsPage(){
+ return head('薬','薬の登録・編集',
+  '<button class="primary" data-action="newMed">＋ 薬を登録</button>'
+ )+`
+  <section class="card">
+   ${data.meds.map(m=>`
+    <div class="item">
+     <b>${esc(m.name)}</b>
+     <div class="tiny muted">
+      ${esc(m.dose||'用量未設定')}
+     </div>
+     ${m.note?`<p>${esc(m.note)}</p>`:''}
+     <div class="actions">
+      <button class="small ghost" data-edit-med="${esc(m.id)}">編集</button>
+      <button class="small danger" data-delete-med="${esc(m.id)}">削除</button>
+     </div>
+    </div>
+   `).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}
+  </section>
+ `;
+}
+
+function membersPage(){
+ return `
+  <button class="memberAdd" data-action="newMember">
+   ＋ 人格を追加
+  </button>
+
+  <div class="memberSearch">
+   <svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.7"
+    stroke-linecap="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.5"/>
+    <path d="m16 16 5 5"/>
+   </svg>
+   <input id="memberSearch"
+    placeholder="名前・よみがなから探す"
+    aria-label="人格を検索">
+  </div>
+
+  <div class="memberListCount" id="memberListCount">
+   人格一覧　${data.members.length}人
+  </div>
+
+  <div class="memberGrid">
+   ${data.members.map(m=>`
+    <div class="memberTile"
+     data-member-search="${esc((m.name||'')+' '+(m.reading||''))}">
+     <button class="memberTileOpen"
+      data-edit-member="${esc(m.id)}">
+      <span class="memberTileAvatar">
+       ${memberAvatar(m)}
+      </span>
+      <span class="memberTileName">
+       ${esc(m.name)}
+       ${m.starred===true?'<span class="memberStar" aria-label="星印">★</span>':''}
+      </span>
+
+       ${m.availability==='今は休み'
+        ?'<span class="memberRestBadge">今は休み</span>':''}
+      </button>
+
+    </div>
+   `).join('')}
+  </div>
+
+  <div id="memberListEmpty" class="empty"
+   ${data.members.length?'hidden':''}>
+   人格プロフィールはありません。
+  </div>
+ `;
+}
 function notesPage(){return head('メモ','個人メモと全体共有メモ','<button class="primary" data-action="newNote">＋ メモを書く</button>')+`<div class="tabs"><button class="${noteFilter==='all'?'sel':''}" data-note-filter="all">すべて</button><button class="${noteFilter==='personal'?'sel':''}" data-note-filter="personal">個人</button><button class="${noteFilter==='shared'?'sel':''}" data-note-filter="shared">共有</button></div><section class="card">${data.notes.filter(n=>noteFilter==='all'||n.scope===noteFilter).slice().sort((a,b)=>b.updated.localeCompare(a.updated)).map(n=>`<div class="item"><div class="itemtop"><b>${esc(n.title||'無題')}</b><span class="pill">${n.scope==='shared'?'共有':'個人'}</span></div><div class="tiny muted">${n.scope==='personal'?esc(memberName(n.owner))+' · ':''}${dateTime(n.updated)}</div><p style="white-space:pre-wrap">${esc(n.body)}</p><div class="actions"><button class="small ghost" data-edit-note="${n.id}">編集</button><button class="small danger" data-delete-note="${n.id}">削除</button></div></div>`).join('')||'<div class="empty">該当するメモはありません。</div>'}</section>`}
 function chatPage(){return head('内部チャット','発言者を選んでメッセージを残せます')+`<section class="card"><div class="fieldrow"><div><label>表示する会話</label><select id="chatFilter"><option value="all">全体チャット</option>${data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div><div><label>発言者</label><select id="chatAuthor">${selectMember(data.currentMember,false)}</select></div></div><div class="chatlog" id="chatLog" style="margin:14px 0">${chatMessages()}</div><label>メッセージ</label><textarea id="chatText" placeholder="メッセージを入力…"></textarea><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="primary" data-action="sendMessage">送信</button></div></section>`}
 function chatMessages(){const list=data.messages.filter(m=>chatFilter==='all'||m.author===chatFilter);return list.map(m=>`<div class="bubble ${m.author===data.currentMember?'mine':''}"><small>${esc(memberName(m.author))} · ${dateTime(m.when)}</small>${esc(m.text)}</div>`).join('')||'<div class="empty">メッセージはまだありません。</div>'}
@@ -277,13 +1803,25 @@ function openConflictReview(){
   doses:"服薬記録",
   "sharedTasks.must":"必ずやること",
   "sharedTasks.please":"やっておいて欲しいこと",
-  "sharedTasks.care":"気をつけること"
+  "sharedTasks.care":"気をつけること",
+  "abilityItems":"できる・できないのマスタ"
  };
  const body=conflicts.map(item=>{
   const versions=(item.versions||[]).map((version,i)=>{
    const title=version.title||version.name||version.author||version.medName||"";
-   const content=version.body||version.text||version.memo||version.note||"";
-   return `<div class="item"><b>候補${i+1}</b>${title?`<p>${esc(title)}</p>`:""}<p style="white-space:pre-wrap">${esc(content||"（本文なし）")}</p><p class="tiny muted">更新：${esc(version.syncMeta?.updatedAt||"不明")}</p><button class="primary" data-resolve-conflict="${esc(item.id)}" data-version-index="${i}">候補${i+1}を採用</button></div>`;
+   const content=item.collection==="abilityItems"
+    ?(version.archived?"削除済み":"登録中")
+    :(version.body||version.text||version.memo||version.note||"");
+   const profileDetails=item.collection==="members"
+    ? [
+       version.icon ? "アイコン："+version.icon : "",
+       version.role ? "役割・区分："+version.role : "",
+       version.age ? "年齢・年代："+version.age : "",
+       version.pronouns ? "呼び方："+version.pronouns : "",
+       version.profile ? "プロフィール・メモ："+version.profile : ""
+      ].filter(Boolean).map(esc).join("<br>")
+    : "";
+   return `<div class="item"><b>候補${i+1}</b>${title?`<p>${esc(title)}</p>`:""}${profileDetails?`<p style="white-space:pre-wrap">${profileDetails}</p>`:""}${content?`<p style="white-space:pre-wrap">${esc(content)}</p>`:(!profileDetails?'<p>（本文なし）</p>':"")}<p class="tiny muted">更新：${esc(version.syncMeta?.updatedAt||"不明")}</p><button class="primary" data-resolve-conflict="${esc(item.id)}" data-version-index="${i}">候補${i+1}を採用</button></div>`;
   }).join("");
   return `<section class="card" style="margin-bottom:12px"><b>${esc(labels[item.collection]||item.collection)}</b><p class="tiny muted">記録ID：${esc(item.recordId)}</p>${versions}<p class="tiny muted">採用しなかった候補も競合履歴に残ります。</p></section>`;
  }).join("");
@@ -298,7 +1836,9 @@ function openConflictReview(){
    if(!confirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`))return;
 
    let records;
-   if(conflict.collection.startsWith("sharedTasks.")){
+   if(conflict.collection==="abilityItems"){
+    records=data.settings.abilityItems;
+   }else if(conflict.collection.startsWith("sharedTasks.")){
     const group=conflict.collection.slice("sharedTasks.".length);
     records=data.settings.sharedTasks?.[group];
    }else{
@@ -318,6 +1858,18 @@ function openConflictReview(){
 
    const existingIndex=records.findIndex(record=>record.id===conflict.recordId);
    const previousRecord=existingIndex>=0?{...records[existingIndex]}:null;
+   if(
+    conflict.collection==="abilityItems" &&
+    selected.archived!==true &&
+    (
+     previousRecord?.archived===true ||
+     conflict.versions.some(version=>version.archived===true)
+    )
+   ){
+    alert("このマスタ項目は削除済みです。復活を防ぐため、削除済みの候補を採用してください。");
+    return;
+   }
+
    const previousStatus=conflict.status;
    const previousResolution=conflict.resolution;
    const adopted=stampSyncRecord(selected,previousRecord||selected);
@@ -421,17 +1973,25 @@ function openInitialMergeReview(){
    return;
   }
 
-  const previous=data;
+  let previous=null;
   try{
-   const {applyMergedSyncData}=await import('./sync-merge.js');
-   data=applyMergedSyncData(data,pendingInitialMerge);
-   await saveStrict();
+   await withAutoSyncPaused(async()=>{
+    previous=data;
+    const {applyMergedSyncData}=await import('./sync-merge.js');
+    data=applyMergedSyncData(data,pendingInitialMerge);
+    try{
+     await saveStrict();
+    }catch(error){
+     data=previous;
+     throw error;
+    }
+   });
    pendingInitialMerge=null;
    m.remove();
    alert('統合結果をこの端末に保存しました。クラウドへの送信は行っていません。');
    render();
   }catch(error){
-   data=previous;
+   if(previous)data=previous;
    pendingInitialMerge=null;
    m.remove();
    alert('保存できませんでした。元のデータは変更していません。\n'+(error?.message||'保存エラー'));
@@ -442,14 +2002,1217 @@ function openInitialMergeReview(){
 
 function openSwitch(id){const old=data.switches.find(x=>x.id===id)||{};const m=modal(id?'交代記録を編集':'交代を記録',`<label>日時</label><input id="swWhen" type="datetime-local" value="${old.when||nowLocal()}"><div class="fieldrow"><div><label>交代前</label><select id="swFrom">${selectMember(old.from)}</select></div><div><label>交代後</label><select id="swTo">${selectMember(old.to)}</select></div></div><label>心の状態</label><div class="choice" id="mindChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="mind" data-value="${v}" class="${old.mind===v?'sel':''}">${v}</button>`).join('')}</div><label>体の状態</label><div class="choice" id="bodyChoice">${['○','△','×'].map(v=>`<button type="button" data-choice="body" data-value="${v}" class="${old.body===v?'sel':''}">${v}</button>`).join('')}</div><div class="tiny muted" style="margin-top:5px">○ 良好 / △ 普通・少し不調 / × 不調。未選択でも保存できます。</div><label>自由記述</label><textarea id="swMemo" placeholder="交代時の状況や心身の様子など">${esc(old.memo||'')}</textarea>`);
 let mind=old.mind||'',body=old.body||'';m.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const k=b.dataset.choice;if(k==='mind')mind=b.dataset.value;else body=b.dataset.value;m.querySelectorAll(`[data-choice="${k}"]`).forEach(x=>x.classList.toggle('sel',x===b))});m.querySelector('#modalSave').onclick=async()=>{const obj=stampSyncRecord({id:old.id||uid(),when:m.querySelector('#swWhen').value,from:m.querySelector('#swFrom').value,to:m.querySelector('#swTo').value,mind,body,memo:m.querySelector('#swMemo').value},old);if(!obj.when){alert('日時を入力してください');return}if(id)data.switches=data.switches.map(x=>x.id===id?obj:x);else data.switches.push(obj);if(obj.to)data.currentMember=obj.to;await save();m.remove();render()}}
-function openMember(id){const old=data.members.find(x=>x.id===id)||{};const m=modal(id?'プロフィールを編集':'人格を追加',`<label>名前</label><input id="memName" value="${esc(old.name||'')}" placeholder="名前"><div class="fieldrow"><div><label>アイコン（絵文字など）</label><input id="memIcon" value="${esc(old.icon||'☾')}"></div><div><label>役割・区分（任意）</label><input id="memRole" value="${esc(old.role||'')}"></div></div><div class="fieldrow"><div><label>年齢・年代（任意）</label><input id="memAge" value="${esc(old.age||'')}"></div><div><label>呼び方など（任意）</label><input id="memPronouns" value="${esc(old.pronouns||'')}"></div></div><label>プロフィール・メモ</label><textarea id="memProfile">${esc(old.profile||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#memName').value.trim();if(!name){alert('名前を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),name,icon:m.querySelector('#memIcon').value,role:m.querySelector('#memRole').value,age:m.querySelector('#memAge').value,pronouns:m.querySelector('#memPronouns').value,profile:m.querySelector('#memProfile').value},old);if(id)data.members=data.members.map(x=>x.id===id?obj:x);else data.members.push(obj);await save();m.remove();render()}}
+function validMemberPhoto(value){
+ return typeof value==='string'
+  && value.length<=68300
+  && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
+function memberAvatar(member){
+ if(validMemberPhoto(member?.photo)){
+  return `<img class="memberPhoto"
+   src="${esc(member.photo)}" alt="">`;
+ }
+ return esc(member?.icon||'☾');
+}
+
+async function compressMemberPhoto(file){
+ if(!file||!file.type.startsWith('image/')){
+  throw new Error('画像ファイルを選択してください。');
+ }
+ if(file.size>30*1024*1024){
+  throw new Error('30MB以下の画像を選択してください。');
+ }
+
+ const url=URL.createObjectURL(file);
+
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;
+   img.onerror=()=>reject(new Error('画像を読み込めませんでした。'));
+   img.src=url;
+  });
+
+  const canvas=document.createElement('canvas');
+  const side=Math.min(img.naturalWidth,img.naturalHeight);
+
+  if(!side)throw new Error('画像のサイズが正しくありません。');
+
+  for(const size of [256,224,192,160,128]){
+   canvas.width=size;
+   canvas.height=size;
+
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,size,size);
+
+   ctx.drawImage(
+    img,
+    (img.naturalWidth-side)/2,
+    (img.naturalHeight-side)/2,
+    side,side,0,0,size,size
+   );
+
+   for(const quality of [0.88,0.75,0.6,0.45]){
+    const result=canvas.toDataURL('image/jpeg',quality);
+    if(validMemberPhoto(result))return result;
+   }
+  }
+
+  throw new Error('画像を圧縮できませんでした。');
+ }finally{
+  URL.revokeObjectURL(url);
+ }
+}
+
+function openMember(id){
+ const old=data.members.find(x=>x.id===id)||{};
+ let photo=old.photo||'';
+
+ const defaultGenders=['女性','男性','無性','中性','未登録'];
+ const defaultRoles=[];
+
+ const unique=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
+
+ let gender=old.gender||'';
+ let roles=Array.isArray(old.roles)
+  ?unique(old.roles)
+  :unique([old.role||'']);
+
+ let genders=unique([
+  ...(data.settings.profileOptions?.genders||defaultGenders),
+  gender
+ ]);
+
+ let roleOptions=unique([
+  ...(data.settings.profileOptions?.roles||defaultRoles),
+  ...roles
+ ]);
+
+ const ageMatch=String(old.age||'').match(/^(\d+)\s*(?:歳)?(?:\s*[〜～~－-]\s*(\d+)\s*(?:歳)?)?$/);
+
+ const memberAbilities=Array.isArray(old.abilities)
+  ?structuredClone(old.abilities):[];
+ const activeAbilities=abilityItems();
+
+ let presence=old.presence||'';
+ let availability=old.availability||'';
+ let mbtiHistory=Array.isArray(old.mbtiHistory)
+  ?structuredClone(old.mbtiHistory):[];
+ let mbtiEditing=false;
+ let mbtiEditId=null;
+
+ const mbtiTypes=[
+  'INTJ','INTP','ENTJ','ENTP',
+  'INFJ','INFP','ENFJ','ENFP',
+  'ISTJ','ISFJ','ESTJ','ESFJ',
+  'ISTP','ISFP','ESTP','ESFP'
+ ];
+ let processing=false;
+ let saving=false;
+
+ const m=modal(id?'プロフィールを編集':'人格を追加',`
+  <div class="memberPhotoEditor">
+   <div class="memberPhotoPreview" id="memPhotoPreview">
+    ${memberAvatar(old)}
+   </div>
+
+   <input type="file" id="memPhotoFile"
+    accept="image/*" hidden>
+
+   <div class="memberPhotoActions">
+    <button class="ghost" id="memPhotoChoose">画像を選択</button>
+    <button class="ghost" id="memPhotoRemove">取り外す</button>
+   </div>
+
+   <div class="tiny muted" id="memPhotoStatus">
+    画像は自動で縮小・圧縮されます。
+   </div>
+  </div>
+
+  <label>名前</label>
+  <input id="memName" value="${esc(old.name||'')}" placeholder="名前">
+
+
+  <label>よみがな</label>
+  <input id="memReading" value="${esc(old.reading||'')}"
+   placeholder="よみがな">
+
+  <label>年齢</label>
+  <div class="profileAgeRow">
+   <input type="number" min="0" step="1" id="memAgeFrom"
+    value="${esc(old.ageFrom??ageMatch?.[1]??'')}"
+    aria-label="年齢の下限">
+   <span>歳 ～</span>
+   <input type="number" min="0" step="1" id="memAgeTo"
+    value="${esc(old.ageTo??ageMatch?.[2]??'')}"
+    aria-label="年齢の上限">
+   <span>歳</span>
+  </div>
+
+
+  <input id="memAgeNote"
+   value="${esc(old.ageNote??(ageMatch?'':old.age||''))}"
+   aria-label="年齢の補足">
+
+  <label>性別</label>
+  <div class="profileChoices" id="memGenderChoices"></div>
+  <button class="ghost small profileOptionAdd"
+   id="memGenderAdd">＋ 選択肢を追加</button>
+
+  <label>役割（複数選択可）</label>
+  <div class="profileChoices" id="memRoleChoices"></div>
+  <button class="ghost small profileOptionAdd"
+   id="memRoleAdd">＋ 選択肢を追加</button>
+
+
+
+
+
+  <div class="profileSwitchRow">
+   <div>
+    <div class="profileSwitchTitle">☆印</div>
+    <div class="tiny muted">人格一覧にも星を表示する</div>
+   </div>
+   <label class="profileSwitch">
+    <input type="checkbox" id="memStar"
+     role="switch" aria-label="星印"
+     ${old.starred===true?'checked':''}>
+    <span class="profileSwitchTrack"></span>
+   </label>
+  </div>
+
+  <div class="profileSwitchRow">
+   <div class="profileSwitchTitle">瞬時交代</div>
+   <label class="profileSwitch">
+    <input type="checkbox" id="memInstant"
+     role="switch" aria-label="瞬時交代"
+     ${old.instantSwitch===true?'checked':''}>
+    <span class="profileSwitchTrack"></span>
+   </label>
+  </div>
+
+
+  <section class="profileMbtiSection">
+   <div class="profileMbtiHead">
+    <label>MBTI</label>
+    <button type="button" class="ghost small"
+     id="memMbtiAdd">＋ 追加</button>
+   </div>
+
+   <div id="memMbtiLatest"></div>
+
+   <details id="memMbtiHistory" hidden>
+    <summary>過去の診断履歴</summary>
+    <div id="memMbtiList"></div>
+   </details>
+
+   <div id="memMbtiEditor" hidden>
+    <label>MBTI</label>
+    <select id="memMbtiType">
+     <option value="">選択してください</option>
+     ${mbtiTypes.map(t=>`
+      <option value="${t}">${t}</option>
+     `).join('')}
+    </select>
+
+    <div class="profileChoices" id="memMbtiSuffix">
+     ${['A','T',''].map(t=>`
+      <button type="button" class="profileChoice"
+       data-mbti-suffix="${t}">
+       ${t||'指定なし'}
+      </button>
+     `).join('')}
+    </div>
+
+    <label>診断日</label>
+    <input type="date" id="memMbtiDate">
+
+    <div class="actions">
+     <button type="button" class="ghost"
+      id="memMbtiCancel">キャンセル</button>
+     <button type="button" class="primary"
+      id="memMbtiSave">確定</button>
+    </div>
+   </div>
+  </section>
+
+  <label>呼び出せるか</label>
+  <div class="profileChoices" id="memAvailability">
+   ${['呼び出せる','今は休み','基本出ない'].map(v=>`
+    <button type="button"
+     class="profileChoice ${availability===v?'selected':''}"
+     data-availability="${v}"
+     aria-pressed="${availability===v}">
+     ${v}
+    </button>
+   `).join('')}
+  </div>
+  <textarea id="memAvailabilityNote"
+   aria-label="呼び出しについての補足">${esc(old.availabilityNote||'')}</textarea>
+
+  <label>好き</label>
+  <textarea id="memLikes">${esc(old.likes||'')}</textarea>
+
+  <label>苦手</label>
+  <textarea id="memDislikes">${esc(old.dislikes||'')}</textarea>
+
+  <label>備考</label>
+  <textarea id="memRemarks">${esc(old.remarks??old.profile??'')}</textarea>
+
+  <label>他己紹介</label>
+  <textarea id="memIntroduction" style="min-height:80px">${esc(old.introduction||'')}</textarea>
+
+  <label>できる・できない</label>
+  <div id="memAbilities" class="memberAbilities">
+   ${activeAbilities.map(item=>{
+    const record=memberAbilities.find(x=>x.id===item.id)||{};
+    return `
+     <div class="memberAbility" data-ability-id="${esc(item.id)}">
+      <div class="memberAbilityName">${esc(item.name)}</div>
+      <div class="memberAbilityChoices">
+       ${['できる','できない','条件付き'].map((v,i)=>`
+        <button type="button"
+         class="memberAbilityChoice abilityChoice${i} ${record.status===v?'selected':''}"
+         data-ability-status="${v}"
+         aria-pressed="${record.status===v}"
+         aria-label="${v}"
+         title="${v}">
+         ${['○','×','△'][i]}
+        </button>
+       `).join('')}
+      </div>
+      <textarea class="memberAbilityNote"
+       ${record.status==='条件付き'?'':'hidden'}
+       placeholder="条件・補足（任意）">${esc(record.note||'')}</textarea>
+     </div>
+    `;
+   }).join('')||'<div class="muted tiny">マスタから項目を登録できます。</div>'}
+  </div>
+
+  <label>今いるか</label>
+  <div class="profileChoices" id="memPresenceChoices">
+   ${['いる','いない','統合','分裂'].map(value=>`
+    <button type="button"
+     class="profileChoice ${old.presence===value?'selected':''}"
+     data-presence="${value}"
+     aria-pressed="${old.presence===value}">
+     ${value}
+    </button>
+   `).join('')}
+  </div>
+ `);
+
+ const get=key=>m.querySelector('#'+key);
+ m.querySelectorAll('[data-ability-id]').forEach(row=>{
+  row.querySelectorAll('[data-ability-status]').forEach(b=>{
+   b.onclick=()=>{
+    const selected=b.classList.contains('selected');
+
+    row.querySelectorAll('[data-ability-status]').forEach(x=>{
+     const active=x===b&&!selected;
+     x.classList.toggle('selected',active);
+     x.setAttribute('aria-pressed',String(active));
+    });
+
+    row.querySelector('.memberAbilityNote').hidden=
+     row.querySelector('[data-ability-status].selected')
+      ?.dataset.abilityStatus!=='条件付き';
+   };
+  });
+ });
+
+ const saveButton=get('modalSave');
+ if(id&&old.id){
+  const deleteArea=document.createElement('div');
+  deleteArea.className='profileDeleteArea';
+
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='profileDeleteButton';
+  b.textContent='この人格プロフィールを削除';
+
+  b.onclick=()=>{
+   if(saving||processing||mbtiEditing)return;
+
+   confirmDelete('プロフィール',()=>{
+    recordDeletion('members',id);
+    data.members=data.members.filter(x=>x.id!==id);
+    if(data.currentMember===id)data.currentMember='';
+    m.remove();
+   });
+  };
+
+  deleteArea.append(b);
+  saveButton.parentElement.after(deleteArea);
+ }
+
+ let mbtiSuffix='';
+
+ function renderMbti(){
+  const records=[...mbtiHistory].sort(
+   (a,b)=>String(b.date||'').localeCompare(String(a.date||''))
+  );
+
+  const latest=records[0];
+
+  const recordRow=(r,isLatest=false)=>`
+   <div class="mbtiRecord ${isLatest?'mbtiLatest':''}">
+    <div class="mbtiRecordMain">
+     <strong>${esc(r.type)}${r.suffix?'-'+esc(r.suffix):''}</strong>
+     <span>${esc(String(r.date||'').replace(/-/g,'/'))}</span>
+    </div>
+    <div class="mbtiRecordActions">
+     <button type="button" class="ghost small"
+      data-mbti-edit="${esc(r.id)}">編集</button>
+     <button type="button" class="ghost small"
+      data-mbti-delete="${esc(r.id)}">削除</button>
+    </div>
+   </div>
+  `;
+
+  get('memMbtiLatest').innerHTML=latest
+   ?recordRow(latest,true):'';
+
+  get('memMbtiHistory').hidden=records.length<2;
+  get('memMbtiList').innerHTML=records.slice(1)
+   .map(r=>recordRow(r)).join('');
+
+  m.querySelectorAll('[data-mbti-edit]').forEach(b=>{
+   b.onclick=()=>{
+    if(saving||mbtiEditing)return;
+    const record=mbtiHistory.find(
+     r=>r.id===b.dataset.mbtiEdit
+    );
+    if(record)openMbtiEditor(record);
+   };
+  });
+
+  m.querySelectorAll('[data-mbti-delete]').forEach(b=>{
+   b.onclick=()=>{
+    if(saving||mbtiEditing)return;
+    if(!confirm('このMBTIの記録を削除しますか？'))return;
+    mbtiHistory=mbtiHistory.filter(
+     r=>r.id!==b.dataset.mbtiDelete
+    );
+    renderMbti();
+   };
+  });
+ }
+
+ function renderMbtiSuffix(){
+  m.querySelectorAll('[data-mbti-suffix]').forEach(b=>{
+   const selected=b.dataset.mbtiSuffix===mbtiSuffix;
+   b.classList.toggle('selected',selected);
+   b.setAttribute('aria-pressed',String(selected));
+  });
+ }
+
+ function openMbtiEditor(record=null){
+  if(saving||mbtiEditing)return;
+  mbtiEditing=true;
+  mbtiEditId=record?.id||null;
+  mbtiSuffix=record?.suffix||'';
+
+  get('memMbtiType').value=record?.type||'';
+  get('memMbtiDate').value=record?.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  get('memMbtiEditor').hidden=false;
+  get('memMbtiAdd').disabled=true;
+
+  renderMbtiSuffix();
+  updateButtons();
+ }
+
+ function closeMbtiEditor(){
+  mbtiEditing=false;
+  mbtiEditId=null;
+  get('memMbtiEditor').hidden=true;
+  get('memMbtiAdd').disabled=false;
+  updateButtons();
+ }
+
+ get('memMbtiAdd').onclick=()=>openMbtiEditor();
+
+ m.querySelectorAll('[data-mbti-suffix]').forEach(b=>{
+  b.onclick=()=>{
+   mbtiSuffix=b.dataset.mbtiSuffix;
+   renderMbtiSuffix();
+  };
+ });
+
+ get('memMbtiCancel').onclick=closeMbtiEditor;
+
+ get('memMbtiSave').onclick=()=>{
+  if(saving||!mbtiEditing)return;
+
+  const type=get('memMbtiType').value;
+  const date=get('memMbtiDate').value;
+
+  if(!mbtiTypes.includes(type)||!date
+   ||!get('memMbtiDate').checkValidity()){
+   alert('MBTIと診断日を入力してください。');
+   return;
+  }
+
+  const record={
+   id:mbtiEditId||uid(),
+   type,
+   suffix:mbtiSuffix,
+   date
+  };
+
+  mbtiHistory=mbtiEditId
+   ?mbtiHistory.map(r=>r.id===mbtiEditId?record:r)
+   :[record,...mbtiHistory];
+
+  closeMbtiEditor();
+  renderMbti();
+ };
+
+ m.querySelectorAll('[data-availability]').forEach(b=>{
+  b.onclick=()=>{
+   if(saving)return;
+   availability=availability===b.dataset.availability
+    ?'':b.dataset.availability;
+
+   m.querySelectorAll('[data-availability]').forEach(item=>{
+    const selected=item.dataset.availability===availability;
+    item.classList.toggle('selected',selected);
+    item.setAttribute('aria-pressed',String(selected));
+   });
+  };
+ });
+
+ renderMbti();
+
+
+ function renderChoices(){
+  get('memGenderChoices').innerHTML=genders.map((value,i)=>`
+   <button type="button"
+    class="profileChoice ${gender===value?'selected':''}"
+    data-gender-index="${i}"
+    aria-pressed="${gender===value}">
+    ${esc(value)}
+   </button>
+  `).join('');
+
+  get('memRoleChoices').innerHTML=roleOptions.map((value,i)=>`
+   <button type="button"
+    class="profileChoice ${roles.includes(value)?'selected':''}"
+    data-role-index="${i}"
+    aria-pressed="${roles.includes(value)}">
+    ${esc(value)}
+   </button>
+  `).join('');
+
+  m.querySelectorAll('[data-gender-index]').forEach(b=>{
+   b.onclick=()=>{
+    if(saving)return;
+    const value=genders[Number(b.dataset.genderIndex)];
+    gender=gender===value?'':value;
+    renderChoices();
+   };
+  });
+
+  m.querySelectorAll('[data-role-index]').forEach(b=>{
+   b.onclick=()=>{
+    if(saving)return;
+    const value=roleOptions[Number(b.dataset.roleIndex)];
+    roles=roles.includes(value)
+     ?roles.filter(v=>v!==value)
+     :[...roles,value];
+    renderChoices();
+   };
+  });
+ }
+
+ get('memGenderAdd').onclick=()=>{
+  if(saving)return;
+  const value=prompt('追加する性別の選択肢')?.trim();
+  if(!value)return;
+  genders=unique([...genders,value]);
+  gender=value;
+  renderChoices();
+ };
+
+ get('memRoleAdd').onclick=()=>{
+  if(saving)return;
+  const value=prompt('追加する役割の選択肢')?.trim();
+  if(!value)return;
+  roleOptions=unique([...roleOptions,value]);
+  roles=unique([...roles,value]);
+  renderChoices();
+ };
+
+ renderChoices();
+
+
+ m.querySelectorAll('[data-presence]').forEach(b=>{
+  b.onclick=()=>{
+   if(saving)return;
+
+   presence=presence===b.dataset.presence
+    ?'':b.dataset.presence;
+
+   m.querySelectorAll('[data-presence]').forEach(item=>{
+    const selected=item.dataset.presence===presence;
+    item.classList.toggle('selected',selected);
+    item.setAttribute('aria-pressed',String(selected));
+   });
+  };
+ });
+
+ function preview(){
+  get('memPhotoPreview').innerHTML=memberAvatar({
+   photo,
+   icon:old.icon||'☾'
+  });
+ }
+
+ function updateButtons(){
+  saveButton.disabled=processing||saving||mbtiEditing;
+  get('memPhotoChoose').disabled=processing||saving;
+  get('memPhotoRemove').disabled=processing||saving;
+  m.querySelectorAll('[data-close]').forEach(b=>{
+   b.disabled=saving;
+  });
+ }
+
+ get('memPhotoChoose').onclick=()=>{
+  get('memPhotoFile').click();
+ };
+
+ get('memPhotoFile').onchange=async()=>{
+  const file=get('memPhotoFile').files[0];
+  if(!file)return;
+
+  processing=true;
+  updateButtons();
+  get('memPhotoStatus').textContent='画像を処理しています…';
+
+  try{
+   photo=await compressMemberPhoto(file);
+   preview();
+   get('memPhotoStatus').textContent='画像を選択しました。';
+  }catch(e){
+   alert(e.message||'画像を読み込めませんでした。');
+   get('memPhotoStatus').textContent='画像を変更できませんでした。';
+  }finally{
+   processing=false;
+   get('memPhotoFile').value='';
+   updateButtons();
+  }
+ };
+
+ get('memPhotoRemove').onclick=()=>{
+  photo='';
+  preview();
+  get('memPhotoStatus').textContent='画像を取り外しました。';
+ };
+
+
+
+ saveButton.onclick=async()=>{
+  if(processing||saving||mbtiEditing)return;
+
+  const name=get('memName').value.trim();
+
+  if(!name){
+   alert('名前を入力してください');
+   return;
+  }
+
+  const ageFrom=get('memAgeFrom').value;
+  const ageTo=get('memAgeTo').value;
+  const ageNote=get('memAgeNote').value.trim();
+
+  if(!get('memAgeFrom').checkValidity()
+   ||!get('memAgeTo').checkValidity()){
+   alert('年齢は0以上の整数で入力してください。');
+   return;
+  }
+
+  if(ageFrom===''&&ageTo!==''){
+   alert('年齢の左側も入力してください。');
+   return;
+  }
+
+  if(ageFrom!==''&&ageTo!==''&&Number(ageFrom)>Number(ageTo)){
+   alert('年齢の範囲を確認してください。');
+   return;
+  }
+
+  saving=true;
+  updateButtons();
+
+  const previous=data.members;
+  const previousOptions=data.settings.profileOptions;
+
+  const obj=stampSyncRecord({
+   ...old,
+   id:old.id||uid(),
+   name,
+   icon:old.icon||'☾',
+   reading:get('memReading').value.trim(),
+   gender,
+   roles:[...roles],
+   role:roles.join('、'),
+   ageFrom,
+   ageTo,
+   ageNote,
+   age:[ageFrom,ageTo].filter(v=>v!=='').join('〜')
+    +(ageNote?(ageFrom||ageTo?'（'+ageNote+'）':ageNote):''),
+   pronouns:old.pronouns||'',
+   profile:get('memRemarks').value,
+   likes:get('memLikes').value,
+   dislikes:get('memDislikes').value,
+   remarks:get('memRemarks').value,
+   introduction:get('memIntroduction').value,
+    abilities:[
+     ...memberAbilities.filter(x=>
+      !activeAbilities.some(item=>item.id===x.id)
+     ),
+     ...Array.from(m.querySelectorAll('[data-ability-id]')).map(row=>({
+      id:row.dataset.abilityId,
+      status:row.querySelector('[data-ability-status].selected')?.dataset.abilityStatus||'',
+      note:row.querySelector('.memberAbilityNote').value
+     })).filter(x=>x.status||x.note)
+    ],
+   presence,
+   availability,
+   availabilityNote:get('memAvailabilityNote').value,
+   mbtiHistory:structuredClone(mbtiHistory),
+   starred:get('memStar').checked,
+   instantSwitch:get('memInstant').checked,
+   ...(photo||old.photo!==undefined?{photo}:{})
+  },old);
+
+  data.members=id
+   ?previous.map(x=>x.id===id?obj:x)
+   :[...previous,obj];
+
+  data.settings.profileOptions={
+   ...previousOptions,
+   genders:[...genders],
+   roles:[...roleOptions]
+  };
+
+  if(!await save()){
+   data.members=previous;
+   if(previousOptions===undefined){
+    delete data.settings.profileOptions;
+   }else{
+    data.settings.profileOptions=previousOptions;
+   }
+   saving=false;
+   updateButtons();
+   return;
+  }
+
+  m.remove();
+  render();
+ };
+}
 function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){alert('本文を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()},old);if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
 function openMed(id){const old=data.meds.find(x=>x.id===id)||{};const m=modal(id?'薬を編集':'薬を登録',`<label>薬の名前</label><input id="medName" value="${esc(old.name||'')}" placeholder="薬の名前"><label>用量・服用方法（任意）</label><input id="medDose" value="${esc(old.dose||'')}"><label>メモ（任意）</label><textarea id="medNote">${esc(old.note||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#medName').value.trim();if(!name){alert('薬の名前を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),name,dose:m.querySelector('#medDose').value,note:m.querySelector('#medNote').value},old);if(id)data.meds=data.meds.map(x=>x.id===id?obj:x);else data.meds.push(obj);await save();m.remove();render()}}
 function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
 function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){alert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
-function openHomeInfo(){const info=data.settings.homeInfo||{},x=info[homeInfoTab]||{};const fields=homeInfoTab==='life'?`<label>暮らしについて</label><textarea id="hiText">${esc(x.text||'')}</textarea>`:homeInfoTab==='hospital'?`<label>病院名</label><input id="hiName" value="${esc(x.name||'')}"><label>住所</label><input id="hiAddress" value="${esc(x.address||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}">`:`<label>連絡先名</label><input id="hiName" value="${esc(x.name||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}"><label>メモ</label><textarea id="hiText">${esc(x.text||'')}</textarea>`;const m=modal('ホーム情報を修正',fields);m.querySelector('#modalSave').onclick=async()=>{data.settings.homeInfo=data.settings.homeInfo||{};const val=id=>m.querySelector('#'+id)?.value||'';data.settings.homeInfo[homeInfoTab]=homeInfoTab==='life'?{text:val('hiText')}:{name:val('hiName'),address:val('hiAddress'),phone:val('hiPhone'),url:val('hiUrl'),text:val('hiText')};await save();m.remove();render()}}
+
+function lifeAge(value){
+ if(!value)return '';
+ const birth=new Date(value+'T00:00:00');
+ const now=new Date();
+ if(isNaN(birth.getTime())||birth>now)return '';
+ let age=now.getFullYear()-birth.getFullYear();
+ if(now.getMonth()<birth.getMonth()||
+ (now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;
+ return age+'歳';
+}
+
+function openLifeView(){
+ const x=data.settings.homeInfo?.life||{};
+ const address=[x.postal?'〒'+x.postal:'',x.address].filter(Boolean).join('\n');
+ const row=(label,value)=>`<div class="lifeRow">
+  <span>${label}</span>
+  <div>${esc(value||'未登録')}</div>
+ </div>`;
+ const birthday=x.birthday?[x.birthday.replaceAll('-','/'),lifeAge(x.birthday)].filter(Boolean).join('　'):'';
+ const m=modal('暮らしのこと',`
+  <div class="lifeSection">♙ 戸籍上の情報</div>
+  ${row('氏名',x.name)}
+  ${row('生年月日',birthday)}
+  ${row('血液型',x.blood)}
+  <div class="lifeSection">⌂ 家</div>
+  ${row('住所',address)}
+  ${address?'<div class="lifeTools"><button class="lifeOutline" id="copyLifeAddress">住所をコピー</button></div>':''}
+  ${row('メモ',x.text)}
+  ${x.address?'<button class="lifeMap" id="openLifeMap">📍 地図で開く</button>':''}
+ `,'情報を修正');
+
+ const copy=m.querySelector('#copyLifeAddress');
+ if(copy)copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(address);
+   copy.textContent='コピーしました';
+  }catch(e){alert('住所をコピーできませんでした。')}
+ };
+
+ const map=m.querySelector('#openLifeMap');
+ if(map)map.onclick=()=>window.open(
+  'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.address),
+  '_blank','noopener,noreferrer'
+ );
+
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openLifeEditor();
+ };
+}
+
+async function saveHomeInfoSafely(key,value){
+ const previous=data.settings.homeInfo;
+ data.settings.homeInfo={
+  ...(previous||{}),
+  [key]:value
+ };
+ if(!await save()){
+  data.settings.homeInfo=previous;
+  return false;
+ }
+ return true;
+}
+
+function openLifeEditor(){
+ const x=data.settings.homeInfo?.life||{};
+ const m=modal('暮らしのことを修正',`
+  <div class="lifeSection">♙ 戸籍上の情報</div>
+  <label>氏名</label>
+  <input id="lifeName" value="${esc(x.name||'')}">
+  <label>生年月日</label>
+  <input type="date" id="lifeBirthday" value="${esc(x.birthday||'')}">
+  <label>血液型</label>
+  <input id="lifeBlood" placeholder="例：A型" value="${esc(x.blood||'')}">
+  <div class="lifeSection">⌂ 家</div>
+  <label>郵便番号</label>
+  <input id="lifePostal" value="${esc(x.postal||'')}">
+  <label>住所</label>
+  <textarea id="lifeAddress">${esc(x.address||'')}</textarea>
+  <label>メモ</label>
+  <textarea id="lifeText" rows="5">${esc(x.text||'')}</textarea>
+ `);
+ m.querySelector('#modalSave').onclick=async()=>{
+  const val=id=>m.querySelector('#'+id).value.trim();
+  const next={
+   ...x,
+   name:val('lifeName'),
+   birthday:val('lifeBirthday'),
+   blood:val('lifeBlood'),
+   postal:val('lifePostal'),
+   address:val('lifeAddress'),
+   text:val('lifeText')
+  };
+  if(!await saveHomeInfoSafely('life',next))return;
+  m.remove();
+  render();
+  openLifeView();
+ };
+}
+
+
+function hospitalList(){
+ const info=data.settings.homeInfo||{};
+ if(Array.isArray(info.hospitals))return structuredClone(info.hospitals);
+ const old=info.hospital||{};
+ return Object.values(old).some(Boolean)?
+  [{...old,id:'legacy-hospital',department:old.department||'',supplies:[]}]:[];
+}
+
+async function saveHospitalList(list){
+ if(!await saveHomeInfoSafely('hospitals',list))return false;
+ render();
+ return true;
+}
+
+function openHospitalList(){
+ const list=hospitalList();
+ const m=modal('病院',`
+  <div class="hospitalList">
+   ${list.map((h,i)=>`
+    <button class="hospitalItem" data-hospital-index="${i}">
+     <span class="hospitalIcon">✚</span>
+     <span class="hospitalTitle">
+      <b>${esc(h.name||'名称未設定')}</b>
+      <small>${esc(h.department||'')}</small>
+     </span>
+     <span>›</span>
+    </button>
+   `).join('')||'<div class="empty">病院はまだ登録されていません</div>'}
+  </div>
+ `,'＋ 病院を追加');
+
+ m.querySelectorAll('[data-hospital-index]').forEach(b=>{
+  b.onclick=()=>{
+   m.remove();
+   openHospitalDetail(Number(b.dataset.hospitalIndex));
+  };
+ });
+
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openHospitalEditor(-1);
+ };
+}
+
+function openHospitalDetail(index){
+ const h=hospitalList()[index];
+ if(!h)return openHospitalList();
+
+ const row=(label,value)=>`<div class="lifeRow">
+  <span>${label}</span>
+  <div>${esc(value||'未登録')}</div>
+ </div>`;
+
+ const supplies=Array.isArray(h.supplies)?h.supplies:[];
+ const m=modal('病院の詳細',`
+  <button class="hospitalBack" id="hospitalBack">‹ 病院の一覧</button>
+  <div class="hospitalHeading">
+   <span class="hospitalIcon">✚</span>
+   <div>
+    <h2>${esc(h.name||'名称未設定')}</h2>
+    <span class="muted">${esc(h.department||'')}</span>
+   </div>
+  </div>
+  ${row('住所',h.address)}
+  ${row('電話',h.phone)}
+  ${row('サイト',h.url)}
+  ${/^https?:\/\//i.test(h.url||'')?'<button class="lifeOutline" id="hospitalWeb">サイトを開く</button>':''}
+  <div class="lifeSection">必要な物</div>
+  <div class="hospitalChecklist">
+   <div class="hospitalCheckHead">
+    <b>持ったら押してチェック</b>
+    <button class="small ghost" id="hospitalReset">解除</button>
+   </div>
+   ${supplies.map((item,i)=>`
+    <label class="hospitalCheckRow">
+     <input type="checkbox" data-supply-index="${i}" ${item.checked?'checked':''}>
+     <span>${esc(item.text)}</span>
+    </label>
+   `).join('')||'<div class="tiny muted">持ち物は未登録です</div>'}
+  </div>
+  ${row('メモ',h.text)}
+  <div class="hospitalTools">
+   ${h.address?'<button class="lifeOutline" id="hospitalMap">地図で開く</button>':''}
+   ${h.phone?'<button class="lifeOutline" id="hospitalPhone">電話する</button>':''}
+  </div>
+ `,'情報を修正');
+
+ m.querySelector('#hospitalBack').onclick=()=>{
+  m.remove();
+  openHospitalList();
+ };
+
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openHospitalEditor(index);
+ };
+
+ m.querySelectorAll('[data-supply-index]').forEach(b=>{
+  b.onchange=async()=>{
+   const list=hospitalList();
+   const i=Number(b.dataset.supplyIndex);
+   list[index].supplies[i].checked=b.checked;
+   if(!await saveHospitalList(list)){
+    b.checked=!b.checked;
+    return;
+   }
+  };
+ });
+
+ m.querySelector('#hospitalReset').onclick=async()=>{
+  const list=hospitalList();
+  list[index].supplies=supplies.map(x=>({...x,checked:false}));
+  if(!await saveHospitalList(list))return;
+  m.remove();
+  openHospitalDetail(index);
+ };
+
+ const map=m.querySelector('#hospitalMap');
+ if(map)map.onclick=()=>window.open(
+  'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.address),
+  '_blank','noopener,noreferrer'
+ );
+
+ const phone=m.querySelector('#hospitalPhone');
+ if(phone)phone.onclick=()=>{
+  location.href='tel:'+h.phone.replace(/[^+0-9]/g,'');
+ };
+
+ const web=m.querySelector('#hospitalWeb');
+ if(web)web.onclick=()=>window.open(h.url,'_blank','noopener,noreferrer');
+}
+
+function openHospitalEditor(index){
+ const list=hospitalList();
+ const h=list[index]||{};
+ const m=modal(index<0?'病院を追加':'病院情報を修正',`
+  <label>病院名</label>
+  <input id="hospitalName" value="${esc(h.name||'')}">
+  <label>診療科</label>
+  <input id="hospitalDepartment" value="${esc(h.department||'')}">
+  <label>住所</label>
+  <textarea id="hospitalAddress">${esc(h.address||'')}</textarea>
+  <label>電話番号</label>
+  <input type="tel" id="hospitalPhoneInput" value="${esc(h.phone||'')}">
+  <label>Webサイト</label>
+  <input type="url" id="hospitalUrl" value="${esc(h.url||'')}">
+  <div class="lifeSection">必要な物</div>
+  <div class="tiny muted">持ち物を1行に1つずつ入力してください。</div>
+  <textarea id="hospitalSupplies" rows="6">${esc((h.supplies||[]).map(x=>x.text).join('\n'))}</textarea>
+  <label>メモ</label>
+  <textarea id="hospitalText" rows="5">${esc(h.text||'')}</textarea>
+  ${index>=0?'<button class="danger" id="hospitalDelete" style="margin-top:16px">この病院を削除</button>':''}
+ `);
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const val=id=>m.querySelector('#'+id).value.trim();
+  if(!val('hospitalName')){
+   alert('病院名を入力してください');
+   return;
+  }
+
+  const url=val('hospitalUrl');
+  if(url&&!/^https?:\/\//i.test(url)){
+   alert('Webサイトは https:// または http:// から入力してください');
+   return;
+  }
+
+  const record={
+   ...h,
+   id:h.id||uid(),
+   name:val('hospitalName'),
+   department:val('hospitalDepartment'),
+   address:val('hospitalAddress'),
+   phone:val('hospitalPhoneInput'),
+   url,
+   text:val('hospitalText'),
+   supplies:val('hospitalSupplies').split('\n')
+    .map(x=>x.trim()).filter(Boolean)
+    .map(text=>({
+     text,
+     checked:!!(h.supplies||[]).find(x=>x.text===text)?.checked
+    }))
+  };
+
+  if(index<0)list.push(record);
+  else list[index]=record;
+
+  if(!await saveHospitalList(list))return;
+  m.remove();
+  openHospitalList();
+ };
+
+ const del=m.querySelector('#hospitalDelete');
+ if(del)del.onclick=async()=>{
+  if(!confirm('この病院を削除しますか？'))return;
+  list.splice(index,1);
+  if(!await saveHospitalList(list))return;
+  m.remove();
+  openHospitalList();
+ };
+}
+
+
+function contactList(){
+ const info=data.settings.homeInfo||{};
+ if(Array.isArray(info.contactList))return structuredClone(info.contactList);
+ const old=info.contacts||{};
+ return Object.values(old).some(Boolean)?
+  [{...old,id:'legacy-contact',relation:old.relation||''}]:[];
+}
+
+async function saveContactList(list){
+ if(!await saveHomeInfoSafely('contactList',list))return false;
+ render();
+ return true;
+}
+
+function openContactList(){
+ const list=contactList();
+ const m=modal('連絡先',`
+  <div class="hospitalList">
+   ${list.map((c,i)=>`
+    <button class="hospitalItem" data-contact-index="${i}">
+     <span class="hospitalIcon">☎</span>
+     <span class="hospitalTitle">
+      <b>${esc(c.name||'名前未設定')}</b>
+      <small>${esc(c.relation||'')}</small>
+     </span>
+     <span>›</span>
+    </button>
+   `).join('')||'<div class="empty">連絡先はまだ登録されていません</div>'}
+  </div>
+ `,'＋ 連絡先を追加');
+
+ m.querySelectorAll('[data-contact-index]').forEach(b=>{
+  b.onclick=()=>{
+   m.remove();
+   openContactDetail(Number(b.dataset.contactIndex));
+  };
+ });
+
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openContactEditor(-1);
+ };
+}
+
+function openContactDetail(index){
+ const c=contactList()[index];
+ if(!c)return openContactList();
+
+ const row=(label,value)=>`<div class="lifeRow">
+  <span>${label}</span>
+  <div>${esc(value||'未登録')}</div>
+ </div>`;
+
+ const m=modal('連絡先の詳細',`
+  <button class="hospitalBack" id="contactBack">‹ 連絡先の一覧</button>
+  <div class="hospitalHeading">
+   <span class="hospitalIcon">☎</span>
+   <div>
+    <h2>${esc(c.name||'名前未設定')}</h2>
+    <span class="contactRelation">${esc(c.relation||'関係性未登録')}</span>
+   </div>
+  </div>
+  ${row('電話',c.phone)}
+  ${row('URL',c.url)}
+  ${/^https?:\/\//i.test(c.url||'')?'<div class="lifeTools"><button class="lifeOutline" id="contactWeb">サイトを開く</button></div>':''}
+  ${row('メモ',c.text)}
+  ${c.phone?'<button class="lifeMap" id="contactPhone">☎ 電話する</button>':''}
+ `,'情報を修正');
+
+ m.querySelector('#contactBack').onclick=()=>{
+  m.remove();
+  openContactList();
+ };
+
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openContactEditor(index);
+ };
+
+ const phone=m.querySelector('#contactPhone');
+ if(phone)phone.onclick=()=>{
+  const number=c.phone.replace(/[^+0-9]/g,'');
+  if(number)location.href='tel:'+number;
+ };
+
+ const web=m.querySelector('#contactWeb');
+ if(web)web.onclick=()=>window.open(c.url,'_blank','noopener,noreferrer');
+}
+
+function openContactEditor(index){
+ const list=contactList();
+ const c=list[index]||{};
+ const m=modal(index<0?'連絡先を追加':'連絡先を修正',`
+  <label>名前</label>
+  <input id="contactName" value="${esc(c.name||'')}">
+  <label>関係性</label>
+  <input id="contactRelation" placeholder="例：家族、友達、支援者" value="${esc(c.relation||'')}">
+  <label>電話番号</label>
+  <input type="tel" id="contactPhoneInput" value="${esc(c.phone||'')}">
+  <label>Webサイト・URL</label>
+  <input type="url" id="contactUrl" value="${esc(c.url||'')}">
+  <label>メモ</label>
+  <textarea id="contactText" rows="6" placeholder="相手についての情報や連絡時の注意事項など">${esc(c.text||'')}</textarea>
+  ${index>=0?'<button class="danger" id="contactDelete" style="margin-top:16px">この連絡先を削除</button>':''}
+ `);
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const val=id=>m.querySelector('#'+id).value.trim();
+
+  if(!val('contactName')){
+   alert('名前を入力してください');
+   return;
+  }
+
+  const url=val('contactUrl');
+  if(url&&!/^https?:\/\//i.test(url)){
+   alert('URLは https:// または http:// から入力してください');
+   return;
+  }
+
+  const record={
+   ...c,
+   id:c.id||uid(),
+   name:val('contactName'),
+   relation:val('contactRelation'),
+   phone:val('contactPhoneInput'),
+   url,
+   text:val('contactText')
+  };
+
+  const next=list.slice();
+  if(index<0)next.push(record);
+  else next[index]=record;
+
+  if(!await saveContactList(next))return;
+  m.remove();
+  openContactList();
+ };
+
+ const del=m.querySelector('#contactDelete');
+ if(del)del.onclick=async()=>{
+  if(!confirm('この連絡先を削除しますか？'))return;
+  const next=list.filter((_,i)=>i!==index);
+  if(!await saveContactList(next))return;
+  m.remove();
+  openContactList();
+ };
+}
+
+function openHomeInfoView(key){
+ if(key==='contacts'){openContactList();return;}
+ if(key==='hospital'){openHospitalList();return;}
+ if(key==='life'){openLifeView();return;}
+ const titles={life:'暮らしのこと',hospital:'病院',contacts:'連絡先'};
+ homeInfoTab=key;
+ const m=modal(
+  titles[key],
+  `<div class="homeInfoDetail">${homeInfoContent(data.settings.homeInfo||{},key)}</div>`,
+  '修正'
+ );
+ m.querySelector('#modalSave').onclick=()=>{
+  m.remove();
+  openHomeInfo();
+ };
+}
+
+function openHomeInfo(){if(homeInfoTab==='contacts'){openContactList();return;}if(homeInfoTab==='hospital'){openHospitalList();return;}if(homeInfoTab==='life'){openLifeEditor();return;}const info=data.settings.homeInfo||{},x=info[homeInfoTab]||{};const fields=homeInfoTab==='life'?`<label>暮らしについて</label><textarea id="hiText">${esc(x.text||'')}</textarea>`:homeInfoTab==='hospital'?`<label>病院名</label><input id="hiName" value="${esc(x.name||'')}"><label>住所</label><input id="hiAddress" value="${esc(x.address||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}">`:`<label>連絡先名</label><input id="hiName" value="${esc(x.name||'')}"><label>電話番号</label><input id="hiPhone" value="${esc(x.phone||'')}"><label>URL</label><input id="hiUrl" value="${esc(x.url||'')}"><label>メモ</label><textarea id="hiText">${esc(x.text||'')}</textarea>`;const m=modal('ホーム情報を修正',fields);m.querySelector('#modalSave').onclick=async()=>{data.settings.homeInfo=data.settings.homeInfo||{};const val=id=>m.querySelector('#'+id)?.value||'';data.settings.homeInfo[homeInfoTab]=homeInfoTab==='life'?{text:val('hiText')}:{name:val('hiName'),address:val('hiAddress'),phone:val('hiPhone'),url:val('hiUrl'),text:val('hiText')};await save();m.remove();render()}}
 function openFindMember(){const m=modal('呼び出す人を探す',`<label>人格を選択</label><select id="findMemberSelect">${selectMember('',false)}</select>`,'この人に切り替える');m.querySelector('#modalSave').onclick=async()=>{const id=m.querySelector('#findMemberSelect').value;if(!id){alert('人格を選択してください');return}data.currentMember=id;await save();m.remove();render()}}
-function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-delete-member]').forEach(b=>b.onclick=()=>confirmDelete('プロフィール',()=>{recordDeletion('members',b.dataset.deleteMember);data.members=data.members.filter(x=>x.id!==b.dataset.deleteMember);if(data.currentMember===b.dataset.deleteMember)data.currentMember=''}));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+function bind(){
+ const memberSearch=document.getElementById('memberSearch');
+ if(memberSearch){
+  memberSearch.oninput=()=>{
+   const q=memberSearch.value.trim().normalize('NFKC').toLowerCase();
+   let count=0;
+   document.querySelectorAll('[data-member-search]').forEach(tile=>{
+    const visible=tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q);
+    tile.hidden=!visible;
+    if(visible)count++;
+   });
+   document.getElementById('memberListCount').textContent='人格一覧　'+count+'人';
+   document.getElementById('memberListEmpty').hidden=count!==0;
+  };
+ }
+
+ document.querySelectorAll('[data-master-tab]').forEach(b=>{
+  b.onclick=()=>{
+   masterTab=b.dataset.masterTab;
+   render();
+  };
+ });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
@@ -516,7 +3279,20 @@ async function syncNow(){
   }
 }
 
-async function actions(a){if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+async function actions(a){
+ if(a==='newAbility'){
+  openAbility();
+  return;
+ }
+ if(a.startsWith('editAbility:')){
+  openAbility(a.slice(12));
+  return;
+ }
+ if(a.startsWith('deleteAbility:')){
+  await archiveAbility(a.slice(14));
+  return;
+ }
+if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
@@ -573,15 +3349,19 @@ async function actions(a){if(a==='login'||a==='register'||a==='resetPassword'||a
  if(data.settings.autoSyncEnabled)scheduleAutoSync(300);
  render();
  return;
-}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{data.currentMember=m.querySelector('#currentSelect').value;await save();m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+}if(a==='editSharedMemo'){sharedMemoEditing=!sharedMemoEditing;render();return;}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{data.currentMember=m.querySelector('#currentSelect').value;await save();m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
   for(const key of ['must','please','care']){
     for(const item of data.settings.sharedTasks?.[key]||[])recordDeletion('sharedTasks.'+key,item.id);
   }
+  for(const item of data.settings.abilityItems||[]){
+    recordDeletion('abilityItems',item.id);
+  }
+  clearTimeout(autoSyncTimer);
   const sync=data.sync||{tombstones:[],conflicts:[]};
-  data={...defaults,sync};
+  data={...structuredClone(defaults),sync};
   await save();render();
 }}
 function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+s.memo).toLowerCase().includes(q))results.push(['交代記録',dateTime(s.when),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
@@ -601,7 +3381,7 @@ async function exportData(){
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
    alert('バックアップファイルをダウンロードしました。ファイルアプリからiCloud Driveへ移動してください。');
   }
- 
+
  }catch(err){
   if(err&&err.name==='AbortError'){
    data.settings.lastBackupAt=previous;
@@ -641,6 +3421,8 @@ async function exportSyncPackage(){
   doses:data.doses,
   settings:{
    systemName:data.settings.systemName||'雫月家',
+   abilityItems:data.settings.abilityItems??[],
+   profileOptions:data.settings.profileOptions??{},
    sharedTasks:{
     must:shared.must||[],
     please:shared.please||[],
@@ -829,20 +3611,24 @@ document.getElementById('importFile').onchange=async e=>{
    settings:{
     ...defaults.settings,
     ...backupSettings,
+    autoSyncEnabled:false,
+    autoSyncPending:false,
     lastBackupAt:obj.exportedAt||backupSettings.lastBackupAt||'',
     lastRestoreAt:new Date().toISOString()
    }
   };
 
-  const previousData=data;
-  data=restoredData;
+  await withAutoSyncPaused(async()=>{
+   const previousData=data;
+   data=restoredData;
 
-  try{
-   await saveStrict();
-  }catch(saveError){
-   data=previousData;
-   throw saveError;
-  }
+   try{
+    await saveStrict();
+   }catch(saveError){
+    data=previousData;
+    throw saveError;
+   }
+  });
 
   render();
   alert('復元しました');

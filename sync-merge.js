@@ -141,7 +141,8 @@ function mergeTombstones(...groups) {
         ...COLLECTIONS,
         "sharedTasks.must",
         "sharedTasks.please",
-        "sharedTasks.care"
+        "sharedTasks.care",
+    "abilityItems"
       ].includes(item.collection) ||
       typeof item.id !== "string" ||
       !item.id ||
@@ -169,7 +170,8 @@ function mergeConflicts(...groups) {
     ...COLLECTIONS,
     "sharedTasks.must",
     "sharedTasks.please",
-    "sharedTasks.care"
+    "sharedTasks.care",
+    "abilityItems"
   ];
 
   for (const item of groups.flat()) {
@@ -327,16 +329,44 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
       .map(item => item.id)
   );
 
-  const resolvedRecords = new Map(
-    conflicts
-      .filter(item =>
-        item.collection === name &&
-        item.status === "resolved" &&
-        item.resolution?.record &&
-        item.resolution.record.id === item.recordId
+  const resolvedRecords = new Map();
+
+  for (const item of conflicts) {
+    if (
+      item.collection !== name ||
+      item.status !== "resolved" ||
+      !item.resolution?.record ||
+      item.resolution.record.id !== item.recordId
+    ) {
+      continue;
+    }
+
+    const candidate = item.resolution;
+    const previous = resolvedRecords.get(item.recordId);
+
+    if (!previous) {
+      resolvedRecords.set(item.recordId, candidate);
+      continue;
+    }
+
+    const candidateRevision =
+      Number(candidate.record.syncMeta?.revision || 0);
+    const previousRevision =
+      Number(previous.record.syncMeta?.revision || 0);
+
+    const candidateTime = Date.parse(candidate.selectedAt) || 0;
+    const previousTime = Date.parse(previous.selectedAt) || 0;
+
+    if (
+      candidateRevision > previousRevision ||
+      (
+        candidateRevision === previousRevision &&
+        candidateTime > previousTime
       )
-      .map(item => [item.recordId, item.resolution.record])
-  );
+    ) {
+      resolvedRecords.set(item.recordId, candidate);
+    }
+  }
 
   const leftRecords = validRecords(left, `${name}（端末A）`);
   const rightRecords = validRecords(right, `${name}（端末B）`);
@@ -344,8 +374,47 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
   const records = new Map();
 
   for (const record of [...leftRecords, ...rightRecords]) {
-    if (deleted.has(record.id) || resolvedRecords.has(record.id)) {
+    if (deleted.has(record.id)) {
       continue;
+    }
+
+    const resolution = resolvedRecords.get(record.id);
+
+    if (resolution) {
+      const resolvedAt = Math.max(
+        Date.parse(resolution.selectedAt || "") || 0,
+        Date.parse(resolution.record.syncMeta?.updatedAt || "") || 0
+      );
+
+      const updatedAt =
+        Date.parse(record.syncMeta?.updatedAt || "") || 0;
+
+      const revision =
+        Number(record.syncMeta?.revision || 0);
+
+      const resolvedRevision =
+        Number(resolution.record.syncMeta?.revision || 0);
+
+      const knownVersion = conflicts.some(item =>
+        item.collection === name &&
+        item.recordId === record.id &&
+        item.status === "resolved" &&
+        (
+          item.versions.some(version =>
+            stableStringify(version) === stableStringify(record)
+          ) ||
+          stableStringify(item.resolution?.record) ===
+            stableStringify(record)
+        )
+      );
+
+      if (
+        updatedAt <= resolvedAt &&
+        revision <= resolvedRevision &&
+        knownVersion
+      ) {
+        continue;
+      }
     }
 
     const existing = records.get(record.id);
@@ -361,6 +430,16 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
         { ...newerSyncMeta(existing, record) }
       );
       continue;
+    }
+
+    if (
+      name === "abilityItems" &&
+      existing.archived !== record.archived &&
+      (existing.archived === true || record.archived === true)
+    ) {
+      records.set(record.id, {
+        ...(record.archived === true ? record : existing)
+      });
     }
 
     const versionsKey = [
@@ -382,9 +461,9 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     });
   }
 
-  for (const [id, record] of resolvedRecords) {
-    if (!deleted.has(id)) {
-      records.set(id, { ...record });
+  for (const [id, resolution] of resolvedRecords) {
+    if (!deleted.has(id) && !records.has(id)) {
+      records.set(id, { ...resolution.record });
     }
   }
 
@@ -404,6 +483,44 @@ function mergeTaskGroups(leftSettings, rightSettings, tombstones, conflicts) {
       tombstones,
       conflicts
     );
+  }
+
+  return result;
+}
+
+export function mergeProfileOptions(...groups) {
+  const defaults = {
+    genders: ["女性", "男性", "無性", "中性", "未登録"],
+    roles: []
+  };
+
+  const result = {};
+
+  for (const key of ["genders", "roles"]) {
+    const values = [];
+
+    for (const group of groups) {
+      if (group === undefined) continue;
+
+      if (!group || typeof group !== "object" ||
+          Array.isArray(group)) {
+        throw new Error("プロフィール選択肢の形式が正しくありません。");
+      }
+
+      const list = group[key] ?? defaults[key];
+
+      if (!Array.isArray(list) ||
+          list.some(v => typeof v !== "string" || !v.trim())) {
+        throw new Error("プロフィール選択肢に不正な値があります。");
+      }
+
+      values.push(...list);
+    }
+
+    result[key] = [...new Set([
+      ...defaults[key],
+      ...values
+    ])];
   }
 
   return result;
@@ -450,6 +567,19 @@ export function mergeSyncData(deviceA, deviceB) {
   result.settings.sharedTasks = mergeTaskGroups(
     deviceA.settings,
     deviceB.settings,
+    tombstones,
+    conflicts
+  );
+
+  result.settings.profileOptions = mergeProfileOptions(
+    deviceA.settings.profileOptions,
+    deviceB.settings.profileOptions
+  );
+
+  result.settings.abilityItems = mergeCollection(
+    "abilityItems",
+    deviceA.settings.abilityItems ?? [],
+    deviceB.settings.abilityItems ?? [],
     tombstones,
     conflicts
   );
@@ -522,7 +652,13 @@ export function applyMergedSyncData(localData, mergedData) {
     settings: {
       ...localSettings,
       systemName: mergedData.settings.systemName,
-      sharedTasks: mergedData.settings.sharedTasks
+      sharedTasks: mergedData.settings.sharedTasks,
+      profileOptions: mergeProfileOptions(
+        localSettings.profileOptions,
+        mergedData.settings.profileOptions
+      ),
+      abilityItems: mergedData.settings.abilityItems
+        ?? localSettings.abilityItems ?? []
     }
   };
 }
