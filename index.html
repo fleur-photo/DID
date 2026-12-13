@@ -639,6 +639,68 @@ nav button.active .ni{
  padding:12px 0;
  outline:none;
 }
+.memberFilters{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;
+ margin-bottom:10px;
+}
+.memberFilters select{
+ width:100%;
+ min-width:0;
+ font-size:12px;
+ padding:8px 4px;
+ border:1px solid #dfeaf2;
+ border-radius:9px;
+ background:#fff;
+ color:var(--ink);
+}
+.memberAbilityFilters{
+ background:#fff;
+ border:1px solid #dfeaf2;
+ border-radius:12px;
+ padding:10px;
+ margin-bottom:6px;
+}
+.memberAbilityFilters summary{
+ font-size:12px;
+ font-weight:600;
+ color:#527e9e;
+ cursor:pointer;
+}
+.memberAbilityFilterRow{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) repeat(3,32px);
+ align-items:center;
+ gap:5px;
+ margin-top:8px;
+}
+.memberAbilityFilterRow span{
+ font-size:12px;
+ overflow-wrap:anywhere;
+}
+.memberAbilityFilterRow button{
+ padding:5px 0;
+ font-size:13px;
+ border-radius:7px;
+ background:#f2f6f9;
+ color:#718b9d;
+}
+.memberAbilityFilterRow button.selected{
+ background:#d5e9f7;
+ color:#386b8d;
+ box-shadow:inset 0 0 0 1px #9fc4df;
+}
+.memberFilterReset{
+ display:flex;
+ justify-content:flex-end;
+}
+.memberFilterReset button{
+ background:transparent;
+ color:#718fa4;
+ font-size:11px;
+ padding:5px 2px;
+}
 .memberListCount{
  color:var(--muted);
  font-size:12px;
@@ -1702,11 +1764,37 @@ function masterMedsPage(){
  `;
 }
 
+function memberRoles(m){
+ return Array.isArray(m.roles)?m.roles:[m.role||''];
+}
+
+function memberFilterOptions(values){
+ return [...new Set(values.filter(v=>
+  typeof v==='string'&&v.trim()
+ ))].sort((a,b)=>a.localeCompare(b,'ja'))
+  .map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)
+  .join('');
+}
+
 function membersPage(){
+ const roleOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.roles||[]),
+  ...data.members.flatMap(memberRoles)
+ ]);
+ const genderOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.genders||
+   ['女性','男性','無性','中性','未登録']),
+  ...data.members.map(m=>m.gender||'')
+ ]);
+ const sortedMembers=[...data.members].sort((a,b)=>
+  String(a.reading||a.name||'').normalize('NFKC')
+   .localeCompare(
+    String(b.reading||b.name||'').normalize('NFKC'),
+    'ja'
+   )
+ );
  return `
-  <button class="memberAdd" data-action="newMember">
-   ＋ 人格を追加
-  </button>
+
 
   <div class="memberSearch">
    <svg viewBox="0 0 24 24" fill="none"
@@ -1720,13 +1808,62 @@ function membersPage(){
     aria-label="人格を検索">
   </div>
 
+  <div class="memberFilters">
+   <select id="memberRoleFilter" aria-label="役割">
+    <option value="">役割：すべて</option>
+    ${roleOptions}
+   </select>
+   <select id="memberStatusFilter" aria-label="状態">
+    <option value="">状態：すべて</option>
+    <option value="呼び出せる">呼び出せる</option>
+    <option value="今は休み">今は休み</option>
+    <option value="基本出ない">基本出ない</option>
+    <option value="__unset__">未設定</option>
+   </select>
+   <select id="memberGenderFilter" aria-label="性別">
+    <option value="">性別：すべて</option>
+    ${genderOptions}
+   </select>
+  </div>
+
+  <details class="memberAbilityFilters">
+   <summary>できるできない</summary>
+   ${abilityItems().map(item=>`
+    <div class="memberAbilityFilterRow"
+     data-filter-ability="${esc(item.id)}">
+     <span>${esc(item.name)}</span>
+     ${[
+      ['○','できる'],
+      ['×','できない'],
+      ['△','条件付き']
+     ].map(([symbol,status])=>`
+      <button type="button"
+       data-filter-status="${status}"
+       aria-label="${esc(item.name)}：${status}"
+       aria-pressed="false">${symbol}</button>
+     `).join('')}
+    </div>
+   `).join('')||'<p class="tiny muted">登録された項目はありません。</p>'}
+  </details>
+
+  <div class="memberFilterReset">
+   <button type="button" id="memberFilterReset">
+    絞り込みを解除
+   </button>
+  </div>
+
+  <button class="memberAdd" data-action="newMember">
+   ＋ 人格を追加
+  </button>
+
   <div class="memberListCount" id="memberListCount">
    人格一覧　${data.members.length}人
   </div>
 
   <div class="memberGrid">
-   ${data.members.map(m=>`
+   ${sortedMembers.map(m=>`
     <div class="memberTile"
+     data-member-id="${esc(m.id)}"
      data-member-search="${esc((m.name||'')+' '+(m.reading||''))}">
      <button class="memberTileOpen"
       data-edit-member="${esc(m.id)}">
@@ -1735,7 +1872,6 @@ function membersPage(){
       </span>
       <span class="memberTileName">
        ${esc(m.name)}
-       ${m.starred===true?'<span class="memberStar" aria-label="星印">★</span>':''}
       </span>
 
        ${m.availability==='今は休み'
@@ -2170,18 +2306,7 @@ function openMember(id){
 
 
 
-  <div class="profileSwitchRow">
-   <div>
-    <div class="profileSwitchTitle">☆印</div>
-    <div class="tiny muted">人格一覧にも星を表示する</div>
-   </div>
-   <label class="profileSwitch">
-    <input type="checkbox" id="memStar"
-     role="switch" aria-label="星印"
-     ${old.starred===true?'checked':''}>
-    <span class="profileSwitchTrack"></span>
-   </label>
-  </div>
+
 
   <div class="profileSwitchRow">
    <div class="profileSwitchTitle">瞬時交代</div>
@@ -2683,7 +2808,6 @@ function openMember(id){
    availability,
    availabilityNote:get('memAvailabilityNote').value,
    mbtiHistory:structuredClone(mbtiHistory),
-   starred:get('memStar').checked,
    instantSwitch:get('memInstant').checked,
    ...(photo||old.photo!==undefined?{photo}:{})
   },old);
@@ -3194,17 +3318,93 @@ function openFindMember(){const m=modal('呼び出す人を探す',`<label>人�
 function bind(){
  const memberSearch=document.getElementById('memberSearch');
  if(memberSearch){
-  memberSearch.oninput=()=>{
+  const roleFilter=document.getElementById('memberRoleFilter');
+  const statusFilter=document.getElementById('memberStatusFilter');
+  const genderFilter=document.getElementById('memberGenderFilter');
+
+  const abilityFilters=new Map();
+
+  const applyMemberFilters=()=>{
    const q=memberSearch.value.trim().normalize('NFKC').toLowerCase();
+   const role=roleFilter.value;
+   const status=statusFilter.value;
+   const gender=genderFilter.value;
+   const members=new Map(data.members.map(m=>[String(m.id),m]));
    let count=0;
+
    document.querySelectorAll('[data-member-search]').forEach(tile=>{
-    const visible=tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q);
+    const m=members.get(tile.dataset.memberId);
+    const visible=Boolean(m)&&
+     tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q)&&
+     (!role||memberRoles(m).includes(role))&&
+     (!status||(status==='__unset__'
+      ?!m.availability:m.availability===status))&&
+     (!gender||m.gender===gender)&&
+     [...abilityFilters].every(([id,status])=>
+      Array.isArray(m.abilities)&&
+      m.abilities.some(a=>a.id===id&&a.status===status)
+     );
+
     tile.hidden=!visible;
     if(visible)count++;
    });
-   document.getElementById('memberListCount').textContent='人格一覧　'+count+'人';
-   document.getElementById('memberListEmpty').hidden=count!==0;
+
+   document.getElementById('memberListCount').textContent=
+    '人格一覧　'+count+'人';
+   const empty=document.getElementById('memberListEmpty');
+   empty.hidden=count!==0;
+   empty.textContent=data.members.length
+    ?'条件に一致する人格がいません。'
+    :'人格プロフィールはありません。';
   };
+
+  memberSearch.oninput=applyMemberFilters;
+  roleFilter.onchange=applyMemberFilters;
+  statusFilter.onchange=applyMemberFilters;
+  genderFilter.onchange=applyMemberFilters;
+
+  const abilityRows=document.querySelectorAll('[data-filter-ability]');
+
+  abilityRows.forEach(row=>{
+   row.querySelectorAll('[data-filter-status]').forEach(button=>{
+    button.onclick=()=>{
+     const id=row.dataset.filterAbility;
+     const status=button.dataset.filterStatus;
+
+     if(abilityFilters.get(id)===status){
+      abilityFilters.delete(id);
+     }else{
+      abilityFilters.set(id,status);
+     }
+
+     row.querySelectorAll('[data-filter-status]').forEach(b=>{
+      const selected=abilityFilters.get(id)===b.dataset.filterStatus;
+      b.classList.toggle('selected',selected);
+      b.setAttribute('aria-pressed',String(selected));
+     });
+
+     applyMemberFilters();
+    };
+   });
+  });
+
+  document.getElementById('memberFilterReset').onclick=()=>{
+   memberSearch.value='';
+   roleFilter.value='';
+   statusFilter.value='';
+   genderFilter.value='';
+   abilityFilters.clear();
+
+   abilityRows.forEach(row=>{
+    row.querySelectorAll('[data-filter-status]').forEach(b=>{
+     b.classList.remove('selected');
+     b.setAttribute('aria-pressed','false');
+    });
+   });
+
+   applyMemberFilters();
+  };
+  applyMemberFilters();
  }
 
  document.querySelectorAll('[data-master-tab]').forEach(b=>{
