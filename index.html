@@ -3228,7 +3228,13 @@ function recordDeletion(collection,id){
 }
 function confirmDelete(name,fn){if(confirm(name+'を削除しますか？')){fn();save().then(render)}}
 
+let manualSyncRunning=false;
+
 async function syncNow(){
+  if(manualSyncRunning||autoSyncPaused){
+    alert('別の処理を実行中です。完了までお待ちください。');
+    return;
+  }
   if(!window.firebaseCurrentUser){
     alert('先にログインしてください。');
     return;
@@ -3242,8 +3248,14 @@ async function syncNow(){
 
   if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、削除履歴、競合情報。\n\nホーム情報や現在の人など端末ごとの設定は送信しません。'))return;
 
+  manualSyncRunning=true;
+  try{
+  return await withAutoSyncPaused(async()=>{
   let cloudPublished=false;
-  const previous=data;
+  let previous=null;
+  let applied=null;
+  const snapshot=structuredClone(data);
+  const fingerprint=JSON.stringify(data);
 
   try{
     const status=await api.checkCloudData();
@@ -3254,28 +3266,38 @@ async function syncNow(){
 
     if(!status.hasData){
       if(!confirm('クラウドに同期データはありません。\n\nこの端末の同期対象データを、初回データとしてクラウドにアップロードします。よろしいですか？'))return;
-      await api.uploadInitialData(data);
+      await api.uploadInitialData(snapshot);
       cloudPublished=true;
       alert('初回アップロードが完了しました。ほかの端末では「クラウドと同期」を押すと、このデータと統合できます。');
       render();
       return;
     }
 
-    const merged=await api.syncCloudData(data);
+    const merged=await api.syncCloudData(snapshot);
     cloudPublished=true;
     const {applyMergedSyncData}=await import('./sync-merge.js');
-    data=applyMergedSyncData(previous,merged);
+    if(JSON.stringify(data)!==fingerprint){
+      alert('同期中に記録が変更されました。端末の記録を保持しました。もう一度同期してください。');
+      return;
+    }
+    previous=data;
+    applied=applyMergedSyncData(data,merged);
+    data=applied;
     await saveStrict();
     alert('クラウドとの同期が完了しました。この端末にも統合結果を保存しました。');
     render();
   }catch(error){
     if(cloudPublished){
-      data=previous;
+      if(applied&&data===applied&&previous)data=previous;
       alert('クラウド側の更新は完了しましたが、この端末への保存に失敗しました。端末の表示データは元に戻しました。もう一度同期すると統合できます。\n\n'+(error?.message||'保存エラー'));
     }else{
       alert('同期できませんでした。クラウドの正式なデータは更新されていません。\n\n'+(error?.message||'同期エラー'));
     }
     render();
+  }
+  });
+  }finally{
+    manualSyncRunning=false;
   }
 }
 
