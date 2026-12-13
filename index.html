@@ -2285,6 +2285,225 @@ nav button.active .ni{
  opacity:.4;
  cursor:default;
 }
+
+.homeInfoIcon svg{
+ width:65%;
+ height:65%;
+}
+.switchHistoryDay{
+ font-size:12px;
+ font-weight:650;
+ color:#7795a9;
+ padding:15px 0 5px;
+}
+.switchHistoryMain{
+ padding:0;
+}
+.switchHistoryItem{
+ padding:13px 0;
+}
+.switchHistoryCondition{
+ font-size:12px;
+ color:#62869e;
+ line-height:1.7;
+}
+.switchHistoryDuration{
+ flex-shrink:0;
+ font-size:12px;
+ color:#62869e;
+ font-weight:650;
+}
+.switchHistoryMemo{
+ margin:8px 0 0 60px;
+ font-size:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.switchHistoryActions{
+ justify-content:flex-end;
+ margin-top:8px;
+}
+.switchHistoryFilter{
+ max-width:65%;
+ overflow-wrap:anywhere;
+}
+.switchHistoryAll{
+ width:100%;
+ margin:12px 0;
+}
+.switchHistoryMemberGrid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:8px;
+}
+.switchHistoryMember{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-start;
+ gap:7px;
+ background:transparent;
+ padding:10px 3px;
+ min-width:0;
+}
+.switchHistoryMember.selected{
+ background:#e1eff7;
+}
+.switchHistoryMemberName{
+ font-size:12px;
+ overflow-wrap:anywhere;
+ max-width:100%;
+}
+.switchHistoryMemberGrid>.empty{
+ grid-column:1/-1;
+}
+
+
+.switchCompactSection{
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ padding:0;
+}
+.switchCompactToolbar{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:10px;
+}
+.switchCompactToolbar .switchHistoryFilter{
+ background:#fff;
+ border:1px solid #dce7ef;
+ padding:9px 14px;
+}
+.switchHistoryDay{
+ font-size:13px;
+ padding:12px 4px 7px;
+ color:#8195a5;
+}
+.switchDayCard{
+ background:#fff;
+ border:1px solid #dce7ef;
+ border-radius:15px;
+ overflow:hidden;
+}
+.switchCompactRow{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ width:100%;
+ min-width:0;
+ text-align:left;
+ background:#fff;
+ border-radius:0;
+ padding:10px 12px;
+ font-weight:400;
+}
+.switchCompactRow+.switchCompactRow{
+ border-top:1px solid #e1e9ef;
+}
+.switchCompactRow:hover{
+ background:#f8fbfd;
+}
+.switchCompactRow .rouletteHistoryIcon{
+ width:40px;
+ height:40px;
+ font-size:20px;
+}
+.switchCompactInfo{
+ flex:1;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+}
+.switchCompactTop{
+ display:flex;
+ align-items:baseline;
+ gap:12px;
+ min-width:0;
+}
+.switchCompactName{
+ font-size:14px;
+ font-weight:700;
+ min-width:65px;
+ overflow-wrap:anywhere;
+}
+.switchCompactTime{
+ color:#5796b6;
+ font-size:14px;
+ font-weight:700;
+ white-space:nowrap;
+}
+.switchCompactMeta{
+ font-size:11px;
+ color:#8195a5;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+.switchCompactDuration{
+ font-size:11px;
+ color:#8195a5;
+ flex-shrink:0;
+ white-space:nowrap;
+}
+.switchCompactMemo{
+ display:flex;
+ align-items:center;
+ gap:4px;
+ min-width:0;
+ font-size:11px;
+ color:#8195a5;
+ line-height:1.4;
+}
+.switchCompactMemo svg{
+ width:13px;
+ height:13px;
+ flex-shrink:0;
+ color:#80b5d4;
+}
+.switchCompactMemo>span{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.switchDetailProfile{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin:15px 0;
+}
+.switchDetailFields{
+ display:grid;
+ gap:8px;
+ font-size:13px;
+}
+.switchDetailMemo{
+ background:#f3f8fb;
+ border-radius:10px;
+ padding:12px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.switchDetailActions{
+ justify-content:flex-end;
+ margin-top:16px;
+}
+@media(max-width:420px){
+ .switchCompactRow{
+  gap:8px;
+  padding:9px 10px;
+ }
+ .switchCompactTop{gap:8px}
+ .switchCompactName{min-width:48px}
+ .switchCompactRow .rouletteHistoryIcon{
+  width:36px;
+  height:36px;
+ }
+ .switchCompactDuration{font-size:10px}
+}
+
 </style>
 
 </head>
@@ -2313,6 +2532,7 @@ const navItems=[
 ];
 let masterTab='members';
 let historyTab='switches';
+let switchHistoryMemberFilter='';
 let rouletteHistoryEditing=false;
 let rouletteHistorySelected=new Set();
 let rouletteHistoryDeleting=false;
@@ -2853,7 +3073,14 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
  ${[
   ['life','⌂','暮らしのこと'],
   ['hospital','✚','病院'],
-  ['contacts','☎','連絡先']
+  ['contacts',`<svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="3"/>
+    <circle cx="9" cy="10" r="2.3"/>
+    <path d="M5.5 16c0-4 7-4 7 0M15 9h3M15 13h3"/>
+    </svg>`,'連絡先']
  ].map(([key,icon,title])=>`
   <button class="homeInfoCard" data-view-info="${key}">
    <span class="homeInfoIcon">${icon}</span>
@@ -3116,15 +3343,259 @@ function switchPage(){
    +tabs+rouletteHistoryContent();
  }
 
- const content=switchHistoryContent();
- const start=content.indexOf('<section class="card">');
-
- return head('履歴','交代と、その時点の心身の状態を記録します',
+ return head('履歴','',
   '<button class="primary" data-action="newSwitch">＋ 記録する</button>')
-  +tabs+(start>=0?content.slice(start):content);
+  +tabs+switchHistoryContent();
 }
 
-function switchHistoryContent(){return head('交代記録・履歴','交代と、その時点の心身の状態を記録します','<button class="primary" data-action="newSwitch">＋ 記録する</button>')+`<section class="card"><h2>交代履歴</h2>${data.switches.slice().sort(compareSwitchHistory).map(s=>`<div class="item"><div class="itemtop"><b>${esc(data.members.find(m=>m.id===s.from)?.icon||'☾')} ${esc(memberName(s.from))} → ${esc(data.members.find(m=>m.id===s.to)?.icon||'☾')} ${esc(memberName(s.to))}</b><span class="tiny muted">${esc(switchDateTime(s))}</span></div><div style="margin:7px 0"><span class="pill">心 ${s.mind||'—'}</span> <span class="pill">体 ${s.body||'—'}</span></div>${s.method?`<div class="tiny muted">${esc(s.method)}</div>`:''}${s.memo?`<div>${esc(s.memo)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="small ghost" data-edit-switch="${s.id}">編集</button><button class="small danger" data-delete-switch="${s.id}">削除</button></div></div>`).join('')||'<div class="empty">交代記録はまだありません。「＋ 記録する」から追加できます。</div>'}</section>`}
+
+function switchHistoryDurations(){
+ const records=data.switches.filter(r=>switchDay(r))
+  .slice().sort((a,b)=>new Date(a.when)-new Date(b.when));
+ const unknownDays=[...new Set(
+  records.filter(r=>r.timeUnknown).map(switchDay)
+ )];
+ const result=new Map();
+ const now=Date.now();
+ const today=switchDay({when:new Date(now)});
+
+ records.forEach((r,i)=>{
+  const next=records[i+1];
+  const begin=new Date(r.when).getTime();
+  const end=next?new Date(next.when).getTime():now;
+  const endDay=next?switchDay(next):today;
+
+  if(r.timeUnknown||next?.timeUnknown||
+   unknownDays.some(d=>d>=switchDay(r)&&d<=endDay)||
+   end<begin||end>now||
+   (next&&end===begin)||
+   (!next&&r.to!==data.currentMember)){
+   result.set(r.id,'時間不明');
+   return;
+  }
+
+  if(!next&&r.to===data.currentMember){
+   result.set(r.id,'今');
+   return;
+  }
+
+  const minutes=Math.floor((end-begin)/60000);
+  const hours=Math.floor(minutes/60);
+  result.set(r.id,
+   (hours?hours+'時間':'')+(minutes%60)+'分'
+  );
+ });
+ return result;
+}
+
+
+function switchHistoryContent(){
+ const durations=switchHistoryDurations();
+ const members=new Map(data.members.map(m=>[m.id,m]));
+
+ if(switchHistoryMemberFilter&&
+  !members.has(switchHistoryMemberFilter)){
+  switchHistoryMemberFilter='';
+ }
+
+ const records=data.switches.slice()
+  .sort(compareSwitchHistory)
+  .filter(r=>!switchHistoryMemberFilter||
+   r.to===switchHistoryMemberFilter);
+
+ const groups=new Map();
+
+ records.forEach(r=>{
+  const day=switchDay(r);
+  if(!groups.has(day))groups.set(day,[]);
+  groups.get(day).push(r);
+ });
+
+ const rows=[...groups].map(([day,list])=>{
+  const label=day
+   ?new Date(day+'T12:00:00').toLocaleDateString(
+    'ja-JP',{month:'numeric',day:'numeric',weekday:'short'}
+   ):'日付不明';
+
+  return `
+   <div class="switchHistoryDay">${esc(label)}</div>
+   <div class="switchDayCard">
+    ${list.map(r=>{
+     const time=r.timeUnknown||!day?'時刻不明':
+      new Date(r.when).toLocaleTimeString('ja-JP',{
+       hour:'2-digit',minute:'2-digit',hour12:false
+      });
+
+     return `
+      <button type="button"
+       class="switchCompactRow"
+       data-switch-detail="${esc(r.id)}">
+       <span class="rouletteHistoryIcon">
+        ${memberAvatar(members.get(r.to))}
+       </span>
+       <span class="switchCompactInfo">
+        <span class="switchCompactTop">
+         <span class="switchCompactName">
+          ${esc(memberName(r.to))}
+         </span>
+         <span class="switchCompactTime">
+          ${esc(time)}
+         </span>
+        </span>
+        <span class="switchCompactMeta">
+         体 ${esc(r.body||'—')}　
+         心 ${esc(r.mind||'—')}
+         ${r.method?'　'+esc(r.method):''}
+        </span>
+        ${r.memo?.trim()?`
+         <span class="switchCompactMemo">
+          <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+           <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/>
+          </svg>
+          <span>${esc(r.memo.trim())}</span>
+         </span>`:''}
+       </span>
+       <span class="switchCompactDuration">
+        ${esc(durations.get(r.id)||'時間不明')}
+       </span>
+      </button>`;
+    }).join('')}
+   </div>`;
+ }).join('');
+
+ const filterName=switchHistoryMemberFilter
+  ?memberName(switchHistoryMemberFilter):'すべて';
+
+ return `<section class="card switchCompactSection">
+  <div class="switchCompactToolbar">
+   <button class="ghost small switchHistoryFilter"
+    data-action="switchHistoryFilter">
+    人：${esc(filterName)} ⌄
+   </button>
+   <span class="tiny muted">右の時間＝次の交代まで</span>
+  </div>
+  ${rows||'<div class="empty">該当する交代記録はありません。</div>'}
+ </section>`;
+}
+
+function openSwitchHistoryDetail(id){
+ const r=data.switches.find(x=>x.id===id);
+ if(!r)return;
+
+ const m=modal('交代記録の詳細',`
+  <div class="switchDetailProfile">
+   <span class="rouletteHistoryIcon">
+    ${memberAvatar(data.members.find(x=>x.id===r.to))}
+   </span>
+   <div>
+    <b>${esc(memberName(r.to))}</b>
+    <div class="tiny muted">${esc(switchDateTime(r))}</div>
+   </div>
+  </div>
+  <div class="switchDetailFields">
+   <div>交代前：${esc(memberName(r.from))}</div>
+   <div>体 ${esc(r.body||'—')}　心 ${esc(r.mind||'—')}</div>
+   <div>交代方法：${esc(r.method||'未設定')}</div>
+   <div>経過時間：${esc(
+    switchHistoryDurations().get(r.id)||'時間不明'
+   )}</div>
+   <div>備考</div>
+   <div class="switchDetailMemo">${esc(r.memo||'なし')}</div>
+  </div>
+  <div class="actions switchDetailActions">
+   <button class="ghost" id="switchDetailEdit">編集</button>
+   <button class="danger" id="switchDetailDelete">削除</button>
+  </div>
+ `);
+
+ m.querySelector('#modalSave').parentElement.remove();
+
+ m.querySelector('#switchDetailEdit').onclick=()=>{
+  m.remove();
+  openSwitch(id);
+ };
+
+ m.querySelector('#switchDetailDelete').onclick=()=>{
+  m.remove();
+  confirmDelete('交代記録',()=>{
+   recordDeletion('switches',id);
+   data.switches=data.switches.filter(x=>x.id!==id);
+  });
+ };
+}
+
+function openSwitchHistoryFilter(){
+ const normalize=value=>String(value||'')
+  .normalize('NFKC').toLowerCase()
+  .replace(/[ァ-ヶ]/g,c=>
+   String.fromCharCode(c.charCodeAt(0)-0x60));
+
+ const members=data.members.slice().sort((a,b)=>
+  String(a.reading||a.name||'').localeCompare(
+   String(b.reading||b.name||''),'ja'
+  )
+ );
+
+ const m=modal('人を選択',`
+  <input id="switchHistorySearch"
+   placeholder="名前・よみがなで検索"
+   aria-label="人格を検索">
+  <button type="button"
+   class="ghost switchHistoryAll"
+   id="switchHistoryAll">すべての人</button>
+  <div class="switchHistoryMemberGrid"
+   id="switchHistoryMemberGrid"></div>
+ `);
+
+ m.querySelector('#modalSave').parentElement.remove();
+
+ const choose=id=>{
+  switchHistoryMemberFilter=id;
+  m.remove();
+  render();
+ };
+
+ m.querySelector('#switchHistoryAll').onclick=()=>choose('');
+
+ const update=()=>{
+  const q=normalize(
+   m.querySelector('#switchHistorySearch').value
+  );
+
+  const filtered=members.filter(member=>
+   normalize(member.name).includes(q)||
+   normalize(member.reading).includes(q)
+  );
+
+  const grid=m.querySelector('#switchHistoryMemberGrid');
+
+  grid.innerHTML=filtered.map(member=>`
+   <button type="button"
+    class="switchHistoryMember
+     ${member.id===switchHistoryMemberFilter?'selected':''}"
+    data-history-member="${esc(member.id)}">
+    <span class="rouletteHistoryIcon">
+     ${memberAvatar(member)}
+    </span>
+    <span class="switchHistoryMemberName">
+     ${esc(member.name)}
+    </span>
+   </button>
+  `).join('')||'<div class="empty">該当する人はいません。</div>';
+
+  grid.querySelectorAll('[data-history-member]').forEach(b=>{
+   b.onclick=()=>choose(b.dataset.historyMember);
+  });
+ };
+
+ m.querySelector('#switchHistorySearch')
+  .addEventListener('input',update);
+
+ update();
+}
 
 
 function abilityItems(){
@@ -6395,7 +6866,10 @@ function bind(){
   render();
  };
 });
-document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-switch-detail]').forEach(b=>{
+ b.onclick=()=>openSwitchHistoryDetail(b.dataset.switchDetail);
+});
+document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
@@ -6604,6 +7078,11 @@ async function actions(a){
   return;
  }
 
+
+ if(a==='switchHistoryFilter'){
+  openSwitchHistoryFilter();
+  return;
+ }
 
  if(a==='historySwitches'||a==='historyRoulette'){
   rouletteHistoryEditing=false;
