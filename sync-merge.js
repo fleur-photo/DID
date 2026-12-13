@@ -1087,7 +1087,9 @@ export function validateCurrentMemberState(state) {
     typeof state.deviceId !== "string" ||
     !state.deviceId ||
     !Number.isSafeInteger(state.revision) ||
-    state.revision < 1
+    state.revision < 1 ||
+    (state.switchId !== undefined &&
+     (typeof state.switchId !== "string" || !state.switchId))
   ) {
     throw new Error("現在の人格の同期情報が正しくありません。");
   }
@@ -1096,7 +1098,10 @@ export function validateCurrentMemberState(state) {
     memberId: state.memberId,
     updatedAt: state.updatedAt,
     deviceId: state.deviceId,
-    revision: state.revision
+    revision: state.revision,
+    ...(state.switchId !== undefined
+      ? { switchId: state.switchId }
+      : {})
   };
 }
 
@@ -1111,7 +1116,8 @@ export function mergeCurrentMemberState(left, right) {
     a.revision - b.revision ||
     Date.parse(a.updatedAt) - Date.parse(b.updatedAt) ||
     a.deviceId.localeCompare(b.deviceId) ||
-    a.memberId.localeCompare(b.memberId);
+    a.memberId.localeCompare(b.memberId) ||
+    (a.switchId || "").localeCompare(b.switchId || "");
 
   return order >= 0 ? a : b;
 }

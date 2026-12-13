@@ -3258,13 +3258,14 @@ function normalizeCurrentMemberState(target){
  };
 }
 
-function setCurrentMemberState(memberId){
+function setCurrentMemberState(memberId,switchId=''){
  const previous=data.settings.currentMemberState;
  data.settings.currentMemberState={
   memberId,
   updatedAt:new Date().toISOString(),
   deviceId:DEVICE_ID,
-  revision:Number(previous?.revision||0)+1
+  revision:Number(previous?.revision||0)+1,
+  ...(switchId?{switchId}:{})
  };
  data.currentMember=memberId;
 }
@@ -4205,11 +4206,49 @@ function openSwitchHistoryDetail(id){
 
  m.querySelector('#switchDetailDelete').onclick=()=>{
   m.remove();
-  confirmDelete('交代記録',()=>{
+  deleteSwitchRecord(id);
+ };
+}
+
+async function deleteSwitchRecord(id){
+ if(!confirm('交代記録を削除しますか？'))return;
+
+ await withAutoSyncPaused(async()=>{
+  const record=data.switches.find(x=>x.id===id);
+  if(!record)return;
+
+  const previous=structuredClone(data);
+  const state=data.settings.currentMemberState;
+
+  const restoreCurrent=Boolean(
+   state?.switchId===id&&
+   state.memberId===data.currentMember
+  );
+
+  try{
    recordDeletion('switches',id);
    data.switches=data.switches.filter(x=>x.id!==id);
-  });
- };
+
+   if(restoreCurrent){
+    const memberId=data.members.some(
+     member=>member.id===record.from
+    )?record.from:'';
+
+    setCurrentMemberState(memberId);
+   }
+
+   if(data.settings.autoSyncEnabled){
+    data.settings.autoSyncPending=true;
+   }
+
+   await saveStrict();
+  }catch(error){
+   data=previous;
+   alert('交代記録を削除できませんでした。');
+  }
+
+  render();
+ });
 }
 
 function openSwitchHistoryFilter(){
@@ -6655,7 +6694,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
    ?data.switches.map(x=>x.id===id?obj:x)
    :[...data.switches,obj];
 
-  if(!id)setCurrentMemberState(selected);
+  if(!id)setCurrentMemberState(selected,obj.id);
 
   if(clearPending){
    data.settings.rouletteHistory=rouletteHistoryTransition(
@@ -8704,7 +8743,7 @@ function bind(){
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-switch-detail]').forEach(b=>{
  b.onclick=()=>openSwitchHistoryDetail(b.dataset.switchDetail);
 });
-document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>confirmDelete('交代記録',()=>{recordDeletion('switches',b.dataset.deleteSwitch);data.switches=data.switches.filter(x=>x.id!==b.dataset.deleteSwitch)}));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});if(document.getElementById('chatFilter')){document.getElementById('chatFilter').value=chatFilter;document.getElementById('chatFilter').onchange=e=>{chatFilter=e.target.value;document.getElementById('chatLog').innerHTML=chatMessages()}}document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
