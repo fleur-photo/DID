@@ -12,6 +12,12 @@ import { db, auth } from "./firebase.js";
 import { validateSyncData, mergeSyncData, mergeProfileOptions } from "./sync-merge.js";
 import { serializeHistory, restoreHistory, restoreLegacyHistory } from "./history-storage.js";
 
+import {
+  safeRouletteSettings,
+  serializeRoulette,
+  restoreRoulette
+} from "./roulette-storage.js";
+
 const COLLECTIONS = [
   "members",
   "switches",
@@ -136,6 +142,18 @@ function validateSettingsForSync(settings) {
   return {
     systemName: settings.systemName,
     sharedTasks,
+    connections: validateRecords(
+      settings.connections ?? [],
+      "connections"
+    ),
+    ...(settings.switchMethodItems !== undefined
+      ? {
+          switchMethodItems: validateRecords(
+            settings.switchMethodItems,
+            "switchMethodItems"
+          )
+        }
+      : {}),
     profileOptions: mergeProfileOptions(settings.profileOptions),
     abilityItems: validateRecords(
       settings.abilityItems ?? [],
@@ -175,7 +193,66 @@ function safeSettingsForSync(settings) {
 
   return {
     systemName: validated.systemName,
+    ...safeRouletteSettings(settings),
     sharedTasks,
+    connections: validated.connections.map(item => {
+      if (
+        typeof item.from !== "string" ||
+        !item.from.trim() ||
+        typeof item.to !== "string" ||
+        !item.to.trim() ||
+        item.from === item.to ||
+        typeof item.easy !== "boolean" ||
+        typeof item.instant !== "boolean" ||
+        (item.syncMeta !== undefined &&
+         (!item.syncMeta ||
+          typeof item.syncMeta !== "object" ||
+          Array.isArray(item.syncMeta)))
+      ) {
+        throw new Error("つながりの形式が正しくありません。");
+      }
+
+      return {
+        id: item.id,
+        from: item.from,
+        to: item.to,
+        easy: item.easy,
+        instant: item.instant,
+        ...(item.syncMeta !== undefined
+          ? { syncMeta: item.syncMeta } : {})
+      };
+    }),
+    ...(validated.switchMethodItems !== undefined
+      ? {
+          switchMethodItems: validated.switchMethodItems.map(item => {
+            if (
+              typeof item.name !== "string" ||
+              !item.name.trim() ||
+              !Number.isSafeInteger(item.order) ||
+              item.order < 0 ||
+              typeof item.archived !== "boolean" ||
+              (item.syncMeta !== undefined &&
+                (!item.syncMeta ||
+                 typeof item.syncMeta !== "object" ||
+                 Array.isArray(item.syncMeta)))
+            ) {
+              throw new Error(
+                "交代方法の形式が正しくありません。"
+              );
+            }
+
+            return {
+              id: item.id,
+              name: item.name,
+              order: item.order,
+              archived: item.archived,
+              ...(item.syncMeta !== undefined
+                ? { syncMeta: item.syncMeta }
+                : {})
+            };
+          })
+        }
+      : {}),
     profileOptions: validated.profileOptions,
     abilityItems: validated.abilityItems.map(item => {
       if (
@@ -231,7 +308,7 @@ async function readSnapshotHistory(snapshotRef, profile, version) {
     return restoreLegacyHistory(profile.sync);
   }
 
-  if (version !== 2) {
+  if (version !== 2 && version !== 3) {
     throw new Error("未対応の保存形式です。");
   }
 
@@ -249,6 +326,43 @@ async function readSnapshotHistory(snapshotRef, profile, version) {
   }
 
   return restoreHistory(profile.historyCounts, records);
+}
+
+function buildRouletteEntries(snapshotRef, settings, members) {
+  const serialized = serializeRoulette(settings, members);
+  const {
+    rouletteHistory,
+    pendingCall,
+    ...profileSettings
+  } = settings;
+
+  return {
+    settings: profileSettings,
+    rouletteHistoryCount: serialized.rouletteHistoryCount,
+    pendingCall: serialized.pendingCall,
+    entries: serialized.records.map(item => ({
+      ref: doc(snapshotRef, "rouletteHistory", item.id),
+      value: item
+    }))
+  };
+}
+
+async function readSnapshotRoulette(snapshotRef, profile, version) {
+  if (version !== 3) {
+    return {};
+  }
+
+  const snapshot = await getDocs(
+    collection(snapshotRef, "rouletteHistory")
+  );
+
+  return restoreRoulette(
+    profile,
+    snapshot.docs.map(item => ({
+      id: item.id,
+      value: item.data()
+    }))
+  );
 }
 
 function validateEntries(entries) {
@@ -344,12 +458,17 @@ export async function uploadInitialData(data) {
   );
 
   const history = buildHistoryEntries(snapshotRef, validatedSync);
-  const entries = [...history.entries];
+  const roulette = buildRouletteEntries(
+    snapshotRef, validatedSettings, validatedCollections.members
+  );
+  const entries = [...history.entries, ...roulette.entries];
 
   entries.push({
     ref: doc(snapshotRef, "profile", "main"),
     value: {
-      settings: validatedSettings,
+      settings: roulette.settings,
+        rouletteHistoryCount: roulette.rouletteHistoryCount,
+        pendingCall: roulette.pendingCall,
       historyCounts: history.historyCounts,
       updatedAt: new Date().toISOString()
     }
@@ -427,7 +546,7 @@ export async function uploadInitialData(data) {
       }
 
       transaction.set(pointerRef, {
-        schemaVersion: 2,
+        schemaVersion: 3,
         status: "ready",
         uploadId,
         updatedAt: new Date().toISOString()
@@ -538,7 +657,10 @@ export async function downloadCloudData() {
     validateRecords(result[name], name);
   }
 
-  result.settings = safeSettingsForSync(profile.settings);
+  result.settings = {
+    ...safeSettingsForSync(profile.settings),
+    ...await readSnapshotRoulette(snapshotRef, profile, version)
+  };
   result.sync = history;
 
   return result;
@@ -667,10 +789,15 @@ export async function syncCloudData(localData) {
     const snapshotRef = doc(userRef, "snapshots", uploadId);
     const stagingRef = doc(userRef, "syncStaging", uploadId);
     const history = buildHistoryEntries(snapshotRef, validatedSync);
-    const entries = [...history.entries, {
+    const roulette = buildRouletteEntries(
+      snapshotRef, validatedSettings, mergedData.members
+    );
+    const entries = [...history.entries, ...roulette.entries, {
       ref: doc(snapshotRef, "profile", "main"),
       value: {
-        settings: validatedSettings,
+        settings: roulette.settings,
+        rouletteHistoryCount: roulette.rouletteHistoryCount,
+        pendingCall: roulette.pendingCall,
         historyCounts: history.historyCounts,
         updatedAt: new Date().toISOString()
       }
@@ -733,7 +860,7 @@ export async function syncCloudData(localData) {
         }
 
         transaction.set(pointerRef, {
-          schemaVersion: 2,
+          schemaVersion: 3,
           status: "ready",
           uploadId,
           updatedAt: new Date().toISOString()
