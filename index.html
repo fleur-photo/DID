@@ -3240,8 +3240,35 @@ nav button.active .ni{
  display:flex;
  flex-direction:column;
  gap:15px;
- min-height:45vh;
+ flex:1 1 0;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
  padding:8px 0 20px;
+}
+.talkTimeline > *{
+ flex-shrink:0;
+}
+.talkRoomLayout{
+ display:flex;
+ flex-direction:column;
+ height:var(--talk-room-height, calc(100dvh - 118px));
+ min-height:0;
+ overflow:hidden;
+}
+.talkRoomLayout > .talkRoomHeader,
+.talkRoomLayout > .talkEndedToggle,
+.talkRoomLayout > .talkComposer{
+ flex-shrink:0;
+}
+main:has(.talkRoomLayout){
+ align-self:start;
+ margin-top:0;
+ margin-bottom:0;
+}
+body:has(.talkRoomLayout){
+ overflow:hidden;
 }
 .talkDate{
  align-self:center;
@@ -3252,8 +3279,9 @@ nav button.active .ni{
  font-size:11px;
 }
 .talkComposer{
- position:sticky;
- bottom:12px;
+ position:relative;
+ bottom:auto;
+ flex-shrink:0;
  z-index:3;
  display:flex;
  align-items:flex-end;
@@ -3294,7 +3322,15 @@ nav button.active .ni{
  overflow-wrap:anywhere;
 }
 @media(max-width:760px){
- .talkComposer{bottom:76px}
+ main:has(.talkRoomLayout){
+  padding-bottom:8px;
+ }
+ .talkComposer textarea{
+  font-size:16px;
+ }
+ body.talkKeyboardOpen .mobilebar{
+  visibility:hidden;
+ }
  .talkRoomRow{padding:13px 10px;gap:10px}
  .talkAvatar{width:42px;height:42px;flex-basis:42px}
 }
@@ -3684,7 +3720,7 @@ function navIcon(id){
 }
 
 function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
-function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();bind()}
+function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -6576,6 +6612,48 @@ function talkBubble(m){
  </div>`;
 }
 
+
+function updateTalkRoomLayout(){
+ const room=document.querySelector('.talkRoomLayout');
+ const viewport=window.visualViewport;
+
+ if(!room){
+  document.body.classList.remove('talkKeyboardOpen');
+  return;
+ }
+
+ const keyboard=!!viewport &&
+  window.innerHeight-viewport.height>120;
+
+ document.body.classList.toggle(
+  'talkKeyboardOpen',keyboard
+ );
+
+ const nav=document.getElementById('mobileNav');
+ const navHeight=nav&&!keyboard&&
+  getComputedStyle(nav).display!=='none'
+   ?nav.getBoundingClientRect().height:0;
+
+ const bottom=viewport
+  ?viewport.offsetTop+viewport.height
+  :window.innerHeight;
+
+ const top=room.getBoundingClientRect().top;
+
+ room.style.setProperty(
+  '--talk-room-height',
+  Math.max(0,Math.floor(bottom-top-navHeight-8))+'px'
+ );
+}
+
+window.addEventListener('resize',updateTalkRoomLayout);
+window.visualViewport?.addEventListener(
+ 'resize',updateTalkRoomLayout
+);
+window.visualViewport?.addEventListener(
+ 'scroll',updateTalkRoomLayout
+);
+
 function chatPage(){
  const owner=data.currentMember;
 
@@ -6611,6 +6689,7 @@ function chatPage(){
  }).join('');
 
  return `
+ <div class="talkRoomLayout">
  <div class="talkRoomHeader">
   <button class="ghost" id="talkBack"
    aria-label="トーク一覧へ戻る">‹</button>
@@ -6634,7 +6713,8 @@ function chatPage(){
     placeholder="${esc(memberName(owner))}として入力…">${esc(talkDraft)}</textarea>
    <button class="primary" id="talkSend">送信</button>
   `:'<div class="talkEmpty">現在の人格を設定してください。</div>'}
- </section>`;
+ </section>
+ </div>`;
 }
 
 function openTalkRoom(room){
