@@ -1073,6 +1073,49 @@ export function collectRouletteHistory(settings,members=[]){
   return records;
 }
 
+
+export function validateCurrentMemberState(state) {
+  if (state === undefined) return undefined;
+
+  if (
+    !state ||
+    typeof state !== "object" ||
+    Array.isArray(state) ||
+    typeof state.memberId !== "string" ||
+    typeof state.updatedAt !== "string" ||
+    !Number.isFinite(Date.parse(state.updatedAt)) ||
+    typeof state.deviceId !== "string" ||
+    !state.deviceId ||
+    !Number.isSafeInteger(state.revision) ||
+    state.revision < 1
+  ) {
+    throw new Error("現在の人格の同期情報が正しくありません。");
+  }
+
+  return {
+    memberId: state.memberId,
+    updatedAt: state.updatedAt,
+    deviceId: state.deviceId,
+    revision: state.revision
+  };
+}
+
+export function mergeCurrentMemberState(left, right) {
+  const a = validateCurrentMemberState(left);
+  const b = validateCurrentMemberState(right);
+
+  if (!a) return b;
+  if (!b) return a;
+
+  const order =
+    a.revision - b.revision ||
+    Date.parse(a.updatedAt) - Date.parse(b.updatedAt) ||
+    a.deviceId.localeCompare(b.deviceId) ||
+    a.memberId.localeCompare(b.memberId);
+
+  return order >= 0 ? a : b;
+}
+
 export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
@@ -1123,6 +1166,15 @@ export function mergeSyncData(deviceA, deviceB) {
       tombstones,
       conflicts
     );
+  }
+
+  const currentMemberState = mergeCurrentMemberState(
+    deviceA.settings.currentMemberState,
+    deviceB.settings.currentMemberState
+  );
+
+  if (currentMemberState !== undefined) {
+    result.settings.currentMemberState = currentMemberState;
   }
 
   result.settings.sharedTasks = mergeTaskGroups(
@@ -1252,6 +1304,18 @@ export function applyMergedSyncData(localData, mergedData) {
 
   const localSettings = localData.settings || {};
 
+  const currentMemberState = mergeCurrentMemberState(
+    localSettings.currentMemberState,
+    mergedData.settings.currentMemberState
+  );
+
+  const currentMemberId =
+    currentMemberState?.memberId ?? localData.currentMember ?? "";
+
+  const currentMember = mergedData.members.some(
+    member => member.id === currentMemberId
+  ) ? currentMemberId : "";
+
   validateRouletteHistory(
     mergedData.settings.rouletteHistory
   );
@@ -1278,6 +1342,7 @@ export function applyMergedSyncData(localData, mergedData) {
 
   return {
     ...localData,
+    currentMember,
     ...Object.fromEntries(
       COLLECTIONS.map(name => [name, mergedData[name]])
     ),
@@ -1287,6 +1352,9 @@ export function applyMergedSyncData(localData, mergedData) {
     },
     settings: {
       ...localSettings,
+      ...(currentMemberState !== undefined
+        ? { currentMemberState }
+        : {}),
       systemName: mergedData.settings.systemName,
       sharedTasks: mergedData.settings.sharedTasks,
       profileOptions: mergeProfileOptions(

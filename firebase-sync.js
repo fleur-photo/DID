@@ -117,6 +117,8 @@ function validateSyncState(sync, label = "同期情報") {
   }
 }
 
+import { validateCurrentMemberState } from "./sync-merge.js";
+
 function validateSettingsForSync(settings) {
   if (
     !settings ||
@@ -141,6 +143,12 @@ function validateSettingsForSync(settings) {
 
   return {
     systemName: settings.systemName,
+    ...(settings.currentMemberState !== undefined
+      ? {
+          currentMemberState:
+            validateCurrentMemberState(settings.currentMemberState)
+        }
+      : {}),
     sharedTasks,
     connections: validateRecords(
       settings.connections ?? [],
@@ -193,6 +201,9 @@ function safeSettingsForSync(settings) {
 
   return {
     systemName: validated.systemName,
+    ...(validated.currentMemberState !== undefined
+      ? { currentMemberState: validated.currentMemberState }
+      : {}),
     ...safeRouletteSettings(settings),
     sharedTasks,
     connections: validated.connections.map(item => {

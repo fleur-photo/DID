@@ -3231,6 +3231,44 @@ function rouletteSyncFields(){
  };
 }
 
+function normalizeCurrentMemberState(target){
+ const state=target.settings.currentMemberState;
+
+ if(state!==undefined){
+  target.currentMember=target.members.some(
+   member=>member.id===state.memberId
+  )?state.memberId:'';
+  return;
+ }
+
+ const memberId=target.currentMember||'';
+
+ if(!memberId||!target.members.some(
+  member=>member.id===memberId
+ )){
+  target.currentMember='';
+  return;
+ }
+
+ target.settings.currentMemberState={
+  memberId,
+  updatedAt:'1970-01-01T00:00:00.000Z',
+  deviceId:DEVICE_ID,
+  revision:1
+ };
+}
+
+function setCurrentMemberState(memberId){
+ const previous=data.settings.currentMemberState;
+ data.settings.currentMemberState={
+  memberId,
+  updatedAt:new Date().toISOString(),
+  deviceId:DEVICE_ID,
+  revision:Number(previous?.revision||0)+1
+ };
+ data.currentMember=memberId;
+}
+
 function syncFingerprint(){
  return JSON.stringify({
   members:data.members,
@@ -3240,6 +3278,7 @@ function syncFingerprint(){
   meds:data.meds,
   doses:data.doses,
   sync:data.sync,
+  currentMemberState:data.settings.currentMemberState,
   systemName:data.settings.systemName,
   sharedTasks:data.settings.sharedTasks,
   connections:data.settings.connections??[],
@@ -3407,6 +3446,7 @@ async function load(){
   },
   settings:loadedSettings
  };
+ normalizeCurrentMemberState(data);
  lastSyncFingerprint=syncFingerprint();
 }
 function go(p){
@@ -6599,6 +6639,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
 
   const previousSwitches=data.switches;
   const previousMember=data.currentMember;
+  const previousMemberState=data.settings.currentMemberState;
   const previousPending=data.settings.pendingCall;
   const previousHistory=data.settings.rouletteHistory;
 
@@ -6614,7 +6655,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
    ?data.switches.map(x=>x.id===id?obj:x)
    :[...data.switches,obj];
 
-  if(!id)data.currentMember=selected;
+  if(!id)setCurrentMemberState(selected);
 
   if(clearPending){
    data.settings.rouletteHistory=rouletteHistoryTransition(
@@ -6629,6 +6670,11 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
   if(!await save()){
    data.switches=previousSwitches;
    data.currentMember=previousMember;
+   if(previousMemberState===undefined){
+    delete data.settings.currentMemberState;
+   }else{
+    data.settings.currentMemberState=previousMemberState;
+   }
 
    if(clearPending){
     data.settings.pendingCall=previousPending;
@@ -6975,7 +7021,7 @@ function openMember(id){
    confirmDelete('プロフィール',()=>{
     recordDeletion('members',id);
     data.members=data.members.filter(x=>x.id!==id);
-    if(data.currentMember===id)data.currentMember='';
+    if(data.currentMember===id)setCurrentMemberState('');
     m.remove();
    });
   };
@@ -8697,7 +8743,7 @@ async function syncNow(){
     return;
   }
 
-  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\nホーム情報や現在の人など端末ごとの設定は送信しません。'))return;
+  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\n現在の人も同期します。ホーム情報など端末固有の設定は送信しません。'))return;
 
   manualSyncRunning=true;
   try{
@@ -9014,7 +9060,19 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
  if(data.settings.autoSyncEnabled)scheduleAutoSync(300);
  render();
  return;
-}if(a==='editSharedMemo'){sharedMemoEditing=!sharedMemoEditing;render();return;}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{data.currentMember=m.querySelector('#currentSelect').value;await save();m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+}if(a==='editSharedMemo'){sharedMemoEditing=!sharedMemoEditing;render();return;}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{const previousMember=data.currentMember;
+const previousState=data.settings.currentMemberState;
+setCurrentMemberState(m.querySelector('#currentSelect').value);
+if(!await save()){
+ data.currentMember=previousMember;
+ if(previousState===undefined){
+  delete data.settings.currentMemberState;
+ }else{
+  data.settings.currentMemberState=previousState;
+ }
+ return;
+}
+m.remove();render()}}if(a==='sendMessage'){const textval=document.getElementById('chatText').value.trim(),author=document.getElementById('chatAuthor').value;if(!textval){alert('メッセージを入力してください');return}data.messages.push(stampSyncRecord({id:uid(),author,text:textval,when:new Date().toISOString()}));await save();render();document.getElementById('chatLog')?.scrollTo(0,99999)}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
@@ -9035,7 +9093,12 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
    }
   clearTimeout(autoSyncTimer);
   const sync=data.sync||{tombstones:[],conflicts:[]};
+  const previousState=data.settings.currentMemberState;
   data={...structuredClone(defaults),sync};
+  if(previousState!==undefined){
+   data.settings.currentMemberState=previousState;
+  }
+  setCurrentMemberState('');
   await save();render();
 }}
 function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if((n.title+n.body+memberName(n.owner)).toLowerCase().includes(q))results.push(['メモ',dateTime(n.updated),`${n.title} ${n.body}`]);for(const m of data.messages)if((m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
@@ -9095,6 +9158,9 @@ async function exportSyncPackage(){
   doses:data.doses,
   settings:{
    systemName:data.settings.systemName||'雫月家',
+   ...(data.settings.currentMemberState!==undefined
+    ? {currentMemberState:data.settings.currentMemberState}
+    : {}),
    connections:data.settings.connections??[],
   abilityItems:data.settings.abilityItems??[],
   ...(data.settings.switchMethodItems !== undefined
@@ -9279,12 +9345,14 @@ document.getElementById('importFile').onchange=async e=>{
 
   const {
    validateSyncData,
+   validateCurrentMemberState,
    validateSwitchMethodItems,
    validateRouletteHistory,
    validatePendingCall,
    normalizeRouletteSettings
   }=await import('./sync-merge.js');
 
+  validateCurrentMemberState(backupSettings.currentMemberState);
   validateSwitchMethodItems(backupSettings.switchMethodItems);
   validateRouletteHistory(backupSettings.rouletteHistory);
   validatePendingCall(backupSettings.pendingCall);
@@ -9349,6 +9417,7 @@ document.getElementById('importFile').onchange=async e=>{
 
   await withAutoSyncPaused(async()=>{
    const previousData=data;
+   normalizeCurrentMemberState(restoredData);
    data=restoredData;
 
    try{
