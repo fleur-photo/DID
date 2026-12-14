@@ -3607,6 +3607,20 @@ body:has(.talkRoomLayout){
 }
 </style>
 
+
+<style id="member-avatar-unification">
+.currentAvatar,.todayHistoryAvatar{
+ overflow:hidden;
+}
+.currentAvatar .memberPhoto,
+.todayHistoryAvatar .memberPhoto{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:inherit;
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
@@ -3926,7 +3940,7 @@ function go(p){
  render();
 }
 function head(title,desc,action=''){return `<div class="head"><div><h1>${title}</h1><div class="muted tiny">${desc}</div></div>${action}</div>`}
-function selectMember(value='',includeUnknown=true){return `<option value="">${includeUnknown?'不明・未選択':'選択してください'}</option>`+data.members.map(m=>`<option value="${m.id}" ${m.id===value?'selected':''}>${esc(m.icon||'☾')} ${esc(m.name)}</option>`).join('')}
+function selectMember(value='',includeUnknown=true){return `<option value="">${includeUnknown?'不明・未選択':'選択してください'}</option>`+data.members.map(m=>`<option value="${m.id}" ${m.id===value?'selected':''}>${esc(String(m.icon||'').trim()||'☾')} ${esc(m.name)}</option>`).join('')}
 
 function navIcon(id){
  const icons={
@@ -3993,20 +4007,41 @@ function currentSwitchState(){
  );
 
  const own=records.filter(x=>x.to===data.currentMember);
- if(!own.length)return {last:null,uncertain:false};
+ if(!own.length)return {last:null,since:null,uncertain:false};
 
  const latest=own.slice().sort(compareSwitchHistory)[0];
- const latestDay=switchDay(latest);
+ const ordered=records.slice().sort(compareSwitchHistory);
+ let since=latest;
+ let index=ordered.findIndex(x=>x.id===latest.id);
+ let uncertain=false;
 
- const uncertain=records.some(x=>
-  x.timeUnknown&&switchDay(x)>=latestDay
+ while(since.from===data.currentMember&&
+       since.to===data.currentMember){
+  const previous=ordered[index+1];
+
+  if(!previous||
+     previous.to!==data.currentMember||
+     previous.timeUnknown||
+     compareSwitchChronology(previous,since)>=0){
+   uncertain=true;
+   break;
+  }
+
+  since=previous;
+  index++;
+ }
+
+ const sinceDay=switchDay(since);
+
+ uncertain=uncertain||records.some(x=>
+  x.timeUnknown&&switchDay(x)>=sinceDay
  )||records.some(x=>
-  x.id!==latest.id&&
+  x.id!==since.id&&
   x.to!==data.currentMember&&
-  compareSwitchChronology(x,latest)>=0
+  compareSwitchChronology(x,since)>=0
  );
 
- return {last:latest,uncertain};
+ return {last:latest,since,uncertain};
 }
 
 function rouletteHistoryRecords(){
@@ -4203,13 +4238,13 @@ function pendingCallHome(){
  `;
 }
 
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(last.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
-  <div class="currentAvatar">${esc(current?.icon||'☾')}</div>
+  <div class="currentAvatar">${memberAvatar(current)}</div>
   <div class="currentDetails">
    <div class="currentName">${esc(current?.name||'未設定')}</div>
-   <div class="currentSince">${last?(state.uncertain?'交代時刻不明':new Date(last.when).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' から'):''}</div>
+   <div class="currentSince">${last?(state.uncertain?'交代時刻不明':new Date(state.since.when).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' から'):''}</div>
    <div class="currentElapsed">${esc(elapsed)}</div>
    <div class="currentCondition">
     <span>心 ${esc(mind)}</span>
@@ -4276,7 +4311,7 @@ function homeTodayHistory(){
    <div class="todayHistoryItem">
     <div class="todayHistoryTop">
      <div class="todayHistoryAvatar">
-      ${esc(member?.icon||'☾')}
+      ${memberAvatar(member)}
      </div>
      <div class="todayHistoryPerson">
       <div class="todayHistoryName">
@@ -4322,7 +4357,33 @@ function homeTodayHistory(){
  `;
 }
 
-function elapsedText(v){const ms=Math.max(0,Date.now()-new Date(v).getTime()),h=Math.floor(ms/3600000),d=Math.floor(h/24);return d?`${d}日 ${h%24}時間`:`${h}時間`}
+function elapsedText(v){
+ const ms=Date.now()-new Date(v).getTime();
+ if(!Number.isFinite(ms)||ms<0)return '経過時間不明';
+
+ const minutes=Math.floor(ms/60000);
+ const days=Math.floor(minutes/1440);
+ const hours=Math.floor(minutes/60)%24;
+ const mins=minutes%60;
+
+ return (days?days+'日':'')+hours+'時間'+mins+'分';
+}
+
+setInterval(()=>{
+ if(page!=='home'||document.hidden)return;
+
+ const el=document.querySelector('.currentElapsed');
+ if(!el)return;
+
+ const state=currentSwitchState();
+
+ el.textContent=state.last
+  ?(state.uncertain
+    ?'経過時間不明'
+    :elapsedText(state.since.when))
+  :'記録なし';
+},1000);
+
 let sharedMemoEditing=false;
 
 function sharedMemoHome(){
@@ -8575,7 +8636,7 @@ function memberAvatar(member){
   return `<img class="memberPhoto"
    src="${esc(member.photo)}" alt="">`;
  }
- return esc(member?.icon||'☾');
+ return esc(String(member?.icon||'').trim()||'☾');
 }
 
 async function compressMemberPhoto(file){
