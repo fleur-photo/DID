@@ -3586,6 +3586,27 @@ body:has(.talkRoomLayout){
 
 </style>
 
+
+<style id="ios-composer-focus-fix">
+/* iOS composer focus fix */
+@media(max-width:760px){
+ .memoScreen .memoComposerInput textarea,
+ .memoThreadModal .memoThreadComposer textarea,
+ .talkRoomLayout .talkComposer textarea{
+  font-size:16px !important;
+ }
+ .memoThreadComposer textarea{
+  min-width:0;
+ }
+ .memoThreadComposer button{
+  flex-shrink:0;
+ }
+ .reactionPreferenceGrid input{
+  font-size:26px;
+ }
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
@@ -6095,18 +6116,29 @@ function openReactionPreferences(area,id){
  m.querySelector('#modalSave').onclick=async()=>{
   const choices=inputs.map(input=>input.value.trim());
 
-  const segmenter=new Intl.Segmenter(
-   'ja',{granularity:'grapheme'}
+  const segmenter=typeof Intl.Segmenter==='function'
+   ?new Intl.Segmenter('ja',{granularity:'grapheme'})
+   :null;
+
+  const invalidIndex=choices.findIndex(emoji=>
+   !emoji||
+   emoji.length>32||
+   !/[\p{Emoji_Presentation}\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u.test(emoji)||
+   (segmenter&&[...segmenter.segment(emoji)].length!==1)
   );
 
-  const valid=choices.every(emoji=>
-   emoji.length<=32&&
-   [...segmenter.segment(emoji)].length===1&&
-   /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(emoji)
+  if(invalidIndex!==-1){
+   alert((invalidIndex+1)+'番の欄に絵文字を1つ入力してください。');
+   inputs[invalidIndex].focus();
+   return;
+  }
+
+  const normalized=choices.map(emoji=>
+   emoji.normalize('NFC').replace(/[\uFE0E\uFE0F]/g,'')
   );
 
-  if(!valid||new Set(choices).size!==6){
-   alert('異なる絵文字を1つずつ、6種類入力してください。');
+  if(new Set(normalized).size!==6){
+   alert('同じ絵文字が重複しています。異なる6種類を入力してください。');
    return;
   }
 
