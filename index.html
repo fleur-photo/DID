@@ -2372,6 +2372,28 @@ nav button.active .ni{
  gap:10px;
  margin-bottom:10px;
 }
+
+.switchStateUpdateBadge{
+ display:inline-flex;
+ align-items:center;
+ padding:2px 5px;
+ border:1px solid #c4d7e3;
+ border-radius:5px;
+ background:#f2f7fa;
+ color:#7895a8;
+ font-size:10px;
+ font-weight:500;
+ line-height:1.3;
+ white-space:nowrap;
+ flex-shrink:0;
+}
+.todayHistoryName,
+.switchCompactTop{
+ flex-wrap:wrap;
+}
+
+
+
 .switchCompactToolbar .switchHistoryFilter{
  background:#fff;
  border:1px solid #dce7ef;
@@ -2505,6 +2527,35 @@ nav button.active .ni{
 }
 
 
+
+/* Memo composer viewport layout */
+.memoScreen{
+ padding-bottom:var(--memo-composer-space,80px);
+}
+.memoScreen .memoComposer{
+ position:fixed;
+ left:var(--memo-composer-left,14px);
+ width:var(--memo-composer-width,calc(100% - 28px));
+ top:var(--memo-composer-top,auto);
+ bottom:auto;
+ margin:0;
+ z-index:6;
+ box-sizing:border-box;
+}
+@media(max-width:760px){
+ .memoComposerInput textarea{
+  font-size:16px;
+ }
+ body.memoKeyboardOpen .mobilebar,
+ body.memoKeyboardOpen .top{
+  visibility:hidden;
+ }
+ body.memoKeyboardOpen .memoComposerInput textarea{
+  height:38px!important;
+  max-height:38px;
+ }
+}
+
 .memoScreen{
  display:flex;
  flex-direction:column;
@@ -2613,6 +2664,85 @@ nav button.active .ni{
  border-color:#dceaf4;
  border-radius:14px 4px 14px 14px;
 }
+.reactionTarget{
+ cursor:pointer;
+}
+.reactionRow{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin-top:5px;
+}
+.memoMessage.mine .reactionRow{
+ justify-content:flex-end;
+}
+.reactionChip{
+ background:#fff;
+ border:1px solid #dce7ef;
+ border-radius:20px;
+ padding:3px 8px;
+ font-size:12px;
+ font-weight:500;
+}
+.reactionChip.selected,
+.reactionMenuChoices button.selected{
+ background:#dcecf7;
+ border-color:#80b6d1;
+}
+.reactionPreferenceGrid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin:12px 0;
+}
+.reactionPreferenceGrid label{
+ text-align:center;
+ font-size:12px;
+ color:#7895a8;
+}
+.reactionPreferenceGrid input{
+ width:100%;
+ min-width:0;
+ font-size:26px;
+ text-align:center;
+ padding:8px 4px;
+}
+
+.reactionMenuPreview{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ max-height:120px;
+ overflow-y:auto;
+ background:#f4f8fb;
+ border-radius:12px;
+ padding:12px;
+ margin-bottom:14px;
+}
+.reactionMenuChoices{
+ display:grid;
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ gap:5px;
+ margin-bottom:15px;
+}
+.reactionMenuChoices button{
+ background:#f4f8fb;
+ border:1px solid #e0eaf1;
+ border-radius:12px;
+ padding:8px 0;
+ font-size:22px;
+}
+.reactionMenuActions{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+.reactionMenuActions button{
+ background:#f4f8fb;
+ text-align:left;
+ padding:12px;
+ font-weight:500;
+}
+
 .memoMessageMeta{
  display:flex;
  gap:8px;
@@ -4091,6 +4221,14 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
  `).join('')}
 </div></div>${homeTodayHistory()}<div class="foot">記録はこの端末内に保存されます。大切な情報は定期的にバックアップしてください。</div>`}
 
+function switchStateUpdateBadge(record){
+ if(!record.from || !record.to || record.from!==record.to || !data.members.some(m=>m.id===record.to)){
+  return '';
+ }
+ return '<span class="switchStateUpdateBadge">状態更新</span>';
+}
+
+
 function homeTodayHistory(){
  const today=new Date();
  const day=today.toDateString();
@@ -4125,6 +4263,7 @@ function homeTodayHistory(){
        <span class="todayHistoryStart">
         ${record.timeUnknown?'時刻不明':esc(time(record.when))}
        </span>
+       ${switchStateUpdateBadge(record)}
       </div>
       <div class="todayHistoryCondition">
        心 ${esc(record.mind||'—')}　体 ${esc(record.body||'—')}
@@ -4437,6 +4576,7 @@ function switchHistoryContent(){
          <span class="switchCompactTime">
           ${esc(time)}
          </span>
+         ${switchStateUpdateBadge(r)}
         </span>
         <span class="switchCompactMeta">
          体 ${esc(r.body||'—')}　
@@ -5570,7 +5710,8 @@ function memoReplyBubble(n){
    <div class="memoMessageName">
     ${esc(memberName(n.author))}
    </div>
-   <div class="memoMessageBubble">${esc(n.body)}</div>
+   <div class="memoMessageBubble reactionTarget" role="button" tabindex="0" data-reaction-open="memo" data-reaction-target="${esc(n.id)}">${esc(visibleMessageBody('memo',n))}</div>
+   ${reactionMarkup('memo',n.id)}
    <div class="memoMessageMeta">
     ${esc(new Date(n.when).toLocaleString('ja-JP',{
      month:'numeric',day:'numeric',
@@ -5619,6 +5760,9 @@ function openMemoThread(id){
  `);
 
  m.classList.add('memoThreadModal');
+ m.dataset.threadArea='memo';
+ m.dataset.threadRoot=id;
+ bindReactionControls(m);
 
  const footer=m.querySelector('#modalSave').parentElement;
  footer.remove();
@@ -5895,6 +6039,466 @@ function memoDisplayFilters(){
  </div>`;
 }
 
+
+/* Shared message reactions */
+
+const DEFAULT_REACTIONS=['👍','❤️','😊','🙏','😢','🫶'];
+
+
+function latestReactionPreferences(records=data.notes){
+ return records.filter(r=>
+  r.kind==='reaction-preferences'&&
+  Array.isArray(r.choices)&&
+  r.choices.length===6&&
+  new Set(r.choices).size===6&&
+  r.choices.every(x=>typeof x==='string'&&x.trim()&&x.length<=32)
+ ).sort((a,b)=>
+  Number(b.preferenceRevision||0)-Number(a.preferenceRevision||0)||
+  (Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)||
+  String(b.id).localeCompare(String(a.id))
+ )[0];
+}
+
+function reactionChoices(){
+ return latestReactionPreferences()?.choices||DEFAULT_REACTIONS;
+}
+
+function openReactionPreferences(area,id){
+ const m=modal('リアクションの設定',`
+  <p class="tiny muted">
+   使用する6種類の絵文字を変更できます。
+   この設定は全員で共有されます。
+  </p>
+  <div class="reactionPreferenceGrid">
+   ${reactionChoices().map((emoji,i)=>`
+    <label>
+     ${i+1}
+     <input data-reaction-preference
+      value="${esc(emoji)}"
+      maxlength="32"
+      aria-label="絵文字 ${i+1}">
+    </label>
+   `).join('')}
+  </div>
+  <button type="button" class="ghost"
+   id="resetReactionPreferences">初期設定に戻す</button>
+ `);
+
+ const inputs=[...m.querySelectorAll('[data-reaction-preference]')];
+
+ m.querySelector('#resetReactionPreferences').onclick=()=>{
+  inputs.forEach((input,i)=>{
+   input.value=DEFAULT_REACTIONS[i];
+  });
+ };
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const choices=inputs.map(input=>input.value.trim());
+
+  const segmenter=new Intl.Segmenter(
+   'ja',{granularity:'grapheme'}
+  );
+
+  const valid=choices.every(emoji=>
+   emoji.length<=32&&
+   [...segmenter.segment(emoji)].length===1&&
+   /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(emoji)
+  );
+
+  if(!valid||new Set(choices).size!==6){
+   alert('異なる絵文字を1つずつ、6種類入力してください。');
+   return;
+  }
+
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+
+  const saved=await memoCommit(records=>{
+   const previous=latestReactionPreferences(records);
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:'reaction-preferences',
+    choices,
+    preferenceRevision:Number(previous?.preferenceRevision||0)+1,
+    updated:new Date().toISOString()
+   })];
+  });
+
+  if(saved){
+   m.remove();
+   renderAfterReaction();
+   openReactionMenu(area,id);
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function reactionRecords(area){
+ return area==='memo'?data.notes:data.messages;
+}
+
+function reactionKind(area){
+ return area==='memo'?'memo-reaction':'talk-reaction';
+}
+
+function reactionLatest(area,id,records=reactionRecords(area)){
+ const latest=new Map();
+
+ for(const r of records){
+  if(r.kind!==reactionKind(area)||
+     r.parentId!==id||
+     !r.memberId||
+     typeof r.emoji!=='string')continue;
+
+  const key=JSON.stringify([r.memberId,r.emoji]);
+  const previous=latest.get(key);
+
+  const order=previous?(
+   Number(r.reactionRevision||0)-
+   Number(previous.reactionRevision||0)||
+   (Date.parse(r.updated)||0)-
+   (Date.parse(previous.updated)||0)||
+   String(r.id).localeCompare(String(previous.id))
+  ):1;
+
+  if(order>0)latest.set(key,r);
+ }
+
+ return latest;
+}
+
+function reactionSummary(area,id){
+ const counts=new Map();
+
+ for(const r of reactionLatest(area,id).values()){
+  if(r.active!==true)continue;
+
+  counts.set(r.emoji,(counts.get(r.emoji)||0)+1);
+ }
+
+ return [...counts].map(([emoji,count])=>({emoji,count}));
+}
+
+function reactionIsMine(area,id,emoji){
+ const key=JSON.stringify([data.currentMember,emoji]);
+ return reactionLatest(area,id).get(key)?.active===true;
+}
+
+
+function messageIsCancelled(area,id,records=reactionRecords(area)){
+ return records.some(r=>
+  r.kind==='message-cancelled'&&r.parentId===id
+ );
+}
+
+function visibleMessageBody(area,record){
+ return messageIsCancelled(area,record.id)
+  ?'送信を取り消しました'
+  :area==='memo'?record.body:record.text;
+}
+
+async function cancelMessage(area,id){
+ const target=reactionTarget(area,id);
+ const author=data.currentMember;
+
+ if(!target||!author||target.author!==author||
+    messageIsCancelled(area,id))return;
+
+ if(!confirm('この投稿の送信を取り消しますか？\\n返信は残ります。'))return;
+
+ const commit=area==='memo'?memoCommit:talkCommit;
+
+ try{
+  const saved=await commit(records=>{
+   const latest=records.find(r=>r.id===id);
+
+   if(!latest||latest.author!==author||
+      data.currentMember!==author||
+      messageIsCancelled(area,id,records)){
+    throw new Error('対象が変更されています。');
+   }
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:'message-cancelled',
+    parentId:id,
+    updated:new Date().toISOString()
+   })];
+  });
+
+  if(saved)renderAfterReaction();
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+function reactionTarget(area,id){
+ if(area==='memo'){
+  const roots=memoRecords();
+  const root=roots.find(n=>n.id===id);
+  if(root)return root;
+
+  return data.notes.find(n=>
+   n.id===id&&n.kind==='memo-reply'&&
+   roots.some(r=>r.id===n.parentId)
+  );
+ }
+
+ if(area==='talk'&&talkRoom){
+  const roots=talkRoomMessages(talkRoom);
+  const root=roots.find(m=>m.id===id);
+  if(root)return root;
+
+  if(talkRoom==='group'){
+   return data.messages.find(m=>
+    m.id===id&&m.kind==='talk-reply'&&
+    roots.some(r=>r.id===m.parentId)
+   );
+  }
+ }
+
+ return null;
+}
+
+function reactionThreadContext(){
+ const thread=document.querySelector(
+  '.memoThreadModal[data-thread-area]'
+ );
+ if(!thread)return null;
+
+ return {
+  area:thread.dataset.threadArea,
+  id:thread.dataset.threadRoot,
+  draft:thread.querySelector('textarea')?.value||''
+ };
+}
+
+function restoreReactionThread(context){
+ if(!context)return;
+
+ document.querySelectorAll('.memoThreadModal')
+  .forEach(m=>m.remove());
+
+ if(context.area==='memo'){
+  openMemoThread(context.id);
+ }else{
+  openTalkThread(context.id);
+ }
+
+ const draft=document.querySelector(
+  '.memoThreadModal textarea'
+ );
+ if(draft){
+  draft.value=context.draft;
+  draft.dispatchEvent(new Event('input'));
+ }
+}
+
+async function toggleMessageReaction(area,id,emoji){
+ if(!['memo','talk'].includes(area))return false;
+
+ const memberId=data.currentMember;
+ const target=reactionTarget(area,id);
+
+ if(!target||
+    messageIsCancelled(area,id)||
+    !data.members.some(m=>m.id===memberId)||
+    typeof emoji!=='string'||
+    !emoji.trim()||
+    emoji.length>32)return false;
+
+ const commit=area==='memo'?memoCommit:talkCommit;
+
+ try{
+  return await commit(records=>{
+   if(data.currentMember!==memberId||
+      !data.members.some(m=>m.id===memberId)||
+      !reactionTarget(area,id)||
+      messageIsCancelled(area,id,records)||
+      !records.some(r=>r.id===id)){
+    throw new Error('対象が変更されています。');
+   }
+
+   const key=JSON.stringify([memberId,emoji]);
+   const previous=reactionLatest(area,id,records).get(key);
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:reactionKind(area),
+    parentId:id,
+    memberId,
+    emoji,
+    active:previous?.active!==true,
+    reactionRevision:Number(previous?.reactionRevision||0)+1,
+    updated:new Date().toISOString()
+   })];
+  });
+ }catch(error){
+  alert(error.message);
+  return false;
+ }
+}
+
+
+function reactionMarkup(area,id){
+ if(messageIsCancelled(area,id))return '';
+ const items=reactionSummary(area,id);
+ if(!items.length)return '';
+
+ return `<div class="reactionRow">
+  ${items.map(({emoji,count})=>`
+   <button type="button"
+    class="reactionChip ${reactionIsMine(area,id,emoji)?'selected':''}"
+    data-reaction-area="${esc(area)}"
+    data-reaction-id="${esc(id)}"
+    data-reaction-emoji="${esc(emoji)}">
+    ${esc(emoji)} ${count}
+   </button>
+  `).join('')}
+ </div>`;
+}
+
+function openReactionMenu(area,id){
+ const target=reactionTarget(area,id);
+ if(!target)return;
+
+ const mine=target.author===data.currentMember;
+ const cancelled=messageIsCancelled(area,id);
+ const isReply=target.kind==='memo-reply'||
+  target.kind==='talk-reply';
+ const group=area==='talk'&&talkRoom==='group';
+ const registered=data.members.some(
+  m=>m.id===data.currentMember
+ );
+
+ const m=modal('メッセージの操作',`
+  <div class="reactionMenuPreview">
+   ${esc(visibleMessageBody(area,target))}
+  </div>
+
+  <div class="reactionMenuChoices"
+   ${cancelled?'style="display:none"':''}>
+   ${reactionChoices().map(emoji=>`
+    <button type="button"
+     class="${reactionIsMine(area,id,emoji)?'selected':''}"
+     data-menu-emoji="${esc(emoji)}"
+     ${registered?'':'disabled'}>
+     ${esc(emoji)}
+    </button>
+   `).join('')}
+  </div>
+
+  <div class="reactionMenuActions">
+   <button data-message-operation="preferences">
+    リアクションの絵文字を変更
+   </button>
+   ${!isReply&&(area==='memo'||group)?`
+    <button data-message-operation="reply">返信</button>
+   `:''}
+   ${!isReply&&group&&registered?`
+    <button data-message-operation="end">
+     ${talkEnded(id)?'終了を取り消す':'やり取り終了'}
+    </button>
+   `:''}
+   ${mine&&registered&&!cancelled?`
+    ${!isReply?`
+     <button data-message-operation="edit">編集</button>
+    `:''}
+    <button class="danger"
+     data-message-operation="cancel">送信取り消し</button>
+   `:''}
+  </div>
+ `);
+
+ m.querySelector('#modalSave').parentElement.remove();
+
+ m.querySelectorAll('[data-menu-emoji]').forEach(b=>{
+  b.onclick=async()=>{
+   const buttons=[...m.querySelectorAll('button')];
+   const disabled=buttons.map(x=>x.disabled);
+   buttons.forEach(x=>x.disabled=true);
+
+   const saved=await toggleMessageReaction(
+    area,id,b.dataset.menuEmoji
+   );
+
+   if(saved){
+    m.remove();
+    renderAfterReaction();
+   }else{
+    buttons.forEach((x,i)=>x.disabled=disabled[i]);
+   }
+  };
+ });
+
+ m.querySelectorAll('[data-message-operation]').forEach(b=>{
+  b.onclick=()=>{
+   const operation=b.dataset.messageOperation;
+   m.remove();
+
+   if(operation==='reply'){
+    if(area==='memo')openMemoThread(id);
+    else openTalkThread(id);
+   }
+   if(operation==='edit'){
+    if(area==='memo')editMemo(id);
+    else editTalk(id);
+   }
+   if(operation==='end')toggleTalkEnd(id);
+   if(operation==='cancel')cancelMessage(area,id);
+   if(operation==='preferences'){
+    openReactionPreferences(area,id);
+   }
+  };
+ });
+}
+
+function renderAfterReaction(){
+ const threadContext=reactionThreadContext();
+ const timeline=document.getElementById('talkTimeline');
+ const position=timeline?.scrollTop;
+ const scrollY=window.scrollY;
+
+ render();
+
+ const next=document.getElementById('talkTimeline');
+ if(next&&position!==undefined){
+  next.scrollTop=position;
+ }else{
+  window.scrollTo(0,scrollY);
+ }
+ restoreReactionThread(threadContext);
+}
+
+function bindReactionControls(scope=document){
+ scope.querySelectorAll('[data-reaction-open]').forEach(b=>{
+  b.onclick=()=>openReactionMenu(
+   b.dataset.reactionOpen,b.dataset.reactionTarget
+  );
+  b.onkeydown=event=>{
+   if(event.key==='Enter'||event.key===' '){
+    event.preventDefault();
+    b.click();
+   }
+  };
+ });
+
+ scope.querySelectorAll('[data-reaction-emoji]').forEach(b=>{
+  b.onclick=async()=>{
+   b.disabled=true;
+   const saved=await toggleMessageReaction(
+    b.dataset.reactionArea,
+    b.dataset.reactionId,
+    b.dataset.reactionEmoji
+   );
+   if(saved)renderAfterReaction();
+   else b.disabled=false;
+  };
+ });
+}
+
 function memoBubble(n){
  const mine=n.author===data.currentMember;
  const member=data.members.find(m=>m.id===n.author);
@@ -5914,10 +6518,14 @@ function memoBubble(n){
    ${memoAddressLabel(n)?`
     <div class="memoAddressLabel">${esc(memoAddressLabel(n))}</div>
    `:''}
-   <div class="memoMessageBubble">${esc(n.body)}</div>
+   <div class="memoMessageBubble reactionTarget"
+     role="button" tabindex="0"
+     data-reaction-open="memo"
+     data-reaction-target="${esc(n.id)}">${esc(visibleMessageBody('memo',n))}</div>
+    ${reactionMarkup('memo',n.id)}
    <div class="memoMessageMeta">
     <span>${esc(time)}</span>
-    ${mine?`<button type="button"
+    ${mine&&!messageIsCancelled('memo',n.id)?`<button type="button"
      data-memo-edit="${esc(n.id)}">編集</button>`:''}
     <button type="button"
      data-memo-thread="${esc(n.id)}"
@@ -6064,7 +6672,18 @@ async function sendMemo(){
 
 function editMemo(id){
  const old=memoRecords().find(n=>n.id===id);
- if(!old||old.author!==data.currentMember)return;
+ if(!old||old.author!==data.currentMember||
+    messageIsCancelled('memo',id))return;
+
+ const originalDate=new Date(old.when);
+ const localDateValue=date=>{
+  if(!Number.isFinite(date.getTime()))return '';
+  const pad=n=>String(n).padStart(2,'0');
+  return date.getFullYear()+'-'+
+   pad(date.getMonth()+1)+'-'+pad(date.getDate())+'T'+
+   pad(date.getHours())+':'+pad(date.getMinutes());
+ };
+ const originalWhen=localDateValue(originalDate);
 
  let mode=old.recipientMode||'none';
  let recipients=[...(old.recipients||[])];
@@ -6087,6 +6706,11 @@ function editMemo(id){
    <span>${esc(label())}</span>
    <span>›</span>
   </button>
+
+  <div class="memoEditLabel">記録日時</div>
+  <input type="datetime-local" id="memoEditWhen"
+   value="${esc(originalWhen)}"
+   style="width:100%;font-size:16px">
 
   <div class="memoEditLabel">本文</div>
 
@@ -6115,6 +6739,17 @@ function editMemo(id){
   const body=m.querySelector('#memoEditBody').value.trim();
 
   if(!body||memoSaving)return;
+
+  const dateValue=m.querySelector('#memoEditWhen').value;
+  const editedDate=new Date(dateValue);
+
+  if(!dateValue||!Number.isFinite(editedDate.getTime())){
+   alert('記録日時を確認してください。');
+   return;
+  }
+
+  const when=dateValue===originalWhen
+   ?old.when:editedDate.toISOString();
 
   if(mode==='individual'&&!recipients.length){
    alert('宛先を選択してください。');
@@ -6156,6 +6791,7 @@ function editMemo(id){
    const updated=stampSyncRecord({
     ...latest,
     body,
+    when,
     recipientMode:mode,
     recipients:validRecipients,
     updated:now
@@ -6189,6 +6825,10 @@ function editMemo(id){
   });
 
   if(saved){
+   if(when!==old.when){
+    memoDate=memoDay(when);
+    memoView='calendar';
+   }
    m.remove();
    render();
   }else{
@@ -6198,12 +6838,14 @@ function editMemo(id){
 }
 
 function bindMemoPage(){
+ bindReactionControls();
  const draft=document.getElementById('memoDraft');
  if(!draft)return;
 
  const resizeDraft=()=>{
   draft.style.height='auto';
   draft.style.height=Math.min(120,Math.max(38,draft.scrollHeight))+'px';
+  scheduleTalkRoomLayout();
  };
  draft.oninput=()=>{
   memoDraft=draft.value;
@@ -6386,7 +7028,8 @@ function talkThreadBubble(m){
    <div class="memoMessageName">
     ${esc(memberName(m.author))}
    </div>
-   <div class="memoMessageBubble">${esc(m.text)}</div>
+   <div class="memoMessageBubble reactionTarget" role="button" tabindex="0" data-reaction-open="talk" data-reaction-target="${esc(m.id)}">${esc(visibleMessageBody('talk',m))}</div>
+   ${reactionMarkup('talk',m.id)}
    <div class="memoMessageMeta">
     ${esc(dateTime(m.when))}
    </div>
@@ -6425,6 +7068,9 @@ function openTalkThread(id){
  `);
 
  m.classList.add('memoThreadModal');
+ m.dataset.threadArea='talk';
+ m.dataset.threadRoot=id;
+ bindReactionControls(m);
  m.querySelector('#modalSave').parentElement.remove();
 
  const draft=m.querySelector('#talkReplyText');
@@ -6509,6 +7155,7 @@ function openTalkSearch(){
     ?[root,...talkReplies(root.id)]:[root];
 
    for(const record of records){
+    if(messageIsCancelled('talk',record.id))continue;
     const text=(record.text+' '+memberName(record.author))
      .normalize('NFKC').toLowerCase();
 
@@ -6618,7 +7265,7 @@ function talkRoomRow(room,member){
   <span class="talkRoomInfo">
    <strong>${group?'グループトーク':esc(member.name)}</strong>
    <span class="talkPreview">${
-    last?esc(talkPreview(last.text)):
+    last?esc(talkPreview(visibleMessageBody('talk',last))):
     group?'みんなで共有する会話':''
    }</span>
   </span>
@@ -6664,10 +7311,14 @@ function talkBubble(m){
   <span class="rouletteHistoryIcon">${memberAvatar(member)}</span>
   <div class="memoMessageContent">
    <div class="memoMessageName">${esc(memberName(m.author))}</div>
-   <div class="memoMessageBubble">${esc(m.text)}</div>
+   <div class="memoMessageBubble reactionTarget"
+     role="button" tabindex="0"
+     data-reaction-open="talk"
+     data-reaction-target="${esc(m.id)}">${esc(visibleMessageBody('talk',m))}</div>
+    ${reactionMarkup('talk',m.id)}
    <div class="memoMessageMeta">
     <span>${esc(talkTime(m.when))}</span>
-    ${mine?`<button type="button"
+    ${mine&&!messageIsCancelled('talk',m.id)?`<button type="button"
      data-talk-edit="${esc(m.id)}">編集</button>`:''}
     ${talkRoom==='group'?`
      <button type="button" data-talk-thread="${esc(m.id)}">
@@ -6690,7 +7341,51 @@ let talkLayoutFrame=0;
 let talkLayoutTimers=[];
 let talkViewportBase=0;
 
+let memoViewportBase=0;
+
+function updateMemoComposerLayout(){
+ const screen=document.querySelector('.memoScreen');
+ const composer=screen?.querySelector('.memoComposer');
+ const body=document.body;
+
+ if(!screen||!composer){
+  body.classList.remove('memoKeyboardOpen');
+  memoViewportBase=0;
+  return;
+ }
+
+ const viewport=window.visualViewport;
+ const height=viewport?.height||window.innerHeight;
+ const offset=viewport?.offsetTop||0;
+ const mobile=window.matchMedia('(max-width:760px)').matches;
+ const focused=document.activeElement?.id==='memoDraft';
+
+ if(!focused&&!body.classList.contains('memoKeyboardOpen')){
+  memoViewportBase=height;
+ }
+
+ const keyboard=mobile&&!!viewport&&
+  Math.max(memoViewportBase,window.innerHeight)-height>100;
+
+ body.classList.toggle('memoKeyboardOpen',keyboard);
+
+ const nav=document.getElementById('mobileNav');
+ const navHeight=mobile&&!keyboard&&nav
+  ?nav.getBoundingClientRect().height:0;
+
+ const rect=screen.getBoundingClientRect();
+ const composerHeight=composer.getBoundingClientRect().height;
+
+ screen.style.setProperty('--memo-composer-left',rect.left+'px');
+ screen.style.setProperty('--memo-composer-width',rect.width+'px');
+ screen.style.setProperty('--memo-composer-top',
+  Math.max(offset,offset+height-navHeight-composerHeight-8)+'px');
+ screen.style.setProperty('--memo-composer-space',
+  (composerHeight+16)+'px');
+}
+
 function updateTalkRoomLayout(){
+ updateMemoComposerLayout();
  const room=document.querySelector('.talkRoomLayout');
  const body=document.body;
  const viewport=window.visualViewport;
@@ -6767,6 +7462,13 @@ function settleTalkRoomLayout(){
  );
 }
 
+document.addEventListener('focusin',event=>{
+ if(event.target.id==='memoDraft')settleTalkRoomLayout();
+});
+document.addEventListener('focusout',event=>{
+ if(event.target.id==='memoDraft')settleTalkRoomLayout();
+});
+
 window.addEventListener('resize',settleTalkRoomLayout);
 window.addEventListener('scroll',scheduleTalkRoomLayout,{passive:true});
 window.visualViewport?.addEventListener('resize',settleTalkRoomLayout);
@@ -6784,77 +7486,6 @@ document.addEventListener('focusout',event=>{
  }
 });
 
-
-// Temporary talk viewport diagnostics
-function showTalkDiagnostics(){
- const room=document.querySelector('.talkRoomLayout');
- let panel=document.getElementById('talkDiagnostics');
-
- if(!room){
-  panel?.remove();
-  return;
- }
-
- if(!panel){
-  panel=document.createElement('pre');
-  panel.id='talkDiagnostics';
-  panel.style.cssText=`
-   position:fixed;
-   left:4px;
-   top:4px;
-   z-index:9999;
-   background:rgba(0,0,0,.88);
-   color:white;
-   font:10px monospace;
-   line-height:1.25;
-   padding:6px;
-   margin:0;
-   border-radius:6px;
-   pointer-events:none;
-   white-space:pre-wrap;
-  `;
-  document.body.append(panel);
- }
-
- const vv=window.visualViewport;
- const n=v=>Math.round(v||0);
-
- function rect(selector){
-  const el=document.querySelector(selector);
-  if(!el)return '-';
-  const r=el.getBoundingClientRect();
-  return [n(r.top),n(r.bottom),n(r.height)].join('/');
- }
-
- panel.textContent=[
-  'VIEWPORT DEBUG',
-  'inner: '+window.innerWidth+' x '+window.innerHeight,
-  'clientH: '+document.documentElement.clientHeight,
-  'screenH: '+screen.height,
-  'vvH: '+n(vv?.height),
-  'vvTop: '+n(vv?.offsetTop),
-  'vvPageTop: '+n(vv?.pageTop),
-  'scale: '+(vv?.scale||1),
-  'scrollY: '+n(window.scrollY),
-  'keyboard: '+document.body.classList.contains('talkKeyboardOpen'),
-  'focus: '+document.activeElement?.id,
-  'top/bottom/height:',
-  'room: '+rect('.talkRoomLayout'),
-  'header: '+rect('.talkRoomHeader'),
-  'timeline: '+rect('.talkTimeline'),
-  'composer: '+rect('.talkComposer'),
-  'input: '+rect('#talkText'),
-  'send: '+rect('#talkSend'),
-  'nav: '+rect('#mobileNav'),
-  'room CSS H: '+getComputedStyle(room).height
- ].join('\\n');
-
- panel.style.top=n(vv?.offsetTop)+4+'px';
-}
-
-if(new URLSearchParams(location.search).has('talkdebug')){
- setInterval(showTalkDiagnostics,250);
-}
 
 function chatPage(){
  const owner=data.currentMember;
@@ -7055,7 +7686,8 @@ async function sendTalk(){
 function editTalk(id){
  const original=data.messages.find(m=>m.id===id);
 
- if(!original||original.author!==data.currentMember)return;
+ if(!original||original.author!==data.currentMember||
+    messageIsCancelled('talk',id))return;
 
  const m=modal('メッセージを編集',`
   <textarea id="talkEditText" rows="5">${esc(original.text)}</textarea>
@@ -7090,6 +7722,7 @@ function editTalk(id){
 }
 
 function bindTalkPage(){
+ bindReactionControls();
  document.getElementById('talkSearch')
   ?.addEventListener('click',openTalkSearch);
 
@@ -10307,9 +10940,11 @@ m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackag
   await save();render();
 }}
 function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if(
+ !messageIsCancelled('memo',n.id)&&
  typeof n.body==='string'&&
  ((n.title||'')+n.body+memberName(n.author||n.owner)).toLowerCase().includes(q)
  )results.push(['メモ',dateTime(n.when||n.updated),`${n.title||''} ${n.body}`.trim()]);for(const m of data.messages)if(
+ !messageIsCancelled('talk',m.id)&&
  typeof m.text==='string'&&
  (!m.recipient||m.author===data.currentMember||m.recipient===data.currentMember)&&
  (m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
