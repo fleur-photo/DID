@@ -2,14 +2,14 @@
   "name": "MEMORIA",
   "short_name": "MEMORIA",
   "lang": "ja",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f4f8fb",
   "theme_color": "#eaf3fa",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
