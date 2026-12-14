@@ -6738,6 +6738,78 @@ document.addEventListener('focusout',event=>{
  }
 });
 
+
+// Temporary talk viewport diagnostics
+function showTalkDiagnostics(){
+ const room=document.querySelector('.talkRoomLayout');
+ let panel=document.getElementById('talkDiagnostics');
+
+ if(!room){
+  panel?.remove();
+  return;
+ }
+
+ if(!panel){
+  panel=document.createElement('pre');
+  panel.id='talkDiagnostics';
+  panel.style.cssText=`
+   position:fixed;
+   left:4px;
+   top:4px;
+   z-index:9999;
+   background:rgba(0,0,0,.88);
+   color:white;
+   font:10px monospace;
+   line-height:1.25;
+   padding:6px;
+   margin:0;
+   border-radius:6px;
+   pointer-events:none;
+   white-space:pre-wrap;
+  `;
+  document.body.append(panel);
+ }
+
+ const vv=window.visualViewport;
+ const n=v=>Math.round(v||0);
+
+ function rect(selector){
+  const el=document.querySelector(selector);
+  if(!el)return '-';
+  const r=el.getBoundingClientRect();
+  return [n(r.top),n(r.bottom),n(r.height)].join('/');
+ }
+
+ panel.textContent=[
+  'VIEWPORT DEBUG',
+  'inner: '+window.innerWidth+' x '+window.innerHeight,
+  'clientH: '+document.documentElement.clientHeight,
+  'screenH: '+screen.height,
+  'vvH: '+n(vv?.height),
+  'vvTop: '+n(vv?.offsetTop),
+  'vvPageTop: '+n(vv?.pageTop),
+  'scale: '+(vv?.scale||1),
+  'scrollY: '+n(window.scrollY),
+  'keyboard: '+document.body.classList.contains('talkKeyboardOpen'),
+  'focus: '+document.activeElement?.id,
+  'top/bottom/height:',
+  'room: '+rect('.talkRoomLayout'),
+  'header: '+rect('.talkRoomHeader'),
+  'timeline: '+rect('.talkTimeline'),
+  'composer: '+rect('.talkComposer'),
+  'input: '+rect('#talkText'),
+  'send: '+rect('#talkSend'),
+  'nav: '+rect('#mobileNav'),
+  'room CSS H: '+getComputedStyle(room).height
+ ].join('\\n');
+
+ panel.style.top=n(vv?.offsetTop)+4+'px';
+}
+
+if(new URLSearchParams(location.search).has('talkdebug')){
+ setInterval(showTalkDiagnostics,250);
+}
+
 function chatPage(){
  const owner=data.currentMember;
 
