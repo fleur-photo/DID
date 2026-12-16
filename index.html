@@ -939,7 +939,7 @@ nav button.active .ni{
 #memAgeNote{
  margin-top:8px;
 }
-#memLikes,#memDislikes,#memRemarks{
+#memLikes,#memDislikes,#memSwitchScenes,#memRemarks{
  min-height:80px;
  resize:vertical;
 }
@@ -13143,6 +13143,9 @@ function openMember(id){
   <label>苦手</label>
   <textarea id="memDislikes">${esc(old.dislikes||'')}</textarea>
 
+  <label>交代シーン</label>
+  <textarea id="memSwitchScenes">${esc(old.switchScenes||'')}</textarea>
+
   <label>備考</label>
   <textarea id="memRemarks">${esc(old.remarks??old.profile??'')}</textarea>
 
@@ -13908,6 +13911,7 @@ function openMember(id){
    profile:get('memRemarks').value,
    likes:get('memLikes').value,
    dislikes:get('memDislikes').value,
+   switchScenes:get('memSwitchScenes').value,
    remarks:get('memRemarks').value,
    introduction:get('memIntroduction').value,
     abilities:[
