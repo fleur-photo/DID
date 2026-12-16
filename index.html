@@ -11821,7 +11821,27 @@ async function openConflictReview(){
   }).join("");
   return `<section class="card" style="margin-bottom:12px"><b>${esc(labels[item.collection]||item.collection)}</b><p class="tiny muted">記録ID：${esc(item.recordId)}</p>${versions}<p class="tiny muted">採用しなかった候補も競合履歴に残ります。</p></section>`;
  }).join("");
- const wrap=modal("未解決の競合",body,"閉じる");
+ const wrap=modal(
+  `未解決の競合：${conflicts.length}件`,
+  body,
+  "閉じる"
+ );
+ wrap.querySelectorAll('[data-close]')
+  .forEach(button=>button.remove());
+
+ async function continueReview(){
+  wrap.remove();
+  render();
+
+  const remaining=(data.sync?.conflicts||[])
+   .filter(item=>item.status!=="resolved");
+
+  if(remaining.length){
+   await openConflictReview();
+  }else{
+   alert('すべての競合を解決しました。');
+  }
+ }
  wrap.querySelector("#modalSave").onclick=()=>wrap.remove();
  const reviewSnapshot=JSON.stringify({
   doses:data.doses,
@@ -11869,9 +11889,7 @@ async function openConflictReview(){
     });
 
     if(saved){
-     wrap.remove();
-     render();
-     alert('服薬記録の競合をまとめて解決しました。');
+     await continueReview();
     }
    }finally{
     buttons.forEach(b=>b.disabled=false);
@@ -11963,8 +11981,7 @@ async function openConflictReview(){
     return;
    }
 
-   wrap.remove();
-   alert("選択した候補を採用し、端末内に保存しました。自動同期が有効な場合はクラウドへの同期も予約されます。");
+   await continueReview();
   };
  });
 }
