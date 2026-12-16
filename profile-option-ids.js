@@ -66,3 +66,31 @@ export function migrateMemberProfile(member, genders, roles) {
         .filter(Boolean))]
   };
 }
+
+// 過去の名前変更・削除履歴を解決する
+export function resolveLegacyProfileOption(name, history = []) {
+  const changes = new Map();
+
+  for (const item of history) {
+    if (changes.has(item.from) &&
+        changes.get(item.from) !== item.to) {
+      throw new Error("選択肢の変更履歴が競合しています。");
+    }
+    changes.set(item.from, item.to);
+  }
+
+  const visited = new Set();
+
+  while (changes.has(name)) {
+    if (visited.has(name)) {
+      throw new Error("選択肢の変更履歴が循環しています。");
+    }
+
+    visited.add(name);
+    name = changes.get(name);
+
+    if (name === null) return null;
+  }
+
+  return name;
+}
