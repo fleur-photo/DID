@@ -12344,7 +12344,18 @@ async function openConflictReview(){
  };
  const medicationGroups=new Set();
 
- const body=conflicts.map(item=>{
+ const hasMemberPhotoConflict=item=>
+  item.collection==="members"&&
+  (item.versions||[]).some(version=>
+   validMemberPhoto(version.photo)
+  );
+
+ const orderedConflicts=[...conflicts].sort((a,b)=>
+  Number(hasMemberPhotoConflict(b))-
+  Number(hasMemberPhotoConflict(a))
+ );
+
+ const body=orderedConflicts.map(item=>{
   const groupIds=item.collection==='doses'
    ?[...new Set(item.versions.map(v=>v.groupId).filter(Boolean))]
    :[];
@@ -12433,6 +12444,15 @@ async function openConflictReview(){
      :item.collection==="abilityItems"
     ?(version.archived?"削除済み":"登録中")
     :(version.body||version.text||version.memo||version.note||"");
+   const profilePhoto=item.collection==="members"
+    ? (validMemberPhoto(version.photo)
+       ? `<div style="margin:12px 0">
+           <div class="tiny muted">登録画像</div>
+           ${memberAvatar(version)}
+          </div>`
+       : '<p class="tiny muted">画像なし</p>')
+    : "";
+
    const profileDetails=item.collection==="members"
     ? [
        version.icon ? "アイコン："+version.icon : "",
@@ -12442,7 +12462,7 @@ async function openConflictReview(){
        version.profile ? "プロフィール・メモ："+version.profile : ""
       ].filter(Boolean).map(esc).join("<br>")
     : "";
-   return `<div class="item"><b>候補${i+1}</b>${title?`<p>${esc(title)}</p>`:""}${profileDetails?`<p style="white-space:pre-wrap">${profileDetails}</p>`:""}${content?`<p style="white-space:pre-wrap">${esc(content)}</p>`:(!profileDetails?'<p>（本文なし）</p>':"")}<p class="tiny muted" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+   return `<div class="item"><b>候補${i+1}</b>${title?`<p>${esc(title)}</p>`:""}${profilePhoto}${profileDetails?`<p style="white-space:pre-wrap">${profileDetails}</p>`:""}${content?`<p style="white-space:pre-wrap">${esc(content)}</p>`:(!profileDetails?'<p>（本文なし）</p>':"")}<p class="tiny muted" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
 更新：${esc(updatedLabel)}
 ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:3px 9px;border-radius:20px;font-weight:650">最新の更新</span>':''}
 </p><button class="primary" data-resolve-conflict="${esc(item.id)}" data-version-index="${i}">候補${i+1}を採用</button></div>`;
