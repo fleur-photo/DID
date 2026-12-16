@@ -1,5 +1,55 @@
-const CACHE='shizukugikei-v3';
-const FILES=['./','./index.html','./manifest.json','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(cache=>cache.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))))});
+const CACHE='memoria-v4';
+
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(['/','/icon.png']);
+  await self.skipWaiting();
+ })());
+});
+
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>
+   key!==CACHE&&(
+    key.startsWith('shizukugikei-')||
+    key.startsWith('memoria-')
+   )
+  ).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
+});
+
+self.addEventListener('fetch',event=>{
+ const request=event.request;
+ const url=new URL(request.url);
+
+ if(request.method!=='GET')return;
+ if(url.origin!==self.location.origin)return;
+
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+
+  try{
+   const response=await fetch(request);
+
+   if(response.ok&&response.type==='basic'){
+    await cache.put(request,response.clone())
+     .catch(()=>{});
+   }
+
+   return response;
+  }catch(error){
+   const cached=await cache.match(request);
+   if(cached)return cached;
+
+   if(request.mode==='navigate'){
+    const home=await cache.match('/');
+    if(home)return home;
+   }
+
+   return Response.error();
+  }
+ })());
+});

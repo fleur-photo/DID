@@ -836,6 +836,121 @@ function hashConflict(value) {
   return `${(hash1 >>> 0).toString(36)}${(hash2 >>> 0).toString(36)}`;
 }
 
+
+function medicationDoseDescendsFrom(newer, older) {
+  if (
+    !newer.groupId ||
+    newer.groupId !== older.groupId ||
+    newer.id !== older.id ||
+    newer.status !== "服用した" ||
+    older.status !== "服用した" ||
+    !newer.doseEditId ||
+    !Array.isArray(newer.doseEditHistory)
+  ) {
+    return false;
+  }
+
+  const content = record => {
+    const {
+      syncMeta,
+      when,
+      doseEditId,
+      doseEditHistory,
+      ...rest
+    } = record;
+    return rest;
+  };
+
+  if (
+    stableStringify(content(newer)) !==
+    stableStringify(content(older))
+  ) {
+    return false;
+  }
+
+  return newer.doseEditHistory.some(item =>
+    item &&
+    item.editId === (older.doseEditId || "") &&
+    item.when === older.when &&
+    item.revision === Number(older.syncMeta?.revision || 0) &&
+    item.deviceId === (older.syncMeta?.deviceId || "") &&
+    item.updatedAt === (older.syncMeta?.updatedAt || "")
+  );
+}
+
+
+function mergeEquivalentMedicationDoses(a, b) {
+  if (
+    !a.groupId ||
+    a.groupId !== b.groupId ||
+    a.status !== "服用した" ||
+    b.status !== "服用した" ||
+    a.when !== b.when ||
+    !a.doseEditId ||
+    !b.doseEditId ||
+    !Array.isArray(a.doseEditHistory) ||
+    !Array.isArray(b.doseEditHistory)
+  ) {
+    return null;
+  }
+
+  const content = record => {
+    const {
+      syncMeta,
+      doseEditId,
+      doseEditHistory,
+      ...rest
+    } = record;
+    return rest;
+  };
+
+  if (
+    stableStringify(content(a)) !==
+    stableStringify(content(b))
+  ) {
+    return null;
+  }
+
+  const version = r => ({
+    editId: r.doseEditId || "",
+    when: r.when,
+    revision: Number(r.syncMeta?.revision || 0),
+    deviceId: r.syncMeta?.deviceId || "",
+    updatedAt: r.syncMeta?.updatedAt || ""
+  });
+
+  const chosen = a.doseEditId > b.doseEditId
+    ? a
+    : b.doseEditId > a.doseEditId
+      ? b
+      : stableStringify(a.syncMeta) >=
+        stableStringify(b.syncMeta) ? a : b;
+
+  const currentKey = stableStringify(version(chosen));
+
+  const history = new Map();
+
+  for (const item of [
+    ...a.doseEditHistory,
+    ...b.doseEditHistory,
+    version(a),
+    version(b)
+  ]) {
+    const key = stableStringify(item);
+
+    if (key !== currentKey) {
+      history.set(key, item);
+    }
+  }
+
+  return {
+    ...chosen,
+    doseEditHistory: [...history.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, value]) => value)
+  };
+}
+
 function mergeCollection(name, left, right, tombstones, conflicts) {
   const deleted = new Set(
     tombstones
@@ -936,6 +1051,29 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     if (!existing) {
       records.set(record.id, { ...record });
       continue;
+    }
+
+    if (name === "doses") {
+      const equivalent =
+        mergeEquivalentMedicationDoses(existing, record);
+
+      if (equivalent) {
+        records.set(record.id, equivalent);
+        continue;
+      }
+
+      const recordIsNewer =
+        medicationDoseDescendsFrom(record, existing);
+
+      const existingIsNewer =
+        medicationDoseDescendsFrom(existing, record);
+
+      if (recordIsNewer !== existingIsNewer) {
+        records.set(record.id, {
+          ...(recordIsNewer ? record : existing)
+        });
+        continue;
+      }
     }
 
     if (compareRecordContent(existing, record)) {
@@ -1120,6 +1258,159 @@ export function mergeCurrentMemberState(left, right) {
     (a.switchId || "").localeCompare(b.switchId || "");
 
   return order >= 0 ? a : b;
+}
+
+
+export function medicationConflictChoices(data, groupId) {
+  if (!groupId) return [];
+
+  const records = data.doses.filter(
+    r => r.groupId === groupId
+  );
+
+  if (!records.length) return [];
+
+  const conflicts = data.sync.conflicts.filter(c =>
+    c.collection === "doses" &&
+    c.status === "unresolved" &&
+    c.versions.some(v => v.groupId === groupId)
+  );
+
+  if (conflicts.length !== records.length) return [];
+
+  const deleted = new Set(
+    data.sync.tombstones
+      .filter(t => t.collection === "doses")
+      .map(t => t.id)
+  );
+
+  const ids = new Set(records.map(r => r.id));
+
+  if (
+    records.some(r =>
+      deleted.has(r.id) ||
+      r.status !== "服用した"
+    ) ||
+    new Set(conflicts.map(c => c.recordId)).size !==
+      records.length ||
+    conflicts.some(c => !ids.has(c.recordId))
+  ) {
+    return [];
+  }
+
+  const times = [...new Set(
+    conflicts.flatMap(c =>
+      c.versions.map(v => v.when)
+    )
+  )].sort();
+
+  if (times.length !== 2) return [];
+
+  const choices = [];
+
+  for (const when of times) {
+    if (!Number.isFinite(Date.parse(when))) return [];
+
+    const entries = [];
+
+    for (const conflict of conflicts) {
+      const versions = conflict.versions.filter(v =>
+        v.when === when &&
+        v.groupId === groupId &&
+        v.status === "服用した"
+      );
+
+      if (versions.length !== 1) return [];
+
+      const version = versions[0];
+      const current = records.find(
+        r => r.id === conflict.recordId
+      );
+
+      if (
+        !current ||
+        version.med !== current.med ||
+        version.packId !== current.packId ||
+        version.timing !== current.timing
+      ) {
+        return [];
+      }
+
+      entries.push({
+        conflictId: conflict.id,
+        record: version
+      });
+    }
+
+    choices.push({ when, entries });
+  }
+
+  return choices;
+}
+
+export function resolveMedicationGroup(
+  data, groupId, when, deviceId, selectedAt
+) {
+  const choice = medicationConflictChoices(
+    data, groupId
+  ).find(c => c.when === when);
+
+  if (!choice) {
+    throw new Error(
+      "一括解決できない競合です。記録を変更していません。"
+    );
+  }
+
+  if (
+    !deviceId ||
+    !Number.isFinite(Date.parse(selectedAt))
+  ) {
+    throw new Error("解決情報が正しくありません。");
+  }
+
+  const next = structuredClone(data);
+
+  for (const entry of choice.entries) {
+    const conflict = next.sync.conflicts.find(
+      c => c.id === entry.conflictId
+    );
+
+    const revision = Math.max(
+      ...conflict.versions.map(v =>
+        Number(v.syncMeta?.revision || 0)
+      ),
+      Number(next.doses.find(
+        r => r.id === entry.record.id
+      )?.syncMeta?.revision || 0)
+    ) + 1;
+
+    const adopted = {
+      ...structuredClone(entry.record),
+      syncMeta: {
+        ...entry.record.syncMeta,
+        version: 1,
+        revision,
+        deviceId,
+        updatedAt: selectedAt
+      }
+    };
+
+    next.doses = next.doses.map(r =>
+      r.id === adopted.id ? adopted : r
+    );
+
+    conflict.status = "resolved";
+
+    conflict.resolution = {
+      record: structuredClone(adopted),
+      selectedAt,
+      selectedByDeviceId: deviceId
+    };
+  }
+
+  validateSyncData(next.sync);
+
+  return next;
 }
 
 export function mergeSyncData(deviceA, deviceB) {

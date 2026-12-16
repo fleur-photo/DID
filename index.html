@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#eaf3fa">
 <meta name="description" content="交代・メモ・チャット・服薬を端末内に記録するアプリ">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png" type="image/png">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEMORIA">
 <title>MEMORIA</title>
 <style>
 :root{color-scheme:light;--bg:#f4f8fb;--panel:#fff;--ink:#38566d;--muted:#8298a8;--line:#e3edf3;--blue:#e5f0f7;--blue2:#f0f6fa;--accent:#7099b6;--danger:#a85d63;--shadow:0 8px 28px rgba(78,112,137,.07)}
@@ -195,7 +198,7 @@
 }
 @media(max-width:760px){
  .homeTop .currentCard{padding:12px;gap:12px}
- .currentAvatar{width:42px;height:42px;font-size:23px}
+ .currentAvatar{width:52px;height:52px;font-size:27px}
  .currentProfile{gap:7px}
  .currentName{font-size:16px}
  .currentActions button{font-size:11px}
@@ -3621,8 +3624,1564 @@ body:has(.talkRoomLayout){
 }
 </style>
 
+
+<style id="medication-master-form-style">
+.medicationInline{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.medicationInline select{
+ flex:1;
+ min-width:0;
+}
+.medicationInline button{
+ flex-shrink:0;
+}
+.medicationTimingChoices{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.medicationTimingChoices label,
+.medicationActiveChoice{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ background:#f1f7fb;
+ padding:12px;
+ border-radius:10px;
+ margin:4px 0;
+}
+.medicationTimingChoices input,
+.medicationActiveChoice input{
+ width:18px;
+ height:18px;
+ accent-color:#7099b6;
+}
+@media(max-width:760px){
+ #medName,#medDepartment,#medScheduleType,
+ #medAmount,#medUnit,#medDailyCount,
+ #medIntervalHours,#medIntervalMinutes,
+ #medPurpose,#medPurposeStrength,
+ #medSideEffects,#medSideEffectStrength,
+ #medNote,#departmentName{
+  font-size:16px;
+ }
+}
+</style>
+
+
+<style id="medication-master-list-style">
+.medicationMasterHeader{
+ margin-bottom:14px;
+}
+.medicationMasterTabs{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+ background:#f0f5f8;
+ padding:5px;
+ border-radius:13px;
+ margin-bottom:14px;
+}
+.medicationMasterTabs button{
+ background:transparent;
+ color:#6f8798;
+}
+.medicationMasterTabs button.sel{
+ background:#dcecf7;
+ color:#426783;
+}
+.medicationDepartmentFilters{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-bottom:12px;
+}
+.medicationDepartmentFilters button{
+ border-radius:30px;
+ background:#f1f6f9;
+ padding:8px 13px;
+ font-size:12px;
+}
+.medicationDepartmentFilters button.sel{
+ background:#dcecf7;
+ color:#426783;
+}
+.medicationMasterActions{
+ display:flex;
+ justify-content:flex-end;
+ align-items:center;
+ gap:8px;
+ margin-bottom:18px;
+}
+.medicationDepartmentSection{
+ margin-bottom:18px;
+}
+.medicationDepartmentHeading{
+ margin-bottom:8px;
+}
+.medicationDepartmentHeading h3{
+ margin:0;
+ color:#6f8798;
+}
+.medicationMasterList{
+ padding:4px 14px;
+}
+.medicationMasterRow{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ border-bottom:1px solid var(--line);
+ padding:14px 0;
+}
+.medicationMasterRow:last-child{
+ border-bottom:0;
+}
+.medicationDetailButton{
+ flex:1;
+ min-width:0;
+ padding:0;
+ text-align:left;
+ background:transparent;
+ font-weight:400;
+}
+.medicationNameLine{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px;
+ margin-bottom:5px;
+ overflow-wrap:anywhere;
+}
+.medicationNameLine b{
+ font-size:15px;
+}
+.medicationSubtext{
+ font-size:11px;
+ color:#6f8798;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+.medicationPackLabels{
+ display:flex;
+ flex-wrap:wrap;
+ gap:4px;
+ margin:5px 0;
+}
+.medicationPackLabels span{
+ background:#e4f1fa;
+ color:#527e9b;
+ border-radius:6px;
+ font-size:10px;
+ padding:3px 7px;
+}
+.medicationInactive{
+ background:#f0f1f2;
+ color:#879099;
+ font-size:10px;
+ padding:3px 7px;
+ border-radius:6px;
+}
+.medicationOrderButtons{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+}
+.medicationOrderButtons button{
+ padding:5px 9px;
+}
+.medicationChevron{
+ background:transparent;
+ color:#8ba9bd;
+ font-size:23px;
+ padding:4px;
+}
+</style>
+
+
+<style id="medication-pack-style">
+.medicationPackCard{
+ margin-bottom:12px;
+}
+.medicationPackChoice{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px;
+ background:#f3f8fb;
+ border-radius:10px;
+ margin:6px 0;
+}
+.medicationPackChoice input{
+ width:18px;
+ height:18px;
+ flex-shrink:0;
+ accent-color:#7099b6;
+}
+.medicationPackChoice span{
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.medicationPackChoice small{
+ display:block;
+ margin-top:4px;
+}
+.medicationPackWarning{
+ color:#a47836;
+ font-size:12px;
+}
+.medicationPackDetails{
+ border-top:1px solid var(--line);
+ margin-top:12px;
+ padding-top:10px;
+}
+.medicationPackDetails summary{
+ cursor:pointer;
+ color:#527e9b;
+ font-size:12px;
+}
+.medicationPackMember{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 0;
+ border-bottom:1px solid var(--line);
+}
+.medicationPackMember:last-child{
+ border-bottom:0;
+}
+@media(max-width:760px){
+ #packName,#packTiming{
+  font-size:16px;
+ }
+}
+</style>
+
+
+<style id="medication-editor-redesign">
+.medicationEditorOverlay{
+ position:fixed;
+ inset:0;
+ z-index:9;
+ background:#29445a66;
+ display:grid;
+ place-items:center;
+ padding:8px;
+}
+.medicationEditor{
+ width:min(620px,100%);
+ max-height:88vh;
+ max-height:88dvh;
+ background:white;
+ border-radius:24px;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ box-shadow:0 10px 40px #29445a22;
+}
+.medicationEditorHeader{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:16px;
+ border-bottom:1px solid #dce8ef;
+ flex-shrink:0;
+}
+.medicationEditorHeader h2{
+ margin:0;
+ font-size:18px;
+}
+.medicationEditorHeader button{
+ border-radius:50%;
+ width:38px;
+ height:38px;
+ padding:0;
+ font-size:23px;
+ color:#8095a3;
+ background:#eef4f7;
+}
+.medicationEditorBody{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ padding:16px;
+}
+.medEditorSection{
+ margin-bottom:20px;
+}
+.medEditorSection>label{
+ display:block;
+ color:#7d919e;
+ font-weight:650;
+ font-size:13px;
+ margin:0 0 9px;
+}
+.medRequired{
+ color:#cf6767;
+}
+.medicationEditorBody input:not([type=checkbox]),
+.medicationEditorBody textarea{
+ width:100%;
+ min-width:0;
+ border:1px solid #d6e5ed;
+ background:#f6f9fb;
+ border-radius:12px;
+ padding:13px;
+ font-size:16px;
+}
+.medEditorChips{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px;
+ margin:6px 0;
+}
+.medEditorChip,.medOutline{
+ border:1px solid #d6e5ed;
+ background:#fff;
+ color:#344b5a;
+ border-radius:30px;
+ padding:8px 12px;
+ font-weight:500;
+ font-size:13px;
+}
+.medEditorChip.selected{
+ background:#a9d2e7;
+ border-color:#a9d2e7;
+ color:#31566e;
+ font-weight:650;
+}
+.medOutline{
+ border-style:dashed;
+ color:#568cae;
+}
+.medEditorDoseGrid{
+ display:grid;
+ grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+ gap:10px;
+}
+.medEditorInterval{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.medEditorInterval input{
+ max-width:100px;
+}
+.medEditorHint{
+ font-size:12px;
+ color:#7d919e;
+ line-height:1.6;
+ margin:8px 0 0;
+}
+.medRatingRow{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+ gap:6px;
+ padding:3px 0;
+ min-height:35px;
+}
+.medRatingName{
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.medRatingChoices{
+ display:flex;
+ gap:3px;
+}
+.medRatingChoices button{
+ padding:6px 9px;
+ min-width:32px;
+ font-size:12px;
+ white-space:nowrap;
+}
+.medEditorSwitch{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ font-size:15px;
+ color:#344b5a;
+ margin:8px 0 18px;
+}
+.medEditorSwitch input{
+ position:absolute;
+ opacity:0;
+ width:1px;
+ height:1px;
+}
+.medEditorSwitchTrack{
+ position:relative;
+ width:48px;
+ height:28px;
+ border-radius:20px;
+ background:#d9e1e6;
+ flex-shrink:0;
+}
+.medEditorSwitchTrack::after{
+ content:'';
+ position:absolute;
+ width:22px;
+ height:22px;
+ top:3px;
+ left:3px;
+ border-radius:50%;
+ background:white;
+ transition:transform .15s;
+}
+.medEditorSwitch input:checked+
+.medEditorSwitchTrack{
+ background:#a9d2e7;
+}
+.medEditorSwitch input:checked+
+.medEditorSwitchTrack::after{
+ transform:translateX(20px);
+}
+.medEditorSwitch input:focus-visible+
+.medEditorSwitchTrack{
+ outline:2px solid #7099b6;
+}
+.medicationEditorFooter{
+ flex-shrink:0;
+ padding:12px 16px 16px;
+ border-top:1px solid #dce8ef;
+ background:white;
+}
+.medicationEditorFooter button{
+ width:100%;
+ border-radius:30px;
+ min-height:48px;
+ background:#a9d2e7;
+ color:#31566e;
+ font-size:16px;
+}
+.medicationEditor [hidden]{
+ display:none!important;
+}
+@media(max-width:380px){
+ .medicationEditorBody{
+  padding:12px;
+ }
+ .medRatingName{
+  font-size:12px;
+ }
+ .medRatingChoices button{
+  padding:6px;
+  font-size:11px;
+ }
+ .medEditorDoseGrid{
+  grid-template-columns:1fr;
+  gap:0;
+ }
+}
+</style>
+
+
+<style id="medication-dropdown-final">
+.medEditorDoseGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ align-items:start;
+}
+.medEditorDoseGrid .medEditorSection{
+ min-width:0;
+}
+.medFixedUnit{
+ display:flex;
+ flex-wrap:nowrap;
+ align-items:center;
+ gap:6px;
+}
+.medFixedUnit select{
+ flex:1;
+ width:0;
+ min-width:0;
+ border:1px solid #d6e5ed;
+ background:#f6f9fb;
+ border-radius:12px;
+ padding:12px 8px;
+ font-size:16px;
+ appearance:auto;
+ -webkit-appearance:menulist;
+}
+.medFixedUnit span{
+ flex-shrink:0;
+ white-space:nowrap;
+ font-size:15px;
+ color:#344b5a;
+}
+</style>
+
+
+<style id="medication-screen-redesign">
+
+.medScreen{
+ --med-blue:#49afcf;
+ --med-ink:#293d48;
+ --med-muted:#80949f;
+ --med-border:#d6e5ed;
+ color:var(--med-ink);
+ max-width:900px;
+ margin:0 auto;
+}
+
+.medScreenTabs{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ background:#e5edf1;
+ border-radius:15px;
+ padding:4px;
+ gap:4px;
+}
+
+.medScreenTabs button{
+ background:transparent;
+ color:var(--med-muted);
+ border-radius:12px;
+ padding:12px 8px;
+ font-size:15px;
+}
+
+.medScreenTabs button.selected{
+ background:white;
+ color:#298bad;
+ box-shadow:0 2px 4px #253e5010;
+}
+
+.medScreenToolbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ margin:12px 0 18px;
+}
+
+.medScreenToolbar span{
+ color:var(--med-muted);
+ font-size:12px;
+}
+
+.medScreenToolbar button{
+ background:white;
+ border:1px solid var(--med-blue);
+ border-radius:30px;
+ color:#298bad;
+ padding:6px 10px;
+ font-size:12px;
+ white-space:nowrap;
+}
+
+.medScreen h2{
+ font-size:17px;
+ margin:14px 0 12px;
+}
+
+.medScreenTimeline{
+ position:relative;
+ padding-left:24px;
+}
+
+.medScreenTimeline:before{
+ content:'';
+ position:absolute;
+ left:8px;
+ top:12px;
+ bottom:20px;
+ width:2px;
+ background:#d2e3eb;
+}
+
+.medScreenTiming{
+ position:relative;
+ margin-bottom:15px;
+}
+
+.medScreenTiming:before{
+ content:'';
+ position:absolute;
+ top:3px;
+ left:-23px;
+ width:15px;
+ height:15px;
+ border:3px solid var(--med-blue);
+ border-radius:50%;
+ background:white;
+}
+
+.medScreenTiming h3{
+ color:#298bad;
+ font-size:14px;
+ margin:0 0 9px;
+}
+
+.medScreenTimingCards,
+.medScreenPrn{
+ display:grid;
+ gap:9px;
+}
+
+.medScreenCard{
+ position:relative;
+ border:1px solid var(--med-border);
+ border-radius:15px;
+ background:white;
+ padding:10px 9px;
+ min-width:0;
+}
+
+.medScreenCard:has(.medScreenBadge){
+ padding-top:23px;
+}
+
+.medScreenBadge{
+ position:absolute;
+ top:0;
+ left:0;
+ background:#e2f2f8;
+ color:#298bad;
+ border-radius:14px 0 12px 0;
+ padding:3px 10px;
+ font-size:11px;
+ font-weight:650;
+}
+
+.medScreenBadge.individual{
+ background:#edf1f3;
+ color:#697d89;
+}
+
+.medScreenSkip{
+ position:absolute;
+ right:0;
+ top:-7px;
+ border-radius:20px;
+ background:white;
+ border:1px solid #d6e2e8;
+ color:#80949f;
+ padding:3px 10px;
+ font-size:11px;
+}
+
+.medScreenCardBody{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:stretch;
+ min-height:62px;
+}
+
+.medScreenDescription{
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ min-width:0;
+ gap:5px;
+ padding:3px 8px 3px 2px;
+}
+
+.medScreenName{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:5px;
+ font-size:15px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+
+.medScreenInfo{
+ width:23px;
+ height:23px;
+ padding:0;
+ border:1.5px solid var(--med-blue);
+ border-radius:50%;
+ color:#298bad;
+ background:white;
+ font:italic bold 16px Georgia,serif;
+}
+
+.medScreenContents{
+ border:1px solid var(--med-blue);
+ color:#298bad;
+ background:white;
+ border-radius:20px;
+ padding:3px 8px;
+ font-size:12px;
+ white-space:nowrap;
+}
+
+.medScreenMeta{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:5px;
+ font-size:12px;
+ color:var(--med-muted);
+}
+
+.medScreenDepartment{
+ border-radius:20px;
+ background:#eaf4ed;
+ color:#528263;
+ padding:2px 8px;
+ white-space:nowrap;
+}
+
+.medScreenPurpose{
+ font-size:12px;
+ line-height:1.65;
+ color:var(--med-muted);
+ overflow-wrap:anywhere;
+}
+
+.medScreenControls{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ border-left:1px solid var(--med-border);
+ padding-left:8px;
+}
+
+.medScreenTimeArea{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+}
+
+.medScreenTimeArea>span{
+ color:var(--med-muted);
+ font-size:11px;
+ font-weight:600;
+}
+
+.medScreenTime{
+ display:grid;
+ place-items:center;
+ min-width:49px;
+ min-height:31px;
+ padding:4px;
+ border:1px solid #b3dbe9;
+ border-radius:9px;
+ color:#298bad;
+ font-size:13px;
+ background:white;
+}
+
+.medScreenCheck{
+ width:70px;
+ height:45px;
+ border:2px solid #c4d3dc;
+ background:white;
+ border-radius:12px;
+ color:#c4d3dc;
+ font-size:23px;
+ padding:0;
+}
+
+.medScreenCheck.taken{
+ background:var(--med-blue);
+ border-color:var(--med-blue);
+ color:white;
+}
+
+.medScreenCounter{
+ display:grid;
+ grid-template-columns:24px auto 24px;
+ align-items:center;
+ border:2px solid var(--med-blue);
+ border-radius:12px;
+ overflow:hidden;
+ height:45px;
+ color:#298bad;
+ background:white;
+}
+
+.medScreenCounter button{
+ background:white;
+ border-radius:0;
+ padding:0;
+ height:100%;
+ color:#298bad;
+ font-size:19px;
+}
+
+.medScreenCounter b{
+ display:grid;
+ place-items:center;
+ height:100%;
+ min-width:29px;
+ padding:0 3px;
+ border-left:1px solid #b3dbe9;
+ border-right:1px solid #b3dbe9;
+ font-size:14px;
+}
+
+.medScreen button:disabled{
+ cursor:default;
+}
+
+.medScreenPackContents{
+ border-top:1px solid var(--med-border);
+ margin-top:8px;
+ padding-top:5px;
+}
+
+.medScreenPackContents[hidden]{
+ display:none;
+}
+
+.medScreenPackMember{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ padding:5px;
+ font-size:12px;
+ color:#647887;
+}
+
+.medScreenInterval{
+ font-size:11px;
+ font-weight:600;
+ line-height:1.5;
+}
+
+.medScreenInterval.elapsed{
+ color:#39835b;
+}
+
+.medScreenInterval.waiting{
+ color:#b87820;
+}
+
+.medScreenEmpty{
+ font-size:12px;
+ color:var(--med-muted);
+ padding:6px 0;
+}
+
+.medScreenUnassigned{
+ border:1px solid var(--med-border);
+ border-radius:12px;
+ background:white;
+ padding:12px;
+ font-size:12px;
+}
+
+.medScreenAbout{
+ background:transparent;
+ color:var(--med-muted);
+ padding:12px 0;
+ font-size:12px;
+}
+
+@media(max-width:420px){
+ .medScreenTimeline{
+  padding-left:21px;
+ }
+ .medScreenTiming:before{
+  left:-20px;
+ }
+ .medScreenTimeline:before{
+  left:7px;
+ }
+ .medScreenCard{
+  padding-left:7px;
+  padding-right:7px;
+ }
+ .medScreenName{
+  font-size:14px;
+ }
+ .medScreenControls{
+  padding-left:6px;
+  gap:5px;
+ }
+ .medScreenCheck{
+  width:60px;
+ }
+ .medScreenTime{
+  min-width:43px;
+ }
+ .medScreenCounter{
+  grid-template-columns:21px auto 21px;
+ }
+ .medScreenToolbar span{
+  font-size:11px;
+ }
+ .medScreenToolbar button{
+  font-size:11px;
+  padding:6px 8px;
+ }
+}
+
+</style>
+
+
+<style id="medication-dose-controls">
+.medScreenCard.skipped{
+ background:#f1f3f5;
+ border-color:#dce1e5;
+}
+.medScreenSkippedControls{
+ flex-direction:column;
+ justify-content:center;
+ align-items:flex-end;
+ font-size:11px;
+ color:#75818a;
+ gap:6px;
+}
+.medScreenUndo{
+ background:white;
+ border:1px solid #cbd5dc;
+ border-radius:20px;
+ color:#667680;
+ padding:5px 12px;
+ font-size:12px;
+}
+.medScreenMixed{
+ max-width:100px;
+ color:#8a6c42;
+ font-size:11px;
+}
+.medScreen button:disabled{
+ opacity:.45;
+ cursor:default;
+}
+</style>
+
+
+<style id="medication-dose-time-edit">
+.medScreenEditableTime{
+ cursor:pointer;
+ background:white;
+ color:inherit;
+ font-weight:500;
+ padding:4px;
+}
+.medScreenEditableTime:active{
+ background:#eaf5fa;
+}
+</style>
+
+
+<style id="memo-medication-history">
+.memoMedicationBack{
+ align-self:flex-start;
+ background:white;
+ border:1px solid #8cc8dd;
+ color:#429cba;
+ border-radius:24px;
+ padding:7px 15px;
+ font-size:13px;
+ margin-bottom:4px;
+}
+.memoMedicationSection{
+ width:100%;
+ margin:4px 0 10px;
+}
+.memoMedicationToggle{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ width:100%;
+ padding:12px 14px;
+ background:white;
+ border:1px solid #d6e5ed;
+ border-radius:13px;
+ color:#344955;
+ font-size:14px;
+ text-align:left;
+}
+.memoMedicationIcon{
+ display:inline-flex;
+ align-items:center;
+ color:#72b5ce;
+ flex-shrink:0;
+}
+.memoMedicationCount{
+ margin-left:auto;
+ color:#81939e;
+ font-size:12px;
+ font-weight:400;
+}
+.memoMedicationToggle>svg{
+ color:#81939e;
+ flex-shrink:0;
+}
+.memoMedicationRecords{
+ padding:5px 8px 0;
+}
+.memoMedicationRow{
+ display:flex;
+ align-items:flex-start;
+ gap:10px;
+ padding:12px 2px;
+ border-bottom:1px solid #e0e8ed;
+}
+.memoMedicationLine{
+ width:3px;
+ min-height:23px;
+ align-self:stretch;
+ border-radius:4px;
+ background:#a68bc8;
+ flex-shrink:0;
+}
+.memoMedicationRow.skipped .memoMedicationLine{
+ background:#b8c0c6;
+}
+.memoMedicationTime{
+ width:39px;
+ flex-shrink:0;
+ color:#81939e;
+ font-size:12px;
+ padding-top:2px;
+ font-variant-numeric:tabular-nums;
+}
+.memoMedicationText{
+ flex:1;
+ min-width:0;
+ color:#344955;
+ font-size:13px;
+ overflow-wrap:anywhere;
+ line-height:1.65;
+}
+.memoMedicationContents{
+ color:#81939e;
+ font-size:11px;
+ margin-top:3px;
+}
+.memoMedicationEdit{
+ padding:0 5px;
+ background:transparent;
+ color:#81939e;
+ font-size:20px;
+ font-weight:400;
+}
+.memoMedicationEmpty{
+ text-align:center;
+ padding:14px;
+ color:#81939e;
+ font-size:12px;
+}
+</style>
+
+
+<style id="medication-dose-edit-sheet">
+.medicationDoseEditOverlay{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ background:rgba(35,48,58,.36);
+}
+.medicationDoseEditSheet{
+ width:100%;
+ max-width:540px;
+ max-height:90vh;
+ max-height:90dvh;
+ overflow-y:auto;
+ background:#fff;
+ border-radius:22px 22px 0 0;
+ color:#344955;
+}
+.medicationDoseEditHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:20px;
+ border-bottom:1px solid #e4e9ed;
+}
+.medicationDoseEditHeader h2{
+ margin:0;
+ font-size:17px;
+ font-weight:650;
+}
+.medicationDoseEditClose{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:32px;
+ height:32px;
+ padding:0;
+ border-radius:50%;
+ background:#f0f2f4;
+ color:#82909a;
+ font-size:23px;
+ font-weight:400;
+}
+.medicationDoseEditBody{
+ padding:23px 20px 40px;
+}
+.medicationDoseEditName{
+ font-size:16px;
+ font-weight:650;
+ overflow-wrap:anywhere;
+}
+.medicationDoseEditSubtitle{
+ margin-top:6px;
+ color:#81939e;
+ font-size:13px;
+}
+.medicationDoseEditLabel{
+ display:block;
+ margin:27px 0 10px;
+ color:#81939e;
+ font-size:13px;
+}
+.medicationDoseEditFields{
+ display:grid;
+ grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;
+ gap:8px;
+}
+.medicationDoseEditFields select{
+ width:100%;
+ min-width:0;
+ height:46px;
+ margin:0;
+ padding:8px;
+ background:#fff;
+ border:1px solid #d9e0e5;
+ border-radius:9px;
+ color:#344955;
+ font-size:16px;
+}
+.medicationDoseEditFooter{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ padding:18px 20px calc(16px + env(safe-area-inset-bottom));
+ border-top:1px solid #e4e9ed;
+}
+.medicationDoseEditSave{
+ width:100%;
+ min-height:46px;
+ border-radius:28px;
+ background:#65bcd7;
+ color:white;
+ font-size:15px;
+ font-weight:650;
+}
+.medicationDoseEditDelete{
+ width:100%;
+ padding:10px;
+ background:transparent;
+ color:#d96868;
+ font-size:13px;
+ font-weight:500;
+}
+.medicationDoseEditSheet button:disabled{
+ opacity:.5;
+ cursor:default;
+}
+</style>
+
+
+<style id="common-ui-renewal">
+.pageActionOnly{
+ display:flex;
+ justify-content:flex-end;
+ align-items:center;
+ margin-bottom:12px;
+}
+.currentCard .currentAvatar{
+ width:76px;
+ height:76px;
+ font-size:34px;
+}
+.syncPackageActions{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:8px;
+ width:100%;
+ flex-basis:100%;
+ margin-top:4px;
+}
+.syncPackageActions button{
+ min-width:0;
+ width:100%;
+ font-size:11px;
+ padding:10px 4px;
+ line-height:1.5;
+}
+@media(max-width:760px),(pointer:coarse){
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+ textarea,
+ select{
+  font-size:16px !important;
+ }
+ .reactionPreferenceGrid input{
+  font-size:26px !important;
+ }
+}
+@media(max-width:760px){
+ .currentCard .currentAvatar{
+  width:52px;
+  height:52px;
+  font-size:27px;
+ }
+}
+</style>
+
+
+<style id="memo-ui-renewal">
+.memoScreen .memoCalendar{
+ padding:8px 12px;
+}
+.memoScreen .memoCalendarHeader{
+ gap:8px;
+}
+.memoScreen .memoCalendarHeader b{
+ margin-right:auto;
+ font-size:15px;
+}
+.memoScreen .memoCalendarModes{
+ padding:2px;
+}
+.memoScreen .memoCalendarModes button{
+ min-width:32px;
+ padding:4px 8px;
+ font-size:12px;
+}
+.memoScreen .memoSearchButton{
+ display:grid;
+ place-items:center;
+ width:34px;
+ height:34px;
+ padding:0;
+ flex-shrink:0;
+ color:#648fa9;
+ background:#edf5fa;
+}
+.memoScreen .memoCalendarNav{
+ margin:4px 0;
+}
+.memoScreen .memoCalendarNav button{
+ min-width:36px;
+ min-height:32px;
+ padding:3px 9px;
+ font-size:12px;
+}
+.memoScreen .memoCalendarNav [data-memo-nav]{
+ font-size:20px;
+ line-height:1;
+}
+.memoScreen .memoCalendarGrid{
+ margin-top:4px;
+ gap:2px;
+}
+.memoScreen .memoCalendarDay{
+ min-height:36px;
+ padding:2px 0;
+ gap:2px;
+}
+.memoScreen .memoDayNumber{
+ width:27px;
+ height:27px;
+ font-size:13px;
+}
+.memoScreen .memoCalendarDot{
+ width:4px;
+ height:4px;
+}
+.memoScreen .memoMessageMeta{
+ gap:4px;
+ flex-wrap:wrap;
+ align-items:center;
+}
+.memoScreen .memoMessageMeta button{
+ font-size:10px;
+ padding:2px 3px;
+ margin:0;
+}
+.memoScreen .memoMessageMeta .memoCompletionStatus{
+ background:transparent;
+ color:#648fa9;
+ border:0;
+ box-shadow:none;
+ width:auto;
+ min-height:0;
+ white-space:normal;
+}
+.memoScreen .memoMessageMeta .memoCompletionStatus.done{
+ color:#58957e;
+}
+.memoKeywordResults{
+ display:grid;
+ gap:8px;
+ margin-top:12px;
+}
+.memoKeywordResult{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ width:100%;
+ text-align:left;
+ padding:12px;
+ background:#f0f6fa;
+ border:1px solid #dce9f2;
+ font-weight:400;
+}
+.memoKeywordResultMeta{
+ font-size:11px;
+ color:#7894a7;
+}
+.memoKeywordResultBody{
+ font-size:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.memoKeywordHighlight .memoMessageBubble{
+ outline:2px solid #83b4d6;
+ outline-offset:3px;
+}
+</style>
+
+
+<style id="medication-detail-renewal">
+.medScreenName .medScreenInfo{
+ display:inline-grid;
+ place-items:center;
+ width:28px;
+ height:28px;
+ padding:0;
+ border:0;
+ background:transparent;
+ color:#739db7;
+ font-size:21px;
+ font-weight:400;
+ flex-shrink:0;
+}
+.medInfoDetail{
+ display:grid;
+ gap:12px;
+ color:#40596b;
+}
+.medInfoDetail h3{
+ margin:0 0 10px;
+ font-size:13px;
+ color:#648fa9;
+ font-weight:650;
+}
+.medInfoRatingSection,
+.medInfoNote,
+.medInfoStatus{
+ background:#f0f6fa;
+ border:1px solid #e2edf4;
+ border-radius:14px;
+ padding:13px;
+}
+.medInfoRatingSection:nth-child(2){
+ background:#f6f8fa;
+}
+.medInfoRatingRow{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:5px 0;
+ font-size:14px;
+}
+.medInfoRatingRow>span:first-child{
+ overflow-wrap:anywhere;
+ min-width:0;
+}
+.medInfoStrength{
+ background:#e0edf6;
+ color:#527b97;
+ padding:4px 10px;
+ border-radius:8px;
+ font-size:11px;
+ flex-shrink:0;
+}
+.medInfoStrength[data-strength="弱い"]{
+ background:#edf2f6;
+ color:#71899b;
+}
+.medInfoStrength[data-strength="強い"]{
+ background:#d3e5f2;
+ color:#426b88;
+}
+.medInfoBasic{
+ padding:0 4px;
+}
+.medInfoRow{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:12px;
+ padding:9px 0;
+ border-bottom:1px solid #e3edf3;
+ font-size:13px;
+}
+.medInfoRow>span:first-child{
+ color:#8195a5;
+ flex-shrink:0;
+}
+.medInfoRow>span:last-child{
+ text-align:right;
+ overflow-wrap:anywhere;
+ min-width:0;
+}
+.medInfoNote>div{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ font-size:13px;
+ line-height:1.7;
+}
+.medInfoStatus .medInfoRow:last-of-type{
+ border-bottom:0;
+}
+.medInfoStatus .medScreenInterval{
+ margin-top:10px;
+}
+.medInfoDisclaimer{
+ font-size:11px;
+ color:#8195a5;
+ line-height:1.6;
+ margin:10px 0 0;
+}
+</style>
+
+
+<style id="memoria-loading-style">
+#memoriaLoading{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ overflow:hidden;
+ background:linear-gradient(#192941,#2c4669);
+ color:#c5d1e1;
+}
+#memoriaLoading[hidden]{
+ display:none !important;
+}
+.memoriaLoadingStars{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+}
+.memoriaLoadingTwinkle{
+ animation:memoriaStar 3s ease-in-out infinite alternate;
+}
+@keyframes memoriaStar{
+ from{opacity:.25}
+ to{opacity:.95}
+}
+.memoriaLoadingCenter{
+ position:absolute;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:49%;
+ max-width:260px;
+}
+.memoriaLoadingMoons{
+ display:block;
+ width:100%;
+ height:auto;
+ overflow:visible;
+}
+.memoriaLoadingGlow{
+ opacity:0;
+ filter:drop-shadow(0 0 2px #f4e9c8);
+ animation:memoriaMoonGlow 4.8s linear infinite;
+}
+@keyframes memoriaMoonGlow{
+ 0%{opacity:0}
+ 6.25%{opacity:1}
+ 12.5%,100%{opacity:0}
+}
+.memoriaLoadingText{
+ position:absolute;
+ top:100%;
+ width:100%;
+ margin-top:19px;
+ text-align:center;
+ color:#c5d1e1;
+ font-size:13px;
+ font-weight:400;
+ letter-spacing:1.5px;
+}
+.memoriaLoadingError{
+ position:absolute;
+ top:calc(50% + 90px);
+ left:20px;
+ right:20px;
+ text-align:center;
+ font-size:13px;
+ line-height:1.8;
+}
+.memoriaLoadingError button{
+ margin-top:12px;
+ background:#e5edf6;
+ color:#29445f;
+}
+@media(prefers-reduced-motion:reduce){
+ .memoriaLoadingTwinkle,
+ .memoriaLoadingGlow{
+  animation:none;
+ }
+}
+</style>
+
+
+<style id="medication-final-ui">
+.medScreenTiming.allTaken::before,
+.medScreenTiming.allTaken>h3::before{
+ background:#45a9c4 !important;
+ border-color:#45a9c4 !important;
+}
+.medScreenPackInterval{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:5px;
+ font-size:11px;
+}
+.medScreenPackInterval>span{
+ color:#8195a5;
+}
+.medInfoStatus .medInfoRow{
+ padding:2px 0;
+ border:0;
+}
+</style>
+
 </head>
 <body>
+
+<div id="memoriaLoading" role="status" aria-label="読み込み中">
+ <svg class="memoriaLoadingStars"
+  viewBox="0 0 320 480"
+  preserveAspectRatio="none"
+  aria-hidden="true">
+  <g fill="#e9eff8"><circle cx="11" cy="57" r="0.5"/><circle cx="302" cy="88" r="1.2" class="memoriaLoadingTwinkle"/><circle cx="292" cy="120" r="0.7"/><circle cx="248" cy="146" r="0.25"/><circle cx="238" cy="178" r="0.35"/><circle cx="183" cy="225" r="1.2" class="memoriaLoadingTwinkle"/><circle cx="129" cy="294" r="0.25"/><circle cx="119" cy="325" r="0.7"/><circle cx="110" cy="356" r="1.2" class="memoriaLoadingTwinkle"/><circle cx="65" cy="383" r="0.6"/><circle cx="55" cy="414" r="0.25"/></g>
+ </svg>
+ <div class="memoriaLoadingCenter">
+  <svg class="memoriaLoadingMoons"
+   viewBox="0 0 232 26"
+   aria-hidden="true">
+   <circle cx="11" cy="13" r="11" fill="#354962"/><circle cx="41" cy="13" r="11" fill="#354962"/><path d="M41 2 A11 11 0 0 0 41 24 A7.857142857142858 11 0 0 1 41 2Z" fill="#576679"/><path d="M41 2 A11 11 0 0 0 41 24 A7.857142857142858 11 0 0 1 41 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:0.6s"/><circle cx="71" cy="13" r="11" fill="#354962"/><path d="M71 2 A11 11 0 0 0 71 24 A4.714285714285714 11 0 0 1 71 2Z" fill="#576679"/><path d="M71 2 A11 11 0 0 0 71 24 A4.714285714285714 11 0 0 1 71 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:1.2s"/><circle cx="101" cy="13" r="11" fill="#354962"/><path d="M101 2 A11 11 0 0 0 101 24 A1.571428571428572 11 0 0 1 101 2Z" fill="#576679"/><path d="M101 2 A11 11 0 0 0 101 24 A1.571428571428572 11 0 0 1 101 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:1.8s"/><circle cx="131" cy="13" r="11" fill="#354962"/><path d="M131 2 A11 11 0 0 0 131 24 A1.5714285714285707 11 0 0 0 131 2Z" fill="#576679"/><path d="M131 2 A11 11 0 0 0 131 24 A1.5714285714285707 11 0 0 0 131 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:2.4s"/><circle cx="161" cy="13" r="11" fill="#354962"/><path d="M161 2 A11 11 0 0 0 161 24 A4.714285714285714 11 0 0 0 161 2Z" fill="#576679"/><path d="M161 2 A11 11 0 0 0 161 24 A4.714285714285714 11 0 0 0 161 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:3.0s"/><circle cx="191" cy="13" r="11" fill="#354962"/><path d="M191 2 A11 11 0 0 0 191 24 A7.857142857142856 11 0 0 0 191 2Z" fill="#576679"/><path d="M191 2 A11 11 0 0 0 191 24 A7.857142857142856 11 0 0 0 191 2Z" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:3.6s"/><circle cx="221" cy="13" r="11" fill="#354962"/><circle cx="221" cy="13" r="11" fill="#576679"/><circle cx="221" cy="13" r="11" fill="#f4ebd2" class="memoriaLoadingGlow" style="animation-delay:4.2s"/>
+  </svg>
+  <div class="memoriaLoadingText">読み込み中</div>
+ </div>
+ <div id="memoriaLoadingError"
+  class="memoriaLoadingError" hidden>
+  読み込みに失敗しました。<br>
+  <button type="button" id="memoriaLoadingRetry">
+   再読み込み
+  </button>
+ </div>
+</div>
+
 <header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
 <div class="shell">
 <aside><nav id="sideNav"></nav><div class="foot">このアプリの記録は、このブラウザの端末内に保存されます。</div></aside>
@@ -3927,6 +5486,11 @@ async function load(){
 }
 function go(p){
  if(rouletteHistoryDeleting)return;
+ if(page==='notes'&&p!=='notes'){
+  memoMedicationExpanded=false;
+  memoMedicationFromScreen=false;
+ }
+
  if(p!==page){
   rouletteHistoryEditing=false;
   rouletteHistorySelected.clear();
@@ -3939,7 +5503,9 @@ function go(p){
  page=p;
  render();
 }
-function head(title,desc,action=''){return `<div class="head"><div><h1>${title}</h1><div class="muted tiny">${desc}</div></div>${action}</div>`}
+function head(title,desc,action=''){
+ return action?`<div class="head pageActionOnly">${action}</div>`:'';
+}
 function selectMember(value='',includeUnknown=true){return `<option value="">${includeUnknown?'不明・未選択':'選択してください'}</option>`+data.members.map(m=>`<option value="${m.id}" ${m.id===value?'selected':''}>${esc(String(m.icon||'').trim()||'☾')} ${esc(m.name)}</option>`).join('')}
 
 function navIcon(id){
@@ -4238,7 +5804,7 @@ function pendingCallHome(){
  `;
 }
 
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>new Date(x.when).toDateString()===today).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
   <div class="currentAvatar">${memberAvatar(current)}</div>
@@ -4661,7 +6227,7 @@ function switchHistoryContent(){
          ${switchStateUpdateBadge(r)}
         </span>
         <span class="switchCompactMeta">
-         体 ${esc(r.body||'—')}　
+         体 ${esc(r.body||'—')}
          心 ${esc(r.mind||'—')}
          ${r.method?'　'+esc(r.method):''}
         </span>
@@ -5219,26 +6785,717 @@ function masterPage(){
  `;
 }
 
-function masterMedsPage(){
- return head('薬','薬の登録・編集',
-  '<button class="primary" data-action="newMed">＋ 薬を登録</button>'
- )+`
-  <section class="card">
-   ${data.meds.map(m=>`
-    <div class="item">
+
+// Medication management foundation
+
+const MEDICATION_TIMINGS=[
+ '朝','昼','夜','寝る前'
+];
+
+const MEDICATION_STRENGTHS=[
+ '―','弱い','ふつう','強い'
+];
+
+let medicationMasterTab='individual';
+let medicationDepartmentFilter='';
+
+function medicationRecords(records=data.meds){
+ return records.filter(r=>
+  !r.kind||r.kind==='medication'
+ );
+}
+
+function medicationPacks(records=data.meds){
+ return records.filter(r=>
+  r.kind==='medication-pack'
+ );
+}
+
+function medicationDepartments(records=data.meds){
+ return records.filter(r=>
+  r.kind==='medication-department'
+ );
+}
+
+function medicationLatestSettings(records=data.meds){
+ return records.filter(r=>
+  r.kind==='medication-settings'
+ ).sort((a,b)=>
+  Number(b.settingsRevision||0)-
+  Number(a.settingsRevision||0)||
+  (Date.parse(b.updated)||0)-
+  (Date.parse(a.updated)||0)||
+  String(b.id).localeCompare(String(a.id))
+ )[0];
+}
+
+function medicationCutoff(records=data.meds){
+ const value=medicationLatestSettings(records)?.cutoff;
+ return typeof value==='string'&&
+  /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+  ?value:'00:00';
+}
+
+function medicationCutoffLabel(value=medicationCutoff()){
+ const [hours,minutes]=value.split(':');
+ return Number(hours)+':'+minutes;
+}
+
+function medicationDay(value=new Date(),cutoff=medicationCutoff()){
+ const date=new Date(value);
+
+ if(!Number.isFinite(date.getTime()))return '';
+
+ const [hours,minutes]=cutoff.split(':').map(Number);
+ const currentMinutes=date.getHours()*60+date.getMinutes();
+
+ if(currentMinutes<hours*60+minutes){
+  date.setDate(date.getDate()-1);
+ }
+
+ return [
+  date.getFullYear(),
+  String(date.getMonth()+1).padStart(2,'0'),
+  String(date.getDate()).padStart(2,'0')
+ ].join('-');
+}
+
+function medicationIsActive(record){
+ return record?.active!==false;
+}
+
+function medicationLastDose(id,records=data.doses){
+ return records.filter(r=>
+  r.med===id&&
+  r.status==='服用した'&&
+  Number.isFinite(Date.parse(r.when))
+ ).sort((a,b)=>
+  Date.parse(b.when)-Date.parse(a.when)
+ )[0]||null;
+}
+
+function medicationDepartmentName(id){
+ return medicationDepartments()
+  .find(r=>r.id===id)?.name||'未分類';
+}
+
+function medicationPackMembership(id){
+ return medicationPacks().filter(r=>
+  medicationIsActive(r)&&
+  Array.isArray(r.medIds)&&
+  r.medIds.includes(id)
+ );
+}
+
+function medicationTimingLabel(record){
+ if(record.scheduleType==='prn'){
+  return '頓服';
+ }
+
+ if(record.scheduleType==='anytime'){
+  return 'いつでも';
+ }
+
+ if(record.scheduleType==='scheduled'&&
+    Array.isArray(record.timings)&&
+    record.timings.length){
+  return record.timings.join('・');
+ }
+
+ return '服薬タイミング未設定';
+}
+
+let medicationSaving=false;
+
+async function medicationCommit(change){
+ if(medicationSaving)return false;
+ medicationSaving=true;
+
+ try{
+  return await withAutoSyncPaused(async()=>{
+   const previous=data.meds;
+   const pending=data.settings.autoSyncPending;
+
+   try{
+    data.meds=change(previous);
+
+    if(data.settings.autoSyncEnabled){
+     data.settings.autoSyncPending=true;
+    }
+
+    await saveStrict();
+    return true;
+
+   }catch(error){
+    data.meds=previous;
+    data.settings.autoSyncPending=pending;
+    console.error(error);
+    alert('薬の情報を保存できませんでした。');
+    return false;
+   }
+  });
+ }finally{
+  medicationSaving=false;
+ }
+}
+
+function openMedicationCutoff(){
+ const m=modal('日付の切り替え時刻',`
+  <p class="tiny muted">
+   設定した時刻を境に、服薬管理上の日付が切り替わります。
+   実際の服薬日時は変更されません。
+  </p>
+  <label>切り替え時刻</label>
+  <input id="medicationCutoffInput"
+   type="time" step="60"
+   value="${esc(medicationCutoff())}">
+ `);
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const value=m.querySelector('#medicationCutoffInput').value;
+
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){
+   alert('時刻を入力してください。');
+   return;
+  }
+
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+
+  const saved=await medicationCommit(records=>{
+   const previous=medicationLatestSettings(records);
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:'medication-settings',
+    cutoff:value,
+    settingsRevision:Number(previous?.settingsRevision||0)+1,
+    updated:new Date().toISOString()
+   })];
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+
+
+function medicationSortedRecords(){
+ return medicationRecords().slice().sort((a,b)=>
+  Number(a.order??0)-Number(b.order??0)||
+  String(a.syncMeta?.createdAt||'')
+   .localeCompare(String(b.syncMeta?.createdAt||''))||
+  String(a.id).localeCompare(String(b.id))
+ );
+}
+
+function medicationIntervalLabel(minutes){
+ if(!minutes)return '未設定';
+ const hours=Math.floor(minutes/60);
+ const mins=minutes%60;
+ return (hours?hours+'時間':'')+
+  (mins?mins+'分':'');
+}
+
+function medicationMasterRow(m){
+ const last=medicationLastDose(m.id);
+ const packs=medicationPackMembership(m.id);
+
+ return `
+  <div class="medicationMasterRow">
+   <button class="medicationDetailButton"
+    data-edit-med="${esc(m.id)}">
+    <div class="medicationNameLine">
      <b>${esc(m.name)}</b>
-     <div class="tiny muted">
-      ${esc(m.dose||'用量未設定')}
-     </div>
-     ${m.note?`<p>${esc(m.note)}</p>`:''}
-     <div class="actions">
-      <button class="small ghost" data-edit-med="${esc(m.id)}">編集</button>
-      <button class="small danger" data-delete-med="${esc(m.id)}">削除</button>
-     </div>
+     ${!medicationIsActive(m)
+      ?'<span class="medicationInactive">無効</span>':''}
     </div>
-   `).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}
-  </section>
+    ${packs.length?`
+     <div class="medicationPackLabels">
+      ${packs.map(pack=>`
+       <span>${esc(pack.name)}</span>
+      `).join('')}
+     </div>
+    `:''}
+    <div class="medicationSubtext">
+     タイミング：${esc(medicationTimingLabel(m))}
+     ${m.dose?' ・ '+esc(m.dose):''}
+     ${m.dailyCount?' ・ 1日'+esc(m.dailyCount)+'回':''}
+    </div>
+    ${medicationRatingSummary(m,'purpose')?`
+     <div class="medicationSubtext">
+      目的：${esc(medicationRatingSummary(m,'purpose'))}
+     </div>
+    `:''}
+    <div class="medicationSubtext">
+     最終服薬：${last?esc(dateTime(last.when)):'記録なし'}
+    </div>
+   </button>
+   <div class="medicationOrderButtons">
+    <button class="ghost small"
+     data-med-order="${esc(m.id)}"
+     data-direction="-1"
+     aria-label="上へ移動">↑</button>
+    <button class="ghost small"
+     data-med-order="${esc(m.id)}"
+     data-direction="1"
+     aria-label="下へ移動">↓</button>
+   </div>
+   <button class="medicationChevron"
+    data-edit-med="${esc(m.id)}"
+    aria-label="薬の詳細">›</button>
+  </div>
  `;
+}
+
+async function moveMedication(id,direction){
+ const saved=await medicationCommit(records=>{
+  const target=records.find(r=>r.id===id);
+  if(!target)return records;
+
+  const ordered=medicationSortedRecords();
+  const group=ordered.filter(r=>
+   (r.departmentId||'')===(target.departmentId||'')
+  );
+
+  const index=group.findIndex(r=>r.id===id);
+  const next=index+direction;
+
+  if(index<0||next<0||next>=group.length){
+   return records;
+  }
+
+  [group[index],group[next]]=[group[next],group[index]];
+
+  const orderMap=new Map(
+   group.map((r,i)=>[r.id,i+1])
+  );
+
+  return records.map(r=>{
+   if(!orderMap.has(r.id)||
+      r.order===orderMap.get(r.id))return r;
+
+   return stampSyncRecord({
+    ...r,order:orderMap.get(r.id)
+   },r);
+  });
+ });
+
+ if(saved)render();
+}
+
+
+function medicationPackCandidates(timing,records=data.meds){
+ return medicationRecords(records).filter(r=>
+  medicationIsActive(r)&&
+  r.scheduleType==='scheduled'&&
+  Array.isArray(r.timings)&&
+  r.timings.includes(timing)
+ );
+}
+
+function medicationPackConflicts(id,timing,medIds,records=data.meds){
+ return medicationPacks(records).filter(r=>
+  r.id!==id&&
+  medicationIsActive(r)&&
+  r.timing===timing&&
+  Array.isArray(r.medIds)&&
+  r.medIds.some(medId=>medIds.includes(medId))
+ );
+}
+
+function openMedicationPack(id=''){
+ const old=medicationPacks().find(r=>r.id===id)||{};
+
+ const selected=new Set(old.medIds||[]);
+
+ const m=modal(id?'一包化を編集':'一包化を登録',`
+  <label>一包化の名前</label>
+  <input id="packName"
+   placeholder="朝の薬、寝る前の薬など"
+   value="${esc(old.name||'')}">
+
+  <label>服薬タイミング</label>
+  <select id="packTiming">
+   <option value="">選択してください</option>
+   ${MEDICATION_TIMINGS.map(t=>`
+    <option value="${esc(t)}">${esc(t)}</option>
+   `).join('')}
+  </select>
+
+  <label>一包化に含める薬</label>
+  <div id="packCandidates"></div>
+
+  <label class="medicationActiveChoice">
+   <input type="checkbox" id="packActive"
+    ${medicationIsActive(old)?'checked':''}>
+   一包化を有効にする
+  </label>
+
+  <p class="tiny muted">
+   無効にすると、構成薬は個別の服薬管理に戻ります。
+   過去の服薬記録は保持されます。
+  </p>
+ `);
+
+ const get=id=>m.querySelector('#'+id);
+
+ get('packTiming').value=old.timing||'';
+
+ function renderCandidates(){
+  const timing=get('packTiming').value;
+  const candidates=medicationPackCandidates(timing);
+
+  const visible=new Map(
+   candidates.map(r=>[r.id,r])
+  );
+
+  for(const medId of selected){
+   if(!visible.has(medId)){
+    const record=medicationRecords()
+     .find(r=>r.id===medId);
+
+    visible.set(medId,record||{
+     id:medId,name:'登録情報が見つからない薬'
+    });
+   }
+  }
+
+  get('packCandidates').innerHTML=
+   [...visible.values()].map(r=>{
+    const eligible=candidates.some(x=>x.id===r.id);
+
+    const conflicts=medicationPackConflicts(
+     old.id,timing,[r.id]
+    );
+
+    return `
+     <label class="medicationPackChoice">
+      <input type="checkbox"
+       data-pack-med="${esc(r.id)}"
+       ${selected.has(r.id)?'checked':''}>
+      <span>
+       <b>${esc(r.name)}</b>
+       <small>${esc(r.dose||'用量未設定')}</small>
+       ${!eligible?`
+        <small>現在のタイミングでは選択対象外</small>
+       `:''}
+       ${conflicts.length?`
+        <small class="medicationPackWarning">
+         登録済み：${esc(
+          conflicts.map(x=>x.name).join('、')
+         )}
+        </small>
+       `:''}
+      </span>
+     </label>
+    `;
+   }).join('')||
+   '<div class="empty">対象の定期服薬がありません。</div>';
+
+  get('packCandidates')
+   .querySelectorAll('[data-pack-med]')
+   .forEach(input=>input.onchange=()=>{
+    if(input.checked){
+     selected.add(input.dataset.packMed);
+    }else{
+     selected.delete(input.dataset.packMed);
+    }
+   });
+ }
+
+ get('packTiming').onchange=renderCandidates;
+ renderCandidates();
+
+ get('modalSave').onclick=async()=>{
+  const name=get('packName').value.trim();
+  const timing=get('packTiming').value;
+  const active=get('packActive').checked;
+  const medIds=[...selected];
+
+  if(!name){
+   alert('一包化の名前を入力してください。');
+   return;
+  }
+
+  if(!MEDICATION_TIMINGS.includes(timing)){
+   alert('服薬タイミングを選択してください。');
+   return;
+  }
+
+  if(!medIds.length){
+   alert('一包化に含める薬を選択してください。');
+   return;
+  }
+
+  const button=get('modalSave');
+  button.disabled=true;
+
+  const saved=await medicationCommit(records=>{
+   if(old.id){
+    const current=records.find(r=>r.id===old.id);
+
+    if(!current||
+       JSON.stringify(current)!==JSON.stringify(old)){
+     throw new Error('一包化の情報が変更されています。');
+    }
+   }
+
+   const candidates=medicationPackCandidates(
+    timing,records
+   );
+
+   if(active&&medIds.some(medId=>
+    !candidates.some(r=>r.id===medId)
+   )){
+    alert('選択対象外の薬を確認してください。');
+    throw new Error('Invalid medication selection');
+   }
+
+   const conflicts=medicationPackConflicts(
+    old.id,timing,medIds,records
+   );
+
+   if(active&&conflicts.length){
+    alert(
+     '同じタイミングの一包化に薬が重複しています。\\n'+
+     conflicts.map(r=>r.name).join('、')
+    );
+    throw new Error('Duplicate pack membership');
+   }
+
+   const record=stampSyncRecord({
+    ...old,
+    id:old.id||uid(),
+    kind:'medication-pack',
+    name,
+    timing,
+    medIds,
+    active
+   },old);
+
+   return old.id
+    ?records.map(r=>r.id===old.id?record:r)
+    :[...records,record];
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function medicationPackMasterContent(){
+ const packs=medicationPacks();
+
+ return `
+  <div class="medicationMasterActions">
+   <button class="primary" data-med-add-pack>
+    ＋ 一包化を登録
+   </button>
+  </div>
+
+  ${packs.map(pack=>{
+   const members=(pack.medIds||[]).map(id=>
+    medicationRecords().find(r=>r.id===id)
+   );
+
+   const invalid=medicationIsActive(pack)&&(
+    (pack.medIds||[]).some(id=>
+     !medicationPackCandidates(pack.timing)
+      .some(r=>r.id===id)
+    )||
+    medicationPackConflicts(
+     pack.id,pack.timing,pack.medIds||[]
+    ).length>0
+   );
+
+   return `
+    <section class="card medicationPackCard">
+     <div class="itemtop">
+      <div>
+       <div class="medicationNameLine">
+        <b>${esc(pack.name)}</b>
+        ${!medicationIsActive(pack)?
+         '<span class="medicationInactive">無効</span>':''}
+       </div>
+       <div class="medicationSubtext">
+        ${esc(pack.timing)} ・ ${members.length}種類
+       </div>
+      </div>
+      <button class="ghost small"
+       data-med-edit-pack="${esc(pack.id)}">
+       編集
+      </button>
+     </div>
+
+     ${invalid?`
+      <p class="medicationPackWarning">
+       構成薬または重複登録を確認してください。
+      </p>
+     `:''}
+
+     <details class="medicationPackDetails">
+      <summary>中身を確認</summary>
+      ${members.map(r=>`
+       <div class="medicationPackMember">
+        <span>${esc(r?.name||'登録情報なし')}</span>
+        <span class="tiny muted">
+         ${esc(r?.dose||'用量未設定')}
+        </span>
+       </div>
+      `).join('')}
+     </details>
+    </section>
+   `;
+  }).join('')||
+  '<div class="empty">一包化はまだ登録されていません。</div>'}
+ `;
+}
+
+function masterMedsPage(){
+ const departments=medicationDepartments();
+ const meds=medicationSortedRecords();
+
+ if(medicationDepartmentFilter&&
+    medicationDepartmentFilter!=='__none__'&&
+    !departments.some(d=>d.id===medicationDepartmentFilter)){
+  medicationDepartmentFilter='';
+ }
+
+ const groups=[
+  ...departments,
+  {id:'__none__',name:'未分類'}
+ ];
+
+ const visibleGroups=groups.filter(g=>
+  !medicationDepartmentFilter||
+  medicationDepartmentFilter===g.id
+ );
+
+ const individual=medicationMasterTab==='individual';
+
+ return `
+  <section class="card medicationMasterHeader">
+   <div class="itemtop">
+    <div>
+     <b>日付の切り替え時刻</b>
+     <div class="tiny muted">服薬管理上の1日の開始時刻</div>
+    </div>
+    <button class="ghost small" data-medication-cutoff>
+     ${esc(medicationCutoffLabel())}
+    </button>
+   </div>
+  </section>
+
+  <div class="medicationMasterTabs">
+   <button class="${individual?'sel':''}"
+    data-med-master-tab="individual">個別</button>
+   <button class="${!individual?'sel':''}"
+    data-med-master-tab="pack">一包化</button>
+  </div>
+
+  ${individual?`
+   <div class="medicationDepartmentFilters">
+    <button class="${!medicationDepartmentFilter?'sel':''}"
+     data-med-department-filter="">すべて</button>
+
+    ${groups.map(g=>`
+     <button
+      class="${medicationDepartmentFilter===g.id?'sel':''}"
+      data-med-department-filter="${esc(g.id)}">
+      ${esc(g.name)}
+     </button>
+    `).join('')}
+   </div>
+
+   <div class="medicationMasterActions">
+    <button class="ghost small" data-med-add-department>
+     ＋ 診療科
+    </button>
+    <button class="primary" data-action="newMed">
+     ＋ 薬を登録
+    </button>
+   </div>
+
+   ${visibleGroups.map(g=>{
+    const list=meds.filter(m=>{
+     const known=departments.some(d=>d.id===m.departmentId);
+
+     return g.id==='__none__'
+      ?!known:m.departmentId===g.id;
+    });
+
+    if(!list.length&&g.id==='__none__')return '';
+
+    return `
+     <section class="medicationDepartmentSection">
+      <div class="itemtop medicationDepartmentHeading">
+       <h3>${esc(g.name)}</h3>
+       ${g.id!=='__none__'?`
+        <button class="ghost small"
+         data-med-edit-department="${esc(g.id)}">
+         編集
+        </button>
+       `:''}
+      </div>
+      <div class="card medicationMasterList">
+       ${list.map(medicationMasterRow).join('')||
+        '<div class="empty">登録されている薬はありません。</div>'}
+      </div>
+     </section>
+    `;
+   }).join('')}
+
+   ${!meds.length&&!departments.length?
+    '<div class="empty">薬はまだ登録されていません。</div>':''}
+  `:`
+   ${medicationPackMasterContent()}
+  `}
+ `;
+}
+
+function bindMedicationMaster(){
+ document.querySelectorAll('[data-med-add-pack]')
+  .forEach(b=>b.onclick=()=>openMedicationPack());
+
+ document.querySelectorAll('[data-med-edit-pack]')
+  .forEach(b=>b.onclick=()=>
+   openMedicationPack(b.dataset.medEditPack));
+
+ document.querySelectorAll('[data-med-master-tab]')
+  .forEach(b=>b.onclick=()=>{
+   medicationMasterTab=b.dataset.medMasterTab;
+   render();
+  });
+
+ document.querySelectorAll('[data-med-department-filter]')
+  .forEach(b=>b.onclick=()=>{
+   medicationDepartmentFilter=b.dataset.medDepartmentFilter;
+   render();
+  });
+
+ document.querySelectorAll('[data-med-add-department]')
+  .forEach(b=>b.onclick=()=>openMedicationDepartment());
+
+ document.querySelectorAll('[data-med-edit-department]')
+  .forEach(b=>b.onclick=()=>
+   openMedicationDepartment(b.dataset.medEditDepartment));
+
+ document.querySelectorAll('[data-med-order]')
+  .forEach(b=>b.onclick=()=>
+   moveMedication(
+    b.dataset.medOrder,
+    Number(b.dataset.direction)
+   ));
 }
 
 function memberRoles(m){
@@ -5371,6 +7628,200 @@ function membersPage(){
 }
 
 let memoDate='';
+
+let memoMedicationExpanded=false;
+let memoMedicationFromScreen=false;
+
+function memoMedicationIcon(){
+ return `<svg viewBox="0 0 24 24"
+  width="19" height="19"
+  fill="none" stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true">
+  <rect x="7" y="2" width="10" height="20"
+   rx="5" transform="rotate(45 12 12)"/>
+  <path d="M8.5 8.5l7 7"/>
+ </svg>`;
+}
+
+function memoMedicationGroups(day){
+ const groups=new Map();
+
+ for(const r of data.doses){
+  if(medicationDoseDay(r)!==day)continue;
+
+  const key=r.groupId
+   ?'group:'+r.groupId
+   :'record:'+r.id;
+
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ }
+
+ return [...groups.values()].sort((a,b)=>
+  medicationDoseSortTime(a[0])-
+  medicationDoseSortTime(b[0])
+ );
+}
+
+function memoMedicationRow(records){
+ const first=records[0];
+
+ const consistent=records.every(r=>
+  r.status===first.status&&
+  r.when===first.when&&
+  r.packId===first.packId&&
+  r.timing===first.timing
+ );
+
+ const complete=!first.groupId||
+  data.doses.filter(r=>
+   r.groupId===first.groupId
+  ).length===records.length;
+
+ const skipped=consistent&&first.status==='スキップ';
+
+ const name=first.packName||
+  first.medName||
+  medicationRecords().find(m=>m.id===first.med)?.name||
+  '薬';
+
+ const contents=first.packId
+  ?records.map(r=>
+   (r.medName||'薬')+
+   (r.dose?' '+r.dose:'')
+  ).join('、')
+  :'';
+
+ const editable=consistent&&complete&&
+  first.groupId&&
+  first.status==='服用した'&&
+  Number.isFinite(Date.parse(first.when));
+
+ return `
+  <div class="memoMedicationRow ${skipped?'skipped':''}">
+   <span class="memoMedicationLine"></span>
+
+   <span class="memoMedicationTime">
+    ${!consistent?'―':skipped?'―':
+     esc(medicationScreenTime(first.when))}
+   </span>
+
+   <div class="memoMedicationText">
+    <div>
+     ${esc(name)}
+     ${first.timing?'（'+esc(first.timing)+'）':''}
+    </div>
+
+    ${contents?`
+     <div class="memoMedicationContents">
+      中身：${esc(contents)}
+     </div>
+    `:''}
+
+    ${!consistent||!complete?`
+     <div class="memoMedicationContents">
+      記録の確認が必要
+     </div>
+    `:skipped?`
+     <div class="memoMedicationContents">
+      飲まなかった（スキップ）
+     </div>
+    `:first.status!=='服用した'?`
+     <div class="memoMedicationContents">
+      ${esc(first.status||'状態不明')}
+     </div>
+    `:''}
+
+    ${first.note?`
+     <div class="memoMedicationContents">
+      ${esc(first.note)}
+     </div>
+    `:''}
+   </div>
+
+   ${editable?`
+    <button class="memoMedicationEdit"
+     data-memo-medication-edit="${esc(first.groupId)}"
+     aria-label="服薬記録を修正">›</button>
+   `:''}
+  </div>`;
+}
+
+function memoMedicationSection(){
+ if(memoView!=='calendar')return '';
+
+ const groups=memoMedicationGroups(memoDate);
+
+ return `
+  <section class="memoMedicationSection">
+   <button class="memoMedicationToggle"
+    data-memo-medication-toggle
+    aria-expanded="${memoMedicationExpanded}">
+    <span class="memoMedicationIcon">
+     ${memoMedicationIcon()}
+    </span>
+    <b>この日の服薬</b>
+    <span class="memoMedicationCount">
+     （${groups.length}）
+    </span>
+    <svg viewBox="0 0 24 24"
+     width="16" height="16"
+     fill="none" stroke="currentColor"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+     <path d="${memoMedicationExpanded
+      ?'M6 15l6-6 6 6'
+      :'M6 9l6 6 6-6'}"/>
+    </svg>
+   </button>
+
+   ${memoMedicationExpanded?`
+    <div class="memoMedicationRecords">
+     ${groups.map(memoMedicationRow).join('')||
+      '<div class="memoMedicationEmpty">この日の服薬記録はありません。</div>'}
+    </div>
+   `:''}
+  </section>`;
+}
+
+function openMemoMedicationHistory(){
+ memoDate=medicationDay();
+ memoView='calendar';
+ memoMedicationExpanded=true;
+ memoMedicationFromScreen=true;
+ go('notes');
+}
+
+function bindMemoMedication(){
+ const toggle=document.querySelector(
+  '[data-memo-medication-toggle]'
+ );
+
+ if(toggle){
+  toggle.onclick=()=>{
+   memoMedicationExpanded=!memoMedicationExpanded;
+   render();
+  };
+ }
+
+ const back=document.querySelector(
+  '[data-memo-medication-back]'
+ );
+
+ if(back)back.onclick=()=>go('meds');
+
+ document.querySelectorAll('[data-memo-medication-edit]')
+ .forEach(b=>b.onclick=()=>{
+  openMedicationDoseTime(b.dataset.memoMedicationEdit);
+ });
+}
+
+
 let memoCalendarMode='week';
 let memoCalendarCollapsed=false;
 
@@ -5419,9 +7870,10 @@ function memoCalendar(){
    ).getDate())/7)*7
   :7;
 
- const recorded=new Set(
-  memoRecords().map(n=>memoDay(n.when))
- );
+ const recorded=new Set([
+  ...memoRecords().map(n=>memoDay(n.when)),
+  ...data.doses.map(medicationDoseDay).filter(Boolean)
+ ]);
 
  return `<section class="memoCalendar card">
 
@@ -5433,15 +7885,21 @@ function memoCalendar(){
     <button data-memo-mode="month"
      class="${monthMode?'selected':''}">月</button>
    </div>
+   <button type="button" class="memoSearchButton"
+    data-memo-search aria-label="メモを検索">
+    <svg viewBox="0 0 24 24" width="19" height="19"
+     fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round"
+     aria-hidden="true">
+     <circle cx="10.5" cy="10.5" r="6.5"/>
+     <path d="m15.5 15.5 5 5"/>
+    </svg>
+   </button>
   </div>
   <div class="memoCalendarNav">
-   <button data-memo-nav="-1">
-    ‹ 前${monthMode?'月':'週'}
-   </button>
+   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">‹</button>
    <button data-memo-today>今日</button>
-   <button data-memo-nav="1">
-    翌${monthMode?'月':'週'} ›
-   </button>
+   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">›</button>
   </div>
    <div class="memoCalendarGrid">
     ${['日','月','火','水','木','金','土']
@@ -6618,8 +9076,7 @@ function memoBubble(n){
     ${reactionMarkup('memo',n.id)}
    <div class="memoMessageMeta">
     <span>${esc(time)}</span>
-    ${mine&&!messageIsCancelled('memo',n.id)?`<button type="button"
-     data-memo-edit="${esc(n.id)}">編集</button>`:''}
+    ${memoCompletionMarkup(n)}
     <button type="button"
      data-memo-thread="${esc(n.id)}"
      class="${memoIncomingReplies(n).length?'memoReplyIncoming':''}">
@@ -6627,7 +9084,6 @@ function memoBubble(n){
       ?' '+memoReplies(n.id).length+'件':''}
     </button>
    </div>
-   ${memoCompletionMarkup(n)}
   </div>
  </div>`;
 }
@@ -6648,8 +9104,13 @@ function notesPage(){
  return head('メモ','')+`
   <div class="memoScreen">
 
+   ${memoMedicationFromScreen?`
+    <button class="memoMedicationBack"
+     data-memo-medication-back>‹ 服薬に戻る</button>
+   `:''}
    ${memoCalendar()}
    ${memoDisplayFilters()}
+   ${memoMedicationSection()}
    <div class="memoTimeline">
     ${list.map((n,i)=>`
      ${i===0||memoDay(list[i-1].when)!==memoDay(n.when)
@@ -6930,7 +9391,85 @@ function editMemo(id){
  };
 }
 
+
+function openMemoSearch(){
+ const m=modal('メモを検索',`
+  <input id="memoKeywordSearch"
+   type="search"
+   placeholder="キーワードを入力"
+   aria-label="メモのキーワード検索">
+  <div id="memoKeywordResults"
+   class="memoKeywordResults">
+   <p class="muted tiny">全日付のメモを検索できます。</p>
+  </div>
+ `,'閉じる');
+
+ const input=m.querySelector('#memoKeywordSearch');
+ const results=m.querySelector('#memoKeywordResults');
+ const save=m.querySelector('#modalSave');
+
+ if(save)save.onclick=()=>m.remove();
+
+ input.oninput=()=>{
+  const q=input.value.trim().toLowerCase();
+
+  if(!q){
+   results.innerHTML='<p class="muted tiny">キーワードを入力してください。</p>';
+   return;
+  }
+
+  const matches=memoRecords()
+   .filter(n=>!messageIsCancelled('memo',n.id))
+   .filter(n=>String(visibleMessageBody('memo',n)||'')
+    .toLowerCase().includes(q))
+   .sort((a,b)=>new Date(b.when)-new Date(a.when));
+
+  results.innerHTML=matches.length
+   ?matches.map(n=>`
+    <button type="button"
+     class="memoKeywordResult"
+     data-memo-search-result="${esc(n.id)}">
+     <span class="memoKeywordResultMeta">
+      ${esc(dateTime(n.when))}
+      ・${esc(memberName(n.author))}
+     </span>
+     <span class="memoKeywordResultBody">
+      ${esc(visibleMessageBody('memo',n))}
+     </span>
+    </button>
+   `).join('')
+   :'<p class="muted tiny">該当するメモはありません。</p>';
+
+  results.querySelectorAll('[data-memo-search-result]')
+   .forEach(b=>{
+    b.onclick=()=>{
+     const n=memoRecords().find(
+      item=>item.id===b.dataset.memoSearchResult
+     );
+     if(!n)return;
+
+     memoDate=memoDay(n.when);
+     memoView='calendar';
+     m.remove();
+     render();
+
+     requestAnimationFrame(()=>{
+      const target=[...document.querySelectorAll('[data-memo-root]')]
+       .find(el=>el.dataset.memoRoot===n.id);
+      if(target){
+       target.scrollIntoView({block:'center'});
+       target.classList.add('memoKeywordHighlight');
+      }
+     });
+    };
+   });
+ };
+}
+
 function bindMemoPage(){
+ const searchButton=document.querySelector('[data-memo-search]');
+ if(searchButton)searchButton.onclick=openMemoSearch;
+ bindMemoMedication();
  bindReactionControls();
  const draft=document.getElementById('memoDraft');
  if(!draft)return;
@@ -7874,7 +10413,1264 @@ function bindTalkPage(){
   ?.addEventListener('click',sendTalk);
 }
 
-function medsPage(){return head('服薬管理','薬の登録と服薬した記録の管理','<button class="primary" data-action="newMed">＋ 薬を登録</button>')+`<div class="grid two"><section class="card"><h2>登録済みの薬</h2>${data.meds.map(m=>`<div class="item"><div class="itemtop"><b>${esc(m.name)}</b><button class="small ghost" data-dose="${m.id}">服薬を記録</button></div><div class="tiny muted">${esc(m.dose||'用量未設定')} ${m.note?'· '+esc(m.note):''}</div><div class="actions" style="margin-top:7px"><button class="small ghost" data-edit-med="${m.id}">編集</button><button class="small danger" data-delete-med="${m.id}">削除</button></div></div>`).join('')||'<div class="empty">薬はまだ登録されていません。</div>'}</section><section class="card"><h2>服薬履歴</h2>${data.doses.slice().sort((a,b)=>b.when.localeCompare(a.when)).map(d=>`<div class="item"><b>${esc(data.meds.find(m=>m.id===d.med)?.name||d.medName||'登録削除済みの薬')}</b><div class="tiny muted">${dateTime(d.when)} · ${esc(memberName(d.by))}</div><div>${esc(d.status)} ${d.note?'· '+esc(d.note):''}</div><div class="actions"><button class="small danger" data-delete-dose="${d.id}">削除</button></div></div>`).join('')||'<div class="empty">服薬履歴はまだありません。</div>'}</section></div><div class="notice" style="margin-top:15px">服薬記録は自己申告のログです。記録がないことは未服用を意味せず、記録があることも実際の服用を保証しません。重複服用を避けるため、記録前に薬と処方指示を確認してください。</div>`}
+
+let medicationScreenTab='daily';
+
+let medicationDoseSaving=false;
+
+function medicationDurationText(minutes){
+ const total=Math.max(0,Math.ceil(minutes));
+ const hours=Math.floor(total/60);
+ const mins=total%60;
+
+ return (hours?hours+'時間':'')+
+  (mins?mins+'分':'')||
+  '0分';
+}
+
+function medicationDoseWarnings(members,when){
+ const warnings=[];
+
+ for(const med of members){
+  const interval=Number(med.intervalMinutes||0);
+
+  if(!Number.isFinite(interval)||interval<=0){
+   continue;
+  }
+
+  const last=medicationLastDose(med.id);
+  if(!last)continue;
+
+  const elapsed=
+   (Date.parse(when)-Date.parse(last.when))/60000;
+
+  if(elapsed>=interval)continue;
+
+  warnings.push([
+   med.name,
+   '前回：'+dateTime(last.when),
+   '設定間隔：'+medicationDurationText(interval),
+   '経過時間：'+(
+    elapsed<0
+     ?'前回記録より前の日時'
+     :medicationDurationText(Math.floor(elapsed))
+   ),
+   '設定間隔まで：'+
+    medicationDurationText(interval-elapsed)
+  ].join('\n'));
+ }
+
+ return warnings;
+}
+
+function medicationDoseTarget(id,timing,isPack=false){
+ const records=medicationRecords()
+  .filter(medicationIsActive);
+
+ if(isPack){
+  const pack=medicationPacks().find(p=>
+   p.id===id&&
+   medicationIsActive(p)&&
+   p.timing===timing
+  );
+
+  if(!pack||
+     !Array.isArray(pack.medIds)||
+     !pack.medIds.length||
+     new Set(pack.medIds).size!==pack.medIds.length){
+   return null;
+  }
+
+  const members=pack.medIds.map(mid=>
+   records.find(m=>
+    m.id===mid&&
+    m.scheduleType==='scheduled'&&
+    Array.isArray(m.timings)&&
+    m.timings.includes(timing)
+   )
+  );
+
+  if(members.some(m=>!m))return null;
+
+  const conflicts=medicationPacks().some(p=>
+   p.id!==pack.id&&
+   medicationIsActive(p)&&
+   p.timing===timing&&
+   Array.isArray(p.medIds)&&
+   p.medIds.some(mid=>pack.medIds.includes(mid))
+  );
+
+  if(conflicts)return null;
+
+  return {pack,members};
+ }
+
+ const med=records.find(m=>m.id===id);
+ if(!med)return null;
+
+ const valid=timing==='頓服'
+  ?med.scheduleType==='prn'
+  :timing==='いつでも'
+   ?med.scheduleType==='anytime'
+   :med.scheduleType==='scheduled'&&
+    Array.isArray(med.timings)&&
+    med.timings.includes(timing);
+
+ return valid?{pack:null,members:[med]}:null;
+}
+
+function medicationDoseDay(record){
+ if(record.status==='スキップ'){
+  return record.day||'';
+ }
+
+ return medicationDay(record.when);
+}
+
+function medicationSlotRecords(id,timing,day){
+ return data.doses.filter(r=>
+  r.med===id&&
+  r.timing===timing&&
+  medicationDoseDay(r)===day&&
+  ['服用した','スキップ'].includes(r.status)
+ );
+}
+
+async function medicationDoseCommit(change){
+ if(medicationDoseSaving||medicationSaving){
+  return false;
+ }
+
+ medicationDoseSaving=true;
+
+ try{
+  return await withAutoSyncPaused(async()=>{
+   const previousDoses=data.doses;
+   const previousSync=JSON.parse(
+    JSON.stringify(data.sync)
+   );
+   const previousPending=data.settings.autoSyncPending;
+
+   try{
+    data.doses=data.doses.slice();
+
+    const changed=change();
+
+    if(changed===false){
+     data.doses=previousDoses;
+     data.sync=previousSync;
+     return false;
+    }
+
+    if(data.settings.autoSyncEnabled){
+     data.settings.autoSyncPending=true;
+    }
+
+    await saveStrict();
+    return true;
+
+   }catch(error){
+    data.doses=previousDoses;
+    data.sync=previousSync;
+    data.settings.autoSyncPending=previousPending;
+
+    console.error(error);
+    alert('服薬記録を保存できませんでした。');
+    return false;
+   }
+  });
+ }finally{
+  medicationDoseSaving=false;
+ }
+}
+
+async function medicationAddDose(
+ id,timing,isPack=false,skip=false
+){
+ const counter=timing==='いつでも'||timing==='頓服';
+
+ if(skip&&counter)return false;
+
+ const saved=await medicationDoseCommit(()=>{
+  const target=medicationDoseTarget(
+   id,timing,isPack
+  );
+
+  if(!target){
+   alert('薬の設定を確認してください。');
+   return false;
+  }
+
+  const {pack,members}=target;
+  const now=new Date().toISOString();
+  const day=medicationDay(now);
+
+  if(!counter&&members.some(m=>
+   medicationSlotRecords(m.id,timing,day).length
+  )){
+   alert('このタイミングには既に記録があります。');
+   return false;
+  }
+
+  if(!skip){
+   const warnings=medicationDoseWarnings(
+    members,now
+   );
+
+   if(warnings.length&&!confirm(
+    '設定した服薬間隔に達していません。\n\n'+
+    warnings.join('\n\n')+
+    '\n\n実際に服用した事実を記録しますか？'
+   )){
+    return false;
+   }
+  }
+
+  const groupId=uid();
+
+  for(const med of members){
+   data.doses.push(stampSyncRecord({
+    id:uid(),
+    med:med.id,
+    medName:med.name,
+    dose:med.dose||'',
+    timing,
+    status:skip?'スキップ':'服用した',
+    groupId,
+    ...(pack?{
+     packId:pack.id,
+     packName:pack.name
+    }:{}),
+    ...(skip?{day}:{when:now})
+   }));
+  }
+
+  return true;
+ });
+
+ if(saved)render();
+ return saved;
+}
+
+async function medicationRemoveDoseGroup(groupId){
+ if(!groupId)return false;
+
+ if(!confirm('この服薬記録を取り消しますか？')){
+  return false;
+ }
+
+ const saved=await medicationDoseCommit(()=>{
+  const records=data.doses.filter(r=>
+   r.groupId===groupId
+  );
+
+  if(!records.length)return false;
+
+  for(const record of records){
+   recordDeletion('doses',record.id);
+  }
+
+  data.doses=data.doses.filter(r=>
+   r.groupId!==groupId
+  );
+
+  return true;
+ });
+
+ if(saved)render();
+ return saved;
+}
+
+
+
+
+function medicationDoseDateLabel(record){
+ if(record.status==='スキップ'){
+  return record.day||'対象日不明';
+ }
+
+ return Number.isFinite(Date.parse(record.when))
+  ?dateTime(record.when)
+  :'日時不明';
+}
+
+function medicationDoseSortTime(record){
+ if(record.status==='スキップ'){
+  return Date.parse((record.day||'')+'T12:00:00')||0;
+ }
+
+ return Date.parse(record.when)||0;
+}
+
+function medicationDoseTimeButton(record){
+ if(!record)return '<div class="medScreenTime">―</div>';
+
+ if(!record.groupId){
+  return `<div class="medScreenTime">
+   ${esc(medicationScreenTime(record.when))}
+  </div>`;
+ }
+
+ return `<button class="medScreenTime medScreenEditableTime"
+  data-med-screen-edit-time="${esc(record.groupId)}"
+  aria-label="服薬時刻を修正">
+  ${esc(medicationScreenTime(record.when))}
+ </button>`;
+}
+
+function medicationGroupHasConflict(groupId){
+ const ids=new Set(
+  data.doses
+   .filter(r=>r.groupId===groupId)
+   .map(r=>r.id)
+ );
+
+ return (data.sync?.conflicts||[]).some(c=>
+  c.collection==='doses'&&
+  c.status!=='resolved'&&
+  (
+   ids.has(c.recordId)||
+   (c.versions||[]).some(v=>v.groupId===groupId)
+  )
+ );
+}
+
+function openMedicationDoseTime(groupId){
+ if(medicationGroupHasConflict(groupId)){
+  alert('未解決の競合があります。先に同期の競合を解決してください。');
+  return;
+ }
+
+ const records=data.doses.filter(r=>
+  r.groupId===groupId
+ );
+
+ if(!records.length||
+    records.some(r=>
+     r.status!=='服用した'||
+     !Number.isFinite(Date.parse(r.when))||
+     r.when!==records[0].when
+    )){
+  alert('記録内容を確認してください。');
+  return;
+ }
+
+ const original=JSON.stringify(records);
+ const first=records[0];
+ const oldDate=new Date(first.when);
+ const oldDay=medicationDay(first.when);
+
+ const localValue=new Date(
+  oldDate.getTime()-oldDate.getTimezoneOffset()*60000
+ ).toISOString().slice(0,16);
+
+
+ const dateLabel=day=>new Date(
+  day+'T12:00:00'
+ ).toLocaleDateString('ja-JP',{
+  month:'numeric',
+  day:'numeric',
+  weekday:'short'
+ });
+
+ const dates=[oldDay];
+
+ if(medicationCutoff()!=='00:00'){
+  dates.push(memoShift(oldDay,1));
+ }
+
+ const pad=n=>String(n).padStart(2,'0');
+
+ const options=(count,selected)=>
+  Array.from({length:count},(_,i)=>
+   `<option value="${pad(i)}"
+    ${i===selected?'selected':''}>${pad(i)}</option>`
+  ).join('');
+
+ const name=first.packName||
+  first.medName||'薬';
+
+ const timing=first.timing||'服薬';
+
+ const m=document.createElement('div');
+
+ m.id='modal';
+ m.className='medicationDoseEditOverlay';
+
+ m.innerHTML=`
+  <section class="medicationDoseEditSheet"
+   role="dialog"
+   aria-modal="true"
+   aria-labelledby="medicationDoseEditTitle">
+
+   <header class="medicationDoseEditHeader">
+    <h2 id="medicationDoseEditTitle">
+     服薬の記録を修正
+    </h2>
+
+    <button type="button"
+     class="medicationDoseEditClose"
+     aria-label="閉じる">×</button>
+   </header>
+
+   <div class="medicationDoseEditBody">
+    <div class="medicationDoseEditName">
+     ${esc(name)}
+    </div>
+
+    <div class="medicationDoseEditSubtitle">
+     ${esc(timing)}の分・${esc(dateLabel(oldDay))}
+    </div>
+
+    <label class="medicationDoseEditLabel"
+     for="medScreenEditDate">
+     飲んだ日時
+    </label>
+
+    <div class="medicationDoseEditFields">
+     <select id="medScreenEditDate"
+      aria-label="服薬日">
+      ${dates.map(day=>`
+       <option value="${esc(day)}"
+        ${day===localValue.slice(0,10)
+         ?'selected':''}>
+        ${esc(dateLabel(day))}
+       </option>
+      `).join('')}
+     </select>
+
+     <select id="medScreenEditHour"
+      aria-label="時">
+      ${options(24,oldDate.getHours())}
+     </select>
+
+     <span>:</span>
+
+     <select id="medScreenEditMinute"
+      aria-label="分">
+      ${options(60,oldDate.getMinutes())}
+     </select>
+    </div>
+   </div>
+
+   <footer class="medicationDoseEditFooter">
+    <button type="button"
+     id="modalSave"
+     class="medicationDoseEditSave">
+     保存
+    </button>
+
+    <button type="button"
+     id="medScreenEditDelete"
+     class="medicationDoseEditDelete">
+     この記録を削除
+    </button>
+   </footer>
+  </section>`;
+
+ document.body.appendChild(m);
+
+ const closeButton=m.querySelector(
+  '.medicationDoseEditClose'
+ );
+
+ const deleteButton=m.querySelector(
+  '#medScreenEditDelete'
+ );
+
+ closeButton.onclick=()=>{
+  if(!medicationDoseSaving)m.remove();
+ };
+
+ m.onclick=e=>{
+  if(e.target===m&&!medicationDoseSaving){
+   m.remove();
+  }
+ };
+
+ deleteButton.onclick=async()=>{
+  if(medicationDoseSaving||medicationSaving)return;
+
+  if(!confirm('この服薬記録を削除しますか？')){
+   return;
+  }
+
+  deleteButton.disabled=true;
+  closeButton.disabled=true;
+  m.querySelector('#modalSave').disabled=true;
+
+  try{
+   const saved=await medicationDoseCommit(()=>{
+    const current=data.doses.filter(r=>
+     r.groupId===groupId
+    );
+
+    if(JSON.stringify(current)!==original){
+     alert('記録が変更されています。開き直してください。');
+     return false;
+    }
+
+    for(const record of current){
+     recordDeletion('doses',record.id);
+    }
+
+    data.doses=data.doses.filter(r=>
+     r.groupId!==groupId
+    );
+
+    return true;
+   });
+
+   if(saved){
+    m.remove();
+    render();
+   }
+  }finally{
+   deleteButton.disabled=false;
+   closeButton.disabled=false;
+   m.querySelector('#modalSave').disabled=false;
+  }
+ };
+
+ const saveButton=m.querySelector('#modalSave');
+
+ saveButton.onclick=async()=>{
+  if(medicationDoseSaving||medicationSaving)return;
+
+  const value=
+   m.querySelector('#medScreenEditDate').value+'T'+
+   m.querySelector('#medScreenEditHour').value+':'+
+   m.querySelector('#medScreenEditMinute').value;
+  const edited=new Date(value);
+
+  if(!value||!Number.isFinite(edited.getTime())){
+   alert('日時を入力してください。');
+   return;
+  }
+
+  if(value===localValue){
+   m.remove();
+   return;
+  }
+
+  if(edited.getTime()>Date.now()){
+   alert('未来の日時は指定できません。');
+   return;
+  }
+
+  const when=edited.toISOString();
+
+  if(medicationDay(when)!==oldDay){
+   alert('同じ服薬日の範囲内で指定してください。');
+   return;
+  }
+
+  saveButton.disabled=true;
+
+  try{
+   const saved=await medicationDoseCommit(()=>{
+    const current=data.doses.filter(r=>
+     r.groupId===groupId
+    );
+
+    if(JSON.stringify(current)!==original){
+     alert('記録が変更されています。開き直してください。');
+     return false;
+    }
+
+    if(medicationGroupHasConflict(groupId)){
+     alert('未解決の競合があります。先に同期の競合を解決してください。');
+     return false;
+    }
+
+    const warnings=[];
+
+    for(const record of current){
+     const med=medicationRecords().find(r=>
+      r.id===record.med
+     );
+
+     const interval=Number(med?.intervalMinutes||0);
+
+     if(!Number.isFinite(interval)||interval<=0){
+      continue;
+     }
+
+     const nearby=data.doses.filter(r=>
+      r.med===record.med&&
+      r.status==='服用した'&&
+      r.groupId!==groupId&&
+      Number.isFinite(Date.parse(r.when))
+     );
+
+     for(const other of nearby){
+      const gap=Math.abs(
+       Date.parse(when)-Date.parse(other.when)
+      )/60000;
+
+      if(gap<interval){
+       warnings.push(
+        (med?.name||record.medName||'薬')+
+        '\n別の服薬記録：'+dateTime(other.when)+
+        '\n記録間隔：'+
+        medicationDurationText(Math.floor(gap))+
+        '\n設定間隔：'+
+        medicationDurationText(interval)
+       );
+      }
+     }
+    }
+
+    if(warnings.length&&!confirm(
+     '設定間隔より短い服薬記録があります。\n\n'+
+     warnings.join('\n\n')+
+     '\n\n実際に服用した日時に修正しますか？'
+    )){
+     return false;
+    }
+
+    const editId=uid();
+
+    data.doses=data.doses.map(r=>{
+     if(r.groupId!==groupId)return r;
+
+     const history=Array.isArray(r.doseEditHistory)
+      ?r.doseEditHistory:[];
+
+     return stampSyncRecord({
+      ...r,
+      when,
+      doseEditId:editId,
+      doseEditHistory:[
+       ...history,
+       {
+        editId:r.doseEditId||'',
+        when:r.when,
+        revision:Number(r.syncMeta?.revision||0),
+        deviceId:r.syncMeta?.deviceId||'',
+        updatedAt:r.syncMeta?.updatedAt||''
+       }
+      ]
+     },r);
+    });
+
+    return true;
+   });
+
+   if(saved){
+    m.remove();
+    render();
+   }
+  }finally{
+   saveButton.disabled=false;
+  }
+ };
+}
+
+function medicationScreenTime(value){
+ const d=new Date(value);
+ if(!Number.isFinite(d.getTime()))return '―';
+
+ return String(d.getHours()).padStart(2,'0')+
+  ':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+function medicationScreenToday(){
+ const day=medicationDay();
+ const d=new Date(day+'T12:00:00');
+
+ return (d.getMonth()+1)+'/'+d.getDate()+
+  '（'+'日月火水木金土'[d.getDay()]+'）';
+}
+
+function medicationScreenRecords(id){
+ return data.doses.filter(r=>
+  r.med===id&&
+  r.status==='服用した'&&
+  medicationDay(r.when)===medicationDay()
+ );
+}
+
+
+function medicationScreenNextTiming(m){
+ const order=['朝','昼','夜','寝る前'];
+ const timings=order.filter(t=>
+  Array.isArray(m.timings)&&m.timings.includes(t)
+ );
+
+ const last=medicationLastDose(m.id);
+ if(!last)return '';
+
+ const today=medicationDay();
+ const lastDay=medicationDoseDay(last);
+
+ const lastIndex=lastDay===today
+  ?order.indexOf(last.timing):-1;
+
+ return timings.find(t=>
+  order.indexOf(t)>lastIndex&&
+  medicationSlotRecords(m.id,t,today).length===0
+ )||'';
+}
+
+function medicationScreenInterval(m,timing){
+ const last=medicationLastDose(m.id);
+ if(!last)return '';
+
+ const minutes=Number(m.intervalMinutes||0);
+ if(!Number.isFinite(minutes)||minutes<=0)return '';
+
+ const counter=timing==='いつでも'||timing==='頓服';
+
+ if(!counter){
+  if(medicationScreenNextTiming(m)!==timing)return '';
+ }
+
+ const next=new Date(Date.parse(last.when)+minutes*60000);
+ if(!Number.isFinite(next.getTime()))return '';
+
+ const time=medicationScreenTime(next);
+ const now=new Date();
+
+ const label=memoDay(next)===memoDay(now)
+  ?time
+  :(next.getMonth()+1)+'/'+next.getDate()+' '+time;
+
+ const elapsed=next.getTime()<=Date.now();
+
+ return `<div class="medScreenInterval ${elapsed?'elapsed':'waiting'}"
+  title="登録された服薬間隔が経過する時刻です。服用の可否を判断するものではありません。">
+  ◷ ${esc(label)}から
+ </div>`;
+}
+
+function medicationScreenSlot(members,timing){
+ const day=medicationDay();
+
+ const groups=members.map(m=>
+  medicationSlotRecords(m.id,timing,day)
+ );
+
+ if(groups.every(g=>g.length===0)){
+  return {state:'empty'};
+ }
+
+ if(groups.some(g=>g.length!==1)){
+  return {state:'mixed'};
+ }
+
+ const records=groups.map(g=>g[0]);
+ const first=records[0];
+
+ if(!first.groupId||
+    records.some(r=>
+     r.groupId!==first.groupId||
+     r.status!==first.status||
+     r.when!==first.when
+    )){
+  return {state:'mixed'};
+ }
+
+ const all=data.doses.filter(r=>
+  r.groupId===first.groupId
+ );
+
+ if(all.length!==records.length){
+  return {state:'mixed'};
+ }
+
+ return {
+  state:first.status==='スキップ'?'skipped':'taken',
+  record:first
+ };
+}
+
+function medicationScreenAction(
+ action,id,timing,isPack=false,groupId=''
+){
+ return `
+  data-med-screen-action="${esc(action)}"
+  data-med-screen-id="${esc(id)}"
+  data-med-screen-timing="${esc(timing)}"
+  data-med-screen-is-pack="${isPack?'1':'0'}"
+  data-med-screen-group="${esc(groupId)}"
+  data-med-screen-day="${esc(medicationDay())}"
+ `;
+}
+
+function medicationScreenSkip(id,timing,isPack,slot){
+ if(slot.state!=='empty')return '';
+
+ return `<button class="medScreenSkip"
+  ${medicationScreenAction('skip',id,timing,isPack)}>
+  スキップ
+ </button>`;
+}
+
+function medicationScreenSlotControls(
+ id,timing,isPack,slot
+){
+ if(slot.state==='mixed'){
+  return `<div class="medScreenControls">
+   <span class="medScreenMixed">
+    記録の確認が必要
+   </span>
+  </div>`;
+ }
+
+ if(slot.state==='skipped'){
+  return `<div class="medScreenControls medScreenSkippedControls">
+   <span>飲まなかった（スキップ）</span>
+   <button class="medScreenUndo"
+    ${medicationScreenAction(
+     'remove',id,timing,isPack,slot.record.groupId
+    )}>取り消す</button>
+  </div>`;
+ }
+
+ const taken=slot.state==='taken';
+
+ return `
+  <div class="medScreenControls">
+   <div class="medScreenTimeArea">
+    <span>飲んだ</span>
+    ${medicationDoseTimeButton(taken?slot.record:null)}
+   </div>
+   <button class="medScreenCheck ${taken?'taken':''}"
+    aria-label="${taken?'服薬記録を取り消す':'服薬を記録する'}"
+    ${medicationScreenAction(
+     taken?'remove':'add',
+     id,timing,isPack,
+     taken?slot.record.groupId:''
+    )}>✓</button>
+  </div>`;
+}
+
+function medicationScreenControls(m,timing){
+ const counter=timing==='いつでも'||timing==='頓服';
+
+ if(!counter){
+  return medicationScreenSlotControls(
+   m.id,timing,false,
+   medicationScreenSlot([m],timing)
+  );
+ }
+
+ const last=medicationLastDose(m.id);
+ const records=medicationScreenRecords(m.id);
+
+ const removable=records
+  .filter(r=>
+   r.timing===timing&&
+   r.groupId&&
+   !r.packId&&
+   data.doses.filter(x=>
+    x.groupId===r.groupId
+   ).length===1
+  )
+  .sort((a,b)=>Date.parse(b.when)-Date.parse(a.when));
+
+ const latest=removable[0];
+
+ return `
+  <div class="medScreenControls">
+   <div class="medScreenTimeArea">
+    <span>前回</span>
+    ${medicationDoseTimeButton(last)}
+   </div>
+
+   <div class="medScreenCounter">
+    <button
+     aria-label="服薬記録を1回取り消す"
+     ${latest
+      ?medicationScreenAction(
+       'remove',m.id,timing,false,latest.groupId
+      )
+      :'disabled'}>−</button>
+
+    <b>${records.length}/${esc(m.dailyCount||'―')}</b>
+
+    <button
+     aria-label="服薬記録を1回追加する"
+     ${medicationScreenAction('add',m.id,timing)}>
+     ＋
+    </button>
+   </div>
+  </div>`;
+}
+
+
+function openMedicationScreenInfo(id){
+ const med=medicationRecords().find(m=>m.id===id);
+ if(!med)return;
+
+ const last=medicationLastDose(med.id);
+ const type={
+  scheduled:'定期薬',
+  anytime:'いつでも',
+  prn:'頓服'
+ }[med.scheduleType]||'未設定';
+
+ const ratingSection=(title,type)=>{
+  const entries=medicationRatingEntries(med,type)
+   .filter(r=>r.strength!=='―');
+
+  return `<section class="medInfoRatingSection">
+   <h3>${esc(title)}</h3>
+   ${entries.length?entries.map(r=>`
+    <div class="medInfoRatingRow">
+     <span>${esc(r.name)}</span>
+     <span class="medInfoStrength"
+      data-strength="${esc(r.strength)}">
+      ${esc(r.strength)}
+     </span>
+    </div>
+   `).join(''):'<p class="muted tiny">未設定</p>'}
+  </section>`;
+ };
+
+ const row=(label,value)=>`
+  <div class="medInfoRow">
+   <span>${esc(label)}</span>
+   <span>${esc(String(value||'未設定'))}</span>
+  </div>`;
+
+ const m=modal(med.name,`
+  <div class="medInfoDetail">
+   ${ratingSection('服薬の目的・効き目','purpose')}
+   ${ratingSection('副作用・度合い','sideEffect')}
+
+   <section class="medInfoBasic">
+    ${row('種類',type)}
+    ${row('1回の量',med.dose)}
+    ${row('タイミング',medicationTimingLabel(med))}
+    ${row('1日あたりの回数',
+     med.dailyCount?med.dailyCount+'回':'未設定')}
+    ${row('服薬間隔',
+     medicationIntervalLabel(med.intervalMinutes))}
+    ${row('診療科',
+     medicationDepartmentName(med.departmentId))}
+   </section>
+
+   <section class="medInfoNote">
+    <h3>注意事項</h3>
+    <div>${esc(med.note||'未登録')}</div>
+   </section>
+
+   <section class="medInfoStatus">
+    ${row('最終服薬',
+     last?dateTime(last.when):'記録なし')}
+   </section>
+  </div>
+ `,'閉じる');
+
+ m.querySelectorAll('[data-close]')
+  .forEach(button=>button.remove());
+
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+}
+
+function medicationScreenIndividual(m,timing){
+ const counter=timing==='いつでも'||timing==='頓服';
+ const purpose=medicationRatingSummary(m,'purpose');
+ const slot=counter
+  ?{state:'empty'}
+  :medicationScreenSlot([m],timing);
+
+ return `
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+   ${!counter?`
+    <span class="medScreenBadge individual">個別</span>
+    ${medicationScreenSkip(m.id,timing,false,slot)}
+   `:''}
+
+   <div class="medScreenCardBody">
+    <div class="medScreenDescription">
+     ${medicationScreenInterval(m,timing)}
+
+     <div class="medScreenName">
+      <b>${esc(m.name)}</b>
+      <button class="medScreenInfo"
+       data-med-screen-info="${esc(m.id)}" type="button" aria-label="薬の詳細情報">ⓘ</button>
+     </div>
+
+     <div class="medScreenMeta">
+      <span class="medScreenDepartment">
+       ${esc(medicationDepartmentName(m.departmentId))}
+      </span>
+
+      ${timing!=='頓服'
+       ?`<span>服薬量：${esc(m.dose||'未設定')}</span>`
+       :''}
+     </div>
+
+     ${counter&&purpose?`
+      <div class="medScreenPurpose">
+       ${esc(purpose)}
+      </div>
+     `:''}
+    </div>
+
+    ${medicationScreenControls(m,timing)}
+   </div>
+  </article>
+ `;
+}
+
+function medicationScreenPack(pack,members){
+ const slot=medicationScreenSlot(members,pack.timing);
+ return `
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+   <span class="medScreenBadge">一包化</span>
+   ${medicationScreenSkip(pack.id,pack.timing,true,slot)}
+
+   <div class="medScreenCardBody">
+    <div class="medScreenDescription">
+     ${slot.state==='empty'?members.map(m=>{
+      const label=medicationScreenInterval(m,pack.timing);
+      return label?`<div class="medScreenPackInterval">
+       <span>${esc(m.name)}</span>${label}
+      </div>`:'';
+     }).join(''):''}
+     <div class="medScreenName">
+      <b>${esc(pack.name)}</b>
+      <button class="medScreenContents"
+       data-med-screen-contents="${esc(pack.id)}">
+       中身 ▼
+      </button>
+     </div>
+    </div>
+
+
+     ${medicationScreenSlotControls(
+      pack.id,pack.timing,true,slot
+     )}
+    </div>
+
+    <div class="medScreenPackContents"
+    data-med-screen-pack="${esc(pack.id)}" hidden>
+    ${members.map(m=>`
+     <div class="medScreenPackMember">
+      <span>${esc(m.name)}</span>
+      <span>${esc(m.dose||'未設定')}</span>
+     </div>
+    `).join('')}
+   </div>
+  </article>
+ `;
+}
+
+function medicationScreenTiming(timing,records,packs){
+ const candidates=records.filter(m=>
+  timing==='いつでも'
+   ?m.scheduleType==='anytime'
+   :m.scheduleType==='scheduled'&&
+    Array.isArray(m.timings)&&
+    m.timings.includes(timing)
+ );
+
+ const used=new Set();
+ const cards=[];
+ const completed=[];
+
+ if(timing!=='いつでも'){
+  for(const pack of packs.filter(p=>p.timing===timing)){
+   const ids=Array.isArray(pack.medIds)?pack.medIds:[];
+   const members=ids.map(id=>
+    candidates.find(m=>m.id===id)
+   ).filter(Boolean);
+
+   if(!ids.length||
+      members.length!==ids.length||
+      ids.some(id=>used.has(id))||
+      new Set(ids).size!==ids.length){
+    continue;
+   }
+
+   members.forEach(m=>used.add(m.id));
+   cards.push(medicationScreenPack(pack,members));
+   completed.push(
+    ['taken','skipped'].includes(medicationScreenSlot(members,timing).state)
+   );
+  }
+ }
+
+ for(const m of candidates){
+  if(!used.has(m.id)){
+   cards.push(medicationScreenIndividual(m,timing));
+   completed.push(
+    ['taken','skipped'].includes(medicationScreenSlot([m],timing).state)
+   );
+  }
+ }
+
+ const allTaken=timing!=='いつでも'&&
+  completed.length>0&&completed.every(Boolean);
+
+ return `
+  <section class="medScreenTiming ${allTaken?'allTaken':''}">
+   <h3>${esc(timing)}</h3>
+   <div class="medScreenTimingCards">
+    ${cards.join('')||
+     '<div class="medScreenEmpty">登録されている薬はありません</div>'}
+   </div>
+  </section>
+ `;
+}
+
+function medsPage(){
+ const records=medicationRecords()
+  .filter(medicationIsActive);
+
+ const packs=medicationPacks()
+  .filter(medicationIsActive);
+
+ const prn=records.filter(m=>m.scheduleType==='prn');
+
+ const unassigned=records.filter(m=>
+  !['scheduled','anytime','prn'].includes(m.scheduleType)||
+  (m.scheduleType==='scheduled'&&
+   !MEDICATION_TIMINGS.some(t=>
+    Array.isArray(m.timings)&&m.timings.includes(t)
+   ))
+ );
+
+ return `
+  <div class="medScreen">
+   <div class="medScreenTabs">
+    <button data-med-screen-tab="daily"
+     class="${medicationScreenTab==='daily'?'selected':''}">
+     定期
+    </button>
+
+    <button data-med-screen-tab="prn"
+     class="${medicationScreenTab==='prn'?'selected':''}">
+     頓服（${prn.length}）
+    </button>
+   </div>
+
+   <div class="medScreenToolbar">
+    ${medicationScreenTab==='daily'?`
+     <span>${esc(medicationCutoffLabel())} で日付がリセット</span>
+    `:'<span></span>'}
+
+    <button data-med-screen-history>
+     これまでの記録（メモ） ›
+    </button>
+   </div>
+
+   ${medicationScreenTab==='daily'?`
+    <h2>今日 ${esc(medicationScreenToday())} の分</h2>
+
+    <div class="medScreenTimeline">
+     ${[...MEDICATION_TIMINGS,'いつでも']
+      .map(t=>medicationScreenTiming(t,records,packs))
+      .join('')}
+    </div>
+
+    ${unassigned.length?`
+     <section class="medScreenUnassigned">
+      <h3>タイミング未設定</h3>
+      <p>マスタで服薬タイミングを設定してください。</p>
+      ${unassigned.map(m=>`
+       <div>${esc(m.name)}</div>
+      `).join('')}
+     </section>
+    `:''}
+   `:`
+    <h2>頓服（調子が悪いときだけ）</h2>
+
+    <div class="medScreenPrn">
+     ${prn.map(m=>medicationScreenIndividual(m,'頓服'))
+      .join('')||
+      '<div class="medScreenEmpty">頓服薬はまだ登録されていません</div>'}
+    </div>
+   `}
+
+   <button class="medScreenAbout" data-med-screen-about>
+    この画面について ⓘ
+   </button>
+  </div>
+ `;
+}
+
+function bindMedicationScreen(){
+ document.querySelectorAll('[data-med-screen-edit-time]')
+ .forEach(b=>b.onclick=()=>{
+  if(medicationDoseSaving)return;
+  openMedicationDoseTime(b.dataset.medScreenEditTime);
+ });
+
+ document.querySelectorAll('[data-med-screen-action]')
+ .forEach(b=>b.onclick=async()=>{
+  if(medicationDoseSaving)return;
+
+  const action=b.dataset.medScreenAction;
+  const id=b.dataset.medScreenId;
+  const timing=b.dataset.medScreenTiming;
+  const isPack=b.dataset.medScreenIsPack==='1';
+
+  if(b.dataset.medScreenDay!==medicationDay()){
+   render();
+   alert('対象日が切り替わりました。画面を確認してください。');
+   return;
+  }
+
+  b.disabled=true;
+
+  try{
+   if(action==='remove'){
+    await medicationRemoveDoseGroup(
+     b.dataset.medScreenGroup
+    );
+   }else if(action==='add'||action==='skip'){
+    await medicationAddDose(
+     id,timing,isPack,action==='skip'
+    );
+   }
+  }finally{
+   b.disabled=false;
+  }
+ });
+
+ document.querySelectorAll('[data-med-screen-tab]')
+ .forEach(b=>b.onclick=()=>{
+  medicationScreenTab=b.dataset.medScreenTab;
+  render();
+ });
+
+ document.querySelectorAll('[data-med-screen-contents]')
+ .forEach(b=>b.onclick=()=>{
+  const card=b.closest('.medScreenCard');
+  const contents=card.querySelector('.medScreenPackContents');
+
+  contents.hidden=!contents.hidden;
+  b.textContent=contents.hidden?'中身 ▼':'中身 ▲';
+ });
+
+ document.querySelectorAll('[data-med-screen-info]')
+  .forEach(b=>b.onclick=()=>
+   openMedicationScreenInfo(b.dataset.medScreenInfo)
+  );
+
+ document.querySelectorAll('[data-med-screen-history]')
+ .forEach(b=>b.onclick=openMemoMedicationHistory);
+
+ document.querySelectorAll('[data-med-screen-about]')
+ .forEach(b=>b.onclick=()=>{
+  const m=modal('この画面について',`
+   <p>服薬記録は自己申告のログです。</p>
+   <p>記録がないことは未服用を意味せず、
+   記録があることも実際の服用を保証しません。</p>
+   <p>設定間隔の表示は、服用してよいかを
+   判断するものではありません。</p>
+   <p>薬と処方指示を確認してください。</p>
+  `,'閉じる');
+
+  m.querySelector('#modalSave').onclick=()=>m.remove();
+ });
+}
+
 function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
 function authArea(){
   const user = window.firebaseCurrentUser;
@@ -7907,7 +11703,11 @@ function authArea(){
 }
 
 
-function openConflictReview(){
+async function openConflictReview(){
+ const {
+  medicationConflictChoices,
+  resolveMedicationGroup
+ }=await import('./sync-merge.js');
  const conflicts=(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved");
  if(!conflicts.length){
   alert("未解決の競合はありません。");
@@ -7927,7 +11727,58 @@ function openConflictReview(){
   "switchMethodItems":"交代方法",
   "connections":"つながり"
  };
+ const medicationGroups=new Set();
+
  const body=conflicts.map(item=>{
+  const groupIds=item.collection==='doses'
+   ?[...new Set(item.versions.map(v=>v.groupId).filter(Boolean))]
+   :[];
+
+  if(groupIds.length){
+   const groupId=groupIds[0];
+
+   if(medicationGroups.has(groupId))return '';
+   medicationGroups.add(groupId);
+
+   const records=data.doses.filter(r=>r.groupId===groupId);
+   const first=records[0]||item.versions[0];
+
+   const choices=groupIds.length===1
+    ?medicationConflictChoices(data,groupId)
+    :[];
+
+   const name=first.packName||first.medName||'服薬記録';
+
+   const candidates=choices.map((choice,i)=>`
+    <div class="item">
+     <b>候補${i+1}</b>
+     <p style="font-size:20px;font-weight:650">
+      ${esc(dateTime(choice.when))}
+     </p>
+     <p>${esc(choice.entries.map(e=>
+      (e.record.medName||'薬')+
+      (e.record.dose?' '+e.record.dose:'')
+     ).join('、'))}</p>
+     <button class="primary"
+      data-resolve-medication-group="${esc(groupId)}"
+      data-medication-choice="${esc(choice.when)}">
+      この日時を採用
+     </button>
+    </div>
+   `).join('');
+
+   return `<section class="card" style="margin-bottom:12px">
+    <b>${esc(name)}</b>
+    <p class="tiny muted">
+     ${first.packId?'一包化・':''}服薬記録
+    </p>
+    ${candidates||'<div class="notice">安全に一括解決できない競合です。記録は変更していません。</div>'}
+    <p class="tiny muted">
+     採用しなかった候補も履歴に残ります。
+    </p>
+   </section>`;
+  }
+
   const versions=(item.versions||[]).map((version,i)=>{
    const title=version.title||version.name||version.author||version.medName||"";
    const content=item.collection==="connections"
@@ -7956,12 +11807,73 @@ function openConflictReview(){
  }).join("");
  const wrap=modal("未解決の競合",body,"閉じる");
  wrap.querySelector("#modalSave").onclick=()=>wrap.remove();
+ const reviewSnapshot=JSON.stringify({
+  doses:data.doses,
+  sync:data.sync
+ });
+
+ wrap.querySelectorAll(
+  '[data-resolve-medication-group]'
+ ).forEach(button=>{
+  button.onclick=async()=>{
+   if(medicationDoseSaving||medicationSaving)return;
+
+   const groupId=button.dataset.resolveMedicationGroup;
+   const when=button.dataset.medicationChoice;
+
+   if(!confirm(
+    dateTime(when)+'を正式な服薬日時として採用しますか？'
+   ))return;
+
+   const buttons=[...wrap.querySelectorAll('button')];
+   buttons.forEach(b=>b.disabled=true);
+
+   try{
+    const saved=await medicationDoseCommit(()=>{
+     if(JSON.stringify({
+      doses:data.doses,
+      sync:data.sync
+     })!==reviewSnapshot){
+      alert('記録が変更されています。競合画面を開き直してください。');
+      return false;
+     }
+
+     const resolved=resolveMedicationGroup(
+      data,
+      groupId,
+      when,
+      DEVICE_ID,
+      new Date().toISOString()
+     );
+
+     data.doses=resolved.doses;
+     data.sync=resolved.sync;
+
+     return true;
+    });
+
+    if(saved){
+     wrap.remove();
+     render();
+     alert('服薬記録の競合をまとめて解決しました。');
+    }
+   }finally{
+    buttons.forEach(b=>b.disabled=false);
+   }
+  };
+ });
+
  wrap.querySelectorAll("[data-resolve-conflict]").forEach(button=>{
   button.onclick=async()=>{
    const conflict=data.sync.conflicts.find(item=>item.id===button.dataset.resolveConflict);
    const index=Number(button.dataset.versionIndex);
    const selected=conflict?.versions?.[index];
    if(!conflict||!selected||conflict.status==="resolved")return;
+   if(conflict.collection==='doses'&&
+      conflict.versions.some(v=>v.groupId)){
+    alert('この服薬記録はセット単位で解決してください。');
+    return;
+   }
    if(!confirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`))return;
 
    let records;
@@ -8041,7 +11953,7 @@ function openConflictReview(){
  });
 }
 
-function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card"><h2>アプリ情報</h2><label>システム名</label><input id="systemName" value="${esc(data.settings.systemName)}"><div class="actions" style="margin-top:10px"><button class="primary" data-action="saveSettings">保存</button></div></section><section class="card" style="margin-top:15px"><h2>端末ID確認（一時表示）</h2><p class="muted tiny">この端末のID：</p><p>${esc(DEVICE_ID.slice(0,8))}…</p></section><section class="card" style="margin-top:15px"><h2>記録を検索</h2><p class="muted tiny">名前・メモ・チャット・薬名などから記録を探せます。</p><label>キーワード検索</label><input id="query" placeholder="検索したい言葉を入力"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
+function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><div class="syncPackageActions"><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
 
 function openInitialMergeReview(){
@@ -9326,7 +13238,823 @@ function openMember(id){
  };
 }
 function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){alert('本文を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()},old);if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
-function openMed(id){const old=data.meds.find(x=>x.id===id)||{};const m=modal(id?'薬を編集':'薬を登録',`<label>薬の名前</label><input id="medName" value="${esc(old.name||'')}" placeholder="薬の名前"><label>用量・服用方法（任意）</label><input id="medDose" value="${esc(old.dose||'')}"><label>メモ（任意）</label><textarea id="medNote">${esc(old.note||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const name=m.querySelector('#medName').value.trim();if(!name){alert('薬の名前を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),name,dose:m.querySelector('#medDose').value,note:m.querySelector('#medNote').value},old);if(id)data.meds=data.meds.map(x=>x.id===id?obj:x);else data.meds.push(obj);await save();m.remove();render()}}
+
+function openMedicationDepartment(id='',onSaved=null){
+ const old=medicationDepartments()
+  .find(r=>r.id===id)||{};
+
+ const m=modal(id?'診療科を編集':'診療科を追加',`
+  <label>診療科の名前</label>
+  <input id="departmentName"
+   value="${esc(old.name||'')}"
+   placeholder="精神科、内科など">
+ `);
+
+ m.querySelector('#modalSave').onclick=async()=>{
+  const name=m.querySelector('#departmentName').value.trim();
+
+  if(!name){
+   alert('診療科の名前を入力してください。');
+   return;
+  }
+
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+  const departmentId=old.id||uid();
+
+  const saved=await medicationCommit(records=>{
+   if(medicationDepartments(records).some(r=>
+    r.id!==departmentId&&
+    r.name.normalize('NFKC')===name.normalize('NFKC')
+   )){
+    throw new Error('診療科が重複しています。');
+   }
+
+   const record=stampSyncRecord({
+    ...old,
+    id:departmentId,
+    kind:'medication-department',
+    name
+   },old);
+
+   return old.id
+    ?records.map(r=>r.id===old.id?record:r)
+    :[...records,record];
+  });
+
+  if(saved){
+   m.remove();
+   if(onSaved)onSaved(departmentId);
+   else render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+
+
+const MEDICATION_DEFAULT_PURPOSES=[
+ '眠りを助ける',
+ 'ぜんそくの予防',
+ '不安の緩和',
+ '頭痛の緩和',
+ '呼吸を楽にする',
+ '痛みを和らげる',
+ 'アレルギー症状の緩和',
+ '胃の保護',
+ '吐き気止め',
+ '末梢神経の修復',
+ '神経障害性疼痛の緩和',
+ 'うつ症状の緩和',
+ '気分の安定',
+ '認知機能の改善',
+ 'こわばりを和らげる',
+ '緊張・パニック発作の緩和'
+];
+
+const MEDICATION_DEFAULT_SIDE_EFFECTS=[
+ '眠気','のどのかわき','ふらつき',
+ '声がかれる','動悸','胃のあれ',
+ 'だるさ','脱力感','振戦','頭痛',
+ 'めまい','吐き気','体重増加',
+ '悪夢','アカシジア','注意力低下',
+ '嗄声','食欲不振','歩行困難'
+];
+
+function medicationRatingEntries(record,type){
+ const field=type==='purpose'
+  ?'purposeRatings':'sideEffectRatings';
+
+ if(Array.isArray(record[field])){
+  return record[field].filter(r=>
+   r&&typeof r.name==='string'&&
+   MEDICATION_STRENGTHS.includes(r.strength)
+  );
+ }
+
+ const name=type==='purpose'
+  ?record.purpose:record.sideEffects;
+
+ const strength=type==='purpose'
+  ?record.purposeStrength:record.sideEffectStrength;
+
+ return typeof name==='string'&&name.trim()
+  ?[{
+   name:name.trim(),
+   strength:MEDICATION_STRENGTHS.includes(strength)
+    ?strength:'―'
+  }]:[];
+}
+
+function medicationRatingSummary(record,type){
+ return medicationRatingEntries(record,type)
+  .filter(r=>r.strength!=='―')
+  .map(r=>r.name+'（'+r.strength+'）')
+  .join('、');
+}
+
+function medicationTextOptions(type,records=data.meds){
+ const latest=records.filter(r=>
+  r.kind==='medication-text-options'&&
+  r.optionType===type&&
+  Array.isArray(r.values)
+ ).sort((a,b)=>
+  Number(b.optionRevision||0)-
+  Number(a.optionRevision||0)||
+  (Date.parse(b.updated)||0)-
+  (Date.parse(a.updated)||0)||
+  String(b.id).localeCompare(String(a.id))
+ )[0];
+
+ if(latest)return latest.values;
+
+ const defaults=type==='purpose'
+  ?MEDICATION_DEFAULT_PURPOSES
+  :MEDICATION_DEFAULT_SIDE_EFFECTS;
+
+ return [...new Set([
+  ...defaults,
+  ...medicationRecords(records).flatMap(r=>
+   medicationRatingEntries(r,type).map(v=>v.name)
+  )
+ ])];
+}
+
+function medicationTextOptionMarkup(type){
+ return medicationTextOptions(type).map(value=>
+  `<option value="${esc(value)}"></option>`
+ ).join('');
+}
+
+function openMedicationTextOptions(type,onSaved=null){
+ const title=type==='purpose'?'服薬の目的':'副作用';
+
+ const m=modal(title+'の選択肢',`
+  <p class="tiny muted">
+   選択肢を1行に1つずつ入力してください。
+   変更しても登録済みの薬の情報は変わりません。
+  </p>
+  <textarea id="medicationOptionValues"
+   style="min-height:180px;font-size:16px"
+  >${esc(medicationTextOptions(type).join('\n'))}</textarea>
+ `);
+
+ const button=m.querySelector('#modalSave');
+
+ button.onclick=async()=>{
+  const values=[...new Set(
+   m.querySelector('#medicationOptionValues')
+    .value.split(/\r?\n/)
+    .map(v=>v.trim())
+    .filter(Boolean)
+  )];
+
+  button.disabled=true;
+
+  const saved=await medicationCommit(records=>{
+   const revision=Math.max(0,...records.filter(r=>
+    r.kind==='medication-text-options'&&
+    r.optionType===type
+   ).map(r=>Number(r.optionRevision)||0));
+
+   return [...records,stampSyncRecord({
+    id:uid(),
+    kind:'medication-text-options',
+    optionType:type,
+    values,
+    optionRevision:revision+1,
+    updated:new Date().toISOString()
+   })];
+  });
+
+  if(saved){
+   m.remove();
+   if(onSaved)onSaved();
+   else render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
+function medicationStrengthOptions(value){
+ return MEDICATION_STRENGTHS.map(v=>`
+  <option value="${esc(v)}"
+   ${v===value?'selected':''}>
+   ${esc(v)}
+  </option>
+ `).join('');
+}
+
+
+function openMed(id){
+ const old=medicationRecords()
+  .find(r=>r.id===id)||{};
+
+ if(id&&!old.id){
+  alert('薬の情報が見つかりません。');
+  return;
+ }
+
+ let departmentId=old.departmentId||'';
+ let scheduleType=old.scheduleType||'';
+ const timings=new Set(old.timings||[]);
+
+ const ratings={
+  purpose:new Map(
+   medicationRatingEntries(old,'purpose')
+    .map(r=>[r.name,r.strength])
+  ),
+  sideEffects:new Map(
+   medicationRatingEntries(old,'sideEffects')
+    .map(r=>[r.name,r.strength])
+  )
+ };
+
+ const m=document.createElement('div');
+ m.className='medicationEditorOverlay';
+
+ m.innerHTML=`
+  <section class="medicationEditor"
+   role="dialog" aria-modal="true">
+
+   <header class="medicationEditorHeader">
+    <h2>${id?'薬を編集':'薬を追加'}</h2>
+    <button type="button" id="medEditorClose"
+     aria-label="閉じる">×</button>
+   </header>
+
+   <div class="medicationEditorBody">
+
+    <div class="medEditorSection">
+     <label>薬の名前 <span class="medRequired">*</span></label>
+     <input id="medName" value="${esc(old.name||'')}">
+    </div>
+
+    <div class="medEditorSection">
+     <label>診療科</label>
+     <div id="medDepartmentChips"
+      class="medEditorChips"></div>
+
+     <div class="medEditorChips">
+      <button type="button" class="medOutline"
+       id="medAddDepartment">＋ 診療科を追加</button>
+      <button type="button" class="medOutline"
+       id="medEditDepartments">診療科の選択肢を編集</button>
+     </div>
+    </div>
+
+    <div class="medEditorSection">
+     <label>種類</label>
+     <div id="medTypeChips"
+      class="medEditorChips"></div>
+     <div id="medDailyTypeChips"
+      class="medEditorChips"></div>
+    </div>
+
+    <div class="medEditorDoseGrid">
+     <div class="medEditorSection">
+      <label>1回の量</label>
+      <div class="medFixedUnit">
+       <select id="medDose"></select>
+       <span>錠</span>
+      </div>
+     </div>
+
+     <div class="medEditorSection"
+      id="medTimingFields">
+      <label>飲むタイミング（複数選択可）</label>
+      <div id="medTimingChips"
+       class="medEditorChips"></div>
+     </div>
+
+     <div class="medEditorSection"
+      id="medCountFields">
+      <label>1日あたりの回数</label>
+      <div class="medFixedUnit">
+       <select id="medDailyCount"></select>
+       <span>回</span>
+      </div>
+     </div>
+    </div>
+
+    <div class="medEditorSection">
+     <label>次に飲むまでの間隔</label>
+     <div class="medEditorInterval">
+      <input id="medIntervalHours"
+       type="number" min="0" step="1"
+       placeholder="0"
+       value="${Math.floor((old.intervalMinutes||0)/60)}">
+      <span>時間</span>
+      <input id="medIntervalMinutes"
+       type="number" min="0" max="59" step="1"
+       placeholder="0"
+       value="${(old.intervalMinutes||0)%60}">
+      <span>分</span>
+     </div>
+     <p class="medEditorHint">
+      設定した間隔と前回の服薬時刻を比較します。
+      0時間0分の場合は未設定です。
+     </p>
+    </div>
+
+    <div class="medEditorSection">
+     <label>目的と効き目の強さ</label>
+     <div id="medPurposeRows"></div>
+     <div class="medEditorChips">
+      <button type="button" class="medOutline"
+       data-add-rating="purpose">＋ 目的を追加</button>
+      <button type="button" class="medOutline"
+       data-edit-rating="purpose">目的の選択肢を編集</button>
+     </div>
+    </div>
+
+    <div class="medEditorSection">
+     <label>副作用と度合い</label>
+     <div id="medSideEffectRows"></div>
+     <div class="medEditorChips">
+      <button type="button" class="medOutline"
+       data-add-rating="sideEffects">＋ 副作用を追加</button>
+      <button type="button" class="medOutline"
+       data-edit-rating="sideEffects">副作用の選択肢を編集</button>
+     </div>
+    </div>
+
+    <div class="medEditorSection">
+     <label>注意（自由に書く）</label>
+     <textarea id="medNote"
+      rows="4">${esc(old.note||'')}</textarea>
+    </div>
+
+    <label class="medEditorSwitch">
+     <input type="checkbox" id="medActive"
+      ${medicationIsActive(old)?'checked':''}>
+     <span class="medEditorSwitchTrack"></span>
+     <span>今飲んでいる</span>
+    </label>
+
+   </div>
+
+   <footer class="medicationEditorFooter">
+    <button type="button" id="modalSave"
+     class="primary">保存</button>
+   </footer>
+  </section>
+ `;
+
+ document.body.append(m);
+
+ const get=id=>m.querySelector('#'+id);
+
+ get('medEditorClose').onclick=()=>m.remove();
+
+ const amountOptions=['1','2','3','4','5'];
+ const countOptions=['1','2','3','4','5'];
+
+ const oldDose=String(old.dose||'').trim();
+
+ const match=oldDose.normalize('NFKC')
+  .match(/^(\d+(?:\.\d+)?)\s*錠$/);
+
+ const oldAmount=match
+  ?String(Number(match[1])):'';
+
+ const oldCount=String(old.dailyCount??'');
+
+ if(oldAmount&&!amountOptions.includes(oldAmount)){
+  amountOptions.push(oldAmount);
+ }
+
+ if(oldCount&&!countOptions.includes(oldCount)){
+  countOptions.push(oldCount);
+ }
+
+ function fillOptions(el,values,selected){
+  el.innerHTML=
+   '<option value="">未設定</option>'+
+   values.map(v=>
+    `<option value="${esc(v)}">${esc(v)}</option>`
+   ).join('');
+
+  el.value=selected;
+ }
+
+ fillOptions(
+  get('medDose'),amountOptions,oldAmount
+ );
+
+ fillOptions(
+  get('medDailyCount'),countOptions,oldCount
+ );
+
+ if(oldDose&&!oldAmount){
+  get('medDose').insertAdjacentHTML(
+   'beforeend',
+   '<option value="legacy">以前の設定を維持</option>'
+  );
+
+  get('medDose').value='legacy';
+
+  get('medDose').parentElement.insertAdjacentHTML(
+   'afterend',
+   `<p class="medEditorHint">
+    以前の設定：${esc(oldDose)}
+   </p>`
+  );
+ }
+
+
+
+ function chip(label,selected){
+  return `<button type="button"
+   class="medEditorChip ${selected?'selected':''}"
+   aria-pressed="${selected}">
+   ${esc(label)}
+  </button>`;
+ }
+
+ function renderDepartments(){
+  const root=get('medDepartmentChips');
+
+  const choices=[
+   {id:'',name:'未分類'},
+   ...medicationDepartments()
+  ];
+
+  root.innerHTML=choices.map(r=>
+   chip(r.name,r.id===departmentId)
+  ).join('');
+
+  [...root.children].forEach((b,i)=>{
+   b.onclick=()=>{
+    departmentId=choices[i].id;
+    renderDepartments();
+   };
+  });
+ }
+
+ function renderTypes(){
+  const root=get('medTypeChips');
+
+  root.innerHTML=
+   chip('毎日飲む',
+    scheduleType==='scheduled'||
+    scheduleType==='anytime')+
+   chip('頓服',scheduleType==='prn');
+
+  root.children[0].onclick=()=>{
+   if(scheduleType!=='anytime'){
+    scheduleType='scheduled';
+   }
+   renderTypes();
+  };
+
+  root.children[1].onclick=()=>{
+   scheduleType='prn';
+   renderTypes();
+  };
+
+  const daily=get('medDailyTypeChips');
+
+  daily.hidden=
+   scheduleType!=='scheduled'&&
+   scheduleType!=='anytime';
+
+  daily.innerHTML=
+   chip('定期（タイミングを決める）',
+    scheduleType==='scheduled')+
+   chip('いつでも（回数だけ決める）',
+    scheduleType==='anytime');
+
+  daily.children[0].onclick=()=>{
+   scheduleType='scheduled';
+   renderTypes();
+  };
+
+  daily.children[1].onclick=()=>{
+   scheduleType='anytime';
+   renderTypes();
+  };
+
+  get('medTimingFields').hidden=
+   scheduleType!=='scheduled';
+
+  get('medCountFields').hidden=
+   scheduleType!=='anytime'&&scheduleType!=='prn';
+
+  renderTimings();
+ }
+
+ function renderTimings(){
+  const root=get('medTimingChips');
+
+  root.innerHTML=MEDICATION_TIMINGS.map(t=>
+   chip(t,timings.has(t))
+  ).join('');
+
+  [...root.children].forEach((b,i)=>{
+   b.onclick=()=>{
+    const t=MEDICATION_TIMINGS[i];
+
+    if(timings.has(t))timings.delete(t);
+    else timings.add(t);
+
+    renderTimings();
+   };
+  });
+ }
+
+ function renderRatings(type){
+  const root=get(type==='purpose'
+   ?'medPurposeRows':'medSideEffectRows');
+
+  const names=[...new Set([
+   ...medicationTextOptions(type),
+   ...[...ratings[type]].filter(
+    ([name,strength])=>strength!=='―'
+   ).map(([name])=>name)
+  ])];
+
+  root.innerHTML=names.map(name=>`
+   <div class="medRatingRow">
+    <span class="medRatingName">${esc(name)}</span>
+    <div class="medRatingChoices">
+     ${MEDICATION_STRENGTHS.map(strength=>
+      chip(
+       strength,
+       (ratings[type].get(name)||'―')===strength
+      )
+     ).join('')}
+    </div>
+   </div>
+  `).join('');
+
+  [...root.children].forEach((row,i)=>{
+   const name=names[i];
+
+   row.querySelectorAll('button')
+    .forEach((b,j)=>{
+     b.onclick=()=>{
+      ratings[type].set(
+       name,MEDICATION_STRENGTHS[j]
+      );
+      renderRatings(type);
+     };
+    });
+  });
+ }
+
+ function addRatingOption(type){
+  const title=type==='purpose'?'目的':'副作用';
+
+  const dialog=modal(title+'を追加',`
+   <label>${title}の名前</label>
+   <input id="newRatingName"
+    style="font-size:16px">
+  `);
+
+  const button=dialog.querySelector('#modalSave');
+
+  button.onclick=async()=>{
+   const name=dialog.querySelector(
+    '#newRatingName'
+   ).value.trim();
+
+   if(!name)return;
+
+   button.disabled=true;
+
+   const saved=await medicationCommit(records=>{
+    const values=[...new Set([
+     ...medicationTextOptions(type,records),
+     name
+    ])];
+
+    const revision=Math.max(
+     0,...records.filter(r=>
+      r.kind==='medication-text-options'&&
+      r.optionType===type
+     ).map(r=>Number(r.optionRevision)||0)
+    );
+
+    return [...records,stampSyncRecord({
+     id:uid(),
+     kind:'medication-text-options',
+     optionType:type,
+     values,
+     optionRevision:revision+1,
+     updated:new Date().toISOString()
+    })];
+   });
+
+   if(saved){
+    dialog.remove();
+    renderRatings(type);
+   }else{
+    button.disabled=false;
+   }
+  };
+ }
+
+ get('medAddDepartment').onclick=()=>{
+  openMedicationDepartment('',selected=>{
+   departmentId=selected;
+   renderDepartments();
+  });
+ };
+
+ get('medEditDepartments').onclick=()=>{
+  const departments=medicationDepartments();
+
+  const dialog=modal('診療科の選択肢を編集',`
+   ${departments.map(r=>`
+    <div class="itemtop" style="margin:10px 0">
+     <span>${esc(r.name)}</span>
+     <button type="button" class="ghost small"
+      data-edit-department="${esc(r.id)}">
+      編集
+     </button>
+    </div>
+   `).join('')||
+   '<p class="muted">登録されていません。</p>'}
+  `,'閉じる');
+
+  dialog.querySelector('#modalSave').onclick=()=>
+   dialog.remove();
+
+  dialog.querySelectorAll('[data-edit-department]')
+   .forEach(b=>b.onclick=()=>{
+    dialog.remove();
+
+    openMedicationDepartment(
+     b.dataset.editDepartment,
+     ()=>renderDepartments()
+    );
+   });
+ };
+
+ m.querySelectorAll('[data-add-rating]')
+  .forEach(b=>b.onclick=()=>
+   addRatingOption(b.dataset.addRating));
+
+ m.querySelectorAll('[data-edit-rating]')
+  .forEach(b=>b.onclick=()=>{
+   const type=b.dataset.editRating;
+
+   openMedicationTextOptions(type,()=>
+    renderRatings(type));
+  });
+
+ renderDepartments();
+ renderTypes();
+ renderRatings('purpose');
+ renderRatings('sideEffects');
+
+ get('modalSave').onclick=async()=>{
+  const name=get('medName').value.trim();
+  const selectedAmount=get('medDose').value;
+
+  const dose=selectedAmount==='legacy'
+   ?old.dose||''
+   :selectedAmount?selectedAmount+'錠':'';
+
+  const amount=selectedAmount==='legacy'
+   ?old.amount??null
+   :selectedAmount?Number(selectedAmount):null;
+
+  const unit=selectedAmount==='legacy'
+   ?old.unit||''
+   :selectedAmount?'錠':'';
+
+  const countText=get('medDailyCount').value;
+  const dailyCount=countText===''
+   ?null:Number(countText);
+
+  const hours=Number(get('medIntervalHours').value);
+  const minutes=Number(get('medIntervalMinutes').value);
+
+  if(!name){
+   alert('薬の名前を入力してください。');
+   return;
+  }
+
+  if(!scheduleType&&!old.id){
+   alert('薬の種類を選択してください。');
+   return;
+  }
+
+  if(scheduleType==='scheduled'&&!timings.size){
+   alert('飲むタイミングを選択してください。');
+   return;
+  }
+
+  if((scheduleType==='anytime'||scheduleType==='prn')&&
+   dailyCount!==null&&
+   (!Number.isSafeInteger(dailyCount)||dailyCount<1)){
+   alert('回数を確認してください。');
+   return;
+  }
+
+  if(!Number.isSafeInteger(hours)||hours<0||
+   !Number.isSafeInteger(minutes)||minutes<0||
+   minutes>59||
+   !Number.isSafeInteger(hours*60+minutes)){
+   alert('服薬間隔を確認してください。');
+   return;
+  }
+
+  const active=get('medActive').checked;
+
+  function ratingValues(type){
+   return [...ratings[type]].map(([name,strength])=>({
+    name,strength
+   }));
+  }
+
+  const purposeRatings=ratingValues('purpose');
+  const sideEffectRatings=ratingValues('sideEffects');
+
+  const selectedPurposes=purposeRatings.filter(
+   r=>r.strength!=='―'
+  );
+
+  const selectedSideEffects=sideEffectRatings.filter(
+   r=>r.strength!=='―'
+  );
+
+  const button=get('modalSave');
+  button.disabled=true;
+
+  const saved=await medicationCommit(records=>{
+   if(old.id){
+    const current=records.find(r=>r.id===old.id);
+
+    if(!current||
+     JSON.stringify(current)!==JSON.stringify(old)){
+     alert('薬の情報が変更されています。開き直してください。');
+     throw new Error('Medication changed');
+    }
+   }
+
+   const invalidPacks=medicationPacks(records)
+    .filter(pack=>
+     medicationIsActive(pack)&&
+     (pack.medIds||[]).includes(old.id)&&
+     (!active||
+      scheduleType!=='scheduled'||
+      !timings.has(pack.timing))
+    );
+
+   if(invalidPacks.length){
+    alert('先に関連する一包化の設定を変更してください。');
+    throw new Error('Invalid pack membership');
+   }
+
+   const record=stampSyncRecord({
+    ...old,
+    id:old.id||uid(),
+    kind:'medication',
+    name,
+    departmentId,
+    scheduleType,
+    timings:scheduleType==='scheduled'
+     ?MEDICATION_TIMINGS.filter(t=>timings.has(t))
+     :[],
+    dose,
+    amount,
+    unit,
+    dailyCount:scheduleType==='scheduled'
+     ?timings.size
+     :scheduleType==='anytime'||scheduleType==='prn'
+      ?dailyCount:null,
+    intervalMinutes:hours*60+minutes,
+    purposeRatings,
+    sideEffectRatings,
+    purpose:selectedPurposes.map(r=>r.name).join('、'),
+    purposeStrength:selectedPurposes.length===1
+     ?selectedPurposes[0].strength:'―',
+    sideEffects:selectedSideEffects.map(r=>r.name).join('、'),
+    sideEffectStrength:selectedSideEffects.length===1
+     ?selectedSideEffects[0].strength:'―',
+    note:get('medNote').value,
+    active
+   },old);
+
+   return old.id
+    ?records.map(r=>r.id===old.id?record:r)
+    :[...records,record];
+  });
+
+  if(saved){
+   m.remove();
+   render();
+  }else{
+   button.disabled=false;
+  }
+ };
+}
+
 function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
 function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){alert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
 
@@ -10511,6 +15239,7 @@ function openFindMember(){
 }
 
 function bind(){
+ bindMedicationScreen();
  bindTalkPage();
  bindMemoPage();
  const memberSearch=document.getElementById('memberSearch');
@@ -10635,7 +15364,10 @@ function bind(){
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.dataset.action));document.querySelectorAll('[data-switch-detail]').forEach(b=>{
  b.onclick=()=>openSwitchHistoryDetail(b.dataset.switchDetail);
 });
-document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>confirmDelete('薬',()=>{recordDeletion('meds',b.dataset.deleteMed);data.meds=data.meds.filter(x=>x.id!==b.dataset.deleteMed)}));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));bindMedicationMaster();
+document.querySelectorAll('[data-medication-cutoff]')
+.forEach(b=>b.onclick=openMedicationCutoff);
+document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
@@ -11032,7 +15764,11 @@ m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackag
   setCurrentMemberState('');
   await save();render();
 }}
-function searchRecords(){const q=document.getElementById('query').value.trim().toLowerCase(),out=document.getElementById('searchResults');if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if(
+function searchRecords(){
+ const input=document.getElementById('query');
+ const out=document.getElementById('searchResults');
+ if(!input||!out)return;
+ const q=input.value.trim().toLowerCase();if(!q){out.textContent='キーワードを入力してください。';return}const results=[];for(const s of data.switches)if((memberName(s.from)+memberName(s.to)+(s.memo||'')+(s.method||'')).toLowerCase().includes(q))results.push(['交代記録',switchDateTime(s),`${memberName(s.from)} → ${memberName(s.to)} ${s.memo||''}`]);for(const n of data.notes)if(
  !messageIsCancelled('memo',n.id)&&
  typeof n.body==='string'&&
  ((n.title||'')+n.body+memberName(n.author||n.owner)).toLowerCase().includes(q)
@@ -11040,7 +15776,7 @@ function searchRecords(){const q=document.getElementById('query').value.trim().t
  !messageIsCancelled('talk',m.id)&&
  typeof m.text==='string'&&
  (!m.recipient||m.author===data.currentMember||m.recipient===data.currentMember)&&
- (m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of data.meds)if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if((d.medName+d.status+d.note+memberName(d.by)).toLowerCase().includes(q))results.push(['服薬履歴',dateTime(d.when),`${d.medName} ${d.status}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
+ (m.text+memberName(m.author)).toLowerCase().includes(q))results.push(['チャット',dateTime(m.when),`${memberName(m.author)}：${m.text}`]);for(const m of medicationRecords())if((m.name+m.dose+m.note).toLowerCase().includes(q))results.push(['薬', '',m.name+' '+m.dose]);for(const d of data.doses)if([d.medName,d.status,d.note,d.timing,d.packName,d.dose,d.by?memberName(d.by):''].filter(Boolean).join(' ').toLowerCase().includes(q))results.push(['服薬履歴',medicationDoseDateLabel(d),`${d.medName||'薬'} ${d.status||''}`]);out.innerHTML=results.length?results.map(r=>`<div class="item"><span class="pill">${r[0]}</span> <span class="tiny muted">${r[1]}</span><div>${esc(r[2])}</div></div>`).join(''):'一致する記録はありません。'}
 async function exportData(){
  const previous=data.settings.lastBackupAt||'';
  const exportedAt=new Date().toISOString();
@@ -11378,8 +16114,20 @@ document.getElementById('importFile').onchange=async e=>{
 };
 
 async function start(){
- await load();
- render();
+ try{
+  await load();
+  render();
+ }catch(error){
+  console.error('MEMORIA起動エラー',error);
+  document.querySelector('.memoriaLoadingText').textContent=
+   '読み込みエラー';
+  document.getElementById('memoriaLoadingError').hidden=false;
+  document.getElementById('memoriaLoadingRetry').onclick=
+   ()=>location.reload();
+  return;
+ }
+
+ document.getElementById('memoriaLoading').hidden=true;
 
  updatePendingCallClock();
 
@@ -11389,7 +16137,18 @@ async function start(){
   }
  },1000);
  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  const localDev=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  if(localDev){
+   navigator.serviceWorker.getRegistrations()
+    .then(registrations=>Promise.all(
+     registrations.map(r=>r.unregister())
+    ))
+    .catch(console.error);
+  }else{
+   navigator.serviceWorker.register('/sw.js',{
+    updateViaCache:'none'
+   }).catch(console.error);
+  }
  }
  scheduleAutoSync(500);
  if(autoSyncInterval===null){
