@@ -5216,6 +5216,22 @@ body:has(.talkRoomLayout){
 }
 </style>
 
+
+<style>
+.profileOptionRow{
+  min-height:36px;
+  padding:4px 12px;
+  margin:2px 0;
+}
+.profileOptionRow .actions{
+  gap:5px;
+}
+.profileOptionRow button.small{
+  padding:4px 9px;
+  font-size:11px;
+}
+</style>
+
 </head>
 <body>
 
@@ -13347,7 +13363,7 @@ function openMember(id){
     border-radius:12px;background:#f2f7fb">
     <strong>選択肢の管理</strong>
     ${values.map((value,i)=>`
-     <div class="abilityMasterItem">
+     <div class="abilityMasterItem profileOptionRow">
       <span>${esc(value)}</span>
       <div class="actions">
        <button type="button" class="small ghost"
