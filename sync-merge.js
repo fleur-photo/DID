@@ -1,7 +1,9 @@
 import {
   validateProfileOptionItems,
   activeProfileOptionItems,
-  applyProfileOptionIds
+  applyProfileOptionIds,
+  hasFixedProfileOptions,
+  upgradeProfileOptionData
 } from "./profile-option-ids.js";
 
 const COLLECTIONS = [
@@ -1651,6 +1653,15 @@ export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
 
+  const fixedA=hasFixedProfileOptions(deviceA.settings);
+  const fixedB=hasFixedProfileOptions(deviceB.settings);
+
+  if(fixedA!==fixedB){
+    throw new Error(
+      "性別・役割マスタの移行状態が異なるため、同期を停止しました。"
+    );
+  }
+
   const rouletteA=collectRouletteHistory(
     deviceA.settings,
     deviceA.members
@@ -1719,10 +1730,12 @@ export function mergeSyncData(deviceA, deviceB) {
     conflicts
   );
 
-  result.settings.profileOptions = mergeProfileOptions(
-    deviceA.settings.profileOptions,
-    deviceB.settings.profileOptions
-  );
+  result.settings.profileOptions = fixedA&&fixedB
+    ?{}
+    :mergeProfileOptions(
+      deviceA.settings.profileOptions,
+      deviceB.settings.profileOptions
+    );
 
   result.settings.abilityItems = mergeCollection(
     "abilityItems",
@@ -1993,4 +2006,11 @@ export function applyMergedSyncData(localData, mergedData) {
       ...rouletteSettings
     }
   };
+}
+
+
+// 旧形式同士を統合してから固定IDへ移行する
+export function mergeAndUpgradeProfileOptions(deviceA, deviceB) {
+  const merged = mergeSyncData(deviceA, deviceB);
+  return upgradeProfileOptionData(merged);
 }

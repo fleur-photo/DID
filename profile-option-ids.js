@@ -300,3 +300,30 @@ export function prepareProfileOptionData(settings = {}, members = []) {
     members
   );
 }
+
+// 統合済みのデータを固定ID形式へ移行する
+export function upgradeProfileOptionData(data) {
+  const prepared = prepareProfileOptionData(
+    data.settings,
+    data.members
+  );
+
+  return {
+    ...data,
+    members: prepared.members,
+    settings: {
+      ...data.settings,
+      genderItems: prepared.genders,
+      roleItems: prepared.roles,
+      profileOptions: {
+        ...data.settings.profileOptions,
+        genders: activeProfileOptionItems(
+          prepared.genders
+        ).map(item => item.name),
+        roles: activeProfileOptionItems(
+          prepared.roles
+        ).map(item => item.name)
+      }
+    }
+  };
+}

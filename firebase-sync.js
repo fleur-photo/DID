@@ -180,7 +180,18 @@ function validateSettingsForSync(settings) {
           )
         }
       : {}),
-    profileOptions: mergeProfileOptions(settings.profileOptions),
+    profileOptions:
+      Array.isArray(settings.genderItems) &&
+      Array.isArray(settings.roleItems)
+        ? {
+            genders: settings.genderItems
+              .filter(item => !item.archived)
+              .map(item => item.name),
+            roles: settings.roleItems
+              .filter(item => !item.archived)
+              .map(item => item.name)
+          }
+        : mergeProfileOptions(settings.profileOptions),
     abilityItems: validateRecords(
       settings.abilityItems ?? [],
       "abilityItems"
