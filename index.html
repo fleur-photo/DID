@@ -5230,6 +5230,66 @@ body:has(.talkRoomLayout){
   padding:4px 9px;
   font-size:11px;
 }
+
+/* MBTI compact single-row layout */
+.profileMbtiSection{
+ padding:9px 0;
+ margin-bottom:9px;
+}
+.mbtiRecord{
+ padding:6px 8px;
+ margin:5px 0;
+ border-radius:8px;
+}
+.mbtiRecordMain{
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:8px;
+ min-width:0;
+ white-space:nowrap;
+}
+.mbtiRecordIdentity{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ min-width:0;
+}
+.mbtiRecordMain strong,
+.mbtiLatest strong{
+ font-size:13px;
+ color:#527f9e;
+ flex:0 0 auto;
+}
+.mbtiJapaneseName{
+ font-size:12px;
+ color:var(--ink);
+ font-weight:600;
+}
+.mbtiRecordDate{
+ margin-left:auto;
+ font-size:10px;
+ color:var(--muted);
+ flex:0 0 auto;
+}
+.mbtiRecordActions{
+ display:flex;
+ align-items:center;
+ gap:1px;
+ margin:0;
+ flex:0 0 auto;
+}
+.mbtiRecordActions button{
+ min-width:24px;
+ padding:2px 4px;
+ font-size:13px;
+ line-height:1.2;
+}
+#memMbtiHistory summary{
+ padding:5px 2px;
+ font-size:11px;
+}
+
 </style>
 
 </head>
@@ -13182,19 +13242,43 @@ function openMember(id){
 
   const latest=records[0];
 
+  const mbtiNames={
+   INTJ:'建築家',
+   INTP:'論理学者',
+   ENTJ:'指揮官',
+   ENTP:'討論者',
+   INFJ:'提唱者',
+   INFP:'仲介者',
+   ENFJ:'主人公',
+   ENFP:'運動家',
+   ISTJ:'管理者',
+   ISFJ:'擁護者',
+   ESTJ:'幹部',
+   ESFJ:'領事',
+   ISTP:'巨匠',
+   ISFP:'冒険家',
+   ESTP:'起業家',
+   ESFP:'エンターテイナー'
+  };
+
   const recordRow=(r,isLatest=false)=>`
    <div class="mbtiRecord ${isLatest?'mbtiLatest':''}">
     <div class="mbtiRecordMain">
-     <strong>${esc(r.type)}${r.suffix?'-'+esc(r.suffix):''}</strong>
-     <span>${r.date
-     ?esc(String(r.date).replace(/-/g,'/'))
-     :'診断日不明'}</span>
-    </div>
-    <div class="mbtiRecordActions">
-     <button type="button" class="ghost small"
-      data-mbti-edit="${esc(r.id)}">編集</button>
-     <button type="button" class="ghost small"
-      data-mbti-delete="${esc(r.id)}">削除</button>
+     <div class="mbtiRecordIdentity">
+      <strong>${esc(r.type)}${r.suffix?'-'+esc(r.suffix):''}</strong>
+      <span class="mbtiJapaneseName">${esc(mbtiNames[r.type]||'')}</span>
+     </div>
+     <span class="mbtiRecordDate">${r.date
+      ?esc(String(r.date).replace(/-/g,'/'))
+      :'日付不明'}</span>
+     <div class="mbtiRecordActions">
+      <button type="button" class="ghost small"
+       data-mbti-edit="${esc(r.id)}"
+       aria-label="MBTIを編集" title="編集">✎</button>
+      <button type="button" class="ghost small"
+       data-mbti-delete="${esc(r.id)}"
+       aria-label="MBTIを削除" title="削除">×</button>
+     </div>
     </div>
    </div>
   `;
@@ -13202,7 +13286,11 @@ function openMember(id){
   get('memMbtiLatest').innerHTML=latest
    ?recordRow(latest,true):'';
 
-  get('memMbtiHistory').hidden=records.length<2;
+  const history=get('memMbtiHistory');
+  history.hidden=records.length<2;
+  history.querySelector('summary').textContent=
+   '過去の診断履歴（'+(records.length-1)+'件）';
+
   get('memMbtiList').innerHTML=records.slice(1)
    .map(r=>recordRow(r)).join('');
 
