@@ -8761,33 +8761,64 @@ function visibleMessageBody(area,record){
   :area==='memo'?record.body:record.text;
 }
 
+
+function deleteMessageTree(collection,records,ids){
+ const deleted=new Set(ids);
+ let changed=true;
+
+ while(changed){
+  changed=false;
+
+  for(const record of records){
+   if(!deleted.has(record.id)&&
+      deleted.has(record.parentId)){
+    deleted.add(record.id);
+    changed=true;
+   }
+  }
+ }
+
+ for(const id of deleted){
+  recordDeletion(collection,id);
+ }
+
+ return records.filter(r=>!deleted.has(r.id));
+}
+
+
+function canCancelMessage(target){
+ if(!target)return false;
+
+ const registered=data.members.some(
+  m=>m.id===target.author
+ );
+
+ return !registered||
+  target.author===data.currentMember;
+}
+
 async function cancelMessage(area,id){
  const target=reactionTarget(area,id);
- const author=data.currentMember;
+ if(!canCancelMessage(target))return;
+ const original=JSON.stringify(target);
 
- if(!target||!author||target.author!==author||
-    messageIsCancelled(area,id))return;
-
- if(!confirm('この投稿の送信を取り消しますか？\\n返信は残ります。'))return;
+ if(!confirm(
+  'この投稿を削除しますか？\n返信やリアクションも削除されます。'
+ ))return;
 
  const commit=area==='memo'?memoCommit:talkCommit;
+ const collection=area==='memo'?'notes':'messages';
 
  try{
   const saved=await commit(records=>{
    const latest=records.find(r=>r.id===id);
 
-   if(!latest||latest.author!==author||
-      data.currentMember!==author||
-      messageIsCancelled(area,id,records)){
+   if(!canCancelMessage(latest)||
+      JSON.stringify(latest)!==original){
     throw new Error('対象が変更されています。');
    }
 
-   return [...records,stampSyncRecord({
-    id:uid(),
-    kind:'message-cancelled',
-    parentId:id,
-    updated:new Date().toISOString()
-   })];
+   return deleteMessageTree(collection,records,[id]);
   });
 
   if(saved)renderAfterReaction();
@@ -8964,10 +8995,10 @@ function openReactionMenu(area,id){
      ${talkEnded(id)?'終了を取り消す':'やり取り終了'}
     </button>
    `:''}
-   ${mine&&registered&&!cancelled?`
-    ${!isReply?`
-     <button data-message-operation="edit">編集</button>
-    `:''}
+   ${mine&&registered&&!cancelled&&!isReply?`
+    <button data-message-operation="edit">編集</button>
+   `:''}
+   ${canCancelMessage(target)?`
     <button class="danger"
      data-message-operation="cancel">送信取り消し</button>
    `:''}
@@ -9160,11 +9191,11 @@ async function memoCommit(next){
  try{
   return await withAutoSyncPaused(async()=>{
    const previous=data.notes;
+   const previousSync=JSON.parse(JSON.stringify(data.sync));
    const pending=data.settings.autoSyncPending;
 
-   data.notes=next(data.notes);
-
    try{
+    data.notes=next(data.notes);
     if(data.settings.autoSyncEnabled){
      data.settings.autoSyncPending=true;
     }
@@ -9172,6 +9203,7 @@ async function memoCommit(next){
     return true;
    }catch(error){
     data.notes=previous;
+    data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error('メモ保存エラー',error);
     alert('メモを保存できませんでした。');
@@ -10261,6 +10293,7 @@ async function talkCommit(next){
  try{
   return await withAutoSyncPaused(async()=>{
    const previous=data.messages;
+   const previousSync=JSON.parse(JSON.stringify(data.sync));
    const pending=data.settings.autoSyncPending;
 
    try{
@@ -10274,6 +10307,7 @@ async function talkCommit(next){
     return true;
    }catch(error){
     data.messages=previous;
+    data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error('トーク保存エラー',error);
     alert('トークを保存できませんでした。');
@@ -11985,6 +12019,7 @@ async function openConflictReview(){
   };
  });
 }
+
 
 function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><div class="syncPackageActions"><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}

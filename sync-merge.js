@@ -1467,6 +1467,54 @@ export function resolveMedicationGroup(
   return next;
 }
 
+
+function expandMessageTombstones(
+  tombstones, deviceA, deviceB
+) {
+  const result = [...tombstones];
+
+  for (const collection of ["notes", "messages"]) {
+    const deleted = new Map(
+      result
+        .filter(t => t.collection === collection)
+        .map(t => [t.id, t])
+    );
+
+    const records = [
+      ...(deviceA[collection] || []),
+      ...(deviceB[collection] || [])
+    ];
+
+    let changed = true;
+
+    while (changed) {
+      changed = false;
+
+      for (const record of records) {
+        if (!record.id || deleted.has(record.id)) {
+          continue;
+        }
+
+        const parent = deleted.get(record.parentId);
+        if (!parent) continue;
+
+        const tombstone = {
+          collection,
+          id: record.id,
+          deletedAt: parent.deletedAt,
+          deviceId: parent.deviceId
+        };
+
+        deleted.set(record.id, tombstone);
+        result.push(tombstone);
+        changed = true;
+      }
+    }
+  }
+
+  return result;
+}
+
 export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
@@ -1481,13 +1529,17 @@ export function mergeSyncData(deviceA, deviceB) {
     deviceB.members
   );
 
-  const tombstones=enrichRouletteTombstones(
-    mergeTombstones(
-      syncA.sync.tombstones,
-      syncB.sync.tombstones
+  const tombstones=expandMessageTombstones(
+    enrichRouletteTombstones(
+      mergeTombstones(
+        syncA.sync.tombstones,
+        syncB.sync.tombstones
+      ),
+      rouletteA,
+      rouletteB
     ),
-    rouletteA,
-    rouletteB
+    deviceA,
+    deviceB
   );
 
   const conflicts = mergeConflicts(
