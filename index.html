@@ -5290,6 +5290,113 @@ body:has(.talkRoomLayout){
  font-size:11px;
 }
 
+
+/* 統合先選択 */
+.memberMergeTargets{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px;
+ margin-top:8px;
+}
+.memberMergeTarget{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ width:auto;
+ min-width:0;
+ padding:6px 10px;
+ border:1px solid #dfeaf2;
+ border-radius:999px;
+ background:white;
+ color:var(--ink);
+ font-size:12px;
+ font-weight:500;
+ line-height:1.3;
+}
+.memberMergeTarget.selected{
+ background:#e7f2f9;
+ border-color:#8fb8d2;
+ color:#386b8d;
+}
+.memberMergeAvatar{
+ width:44px;
+ height:44px;
+ display:block;
+ overflow:hidden;
+ border-radius:50%;
+ background:#e7f1f8;
+}
+.memberMergeAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.memberMergeCheck{
+ display:none;
+ color:#527f9e;
+ font-weight:700;
+}
+.memberMergeTarget.selected .memberMergeCheck{
+ display:inline;
+ font-size:11px;
+}
+.memberArchive{
+ margin-top:24px;
+ padding:14px;
+ border:1px solid #dfeaf2;
+ border-radius:14px;
+ background:#f8fbfd;
+}
+.memberArchive summary{
+ cursor:pointer;
+ color:#6689a2;
+ font-weight:650;
+ font-size:13px;
+}
+.memberArchive .memberGrid{
+ margin-top:14px;
+}
+.memberArchivedAvatar{
+ opacity:.48;
+ filter:grayscale(.55);
+}
+
+
+/* 人格一覧・いなくなった人 タブ */
+.memberListTabs{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+ padding:4px;
+ margin:14px 0 8px;
+ background:#f0f5f8;
+ border-radius:12px;
+}
+.memberListTab{
+ min-width:0;
+ padding:10px 5px;
+ border-radius:9px;
+ background:transparent;
+ color:#8297a6;
+ font-size:12px;
+ font-weight:600;
+}
+.memberListTab.active{
+ background:white;
+ color:#527f9e;
+ box-shadow:0 1px 4px rgba(60,90,110,.10);
+}
+.memberListTab span{
+ margin-left:3px;
+ font-size:11px;
+}
+#activeMemberGrid[hidden],
+#archivedMemberGrid[hidden]{
+ display:none!important;
+}
+
 </style>
 
 </head>
@@ -7766,6 +7873,8 @@ function memberFilterOptions(values){
   .join('');
 }
 
+let memberListTab='active';
+
 function membersPage(){
  const roleOptions=memberFilterOptions([
   ...(data.settings.profileOptions?.roles||[]),
@@ -7783,6 +7892,13 @@ function membersPage(){
     'ja'
    )
  );
+ const archivedMembers=sortedMembers.filter(m=>
+  ['いない','統合'].includes(m.presence)
+ );
+ const activeMembers=sortedMembers.filter(m=>
+  !['いない','統合'].includes(m.presence)
+ );
+ const memberById=new Map(data.members.map(m=>[m.id,m]));
  return `
 
 
@@ -7846,12 +7962,23 @@ function membersPage(){
    ＋ 人格を追加
   </button>
 
-  <div class="memberListCount" id="memberListCount">
-   人格一覧　${data.members.length}人
+  <div class="memberListTabs">
+   <button type="button"
+    class="memberListTab ${memberListTab==='active'?'active':''}"
+    data-member-list-tab="active">
+    人格一覧 <span>${activeMembers.length}</span>
+   </button>
+   <button type="button"
+    class="memberListTab ${memberListTab==='archived'?'active':''}"
+    data-member-list-tab="archived">
+    いなくなった人 <span>${archivedMembers.length}</span>
+   </button>
   </div>
 
-  <div class="memberGrid">
-   ${sortedMembers.map(m=>`
+  <div class="memberListCount" id="memberListCount"></div>
+
+  <div class="memberGrid" id="activeMemberGrid">
+   ${activeMembers.map(m=>`
     <div class="memberTile"
      data-member-id="${esc(m.id)}"
      data-member-search="${esc((m.name||'')+' '+(m.reading||''))}">
@@ -7873,8 +8000,39 @@ function membersPage(){
   </div>
 
   <div id="memberListEmpty" class="empty"
-   ${data.members.length?'hidden':''}>
+   ${activeMembers.length?'hidden':''}>
    人格プロフィールはありません。
+  </div>
+
+  <div class="memberGrid" id="archivedMemberGrid"
+   ${memberListTab==='archived'?'':'hidden'}>
+   ${archivedMembers.map(m=>{
+    const targets=(m.mergedIntoIds||[])
+     .map(id=>memberById.get(id))
+     .filter(Boolean);
+    return `
+     <div class="memberTile"
+      data-member-id="${esc(m.id)}"
+      data-member-search="${esc((m.name||'')+' '+(m.reading||''))}"
+      data-member-archived="true">
+      <button class="memberTileOpen"
+       data-edit-member="${esc(m.id)}">
+       <span class="memberTileAvatar memberArchivedAvatar">
+        ${memberAvatar(m)}
+       </span>
+       <span class="memberTileName">${esc(m.name)}</span>
+       ${m.presence==='統合'
+        ?`<span class="tiny muted">統合 → ${targets.map(x=>esc(x.name)).join('・')||'未登録'}</span>`
+        :'<span class="tiny muted">消滅</span>'}
+      </button>
+     </div>
+    `;
+   }).join('')}
+  </div>
+
+  <div id="archivedMemberEmpty" class="empty"
+   ${archivedMembers.length?'hidden':''}>
+   いなくなった人はいません。
   </div>
  `;
 }
@@ -12980,6 +13138,8 @@ function openMember(id){
  const activeAbilities=abilityItems();
 
  let presence=old.presence||'';
+ let mergedIntoIds=Array.isArray(old.mergedIntoIds)
+  ?[...new Set(old.mergedIntoIds.filter(x=>typeof x==='string'))]:[];
  let availability=old.availability||'';
  let mbtiHistory=Array.isArray(old.mbtiHistory)
   ?structuredClone(old.mbtiHistory):[];
@@ -13189,6 +13349,31 @@ function openMember(id){
      ${value}
     </button>
    `).join('')}
+  </div>
+
+  <div id="memMergeTargetsSection"
+   style="${old.presence==='統合'?'':'display:none'}">
+   <label>統合先（複数選択可）</label>
+   <div class="memberMergeTargets">
+    ${data.members
+      .filter(member=>
+       member.id!==old.id&&
+       (!['いない','統合'].includes(member.presence)||
+        mergedIntoIds.includes(member.id))
+      )
+      .sort((a,b)=>String(a.reading||a.name||'')
+       .localeCompare(String(b.reading||b.name||''),'ja'))
+      .map(member=>`
+       <button type="button"
+        class="memberMergeTarget ${mergedIntoIds.includes(member.id)?'selected':''}"
+        data-merge-target="${esc(member.id)}"
+        aria-pressed="${mergedIntoIds.includes(member.id)}">
+        <span>${esc(member.name)}</span>
+        <span class="memberMergeCheck">✓</span>
+       </button>
+      `).join('')||'<p class="tiny muted">選択できる人格がいません。</p>'}
+   </div>
+   <p class="tiny muted">統合先を選択してください。複数人を選べます。</p>
   </div>
  `);
 
@@ -13767,6 +13952,25 @@ function openMember(id){
  renderChoices();
 
 
+ function updateMergeTargets(){
+  get('memMergeTargetsSection').style.display=
+   presence==='統合'?'':'none';
+ }
+
+ m.querySelectorAll('[data-merge-target]').forEach(b=>{
+  b.onclick=()=>{
+   if(saving)return;
+
+   const target=b.dataset.mergeTarget;
+   mergedIntoIds=mergedIntoIds.includes(target)
+    ?mergedIntoIds.filter(x=>x!==target)
+    :[...mergedIntoIds,target];
+
+   b.classList.toggle('selected',mergedIntoIds.includes(target));
+   b.setAttribute('aria-pressed',String(mergedIntoIds.includes(target)));
+  };
+ });
+
  m.querySelectorAll('[data-presence]').forEach(b=>{
   b.onclick=()=>{
    if(saving)return;
@@ -13774,13 +13978,24 @@ function openMember(id){
    presence=presence===b.dataset.presence
     ?'':b.dataset.presence;
 
+   if(presence!=='統合')mergedIntoIds=[];
+
    m.querySelectorAll('[data-presence]').forEach(item=>{
     const selected=item.dataset.presence===presence;
     item.classList.toggle('selected',selected);
     item.setAttribute('aria-pressed',String(selected));
    });
+
+   m.querySelectorAll('[data-merge-target]').forEach(item=>{
+    item.classList.remove('selected');
+    item.setAttribute('aria-pressed','false');
+   });
+
+   updateMergeTargets();
   };
  });
+
+ updateMergeTargets();
 
  function preview(){
   get('memPhotoPreview').innerHTML=memberAvatar({
@@ -13925,6 +14140,7 @@ function openMember(id){
      })).filter(x=>x.status||x.note)
     ],
    presence,
+   mergedIntoIds:presence==='統合'?mergedIntoIds:[],
    availability,
    availabilityNote:get('memAvailabilityNote').value,
    mbtiHistory:structuredClone(mbtiHistory),
@@ -15998,7 +16214,7 @@ function bind(){
 
    document.querySelectorAll('[data-member-search]').forEach(tile=>{
     const m=members.get(tile.dataset.memberId);
-    const visible=Boolean(m)&&
+    const matches=Boolean(m)&&
      tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q)&&
      (!role||memberRoles(m).includes(role))&&
      (!status||(status==='__unset__'
@@ -16009,18 +16225,53 @@ function bind(){
       m.abilities.some(a=>a.id===id&&a.status===status)
      );
 
-    tile.hidden=!visible;
-    if(visible)count++;
+    const archived=tile.dataset.memberArchived==='true';
+    const inTab=memberListTab==='archived'?archived:!archived;
+    tile.hidden=!(matches&&inTab);
+    if(matches&&inTab)count++;
    });
 
    document.getElementById('memberListCount').textContent=
-    '人格一覧　'+count+'人';
-   const empty=document.getElementById('memberListEmpty');
-   empty.hidden=count!==0;
-   empty.textContent=data.members.length
-    ?'条件に一致する人格がいません。'
-    :'人格プロフィールはありません。';
+    (memberListTab==='active'?'人格一覧　':'いなくなった人　')+
+    count+'人';
+
+   const activeEmpty=document.getElementById('memberListEmpty');
+   const archivedEmpty=document.getElementById('archivedMemberEmpty');
+
+   activeEmpty.hidden=memberListTab!=='active'||count!==0;
+   archivedEmpty.hidden=memberListTab!=='archived'||count!==0;
+
+   if(count===0){
+    const message=q||role||status||gender||abilityFilters.size
+     ?'条件に一致する人はいません。'
+     :memberListTab==='active'
+      ?'人格プロフィールはありません。'
+      :'いなくなった人はいません。';
+    activeEmpty.textContent=message;
+    archivedEmpty.textContent=message;
+   }
   };
+
+  document.querySelectorAll('[data-member-list-tab]')
+   .forEach(button=>{
+    button.onclick=()=>{
+     memberListTab=button.dataset.memberListTab;
+
+     document.querySelectorAll('[data-member-list-tab]')
+      .forEach(item=>{
+       const selected=item===button;
+       item.classList.toggle('active',selected);
+       item.setAttribute('aria-pressed',String(selected));
+      });
+
+     document.getElementById('activeMemberGrid').hidden=
+      memberListTab!=='active';
+     document.getElementById('archivedMemberGrid').hidden=
+      memberListTab!=='archived';
+
+     applyMemberFilters();
+    };
+   });
 
   memberSearch.oninput=applyMemberFilters;
   roleFilter.onchange=applyMemberFilters;
