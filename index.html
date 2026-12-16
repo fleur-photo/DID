@@ -5155,6 +5155,67 @@ body:has(.talkRoomLayout){
 }
 </style>
 
+
+<style>
+.medicationEditorFooter {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+}
+
+.medicationEditorFooter #medMasterDelete {
+ flex: 0 0 30%;
+ width: auto;
+ min-width: 90px;
+ height: 46px;
+ margin: 0;
+ border: 1px solid #e8c6c6;
+ border-radius: 12px;
+ background: #fff7f7;
+ color: #b76c6c;
+ font-weight: 600;
+}
+
+.medicationEditorFooter #modalSave {
+ flex: 1;
+ width: auto;
+ min-width: 0;
+ height: 46px;
+ margin: 0;
+ border-radius: 12px;
+ background: #abd3e5;
+ color: #365568;
+ font-weight: 650;
+}
+</style>
+
+
+<style>
+.medicationEditorFooter {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 24px;
+ padding: 14px 20px;
+}
+
+.medicationEditorFooter #medMasterDelete,
+.medicationEditorFooter #modalSave {
+ flex: 0 0 auto;
+ width: 88px;
+ min-width: 0;
+ height: 38px;
+ padding: 8px 16px;
+ margin: 0;
+ border-radius: 10px;
+ font-size: 13px;
+}
+
+.medicationEditorFooter #modalSave {
+ margin-left: auto;
+}
+</style>
+
 </head>
 <body>
 
@@ -6914,6 +6975,7 @@ async function medicationCommit(change){
  try{
   return await withAutoSyncPaused(async()=>{
    const previous=data.meds;
+   const previousSync=JSON.parse(JSON.stringify(data.sync));
    const pending=data.settings.autoSyncPending;
 
    try{
@@ -6928,6 +6990,7 @@ async function medicationCommit(change){
 
    }catch(error){
     data.meds=previous;
+    data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error(error);
     alert('薬の情報を保存できませんでした。');
@@ -7120,6 +7183,101 @@ function medicationPackConflicts(id,timing,medIds,records=data.meds){
  );
 }
 
+
+async function deleteMedicationMaster(old,isPack,dialog){
+ if(!old.id)return;
+
+ const related=isPack?[]:medicationPacks().filter(r=>
+  Array.isArray(r.medIds)&&r.medIds.includes(old.id)
+ );
+
+ const originalRelated=JSON.stringify(related);
+
+ const emptyPacks=related.filter(r=>
+  r.medIds.every(id=>id===old.id)
+ );
+
+ let message='「'+old.name+'」を削除しますか？\n\n'+
+  '過去の服薬記録は保持されます。';
+
+ if(isPack){
+  message+='\n構成薬は削除されません。';
+ }else if(related.length){
+  message+='\n関連する一包化からも除外します。';
+
+  if(emptyPacks.length){
+   message+='\n構成薬がなくなる一包化も削除します：'+
+    emptyPacks.map(r=>r.name).join('、');
+  }
+ }
+
+ if(!confirm(message))return;
+
+ const buttons=[...dialog.querySelectorAll('button')];
+ const disabled=buttons.map(b=>b.disabled);
+ buttons.forEach(b=>b.disabled=true);
+
+ const saved=await medicationCommit(records=>{
+  const current=records.find(r=>r.id===old.id);
+
+  if(!current||
+     JSON.stringify(current)!==JSON.stringify(old)){
+   alert('登録情報が変更されています。開き直してください。');
+   throw new Error('Medication changed');
+  }
+
+  const packs=isPack?[]:medicationPacks(records).filter(r=>
+   Array.isArray(r.medIds)&&r.medIds.includes(old.id)
+  );
+
+  if(JSON.stringify(packs)!==originalRelated){
+   alert('一包化の情報が変更されています。開き直してください。');
+   throw new Error('Pack changed');
+  }
+
+  const affected=new Set([old.id,...packs.map(r=>r.id)]);
+
+  if((data.sync?.conflicts||[]).some(c=>
+   c.collection==='meds'&&
+   c.status!=='resolved'&&
+   affected.has(c.recordId)
+  )){
+   alert('先に同期の競合を解決してください。');
+   throw new Error('Unresolved medication conflict');
+  }
+
+  const deleted=new Set([old.id]);
+  const updated=new Map();
+
+  for(const pack of packs){
+   const medIds=pack.medIds.filter(id=>id!==old.id);
+
+   if(!medIds.length){
+    deleted.add(pack.id);
+   }else{
+    updated.set(pack.id,stampSyncRecord({
+     ...pack,medIds
+    },pack));
+   }
+  }
+
+  for(const id of deleted){
+   recordDeletion('meds',id);
+  }
+
+  return records
+   .filter(r=>!deleted.has(r.id))
+   .map(r=>updated.get(r.id)||r);
+ });
+
+ if(saved){
+  dialog.remove();
+  render();
+ }else{
+  buttons.forEach((b,i)=>b.disabled=disabled[i]);
+ }
+}
+
 function openMedicationPack(id=''){
  const old=medicationPacks().find(r=>r.id===id)||{};
 
@@ -7155,6 +7313,18 @@ function openMedicationPack(id=''){
  `);
 
  const get=id=>m.querySelector('#'+id);
+
+ const footer=get('modalSave').parentElement;
+ footer.querySelector('[data-close]')?.remove();
+
+ if(old.id){
+  footer.insertAdjacentHTML('afterbegin',
+   '<button type="button" class="danger" id="packDelete" style="margin-right:auto">削除</button>'
+  );
+
+  get('packDelete').onclick=()=>
+   deleteMedicationMaster(old,true,m);
+ }
 
  get('packTiming').value=old.timing||'';
 
@@ -13685,6 +13855,10 @@ function openMed(id){
    </div>
 
    <footer class="medicationEditorFooter">
+    ${old.id?`
+     <button type="button" id="medMasterDelete"
+      class="danger">削除</button>
+    `:''}
     <button type="button" id="modalSave"
      class="primary">保存</button>
    </footer>
@@ -13696,6 +13870,11 @@ function openMed(id){
  const get=id=>m.querySelector('#'+id);
 
  get('medEditorClose').onclick=()=>m.remove();
+
+ if(old.id){
+  get('medMasterDelete').onclick=()=>
+   deleteMedicationMaster(old,false,m);
+ }
 
  const amountOptions=['1','2','3','4','5'];
  const countOptions=['1','2','3','4','5'];
