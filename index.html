@@ -7707,9 +7707,11 @@ function memoMedicationRow(records){
   :'';
 
  const editable=consistent&&complete&&
-  first.groupId&&
-  first.status==='服用した'&&
-  Number.isFinite(Date.parse(first.when));
+  first.groupId&&(
+   skipped||
+   (first.status==='服用した'&&
+    Number.isFinite(Date.parse(first.when)))
+  );
 
  return `
   <div class="memoMedicationRow ${skipped?'skipped':''}">
@@ -7828,7 +7830,25 @@ function bindMemoMedication(){
 
  document.querySelectorAll('[data-memo-medication-edit]')
  .forEach(b=>b.onclick=()=>{
-  openMedicationDoseTime(b.dataset.memoMedicationEdit);
+  const groupId=b.dataset.memoMedicationEdit;
+  const records=data.doses.filter(r=>
+   r.groupId===groupId
+  );
+
+  if(records.length&&records.every(r=>
+   r.status==='スキップ'&&
+   medicationDoseDay(r)===memoDate
+  )){
+   if(medicationGroupHasConflict(groupId)){
+    alert('未解決の競合があります。先に同期の競合を解決してください。');
+    return;
+   }
+
+   medicationRemoveDoseGroup(groupId);
+   return;
+  }
+
+  openMedicationDoseTime(groupId);
  });
 }
 
