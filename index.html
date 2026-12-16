@@ -15675,8 +15675,24 @@ async function syncNow(){
 
   if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\n現在の人も同期します。ホーム情報など端末固有の設定は送信しません。'))return;
 
+  const loading=document.getElementById('memoriaLoading');
+  const loadingText=loading.querySelector('.memoriaLoadingText');
+
+  function showSyncLoading(){
+    loadingText.textContent='クラウドと同期中';
+    loading.hidden=false;
+  }
+
+  function hideSyncLoading(){
+    loading.hidden=true;
+  }
+
   manualSyncRunning=true;
   try{
+  showSyncLoading();
+  await new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))
+  );
   return await withAutoSyncPaused(async()=>{
   let cloudPublished=false;
   let previous=null;
@@ -15692,9 +15708,15 @@ async function syncNow(){
     }
 
     if(!status.hasData){
+      hideSyncLoading();
       if(!confirm('クラウドに同期データはありません。\n\nこの端末の同期対象データを、初回データとしてクラウドにアップロードします。よろしいですか？'))return;
+      showSyncLoading();
+      await new Promise(resolve=>
+        requestAnimationFrame(()=>requestAnimationFrame(resolve))
+      );
       await api.uploadInitialData(snapshot);
       cloudPublished=true;
+      hideSyncLoading();
       alert('初回アップロードが完了しました。ほかの端末では「クラウドと同期」を押すと、このデータと統合できます。');
       render();
       return;
@@ -15704,6 +15726,7 @@ async function syncNow(){
     cloudPublished=true;
     const {applyMergedSyncData}=await import('./sync-merge.js');
     if(JSON.stringify(data)!==fingerprint){
+      hideSyncLoading();
       alert('同期中に記録が変更されました。端末の記録を保持しました。もう一度同期してください。');
       return;
     }
@@ -15711,9 +15734,11 @@ async function syncNow(){
     applied=applyMergedSyncData(data,merged);
     data=applied;
     await saveStrict();
+    hideSyncLoading();
     alert('クラウドとの同期が完了しました。この端末にも統合結果を保存しました。');
     render();
   }catch(error){
+    hideSyncLoading();
     if(cloudPublished){
       if(applied&&data===applied&&previous)data=previous;
       alert('クラウド側の更新は完了しましたが、この端末への保存に失敗しました。端末の表示データは元に戻しました。もう一度同期すると統合できます。\n\n'+(error?.message||'保存エラー'));
@@ -15724,6 +15749,8 @@ async function syncNow(){
   }
   });
   }finally{
+    hideSyncLoading();
+    loadingText.textContent='読み込み中';
     manualSyncRunning=false;
   }
 }
