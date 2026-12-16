@@ -642,7 +642,7 @@ export async function downloadCloudData() {
     sync: history
   };
 
-  for (const name of COLLECTIONS) {
+  await Promise.all(COLLECTIONS.map(async name => {
     const snapshot = await getDocs(
       collection(snapshotRef, name)
     );
@@ -666,7 +666,7 @@ export async function downloadCloudData() {
     });
 
     validateRecords(result[name], name);
-  }
+  }));
 
   result.settings = {
     ...safeSettingsForSync(profile.settings),
