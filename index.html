@@ -5397,6 +5397,101 @@ body:has(.talkRoomLayout){
  display:none!important;
 }
 
+
+/* つながりビジュアル表示 */
+.connectionVisualList{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.connectionVisualCard{
+ background:#fff;
+ border:1px solid #dfeaf2;
+ border-radius:14px;
+ overflow:hidden;
+}
+.connectionVisualEdit{
+ width:100%;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 12px;
+ align-items:center;
+ gap:8px;
+ padding:12px 10px;
+ background:transparent;
+ color:var(--ink);
+}
+.connectionVisualPerson{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ gap:5px;
+ min-width:0;
+ font-size:12px;
+ font-weight:600;
+ overflow-wrap:anywhere;
+}
+.connectionVisualAvatar{
+ width:42px;
+ height:42px;
+ border-radius:50%;
+ overflow:hidden;
+ display:grid;
+ place-items:center;
+ background:#e7f1f8;
+}
+.connectionVisualAvatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.connectionVisualMiddle{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+ color:#7099b6;
+}
+.connectionVisualArrow{
+ font-size:22px;
+ font-weight:600;
+}
+.connectionVisualInstant{
+ font-size:12px;
+}
+.connectionVisualEditMark{
+ color:#9aafbd;
+ font-size:18px;
+}
+
+
+/* つながり編集ボタン */
+#modal:has(.connectionForm) .connectionFooter{
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ gap:9px;
+ margin-top:14px!important;
+}
+#modal:has(.connectionForm) .connectionFooter button{
+ flex:0 1 132px;
+ min-height:40px;
+ padding:9px 16px;
+ border-radius:11px;
+ font-size:13px;
+}
+#modal:has(.connectionForm) .connectionFooter .connectionDeleteAction{
+ background:#fff0f1;
+ color:#c46c78;
+ border:1px solid #f3d9dc;
+ margin:0;
+}
+#modal:has(.connectionForm) .connectionFooter #modalSave{
+ flex:0 1 150px;
+ min-height:40px;
+ border-radius:11px;
+}
+
 </style>
 
 </head>
@@ -6807,34 +6902,47 @@ function connectionsPage(){
   <div class="memberListCount">
    登録済み ${pairs.length}組
   </div>
-  ${pairs.map(([a,b],i)=>{
-   const directions=[[a,b],[b,a]].map(([from,to])=>{
-    const item=connectionDirection(from,to);
-    return `
-     <div class="tiny" style="margin-top:8px">
-      ${esc(memberName(from))} → ${esc(memberName(to))}
-      <div class="muted">
-       ${item.easy?'交代しやすい':''}
-       ${item.instant?' ⚡ 瞬時交代':''}
-       ${!item.easy&&!item.instant?'設定なし':''}
-      </div>
-     </div>`;
-   }).join('');
+  <div class="connectionVisualList">
+   ${pairs.map(([a,b],i)=>{
+    const forward=connectionDirection(a,b);
+    const reverse=connectionDirection(b,a);
+    const both=(forward.easy||forward.instant)&&
+               (reverse.easy||reverse.instant);
+    const left=both||forward.easy||forward.instant;
+    const right=both||reverse.easy||reverse.instant;
+    const first=data.members.find(x=>x.id===a);
+    const second=data.members.find(x=>x.id===b);
 
-   return `
-    <section class="card" style="margin-bottom:10px">
-     <div class="itemtop">
-      <b>${esc(memberName(a))}・${esc(memberName(b))}</b>
-      <button class="small ghost"
-       data-action="editConnection:${i}">編集</button>
-     </div>
-     ${directions}
-    </section>`;
-  }).join('')}
+    return `
+     <section class="connectionVisualCard">
+      <button type="button"
+       class="connectionVisualEdit"
+       data-action="editConnection:${i}"
+       aria-label="${esc(memberName(a))}と${esc(memberName(b))}を編集">
+       <span class="connectionVisualPerson">
+        <span class="connectionVisualAvatar">${memberAvatar(first)}</span>
+        <span>${esc(memberName(a))}</span>
+       </span>
+       <span class="connectionVisualMiddle">
+        <span class="connectionVisualArrow">
+         ${left&&right?'⇄':left?'→':'←'}
+        </span>
+        ${(forward.instant||reverse.instant)
+         ?'<span class="connectionVisualInstant">⚡</span>':''}
+       </span>
+       <span class="connectionVisualPerson">
+        <span class="connectionVisualAvatar">${memberAvatar(second)}</span>
+        <span>${esc(memberName(b))}</span>
+       </span>
+       <span class="connectionVisualEditMark">›</span>
+      </button>
+     </section>
+    `;
+   }).join('')}
+  </div>
   ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}
  `;
 }
-
 
 function openConnection(pair){
  if(data.members.length<2){
@@ -6901,6 +7009,16 @@ function openConnection(pair){
    `:''}
   </div>
  `);
+
+ const footer=m.querySelector('.actions');
+ footer.classList.add('connectionFooter');
+ footer.querySelector('[data-close]')?.remove();
+
+ const deleteAction=m.querySelector('#deleteConnection');
+ if(deleteAction){
+  deleteAction.classList.add('connectionDeleteAction');
+  footer.insertBefore(deleteAction,footer.querySelector('#modalSave'));
+ }
 
  const a=m.querySelector('#connectionA');
  const b=m.querySelector('#connectionB');
