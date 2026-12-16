@@ -7702,12 +7702,7 @@ function memberRoles(m){
 function memberFilterOptions(values){
  return [...new Set(values.filter(v=>
   typeof v==='string'&&v.trim()
- ))].sort((a,b)=>{
-  if(a===b)return 0;
-  if(a==='未登録')return 1;
-  if(b==='未登録')return -1;
-  return a.localeCompare(b,'ja');
- }).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)
+ ))].map(v=>`<option value="${esc(v)}">${esc(v)}</option>`)
   .join('');
 }
 
@@ -13367,6 +13362,14 @@ function openMember(id){
       <span>${esc(value)}</span>
       <div class="actions">
        <button type="button" class="small ghost"
+        data-option-up="${i}"
+        aria-label="上へ移動"
+        ${i===0?'disabled':''}>↑</button>
+       <button type="button" class="small ghost"
+        data-option-down="${i}"
+        aria-label="下へ移動"
+        ${i===values.length-1?'disabled':''}>↓</button>
+       <button type="button" class="small ghost"
         data-option-edit="${i}">編集</button>
        <button type="button" class="small danger"
         data-option-delete="${i}">削除</button>
@@ -13379,7 +13382,7 @@ function openMember(id){
    </div>
   `;
 
-  function changeOption(index,deleting){
+  async function changeOption(index,deleting){
    if(saving)return;
 
    const from=values[index];
@@ -13408,13 +13411,74 @@ function openMember(id){
     '「'+from+'」を'+
     (deleting?'削除':'「'+to+'」に変更')+
     'しますか？\\n登録済みプロフィールへの影響：'+count+
-    '人\\nプロフィール保存時に確定します。'
+    '人\\nこの変更はすぐに保存されます。'
    ))return;
 
-   optionChanges[key]=[
-    ...optionChanges[key].filter(x=>x.from!==from),
-    {from,to,updatedAt:new Date().toISOString()}
-   ];
+   saving=true;
+   updateButtons();
+
+   let saved=false;
+
+   try{
+    saved=await withAutoSyncPaused(async()=>{
+     const {
+      mergeProfileOptions,
+      applyProfileOptionChanges
+     }=await import('./sync-merge.js');
+
+     const previousOptions=data.settings.profileOptions;
+     const previousMembers=data.members;
+
+     const nextOptions=mergeProfileOptions(
+      previousOptions,
+      {
+       changes:{
+        [key]:[
+         {from,to,updatedAt:new Date().toISOString()}
+        ]
+       }
+      }
+     );
+
+     const nextMembers=previousMembers.map(member=>{
+      const updated=applyProfileOptionChanges(
+       member,nextOptions
+      );
+
+      return JSON.stringify(updated)===JSON.stringify(member)
+       ?member
+       :stampSyncRecord(updated,member);
+     });
+
+     data.settings.profileOptions=nextOptions;
+     data.members=nextMembers;
+
+     if(!await save()){
+      data.members=previousMembers;
+      if(previousOptions===undefined){
+       delete data.settings.profileOptions;
+      }else{
+       data.settings.profileOptions=previousOptions;
+      }
+      return false;
+     }
+
+     Object.assign(
+      optionChanges,
+      structuredClone(nextOptions.changes)
+     );
+
+     return true;
+    });
+   }catch(error){
+    console.error(error);
+    alert('選択肢を保存できませんでした。');
+   }finally{
+    saving=false;
+    updateButtons();
+   }
+
+   if(!saved)return;
 
    const replace=value=>value===from?to:value;
 
@@ -13429,6 +13493,76 @@ function openMember(id){
    renderChoices();
    renderOptionManager(key);
   }
+
+  async function moveOption(index,direction){
+   if(saving)return;
+
+   const next=index+direction;
+   if(next<0||next>=values.length)return;
+
+   const ordered=[...values];
+   [ordered[index],ordered[next]]=
+    [ordered[next],ordered[index]];
+
+   saving=true;
+   updateButtons();
+
+   try{
+    const saved=await withAutoSyncPaused(async()=>{
+     const {mergeProfileOptions}=
+      await import('./sync-merge.js');
+
+     const previous=data.settings.profileOptions;
+
+     const nextOptions=mergeProfileOptions(previous,{
+      order:{
+       [key]:{
+        values:ordered,
+        updatedAt:new Date().toISOString()
+       }
+      }
+     });
+
+     data.settings.profileOptions=nextOptions;
+
+     if(!await save()){
+      if(previous===undefined){
+       delete data.settings.profileOptions;
+      }else{
+       data.settings.profileOptions=previous;
+      }
+      return false;
+     }
+
+     return true;
+    });
+
+    if(saved){
+     if(isGender){
+      genders=ordered;
+     }else{
+      roleOptions=ordered;
+     }
+
+     renderChoices();
+     renderOptionManager(key);
+    }
+   }catch(error){
+    console.error(error);
+    alert('並び順を保存できませんでした。');
+   }finally{
+    saving=false;
+    updateButtons();
+   }
+  }
+
+  panel.querySelectorAll('[data-option-up]').forEach(b=>{
+   b.onclick=()=>moveOption(Number(b.dataset.optionUp),-1);
+  });
+
+  panel.querySelectorAll('[data-option-down]').forEach(b=>{
+   b.onclick=()=>moveOption(Number(b.dataset.optionDown),1);
+  });
 
   panel.querySelectorAll('[data-option-edit]').forEach(b=>{
    b.onclick=()=>changeOption(Number(b.dataset.optionEdit),false);
@@ -13454,32 +13588,74 @@ function openMember(id){
   };
  }
 
- get('memGenderAdd').onclick=()=>{
+ async function addProfileOption(key,value){
+  saving=true;
+  updateButtons();
+
+  try{
+   return await withAutoSyncPaused(async()=>{
+    const {mergeProfileOptions}=await import('./sync-merge.js');
+    const previous=data.settings.profileOptions;
+
+    const next=mergeProfileOptions(
+     previous,
+     {[key]:[value]}
+    );
+
+    if(!next[key].includes(value)){
+     alert('この名前は現在再登録できません。');
+     return false;
+    }
+
+    data.settings.profileOptions=next;
+
+    if(!await save()){
+     if(previous===undefined){
+      delete data.settings.profileOptions;
+     }else{
+      data.settings.profileOptions=previous;
+     }
+     return false;
+    }
+
+    return true;
+   });
+  }catch(error){
+   console.error(error);
+   alert('選択肢を保存できませんでした。');
+   return false;
+  }finally{
+   saving=false;
+   updateButtons();
+  }
+ }
+
+ get('memGenderAdd').onclick=async()=>{
   if(saving)return;
   const value=prompt('追加する性別の選択肢')?.trim();
   if(!value)return;
-  if(optionChanges.genders.some(x=>x.from===value)){
-   alert('変更・削除済みの名前です。別の名前を入力してください。');
-   return;
-  }
+  if(!await addProfileOption('genders',value))return;
 
   genders=unique([...genders,value]);
   gender=value;
   renderChoices();
+  if(!get('memGenderManager').hidden){
+   renderOptionManager('genders');
+  }
  };
 
- get('memRoleAdd').onclick=()=>{
+ get('memRoleAdd').onclick=async()=>{
   if(saving)return;
   const value=prompt('追加する役割の選択肢')?.trim();
   if(!value)return;
-  if(optionChanges.roles.some(x=>x.from===value)){
-   alert('変更・削除済みの名前です。別の名前を入力してください。');
-   return;
-  }
+  if(!await addProfileOption('roles',value))return;
 
   roleOptions=unique([...roleOptions,value]);
   roles=unique([...roles,value]);
   renderChoices();
+  if(!get('memRoleManager').hidden){
+   renderOptionManager('roles');
+  }
  };
 
  renderChoices();
