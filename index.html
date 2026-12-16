@@ -11519,11 +11519,16 @@ function medicationScreenTiming(timing,records,packs){
 }
 
 function medsPage(){
- const records=medicationRecords()
+ const records=medicationSortedRecords()
   .filter(medicationIsActive);
 
  const packs=medicationPacks()
-  .filter(medicationIsActive);
+  .filter(medicationIsActive)
+  .sort((a,b)=>
+   String(a.syncMeta?.createdAt||'')
+    .localeCompare(String(b.syncMeta?.createdAt||''))||
+   String(a.id).localeCompare(String(b.id))
+  );
 
  const prn=records.filter(m=>m.scheduleType==='prn');
 
