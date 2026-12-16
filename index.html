@@ -7080,8 +7080,19 @@ async function moveMedication(id,direction){
    if(!orderMap.has(r.id)||
       r.order===orderMap.get(r.id))return r;
 
+   const history=Array.isArray(r.orderEditHistory)
+    ?r.orderEditHistory:[];
    return stampSyncRecord({
-    ...r,order:orderMap.get(r.id)
+    ...r,
+    order:orderMap.get(r.id),
+    orderEditId:uid(),
+    orderEditHistory:[...history,{
+     editId:r.orderEditId||'',
+     order:r.order??null,
+     revision:Number(r.syncMeta?.revision||0),
+     deviceId:r.syncMeta?.deviceId||'',
+     updatedAt:r.syncMeta?.updatedAt||''
+    }]
    },r);
   });
  });

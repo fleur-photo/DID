@@ -951,6 +951,45 @@ function mergeEquivalentMedicationDoses(a, b) {
   };
 }
 
+
+function medicationOrderDescendsFrom(newer, older) {
+  const isMedication = r =>
+    !r.kind || r.kind === "medication";
+
+  if (
+    !isMedication(newer) ||
+    !isMedication(older) ||
+    newer.id !== older.id ||
+    !newer.orderEditId ||
+    !Array.isArray(newer.orderEditHistory)
+  ) return false;
+
+  const content = record => {
+    const {
+      syncMeta,
+      order,
+      orderEditId,
+      orderEditHistory,
+      ...rest
+    } = record;
+    return rest;
+  };
+
+  if (
+    stableStringify(content(newer)) !==
+    stableStringify(content(older))
+  ) return false;
+
+  return newer.orderEditHistory.some(item =>
+    item &&
+    item.editId === (older.orderEditId || "") &&
+    item.order === (older.order ?? null) &&
+    item.revision === Number(older.syncMeta?.revision || 0) &&
+    item.deviceId === (older.syncMeta?.deviceId || "") &&
+    item.updatedAt === (older.syncMeta?.updatedAt || "")
+  );
+}
+
 function mergeCollection(name, left, right, tombstones, conflicts) {
   const deleted = new Set(
     tombstones
@@ -1051,6 +1090,21 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     if (!existing) {
       records.set(record.id, { ...record });
       continue;
+    }
+
+    if (name === "meds") {
+      const recordIsNewer =
+        medicationOrderDescendsFrom(record, existing);
+
+      const existingIsNewer =
+        medicationOrderDescendsFrom(existing, record);
+
+      if (recordIsNewer !== existingIsNewer) {
+        records.set(record.id, {
+          ...(recordIsNewer ? record : existing)
+        });
+        continue;
+      }
     }
 
     if (name === "doses") {
