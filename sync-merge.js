@@ -1205,6 +1205,7 @@ export function mergeProfileOptions(...groups) {
   for (const key of ["genders", "roles"]) {
     const values = [...defaults[key]];
     const changes = new Map();
+    let latestOrder;
 
     for (const group of groups) {
       if (group === undefined) continue;
@@ -1221,6 +1222,33 @@ export function mergeProfileOptions(...groups) {
       }
 
       values.push(...list);
+
+      const order = group.order?.[key];
+
+      if (order !== undefined) {
+        if (!order ||
+            !Array.isArray(order.values) ||
+            order.values.some(v =>
+              typeof v !== "string" || !v.trim()
+            ) ||
+            typeof order.updatedAt !== "string" ||
+            !Number.isFinite(Date.parse(order.updatedAt))) {
+          throw new Error("選択肢の並び順が正しくありません。");
+        }
+
+        if (!latestOrder ||
+            Date.parse(order.updatedAt) >
+              Date.parse(latestOrder.updatedAt) ||
+            (Date.parse(order.updatedAt) ===
+              Date.parse(latestOrder.updatedAt) &&
+             JSON.stringify(order.values) >
+              JSON.stringify(latestOrder.values))) {
+          latestOrder = {
+            values: [...order.values],
+            updatedAt: order.updatedAt
+          };
+        }
+      }
 
       const history = group.changes?.[key] ?? [];
 
@@ -1282,6 +1310,24 @@ export function mergeProfileOptions(...groups) {
         .map(resolve)
         .filter(value => value !== null)
     )];
+
+    if (latestOrder) {
+      const available = new Set(result[key]);
+
+      const ordered = [...new Set(
+        latestOrder.values
+          .map(resolve)
+          .filter(value => available.has(value))
+      )];
+
+      result[key] = [
+        ...ordered,
+        ...result[key].filter(v => !ordered.includes(v)).sort()
+      ];
+
+      result.order ??= {};
+      result.order[key] = latestOrder;
+    }
 
     if (changes.size) {
       result.changes ??= {};
