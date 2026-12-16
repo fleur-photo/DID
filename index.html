@@ -13048,6 +13048,10 @@ function openMember(id){
 
     <label>診断日</label>
     <input type="date" id="memMbtiDate">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
+     <input type="checkbox" id="memMbtiDateUnknown">
+     診断日不明
+    </label>
 
     <div class="actions">
      <button type="button" class="ghost"
@@ -13181,7 +13185,9 @@ function openMember(id){
    <div class="mbtiRecord ${isLatest?'mbtiLatest':''}">
     <div class="mbtiRecordMain">
      <strong>${esc(r.type)}${r.suffix?'-'+esc(r.suffix):''}</strong>
-     <span>${esc(String(r.date||'').replace(/-/g,'/'))}</span>
+     <span>${r.date
+     ?esc(String(r.date).replace(/-/g,'/'))
+     :'診断日不明'}</span>
     </div>
     <div class="mbtiRecordActions">
      <button type="button" class="ghost small"
@@ -13237,6 +13243,8 @@ function openMember(id){
 
   get('memMbtiType').value=record?.type||'';
   get('memMbtiDate').value=record?.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  get('memMbtiDateUnknown').checked=Boolean(record&&!record.date);
+  get('memMbtiDate').disabled=get('memMbtiDateUnknown').checked;
   get('memMbtiEditor').hidden=false;
   get('memMbtiAdd').disabled=true;
 
@@ -13261,17 +13269,23 @@ function openMember(id){
   };
  });
 
+ get('memMbtiDateUnknown').onchange=()=>{
+  const unknown=get('memMbtiDateUnknown').checked;
+  get('memMbtiDate').disabled=unknown;
+ };
+
  get('memMbtiCancel').onclick=closeMbtiEditor;
 
  get('memMbtiSave').onclick=()=>{
   if(saving||!mbtiEditing)return;
 
   const type=get('memMbtiType').value;
-  const date=get('memMbtiDate').value;
+  const unknown=get('memMbtiDateUnknown').checked;
+  const date=unknown?'':get('memMbtiDate').value;
 
-  if(!mbtiTypes.includes(type)||!date
-   ||!get('memMbtiDate').checkValidity()){
-   alert('MBTIと診断日を入力してください。');
+  if(!mbtiTypes.includes(type)||(!unknown&&!date)
+   ||(!unknown&&!get('memMbtiDate').checkValidity())){
+   alert('MBTIと診断日を確認してください。');
    return;
   }
 
