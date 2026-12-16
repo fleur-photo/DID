@@ -5383,6 +5383,10 @@ function syncFingerprint(){
    ? {switchMethodItems:data.settings.switchMethodItems}
    : {}),
   ...rouletteSyncFields(),
+  ...(data.settings.genderItems!==undefined
+   ?{genderItems:data.settings.genderItems}:{}),
+  ...(data.settings.roleItems!==undefined
+   ?{roleItems:data.settings.roleItems}:{}),
   profileOptions:data.settings.profileOptions??{}
  });
 }
@@ -16308,6 +16312,10 @@ async function exportSyncPackage(){
    ? {switchMethodItems:data.settings.switchMethodItems}
    : {}),
    ...rouletteSyncFields(),
+   ...(data.settings.genderItems!==undefined
+    ?{genderItems:data.settings.genderItems}:{}),
+   ...(data.settings.roleItems!==undefined
+    ?{roleItems:data.settings.roleItems}:{}),
    profileOptions:data.settings.profileOptions??{},
    sharedTasks:{
     must:shared.must||[],

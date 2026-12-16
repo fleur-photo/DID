@@ -1,4 +1,8 @@
 import {
+  validateProfileOptionItems
+} from "./profile-option-ids.js";
+
+import {
   collection,
   doc,
   getDoc,
@@ -162,6 +166,20 @@ function validateSettingsForSync(settings) {
           )
         }
       : {}),
+    ...(settings.genderItems !== undefined
+      ? {
+          genderItems: validateProfileOptionItems(
+            settings.genderItems, "gender"
+          )
+        }
+      : {}),
+    ...(settings.roleItems !== undefined
+      ? {
+          roleItems: validateProfileOptionItems(
+            settings.roleItems, "role"
+          )
+        }
+      : {}),
     profileOptions: mergeProfileOptions(settings.profileOptions),
     abilityItems: validateRecords(
       settings.abilityItems ?? [],
@@ -263,6 +281,12 @@ function safeSettingsForSync(settings) {
             };
           })
         }
+      : {}),
+    ...(validated.genderItems !== undefined
+      ? { genderItems: validated.genderItems }
+      : {}),
+    ...(validated.roleItems !== undefined
+      ? { roleItems: validated.roleItems }
       : {}),
     profileOptions: validated.profileOptions,
     abilityItems: validated.abilityItems.map(item => {

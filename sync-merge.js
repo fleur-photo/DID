@@ -1,3 +1,7 @@
+import {
+  validateProfileOptionItems
+} from "./profile-option-ids.js";
+
 const COLLECTIONS = [
   "members",
   "switches",
@@ -582,6 +586,19 @@ function validateDeviceData(device, label) {
   }
 
   validateSwitchMethodItems(device.settings.switchMethodItems);
+
+  if (device.settings.genderItems !== undefined) {
+    validateProfileOptionItems(
+      device.settings.genderItems, "gender"
+    );
+  }
+
+  if (device.settings.roleItems !== undefined) {
+    validateProfileOptionItems(
+      device.settings.roleItems, "role"
+    );
+  }
+
   validateRouletteHistory(device.settings.rouletteHistory);
   validatePendingCall(device.settings.pendingCall);
 
@@ -616,6 +633,8 @@ function mergeTombstones(...groups) {
         "sharedTasks.care",
     "abilityItems",
     "switchMethodItems",
+    "genderItems",
+    "roleItems",
     "rouletteHistory",
     "connections"
       ].includes(item.collection) ||
@@ -684,6 +703,8 @@ function mergeConflicts(...groups) {
     "sharedTasks.care",
     "abilityItems",
     "switchMethodItems",
+    "genderItems",
+    "roleItems",
     "rouletteHistory",
     "connections"
   ];
@@ -1139,7 +1160,7 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     }
 
     if (
-      (name === "abilityItems" || name === "switchMethodItems") &&
+      (["abilityItems", "switchMethodItems", "genderItems", "roleItems"].includes(name)) &&
       existing.archived !== record.archived &&
       (existing.archived === true || record.archived === true)
     ) {
@@ -1729,6 +1750,21 @@ export function mergeSyncData(deviceA, deviceB) {
     );
   }
 
+  for (const key of ["genderItems", "roleItems"]) {
+    if (
+      deviceA.settings[key] !== undefined ||
+      deviceB.settings[key] !== undefined
+    ) {
+      result.settings[key] = mergeCollection(
+        key,
+        deviceA.settings[key] ?? [],
+        deviceB.settings[key] ?? [],
+        tombstones,
+        conflicts
+      );
+    }
+  }
+
   result.settings.connections = mergeCollection(
     "connections",
     deviceA.settings.connections ?? [],
@@ -1889,6 +1925,12 @@ export function applyMergedSyncData(localData, mergedData) {
         ?? localSettings.abilityItems ?? [],
       ...(mergedData.settings.switchMethodItems !== undefined
         ? { switchMethodItems: mergedData.settings.switchMethodItems }
+        : {}),
+      ...(mergedData.settings.genderItems !== undefined
+        ? { genderItems: mergedData.settings.genderItems }
+        : {}),
+      ...(mergedData.settings.roleItems !== undefined
+        ? { roleItems: mergedData.settings.roleItems }
         : {}),
       connections: mergedData.settings.connections
         ?? localSettings.connections ?? [],

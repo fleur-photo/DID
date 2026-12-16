@@ -179,3 +179,47 @@ export function migrateArchivedProfileOptions(kind, history = []) {
       archived: true
     }));
 }
+
+// 固定ID付きプロフィールマスタの検証
+export function validateProfileOptionItems(items, kind) {
+  if (!["gender", "role"].includes(kind)) {
+    throw new Error("選択肢の種類が正しくありません。");
+  }
+
+  if (!Array.isArray(items)) {
+    throw new Error("選択肢一覧の形式が正しくありません。");
+  }
+
+  const ids = new Set();
+
+  for (const item of items) {
+    if (!item ||
+        typeof item.id !== "string" ||
+        !item.id.trim() ||
+        typeof item.name !== "string" ||
+        !item.name.trim() ||
+        !Number.isSafeInteger(item.order) ||
+        item.order < 0 ||
+        typeof item.archived !== "boolean") {
+      throw new Error("選択肢の形式が正しくありません。");
+    }
+
+    if (ids.has(item.id)) {
+      throw new Error("選択肢のIDが重複しています。");
+    }
+
+    ids.add(item.id);
+  }
+
+  return items;
+}
+
+// 有効な選択肢のみを表示順に取得する
+export function activeProfileOptionItems(items) {
+  return items
+    .filter(item => !item.archived)
+    .slice()
+    .sort((a,b) =>
+      a.order - b.order || a.id.localeCompare(b.id)
+    );
+}
