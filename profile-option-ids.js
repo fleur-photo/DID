@@ -94,3 +94,88 @@ export function resolveLegacyProfileOption(name, history = []) {
 
   return name;
 }
+
+// 旧形式のプロフィール設定と人格一覧を変換する
+export function migrateLegacyProfiles(options = {}, members = []) {
+  const defaults = ["女性", "男性", "無性", "中性", "未登録"];
+
+  const genderHistory = options.changes?.genders ?? [];
+  const roleHistory = options.changes?.roles ?? [];
+
+  const genderNames = [
+    ...defaults,
+    ...(options.genders ?? []),
+    ...members.map(member => member.gender)
+  ];
+
+  const roleNames = [
+    ...(options.roles ?? []),
+    ...members.flatMap(member =>
+      Array.isArray(member.roles)
+        ? member.roles
+        : [member.role]
+    )
+  ];
+
+  const normalize = (names, history) =>
+    [...new Set(names
+      .filter(name => typeof name === "string" && name.trim())
+      .map(name => resolveLegacyProfileOption(name, history))
+      .filter(Boolean))];
+
+  const genders = migrateProfileOptionList(
+    "gender", normalize(genderNames, genderHistory)
+  );
+
+  const roles = migrateProfileOptionList(
+    "role", normalize(roleNames, roleHistory)
+  );
+
+  const migratedMembers = members.map(member => {
+    const gender = resolveLegacyProfileOption(
+      member.gender || "", genderHistory
+    ) || "";
+
+    const roleNames = normalize(
+      Array.isArray(member.roles)
+        ? member.roles
+        : [member.role],
+      roleHistory
+    );
+
+    return migrateMemberProfile({
+      ...member,
+      gender,
+      roles: roleNames,
+      role: roleNames.join("、")
+    }, genders, roles);
+  });
+
+  return {
+    genders: [
+      ...genders,
+      ...migrateArchivedProfileOptions("gender", genderHistory)
+    ],
+    roles: [
+      ...roles,
+      ...migrateArchivedProfileOptions("role", roleHistory)
+    ],
+    members: migratedMembers
+  };
+}
+
+// 削除済みの旧選択肢を無効化済みマスタとして保持する
+export function migrateArchivedProfileOptions(kind, history = []) {
+  const names = [...new Set(history.map(item => item.from))];
+
+  return names
+    .filter(name =>
+      resolveLegacyProfileOption(name, history) === null
+    )
+    .map((name, order) => ({
+      id: legacyProfileOptionId(kind, name),
+      name,
+      order,
+      archived: true
+    }));
+}
