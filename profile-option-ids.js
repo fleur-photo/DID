@@ -19,3 +19,50 @@ export function newProfileOptionId(kind) {
 
   return `${kind}-${globalThis.crypto.randomUUID()}`;
 }
+
+// 既存の選択肢を固定ID付きのマスタへ変換する
+export function migrateProfileOptionList(kind, names) {
+  if (!["gender", "role"].includes(kind)) {
+    throw new Error("選択肢の種類が正しくありません。");
+  }
+
+  if (!Array.isArray(names) ||
+      names.some(name =>
+        typeof name !== "string" || !name.trim()
+      )) {
+    throw new Error("選択肢の形式が正しくありません。");
+  }
+
+  return [...new Set(names)].map((name, order) => ({
+    id: legacyProfileOptionId(kind, name),
+    name,
+    order,
+    archived: false
+  }));
+}
+
+// 既存の人格プロフィールに選択肢のIDを付与する
+export function migrateMemberProfile(member, genders, roles) {
+  const genderMap = new Map(
+    genders.filter(x => !x.archived)
+      .map(x => [x.name, x.id])
+  );
+
+  const roleMap = new Map(
+    roles.filter(x => !x.archived)
+      .map(x => [x.name, x.id])
+  );
+
+  const names = Array.isArray(member.roles)
+    ? member.roles
+    : member.role ? [member.role] : [];
+
+  return {
+    ...member,
+    genderId: member.genderId ??
+      genderMap.get(member.gender) ?? "",
+    roleIds: member.roleIds ??
+      [...new Set(names.map(name => roleMap.get(name))
+        .filter(Boolean))]
+  };
+}
