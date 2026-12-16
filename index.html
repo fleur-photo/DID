@@ -6875,14 +6875,40 @@ function activeConnections(){
 }
 
 function connectionPairs(){
+ const members=new Map(
+  data.members.map(member=>[member.id,member])
+ );
+
+ const compareMembers=(a,b)=>{
+  const first=members.get(a);
+  const second=members.get(b);
+
+  const firstKey=String(first?.reading||first?.name||'')
+   .normalize('NFKC');
+  const secondKey=String(second?.reading||second?.name||'')
+   .normalize('NFKC');
+
+  return firstKey.localeCompare(secondKey,'ja')
+   ||String(first?.name||'').localeCompare(
+    String(second?.name||''),'ja'
+   )
+   ||String(a).localeCompare(String(b));
+ };
+
  const pairs=new Map();
+
  for(const item of activeConnections()){
-  const ids=[item.from,item.to].sort();
-  const key=JSON.stringify(ids);
+  const key=[item.from,item.to].sort().join('|');
+  const ids=compareMembers(item.from,item.to)<=0
+   ?[item.from,item.to]
+   :[item.to,item.from];
+
   pairs.set(key,ids);
  }
+
  return [...pairs.values()].sort((a,b)=>
-  memberName(a[0]).localeCompare(memberName(b[0]),'ja')
+  compareMembers(a[0],b[0])||
+  compareMembers(a[1],b[1])
  );
 }
 
