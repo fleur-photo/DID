@@ -11487,9 +11487,9 @@ function medicationScreenTiming(timing,records,packs){
  if(timing!=='いつでも'){
   for(const pack of packs.filter(p=>p.timing===timing)){
    const ids=Array.isArray(pack.medIds)?pack.medIds:[];
-   const members=ids.map(id=>
-    candidates.find(m=>m.id===id)
-   ).filter(Boolean);
+   const members=candidates.filter(m=>
+    ids.includes(m.id)
+   );
 
    if(!ids.length||
       members.length!==ids.length||
