@@ -12875,36 +12875,73 @@ async function compressMemberPhoto(file){
  }
 }
 
-function openMember(id){
+async function openMember(id){
+ const {
+  prepareProfileOptionData,
+  migrateMemberProfile,
+  activeProfileOptionItems,
+  newProfileOptionId,
+  applyProfileOptionIds
+ }=await import('./profile-option-ids.js');
+
+ let migrated;
+
+ try{
+  migrated=prepareProfileOptionData(
+   data.settings,
+   data.members
+  );
+ }catch(error){
+  console.error(error);
+  alert('性別・役割マスタを読み込めませんでした。');
+  return;
+ }
+
+ let genderItems=structuredClone(
+  data.settings.genderItems??migrated.genders
+ );
+
+ let roleItems=structuredClone(
+  data.settings.roleItems??migrated.roles
+ );
+
  const old=data.members.find(x=>x.id===id)||{};
  let photo=old.photo||'';
 
- const defaultGenders=['女性','男性','無性','中性','未登録'];
- const defaultRoles=[];
+ const unique=values=>[...new Set(
+  values.filter(v=>typeof v==='string'&&v.trim())
+ )];
+
+ const migratedOld=migrated.members.find(
+  member=>member.id===id
+ )||old;
+
+ const fixedOld=applyProfileOptionIds(
+  migrateMemberProfile(
+   migratedOld,genderItems,roleItems
+  ),
+  genderItems,roleItems
+ );
+
+ let genderId=fixedOld.genderId||'';
+ let roleIds=[...fixedOld.roleIds];
+
+ let gender=fixedOld.gender||'';
+ let roles=[...fixedOld.roles];
+
+ let genders=activeProfileOptionItems(
+  genderItems
+ ).map(item=>item.name);
+
+ let roleOptions=activeProfileOptionItems(
+  roleItems
+ ).map(item=>item.name);
 
  const optionChanges=structuredClone(
   data.settings.profileOptions?.changes||{}
  );
  optionChanges.genders??=[];
  optionChanges.roles??=[];
-
-
- const unique=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
-
- let gender=old.gender||'';
- let roles=Array.isArray(old.roles)
-  ?unique(old.roles)
-  :unique([old.role||'']);
-
- let genders=unique([
-  ...(data.settings.profileOptions?.genders||defaultGenders),
-  gender
- ]);
-
- let roleOptions=unique([
-  ...(data.settings.profileOptions?.roles||defaultRoles),
-  ...roles
- ]);
 
  const ageMatch=String(old.age||'').match(/^(\d+)\s*(?:歳)?(?:\s*[〜～~－-]\s*(\d+)\s*(?:歳)?)?$/);
 
@@ -13301,29 +13338,40 @@ function openMember(id){
 
 
  function renderChoices(){
-  get('memGenderChoices').innerHTML=genders.map((value,i)=>`
+  const activeGenders=activeProfileOptionItems(genderItems);
+  const activeRoles=activeProfileOptionItems(roleItems);
+
+  genders=activeGenders.map(x=>x.name);
+  roleOptions=activeRoles.map(x=>x.name);
+
+  gender=activeGenders.find(x=>x.id===genderId)?.name||'';
+  roles=roleIds.map(id=>
+   activeRoles.find(x=>x.id===id)?.name
+  ).filter(Boolean);
+
+  get('memGenderChoices').innerHTML=activeGenders.map((item,i)=>`
    <button type="button"
-    class="profileChoice ${gender===value?'selected':''}"
+    class="profileChoice ${genderId===item.id?'selected':''}"
     data-gender-index="${i}"
-    aria-pressed="${gender===value}">
-    ${esc(value)}
+    aria-pressed="${genderId===item.id}">
+    ${esc(item.name)}
    </button>
   `).join('');
 
-  get('memRoleChoices').innerHTML=roleOptions.map((value,i)=>`
+  get('memRoleChoices').innerHTML=activeRoles.map((item,i)=>`
    <button type="button"
-    class="profileChoice ${roles.includes(value)?'selected':''}"
+    class="profileChoice ${roleIds.includes(item.id)?'selected':''}"
     data-role-index="${i}"
-    aria-pressed="${roles.includes(value)}">
-    ${esc(value)}
+    aria-pressed="${roleIds.includes(item.id)}">
+    ${esc(item.name)}
    </button>
   `).join('');
 
   m.querySelectorAll('[data-gender-index]').forEach(b=>{
    b.onclick=()=>{
     if(saving)return;
-    const value=genders[Number(b.dataset.genderIndex)];
-    gender=gender===value?'':value;
+    const item=activeGenders[Number(b.dataset.genderIndex)];
+    genderId=genderId===item.id?'':item.id;
     renderChoices();
    };
   });
@@ -13331,28 +13379,28 @@ function openMember(id){
   m.querySelectorAll('[data-role-index]').forEach(b=>{
    b.onclick=()=>{
     if(saving)return;
-    const value=roleOptions[Number(b.dataset.roleIndex)];
-    roles=roles.includes(value)
-     ?roles.filter(v=>v!==value)
-     :[...roles,value];
+    const item=activeRoles[Number(b.dataset.roleIndex)];
+    roleIds=roleIds.includes(item.id)
+     ?roleIds.filter(id=>id!==item.id)
+     :[...roleIds,item.id];
     renderChoices();
    };
   });
  }
 
-
  function renderOptionManager(key){
   const isGender=key==='genders';
-  const values=isGender?genders:roleOptions;
+  const items=isGender?genderItems:roleItems;
+  const values=activeProfileOptionItems(items);
   const panel=get(isGender?'memGenderManager':'memRoleManager');
 
   panel.innerHTML=`
    <div style="padding:12px;margin:8px 0;
     border-radius:12px;background:#f2f7fb">
     <strong>選択肢の管理</strong>
-    ${values.map((value,i)=>`
+    ${values.map((item,i)=>`
      <div class="abilityMasterItem">
-      <span>${esc(value)}</span>
+      <span>${esc(item.name)}</span>
       <div class="actions">
        <button type="button" class="small ghost"
         data-option-edit="${i}">編集</button>
@@ -13370,48 +13418,49 @@ function openMember(id){
   function changeOption(index,deleting){
    if(saving)return;
 
-   const from=values[index];
-   if(!from)return;
+   const item=values[index];
+   if(!item)return;
 
-   const to=deleting?null:
-    prompt('変更後の名前',from)?.trim();
+   const name=deleting?item.name:
+    prompt('変更後の名前',item.name)?.trim();
 
    if(!deleting){
-    if(!to||to===from)return;
+    if(!name||name===item.name)return;
 
-    if(values.includes(to)||
-       optionChanges[key].some(x=>x.from===to)){
-     alert('使用済みの名前です。別の名前を入力してください。');
+    if(values.some(x=>x.id!==item.id&&x.name===name)){
+     alert('既に登録されている名前です。');
      return;
     }
    }
 
-   const count=data.members.filter(member=>
-    isGender?member.gender===from:
-     (Array.isArray(member.roles)
-      ?member.roles:[member.role]).includes(from)
+   const count=migrated.members.filter(member=>
+    isGender?member.genderId===item.id:
+     (member.roleIds||[]).includes(item.id)
    ).length;
 
    if(!confirm(
-    '「'+from+'」を'+
-    (deleting?'削除':'「'+to+'」に変更')+
+    '「'+item.name+'」を'+
+    (deleting?'削除':'「'+name+'」に変更')+
     'しますか？\\n登録済みプロフィールへの影響：'+count+
     '人\\nプロフィール保存時に確定します。'
    ))return;
 
-   optionChanges[key]=[
-    ...optionChanges[key].filter(x=>x.from!==from),
-    {from,to,updatedAt:new Date().toISOString()}
-   ];
-
-   const replace=value=>value===from?to:value;
+   const updated=stampSyncRecord({
+    ...item,
+    name,
+    archived:deleting
+   },item);
 
    if(isGender){
-    genders=unique(genders.map(replace));
-    gender=replace(gender)||'';
+    genderItems=genderItems.map(x=>
+     x.id===item.id?updated:x
+    );
+    if(deleting&&genderId===item.id)genderId='';
    }else{
-    roleOptions=unique(roleOptions.map(replace));
-    roles=unique(roles.map(replace));
+    roleItems=roleItems.map(x=>
+     x.id===item.id?updated:x
+    );
+    if(deleting)roleIds=roleIds.filter(id=>id!==item.id);
    }
 
    renderChoices();
@@ -13442,36 +13491,46 @@ function openMember(id){
   };
  }
 
- get('memGenderAdd').onclick=()=>{
+ function addProfileOption(kind){
   if(saving)return;
-  const value=prompt('追加する性別の選択肢')?.trim();
-  if(!value)return;
-  if(optionChanges.genders.some(x=>x.from===value)){
-   alert('変更・削除済みの名前です。別の名前を入力してください。');
-   return;
+
+  const isGender=kind==='gender';
+  const items=isGender?genderItems:roleItems;
+  const name=prompt(
+   isGender?'追加する性別の選択肢':'追加する役割の選択肢'
+  )?.trim();
+
+  if(!name)return;
+
+  let item=items.find(x=>!x.archived&&x.name===name);
+
+  if(!item){
+   item=stampSyncRecord({
+    id:newProfileOptionId(kind),
+    name,
+    order:Math.max(-1,...items.map(x=>x.order))+1,
+    archived:false
+   });
+
+   if(isGender)genderItems=[...genderItems,item];
+   else roleItems=[...roleItems,item];
   }
 
-  genders=unique([...genders,value]);
-  gender=value;
-  renderChoices();
- };
+  if(isGender)genderId=item.id;
+  else roleIds=[...new Set([...roleIds,item.id])];
 
- get('memRoleAdd').onclick=()=>{
-  if(saving)return;
-  const value=prompt('追加する役割の選択肢')?.trim();
-  if(!value)return;
-  if(optionChanges.roles.some(x=>x.from===value)){
-   alert('変更・削除済みの名前です。別の名前を入力してください。');
-   return;
+  renderChoices();
+
+  const panel=get(isGender?'memGenderManager':'memRoleManager');
+  if(!panel.hidden){
+   renderOptionManager(isGender?'genders':'roles');
   }
+ }
 
-  roleOptions=unique([...roleOptions,value]);
-  roles=unique([...roles,value]);
-  renderChoices();
- };
+ get('memGenderAdd').onclick=()=>addProfileOption('gender');
+ get('memRoleAdd').onclick=()=>addProfileOption('role');
 
  renderChoices();
-
 
  m.querySelectorAll('[data-presence]').forEach(b=>{
   b.onclick=()=>{
@@ -13571,33 +13630,14 @@ function openMember(id){
   saving=true;
   updateButtons();
 
-  let mergeProfileOptions,applyProfileOptionChanges;
-  let nextOptions;
-
-  try{
-   ({
-    mergeProfileOptions,
-    applyProfileOptionChanges
-   }=await import('./sync-merge.js'));
-
-   nextOptions=mergeProfileOptions(
-    data.settings.profileOptions,
-    {
-     genders:[...genders],
-     roles:[...roleOptions],
-     changes:optionChanges
-    }
-   );
-  }catch(error){
-   console.error(error);
-   alert('選択肢の変更を保存できませんでした。');
-   saving=false;
-   updateButtons();
-   return;
-  }
-
   const previous=data.members;
-  const previousOptions=data.settings.profileOptions;
+  const previousSettings=data.settings;
+
+  const nextOptions={
+   ...previousSettings.profileOptions,
+   genders:activeProfileOptionItems(genderItems).map(x=>x.name),
+   roles:activeProfileOptionItems(roleItems).map(x=>x.name)
+  };
 
   const obj=stampSyncRecord({
    ...old,
@@ -13605,6 +13645,8 @@ function openMember(id){
    name,
    icon:old.icon||'☾',
    reading:get('memReading').value.trim(),
+   genderId,
+   roleIds:[...roleIds],
    gender,
    roles:[...roles],
    role:roles.join('、'),
@@ -13642,8 +13684,19 @@ function openMember(id){
    :[...previous,obj];
 
   data.members=data.members.map(member=>{
-   const updated=applyProfileOptionChanges(
-    member,nextOptions
+   const migratedMember=migrated.members.find(
+    x=>x.id===member.id
+   );
+
+   const source=member.id===obj.id
+    ?member
+    :migrateMemberProfile(
+      migratedMember||member,
+      genderItems,roleItems
+     );
+
+   const updated=applyProfileOptionIds(
+    source,genderItems,roleItems
    );
 
    if(JSON.stringify(updated)===JSON.stringify(member)){
@@ -13653,15 +13706,16 @@ function openMember(id){
    return stampSyncRecord(updated,member);
   });
 
-  data.settings.profileOptions=nextOptions;
+  data.settings={
+   ...previousSettings,
+   genderItems,
+   roleItems,
+   profileOptions:nextOptions
+  };
 
   if(!await save()){
    data.members=previous;
-   if(previousOptions===undefined){
-    delete data.settings.profileOptions;
-   }else{
-    data.settings.profileOptions=previousOptions;
-   }
+   data.settings=previousSettings;
    saving=false;
    updateButtons();
    return;

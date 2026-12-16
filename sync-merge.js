@@ -1,5 +1,7 @@
 import {
-  validateProfileOptionItems
+  validateProfileOptionItems,
+  activeProfileOptionItems,
+  applyProfileOptionIds
 } from "./profile-option-ids.js";
 
 const COLLECTIONS = [
@@ -1722,13 +1724,6 @@ export function mergeSyncData(deviceA, deviceB) {
     deviceB.settings.profileOptions
   );
 
-  result.members = result.members.map(member =>
-    applyProfileOptionChanges(
-      member,
-      result.settings.profileOptions
-    )
-  );
-
   result.settings.abilityItems = mergeCollection(
     "abilityItems",
     deviceA.settings.abilityItems ?? [],
@@ -1763,6 +1758,39 @@ export function mergeSyncData(deviceA, deviceB) {
         conflicts
       );
     }
+  }
+
+  if (
+    result.settings.genderItems !== undefined &&
+    result.settings.roleItems !== undefined
+  ) {
+    result.settings.profileOptions = {
+      ...result.settings.profileOptions,
+      genders: activeProfileOptionItems(
+        result.settings.genderItems
+      ).map(item => item.name),
+      roles: activeProfileOptionItems(
+        result.settings.roleItems
+      ).map(item => item.name)
+    };
+
+    result.members = result.members.map(member =>
+      typeof member.genderId === "string" &&
+      Array.isArray(member.roleIds)
+        ? applyProfileOptionIds(
+            member,
+            result.settings.genderItems,
+            result.settings.roleItems
+          )
+        : member
+    );
+  } else {
+    result.members = result.members.map(member =>
+      applyProfileOptionChanges(
+        member,
+        result.settings.profileOptions
+      )
+    );
   }
 
   result.settings.connections = mergeCollection(
@@ -1895,10 +1923,27 @@ export function applyMergedSyncData(localData, mergedData) {
     )
     :{};
 
-  const profileOptions = mergeProfileOptions(
-    localSettings.profileOptions,
-    mergedData.settings.profileOptions
-  );
+  const genderItems=mergedData.settings.genderItems;
+  const roleItems=mergedData.settings.roleItems;
+
+  const hasFixedOptions=
+    Array.isArray(genderItems)&&
+    Array.isArray(roleItems);
+
+  const profileOptions=hasFixedOptions
+    ?{
+      ...mergedData.settings.profileOptions,
+      genders:activeProfileOptionItems(
+        genderItems
+      ).map(item=>item.name),
+      roles:activeProfileOptionItems(
+        roleItems
+      ).map(item=>item.name)
+    }
+    :mergeProfileOptions(
+      localSettings.profileOptions,
+      mergedData.settings.profileOptions
+    );
 
   return {
     ...localData,
@@ -1906,8 +1951,19 @@ export function applyMergedSyncData(localData, mergedData) {
     ...Object.fromEntries(
       COLLECTIONS.map(name => [name, mergedData[name]])
     ),
-    members: mergedData.members.map(
-      member => applyProfileOptionChanges(member, profileOptions)
+    members: mergedData.members.map(member =>
+      hasFixedOptions
+        ?(
+          typeof member.genderId==="string"&&
+          Array.isArray(member.roleIds)
+            ?applyProfileOptionIds(
+              member,genderItems,roleItems
+             )
+            :member
+         )
+        :applyProfileOptionChanges(
+          member,profileOptions
+         )
     ),
     sync: {
       tombstones: mergedData.sync.tombstones,

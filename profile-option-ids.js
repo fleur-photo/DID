@@ -223,3 +223,80 @@ export function activeProfileOptionItems(items) {
       a.order - b.order || a.id.localeCompare(b.id)
     );
 }
+
+// 固定IDから現在の性別・役割を反映する
+export function applyProfileOptionIds(member, genders, roles) {
+  const genderMap = new Map(
+    activeProfileOptionItems(genders)
+      .map(item => [item.id, item.name])
+  );
+
+  const roleMap = new Map(
+    activeProfileOptionItems(roles)
+      .map(item => [item.id, item.name])
+  );
+
+  const genderId = genderMap.has(member.genderId)
+    ? member.genderId : "";
+
+  const roleIds = [...new Set(
+    (member.roleIds ?? []).filter(id => roleMap.has(id))
+  )];
+
+  const roleNames = roleIds.map(id => roleMap.get(id));
+
+  return {
+    ...member,
+    genderId,
+    roleIds,
+    gender: genderMap.get(genderId) ?? "",
+    roles: roleNames,
+    role: roleNames.join("、")
+  };
+}
+
+export function hasFixedProfileOptions(settings = {}) {
+  const hasGenders = settings.genderItems !== undefined;
+  const hasRoles = settings.roleItems !== undefined;
+
+  if (!hasGenders && !hasRoles) return false;
+
+  if (!hasGenders || !hasRoles) {
+    throw new Error("性別・役割マスタの移行状態が不完全です。");
+  }
+
+  validateProfileOptionItems(settings.genderItems, "gender");
+  validateProfileOptionItems(settings.roleItems, "role");
+
+  return true;
+}
+
+export function prepareProfileOptionData(settings = {}, members = []) {
+  if (hasFixedProfileOptions(settings)) {
+    return {
+      genders: settings.genderItems,
+      roles: settings.roleItems,
+      members: members.map(member => {
+        if (
+          typeof member.genderId !== "string" ||
+          !Array.isArray(member.roleIds)
+        ) {
+          throw new Error(
+            "未移行の人格プロフィールが含まれています。"
+          );
+        }
+
+        return applyProfileOptionIds(
+          member,
+          settings.genderItems,
+          settings.roleItems
+        );
+      })
+    };
+  }
+
+  return migrateLegacyProfiles(
+    settings.profileOptions ?? {},
+    members
+  );
+}
