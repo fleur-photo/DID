@@ -1203,13 +1203,13 @@ export function mergeProfileOptions(...groups) {
   const result = {};
 
   for (const key of ["genders", "roles"]) {
-    const values = [];
+    const values = [...defaults[key]];
+    const changes = new Map();
 
     for (const group of groups) {
       if (group === undefined) continue;
 
-      if (!group || typeof group !== "object" ||
-          Array.isArray(group)) {
+      if (!group || typeof group !== "object" || Array.isArray(group)) {
         throw new Error("プロフィール選択肢の形式が正しくありません。");
       }
 
@@ -1221,12 +1221,73 @@ export function mergeProfileOptions(...groups) {
       }
 
       values.push(...list);
+
+      const history = group.changes?.[key] ?? [];
+
+      if (!Array.isArray(history)) {
+        throw new Error("選択肢の変更履歴が正しくありません。");
+      }
+
+      for (const item of history) {
+        if (!item ||
+            typeof item.from !== "string" ||
+            !item.from.trim() ||
+            !(item.to === null ||
+              (typeof item.to === "string" && item.to.trim())) ||
+            typeof item.updatedAt !== "string" ||
+            !Number.isFinite(Date.parse(item.updatedAt))) {
+          throw new Error("選択肢の変更記録が正しくありません。");
+        }
+
+        const old = changes.get(item.from);
+
+        if (old && old.to !== item.to) {
+          throw new Error(
+            "プロフィール選択肢の変更が競合しています: " + item.from
+          );
+        }
+
+        if (!old ||
+            Date.parse(item.updatedAt) > Date.parse(old.updatedAt) ||
+            (Date.parse(item.updatedAt) === Date.parse(old.updatedAt) &&
+             JSON.stringify(item.to) > JSON.stringify(old.to))) {
+          changes.set(item.from, {
+            from: item.from,
+            to: item.to,
+            updatedAt: item.updatedAt
+          });
+        }
+      }
     }
 
-    result[key] = [...new Set([
-      ...defaults[key],
-      ...values
-    ])];
+    const resolve = value => {
+      const seen = new Set();
+
+      while (changes.has(value)) {
+        if (seen.has(value)) {
+          throw new Error(
+            "プロフィール選択肢の名前変更が循環しています。"
+          );
+        }
+        seen.add(value);
+        value = changes.get(value).to;
+        if (value === null) return null;
+      }
+
+      return value;
+    };
+
+    result[key] = [...new Set(
+      [...values, ...changes.keys()]
+        .map(resolve)
+        .filter(value => value !== null)
+    )];
+
+    if (changes.size) {
+      result.changes ??= {};
+      result.changes[key] = [...changes.values()]
+        .sort((a, b) => a.from.localeCompare(b.from));
+    }
   }
 
   return result;
@@ -1515,6 +1576,54 @@ function expandMessageTombstones(
   return result;
 }
 
+export function applyProfileOptionChanges(member, options) {
+  function resolve(value, key) {
+    const changes = new Map(
+      (options?.changes?.[key] ?? [])
+        .map(item => [item.from, item.to])
+    );
+
+    const seen = new Set();
+
+    while (changes.has(value)) {
+      if (seen.has(value)) return "";
+      seen.add(value);
+      value = changes.get(value);
+      if (value === null) return "";
+    }
+
+    return value;
+  }
+
+  const result = { ...member };
+
+  if (typeof member.gender === "string") {
+    result.gender = resolve(member.gender, "genders");
+  }
+
+  if (Array.isArray(member.roles) ||
+      typeof member.role === "string") {
+    const roles = Array.isArray(member.roles)
+      ? member.roles
+      : [member.role];
+
+    const resolvedRoles = roles.map(
+      value => resolve(value, "roles")
+    );
+
+    if (resolvedRoles.some(
+      (value, index) => value !== roles[index]
+    )) {
+      result.roles = [...new Set(
+        resolvedRoles.filter(Boolean)
+      )];
+      result.role = result.roles.join("、");
+    }
+  }
+
+  return result;
+}
+
 export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
@@ -1590,6 +1699,13 @@ export function mergeSyncData(deviceA, deviceB) {
   result.settings.profileOptions = mergeProfileOptions(
     deviceA.settings.profileOptions,
     deviceB.settings.profileOptions
+  );
+
+  result.members = result.members.map(member =>
+    applyProfileOptionChanges(
+      member,
+      result.settings.profileOptions
+    )
   );
 
   result.settings.abilityItems = mergeCollection(
@@ -1743,11 +1859,19 @@ export function applyMergedSyncData(localData, mergedData) {
     )
     :{};
 
+  const profileOptions = mergeProfileOptions(
+    localSettings.profileOptions,
+    mergedData.settings.profileOptions
+  );
+
   return {
     ...localData,
     currentMember,
     ...Object.fromEntries(
       COLLECTIONS.map(name => [name, mergedData[name]])
+    ),
+    members: mergedData.members.map(
+      member => applyProfileOptionChanges(member, profileOptions)
     ),
     sync: {
       tombstones: mergedData.sync.tombstones,
@@ -1760,10 +1884,7 @@ export function applyMergedSyncData(localData, mergedData) {
         : {}),
       systemName: mergedData.settings.systemName,
       sharedTasks: mergedData.settings.sharedTasks,
-      profileOptions: mergeProfileOptions(
-        localSettings.profileOptions,
-        mergedData.settings.profileOptions
-      ),
+      profileOptions,
       abilityItems: mergedData.settings.abilityItems
         ?? localSettings.abilityItems ?? [],
       ...(mergedData.settings.switchMethodItems !== undefined
