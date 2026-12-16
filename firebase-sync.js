@@ -747,18 +747,6 @@ export async function syncCloudData(localData) {
     throw new Error("端末データの形式が正しくありません。");
   }
 
-  const started=performance.now();
-  let last=started;
-  const timings=[];
-
-  function mark(label){
-    const now=performance.now();
-    timings.push(
-      label+": "+((now-last)/1000).toFixed(2)+"秒"
-    );
-    last=now;
-  }
-
   const localCollections = {};
 
   for (const name of COLLECTIONS) {
@@ -778,9 +766,7 @@ export async function syncCloudData(localData) {
   const pointerRef = doc(userRef, "sync", "main");
 
   for (let attempt = 1; attempt <= 3; attempt++) {
-    mark("同期準備・試行"+attempt);
     const pointerSnapshot = await getDoc(pointerRef);
-    mark("クラウド参照先確認");
 
     if (
       !pointerSnapshot.exists() ||
@@ -794,11 +780,9 @@ export async function syncCloudData(localData) {
 
     const baseUploadId = pointerSnapshot.data().uploadId;
     const cloudData = await downloadCloudData();
-    mark("ダウンロード");
 
     // ダウンロード中にクラウドの参照先が変わっていないか確認する。
     const verifiedPointer = await getDoc(pointerRef);
-    mark("参照先の再確認");
 
     if (
       !verifiedPointer.exists() ||
@@ -840,7 +824,6 @@ export async function syncCloudData(localData) {
     }
 
     validateEntries(entries);
-    mark("データ統合・書き込み準備");
 
     await setDoc(stagingRef, {
       status: "uploading",
@@ -858,7 +841,6 @@ export async function syncCloudData(localData) {
         }
 
         await batch.commit();
-        mark("一括書き込み");
 
         i += chunk.length;
 
@@ -876,8 +858,6 @@ export async function syncCloudData(localData) {
         completed: entries.length,
         completedAt: new Date().toISOString()
       });
-
-      mark("書き込み管理・完了処理");
 
       const published = await runTransaction(db, async transaction => {
         const current = await transaction.get(pointerRef);
@@ -900,16 +880,7 @@ export async function syncCloudData(localData) {
         return true;
       });
 
-      mark("同期結果の確定");
-
       if (published) {
-        alert(
-          "同期時間の計測結果\\n\\n"+
-          timings.join("\\n")+
-          "\\n\\n合計: "+
-          ((performance.now()-started)/1000).toFixed(2)+
-          "秒"
-        );
         return mergedData;
       }
 
