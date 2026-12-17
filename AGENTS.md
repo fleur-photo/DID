@@ -28,6 +28,14 @@ AIに作業を頼むときは「AGENTS.md と README.md を読んでから作業
 - 画面の文言は、エンジニアでない人が読んでわかる言葉にする。
 - 大きな変更（保存形式・ログイン・移行）は、1人で決めずに相手と相談する。
 
+## 見た目を作るときの決まり
+
+- 画面を作る・直すときは、`.claude/skills/design-rules/SKILL.md` を必ず読む（MEMORIA 向けのデザインルール）。
+- 動きや手触りは `.claude/skills/apple-design/`、使いやすさの点検は `.claude/skills/ui-ux-pro-max/references/quick-reference.md` を見る。
+- `.claude/skills/` には、RRPoker と Poker ART から持ってきたデザイン系のスキルが入っている（design, design-system, ui-styling, brand, banner-design, slides も）。ChatGPT などで作業する場合も、これらの `SKILL.md` を読ませるとよい。
+- 作り直しはしない。今の色（`index.html` 冒頭の `:root`）と雰囲気を保ったまま整える。
+- 新しく書く部分に絵文字を使わない。アイコンは `lu('名前')`（Lucide の形）を使う。足りない形は `LUCIDE` に https://lucide.dev/icons から写して足す。
+
 ## 作業の流れ
 
 1. `main` に直接コミットしない。ブランチを切る（例: `feature/服薬の通知` → 英数字で `feature/med-reminder`）。
