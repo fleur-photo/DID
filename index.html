@@ -5627,6 +5627,102 @@ html, body {
 }
 </style>
 
+
+<style>
+/* Fixed screen headers */
+
+body:has(#app.fixedScreenActive){
+ overflow:hidden;
+}
+
+body:has(#app.fixedScreenActive) .shell{
+ height:calc(100vh - 62px);
+ height:calc(100dvh - 62px);
+ min-height:0;
+ overflow:hidden;
+}
+
+#app.fixedScreenActive{
+ height:100%;
+ min-height:0;
+ margin:0 auto;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+}
+
+.screenFixedLayout{
+ display:flex;
+ flex-direction:column;
+ flex:1;
+ min-height:0;
+ overflow:hidden;
+}
+
+.screenFixedArea{
+ flex:0 1 auto;
+ min-height:0;
+ max-height:75%;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:none;
+}
+
+.screenFixedArea::-webkit-scrollbar{
+ display:none;
+}
+
+.screenScrollArea{
+ flex:1 1 0;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ padding-bottom:12px;
+}
+
+@media(max-width:760px){
+ #app.fixedScreenActive{
+  padding-bottom:calc(80px + env(safe-area-inset-bottom));
+ }
+}
+</style>
+\n
+<style>
+#app.fixedScreenActive > .head{
+ flex-shrink:0;
+}
+
+.memoScreen.screenFixedLayout{
+ gap:0;
+}
+
+.memoScreen.screenFixedLayout > .screenFixedArea{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+
+.memoScreen.screenFixedLayout > .screenScrollArea{
+ padding-top:8px;
+}
+
+.memoScreen.screenFixedLayout .memoTimeline{
+ min-height:0;
+}
+
+@media(max-width:760px){
+ body.memoKeyboardOpen #app.fixedScreenActive{
+  padding-bottom:12px;
+ }
+
+ body.memoKeyboardOpen .memoScreen.screenFixedLayout
+ > .screenFixedArea{
+  max-height:25%;
+ }
+}
+</style>
+
 </head>
 <body>
 
@@ -5996,7 +6092,93 @@ function navIcon(id){
 }
 
 function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
-function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();bind();updateTalkRoomLayout()}
+
+function prepareFixedScreen(){
+ const app=document.getElementById('app');
+
+ app.classList.remove('fixedScreenActive','screenFixedLayout');
+
+ function split(parent,boundary){
+  if(!parent||!boundary||
+     boundary.parentElement!==parent)return false;
+
+  const fixed=document.createElement('div');
+  fixed.className='screenFixedArea';
+
+  const scroll=document.createElement('div');
+  scroll.className='screenScrollArea';
+
+  let scrolling=false;
+
+  [...parent.childNodes].forEach(node=>{
+   if(node===boundary)scrolling=true;
+   (scrolling?scroll:fixed).appendChild(node);
+  });
+
+  parent.append(fixed,scroll);
+  parent.classList.add('screenFixedLayout');
+  app.classList.add('fixedScreenActive');
+  return true;
+ }
+
+ if(page==='home'){
+  const top=app.querySelector('.homeTop');
+  if(top)split(app,top.nextElementSibling);
+ }
+
+ if(page==='switches'){
+  const section=app.querySelector('.switchCompactSection');
+  const toolbar=section?.querySelector('.switchCompactToolbar');
+
+  if(section&&toolbar){
+   const fixedToolbar=toolbar;
+   app.insertBefore(fixedToolbar,section);
+   split(app,section);
+  }else{
+   const tabs=app.querySelector('.historyTabs');
+   if(tabs)split(app,tabs.nextElementSibling);
+  }
+ }
+
+ if(page==='chat'&&!app.querySelector('.talkRoomLayout')){
+  const list=app.querySelector('.talkList');
+  const group=list?.firstElementChild;
+
+  if(list&&group){
+   app.insertBefore(group,list);
+   split(app,list);
+  }
+ }
+
+ if(page==='meds'){
+  const screen=app.querySelector('.medScreen');
+  const toolbar=screen?.querySelector('.medScreenToolbar');
+
+  if(toolbar)split(screen,toolbar.nextElementSibling);
+ }
+
+ if(page==='notes'){
+  const screen=app.querySelector('.memoScreen');
+  const timeline=screen?.querySelector('.memoTimeline');
+  const composer=screen?.querySelector('.memoComposer');
+
+  if(screen&&timeline&&composer){
+   composer.remove();
+
+   if(split(screen,timeline)){
+    screen.appendChild(composer);
+   }else{
+    screen.appendChild(composer);
+   }
+  }
+ }
+
+ if(page==='master'){
+  split(app,app.querySelector('.masterContent'));
+ }
+}
+
+function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
