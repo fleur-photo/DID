@@ -37,6 +37,14 @@ RRPoker のデザインルールを、MEMORIA 向けに書き直したもの。
 - キーボード操作で今どこにいるかが見えるよう、`:focus-visible` の輪を消さない。
 - `prefers-reduced-motion: reduce` のときは動きを止める。
 
+## 4.5 動き（apple-design を MEMORIA に当てはめたもの）
+- 動きの曲線は `var(--spring)`（はね返らない）にそろえる。閉じるときは `var(--spring-out)`。
+- 動かすのは `opacity` と `scale` / `translate`（個別プロパティ）だけ。既存の `transform` を壊さないため。
+- ポップアップ（`#modal`）を新しく作ったら、`document.body.append(...)` の直後に `presentSheet(要素)` を呼ぶ。開くとき・閉じるときに同じ道をたどる動きが付く。
+- タブを切り替えたときの動きは `go()` が付ける。保存のたびの `render()` では動かさない。
+- ホバーの色は `@media(hover:hover) and (pointer:fine)` の中だけに書く（iPhoneで色が残るのを防ぐ）。
+- ヘッダーと下タブは、うしろが透ける素材（`backdrop-filter`）。「透明度を下げる」「コントラストを上げる」「視差効果を減らす」の設定に合わせた書き分けが `#memoria-apple` にある。
+
 ## 5. 禁止
 - カード上端の色の線（トップボーダー・アクセントの帯）は使わない。区別は影・余白・見出しの太さで付ける。
 - 保存のたびに画面全体が動くアニメーションは付けない（render() は保存のたびに呼ばれるため）。
