@@ -1,4 +1,4 @@
-const CACHE='memoria-v4';
+const CACHE='memoria-v5';
 
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{

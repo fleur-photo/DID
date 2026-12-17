@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#eaf3fa">
-<meta name="description" content="交代・メモ・チャット・服薬を端末内に記録するアプリ">
+<meta name="description" content="交代・メモ・チャット・服薬を記録し、端末間で共有するアプリ">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1648,6 +1648,9 @@ nav button.active .ni{
  color:#29343c;
 }
 
+
+/* 同期状態（✓ 同期済み など）を、どの画面幅でもヘッダーの右に出す */
+#storageStatus.headerhint{display:block!important;margin-left:auto;font-size:12px;white-space:nowrap}
 </style>
 
 <style>
@@ -5759,6 +5762,41 @@ body:has(#app.fixedScreenActive) .shell{
 <input type="file" id="syncImportFiles" accept="application/json,.json" class="hidden" multiple>
 <script>
 const DB_NAME='shizukugikei-db', STORE='records';
+/* ============================================================================
+ * MEMORIA 画面と処理（index.html）の地図  ※AIや新しく参加した人は最初にここを読む
+ * ----------------------------------------------------------------------------
+ * 行番号はすぐ変わるので、関数名で検索すること。
+ *
+ * ■ データ
+ *   defaults              … data の形（記録の一覧と settings）
+ *   data                  … アプリ全体の記録。画面はすべて data から作る
+ *   normalizeData()       … クラウドや端末から読んだ data の形をそろえる
+ *
+ * ■ 保存（いちばん大事）
+ *   save() / saveStrict() … data を変えたら必ず呼ぶ。変わった記録だけ、すぐクラウドへ書く
+ *   writeCloud()          … save() の中で cloud-session.js の saveData() を呼ぶ
+ *   stampSyncRecord()     … 記録を作る・直すときに更新日時などを付ける（付けてから保存）
+ *   ※ クラウドの保存形式は cloud-store.js、ログイン後の流れは cloud-session.js
+ *   ※「競合」「同期ボタン」はもうない。あとから保存した方が残る
+ *
+ * ■ ログインとクラウド
+ *   connectCloud()        … ログイン後にクラウドを読み込む（初回は移行も）
+ *   applyRemote()         … ほかの端末の変更が届いたとき、data を入れ替えて画面を更新
+ *   renderCloudGate()     … 未ログイン・読み込み中・エラーのときの画面
+ *   showSyncStatus()      … ヘッダー右の「✓ 同期済み」などの表示
+ *
+ * ■ 画面
+ *   render()              … 今の page の画面を作り直す
+ *   homePage / switchPage / membersPage / notesPage / chatPage / medsPage /
+ *   masterPage / settingsPage … 各タブの画面（HTML文字列を返す）
+ *   modal()               … 編集用のポップアップ
+ *   bind()                … 画面のボタンに処理をつなぐ
+ *   actions()             … data-action="..." のボタンが押されたときの処理
+ *
+ * ■ 旧方式の名残（呼ばれない・消してよい候補）
+ *   scheduleAutoSync / runAutoSync / syncNow / openConflictReview / openInitialMergeReview
+ *   などの「同期」「競合」関連の関数は、即時保存方式では使っていない。
+ * ========================================================================== */
 const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
@@ -5889,10 +5927,16 @@ function syncFingerprint(){
    ? {switchMethodItems:data.settings.switchMethodItems}
    : {}),
   ...rouletteSyncFields(),
+  ...(data.settings.genderItems!==undefined
+   ?{genderItems:data.settings.genderItems}:{}),
+  ...(data.settings.roleItems!==undefined
+   ?{roleItems:data.settings.roleItems}:{}),
   profileOptions:data.settings.profileOptions??{}
  });
 }
 function scheduleAutoSync(delay=1200){
+ // 即時保存方式では、まとめて同期する仕組みは使わない。
+ return;
  clearTimeout(autoSyncTimer);
  if(autoSyncPaused)return;
  if(!data.settings.autoSyncEnabled)return;
@@ -5975,7 +6019,188 @@ async function runAutoSync(){
   if(retryAfterRun)scheduleAutoSync(500);
  }
 }
+// ---- クラウド（即時保存方式） -------------------------------------------------
+// ログインすると、記録は入れた瞬間にクラウドへ保存される。電波がないときは端末にためて、
+// つながったら自動で送る。ほかの端末の変更はすぐに届く。「競合」はなく、あとから保存した方が残る。
+let cloudPhase='auth'; // auth: ログイン状態の確認中 / login: 未ログイン / loading: 読み込み中 / ready / error
+let cloudError='';
+let cloudUid=null;
+let cloudRenderTimer=null;
+const LOCAL_OWNER_KEY='memoria-local-owner';
+
+function writeCloud(){
+ if(cloudPhase!=='ready'||!window.memoriaCloud)return;
+ try{
+  window.memoriaCloud.saveData(data).catch(error=>{
+   console.error('クラウドへの保存に失敗しました:',error);
+   showSyncStatus('error');
+  });
+ }catch(error){
+  console.error('クラウドへの保存に失敗しました:',error);
+  alert('クラウドに保存できませんでした。\n\n'+(error?.message||error));
+ }
+ showSyncStatus();
+}
+
+function showSyncStatus(status){
+ const el=document.getElementById('storageStatus');
+ if(!el)return;
+ if(cloudPhase!=='ready'){el.textContent='';return}
+ const value=status||window.memoriaCloud?.syncStatus()||'synced';
+ el.textContent={
+  synced:'✓ 同期済み',
+  syncing:'↻ 同期中',
+  offline:'オフライン',
+  'offline-pending':'オフライン・同期待ち',
+  error:'! 同期エラー'
+ }[value]||'';
+}
+
+function normalizeData(raw){
+ const loadedSettings={...defaults.settings,...(raw?.settings||{})};
+ const loadedTasks=loadedSettings.sharedTasks;
+ loadedSettings.sharedTasks={
+  must:Array.isArray(loadedTasks?.must)?loadedTasks.must:[],
+  please:Array.isArray(loadedTasks?.please)?loadedTasks.please:[],
+  care:Array.isArray(loadedTasks?.care)?loadedTasks.care:[]
+ };
+ const result={
+  ...defaults,
+  ...raw,
+  sync:{tombstones:[],conflicts:[]},
+  settings:loadedSettings
+ };
+ normalizeCurrentMemberState(result);
+ return result;
+}
+
+// 端末内にも同じ内容を控えておく（起動直後の表示用）。クラウドには書かない。
+async function saveLocalCopy(){
+ const db=await dbOpen();
+ try{
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put(data,'main');
+   tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+ }finally{db.close()}
+}
+
+function userIsTyping(){
+ const active=document.activeElement;
+ return active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)&&!!active.closest('#app');
+}
+
+// ほかの端末の変更が届いたとき。入力中なら、入力が終わってから画面を更新する。
+function applyRemote(remote){
+ data=normalizeData(remote);
+ saveLocalCopy().catch(()=>{});
+ clearTimeout(cloudRenderTimer);
+ const refresh=()=>{
+  if(userIsTyping()){cloudRenderTimer=setTimeout(refresh,800);return}
+  render();
+ };
+ cloudRenderTimer=setTimeout(refresh,50);
+}
+
+async function connectCloud(user){
+ if(cloudUid===user.uid&&(cloudPhase==='ready'||cloudPhase==='loading'))return;
+ cloudUid=user.uid;
+ cloudPhase='loading';
+ cloudError='';
+ render();
+ try{
+  await savePreLiveBackupOnce();
+  const owner=localStorage.getItem(LOCAL_OWNER_KEY);
+  // 別のアカウントの記録を取り込まないようにする。
+  const localData=!owner||owner===user.uid?structuredClone(data):null;
+  const importedKey='memoria-v5-imported-'+user.uid;
+  const readyKey='memoria-v5-ready-'+user.uid;
+  const result=await window.memoriaCloud.openSession(user.uid,{
+   localData,
+   deviceImported:localStorage.getItem(importedKey)==='1',
+   offlineOk:localStorage.getItem(readyKey)==='1',
+   onRemote:applyRemote,
+   onStatus:showSyncStatus
+  });
+  localStorage.setItem(importedKey,'1');
+  localStorage.setItem(readyKey,'1');
+  localStorage.setItem(LOCAL_OWNER_KEY,user.uid);
+  data=normalizeData(result.data);
+  await saveLocalCopy();
+  cloudPhase='ready';
+  render();
+  showSyncStatus();
+ }catch(error){
+  console.error('クラウドの読み込みに失敗しました:',error);
+  cloudPhase='error';
+  cloudError=error?.message||String(error);
+  render();
+ }
+}
+
+function renderCloudGate(el){
+ if(cloudPhase==='ready')return false;
+ showSyncStatus();
+ if(cloudPhase==='login'){
+  el.innerHTML=head('ログイン','MEMORIAを使うにはログインが必要です')+authArea()+
+   '<p class="tiny muted" style="margin-top:10px">ログインすると、記録は入れた瞬間にクラウドへ保存され、ほかの端末にもすぐ反映されます。電波がないときは端末にためておき、つながったときに自動で送ります。</p>';
+  bind();
+  return true;
+ }
+ if(cloudPhase==='error'){
+  el.innerHTML=head('読み込みエラー','クラウドの記録を読み込めませんでした')+
+   `<section class="card"><p>${esc(cloudError)}</p><div class="actions" style="margin-top:12px"><button class="primary" data-action="retryCloud">もう一度読み込む</button><button class="ghost" data-action="logout">ログアウト</button></div></section>`;
+  bind();
+  return true;
+ }
+ el.innerHTML=`<section class="card" style="margin-top:30px;text-align:center"><p>クラウドの記録を読み込んでいます…</p><p class="tiny muted">初回は、これまでの記録をまとめるため少し時間がかかります。</p></section>`;
+ return true;
+}
+
+window.addEventListener('online',()=>showSyncStatus());
+window.addEventListener('offline',()=>showSyncStatus());
+
+// 即時保存方式に切り替える前の端末データを、端末内に1回だけ控えておく。
+const PRE_LIVE_BACKUP_KEY='backup-before-live-sync';
+function readStoreValue(db,key){
+ return new Promise((res,rej)=>{
+  const r=db.transaction(STORE,'readonly').objectStore(STORE).get(key);
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+ });
+}
+async function savePreLiveBackupOnce(){
+ const db=await dbOpen();
+ try{
+  if(await readStoreValue(db,PRE_LIVE_BACKUP_KEY))return;
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put({savedAt:new Date().toISOString(),data:structuredClone(data)},PRE_LIVE_BACKUP_KEY);
+   tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+ }finally{db.close()}
+}
+async function exportPreLiveBackup(){
+ const db=await dbOpen();
+ let backup;
+ try{backup=await readStoreValue(db,PRE_LIVE_BACKUP_KEY)}finally{db.close()}
+ if(!backup){alert('この端末には、切り替え前の控えはありません。');return}
+ const fileName='memoria-before-live-sync-'+backup.savedAt.slice(0,10)+'.json';
+ const blob=new Blob([JSON.stringify({app:'雫月家',version:1,exportedAt:backup.savedAt,data:backup.data},null,2)],{type:'application/json'});
+ const file=new File([blob],fileName,{type:'application/json'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'切り替え前の控え'});
+  }else{
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+ }catch(err){
+  if(err&&err.name==='AbortError')return;
+  alert('控えを保存できませんでした: '+(err?.message||err));
+ }
+}
 async function save(){
+ writeCloud();
  try{
   const fingerprint=syncFingerprint();
   const changed=lastSyncFingerprint!==null&&fingerprint!==lastSyncFingerprint;
@@ -5992,8 +6217,7 @@ async function save(){
   });
   db.close();
   lastSyncFingerprint=syncFingerprint();
-  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
-  if(changed)scheduleAutoSync();
+  showSyncStatus();
   return true;
  }catch(e){
   console.error('保存に失敗しました:',e);
@@ -6003,6 +6227,7 @@ async function save(){
 }
 
 async function saveStrict(){
+ writeCloud();
  const db=await dbOpen();
  try{
   await new Promise((resolve,reject)=>{
@@ -6012,7 +6237,7 @@ async function saveStrict(){
    tx.onerror=()=>reject(tx.error||new Error('保存に失敗しました。'));
    tx.onabort=()=>reject(tx.error||new Error('保存が中断されました。'));
   });
-  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
+  showSyncStatus();
   lastSyncFingerprint=syncFingerprint();
  }finally{
   db.close();
@@ -6177,7 +6402,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -9281,12 +9506,20 @@ function memoMatchesAddress(n){
 
 
 const MEMO_READ_KEY='memoria-memo-read-v1';
+// メモの既読は、ほかの端末とも共有する（data.settings.memoRead）。
+// 以前この端末に保存していた既読は、最初に読むときに引き継ぐ。
+function memoReadStore(){
+ if(!data.settings.memoRead||typeof data.settings.memoRead!=='object'){
+  let legacy={};
+  try{legacy=JSON.parse(localStorage.getItem(MEMO_READ_KEY)||'{}')}catch(error){legacy={}}
+  data.settings.memoRead=legacy&&typeof legacy==='object'?legacy:{};
+ }
+ return structuredClone(data.settings.memoRead);
+}
 
 function memoReadIds(memberId){
  try{
-  const stored=JSON.parse(
-   localStorage.getItem(MEMO_READ_KEY)||'{}'
-  );
+  const stored=memoReadStore();
   const ids=stored[memberId];
   return new Set(Array.isArray(ids)?ids:[]);
  }catch(error){
@@ -9300,9 +9533,7 @@ function memoMarkRepliesRead(root){
  if(!current||root.author!==current)return;
 
  try{
-  const stored=JSON.parse(
-   localStorage.getItem(MEMO_READ_KEY)||'{}'
-  );
+  const stored=memoReadStore();
 
   const read=memoReadIds(current);
 
@@ -9314,9 +9545,8 @@ function memoMarkRepliesRead(root){
 
   stored[current]=[...read];
 
-  localStorage.setItem(
-   MEMO_READ_KEY,JSON.stringify(stored)
-  );
+  data.settings.memoRead=stored;
+  save();
  }catch(error){
   console.error('返信の既読保存エラー',error);
  }
@@ -12604,7 +12834,7 @@ function bindMedicationScreen(){
  });
 }
 
-function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
+function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
 function authArea(){
   const user = window.firebaseCurrentUser;
 
@@ -12612,10 +12842,8 @@ function authArea(){
     return `<section class="card" style="margin-bottom:15px">
       <h2>アカウント</h2>
       <p>ログイン中：${esc(user.email || '')}</p>
-      <button class="primary" data-action="syncNow">クラウドと同期</button>
-      <p class="tiny muted">このボタンを押したときだけ同期します。ログインしただけでは記録を送信しません。個人メモ・共有メモ・共有タスクなどを同期し、ホーム情報や端末ごとの設定は端末内に残します。</p>
+      <p class="tiny muted">記録は入れた瞬間にクラウドへ保存され、同じアカウントでログインしているほかの端末にもすぐ反映されます。</p>
       <button class="ghost" data-action="logout">ログアウト</button>
-      <p class="tiny muted">ログアウトしても、この端末の記録は削除されません。</p>
     </section>`;
   }
 
@@ -12631,7 +12859,7 @@ function authArea(){
       <button class="ghost" data-action="register">新規登録</button>
       <button class="ghost" data-action="resetPassword">パスワード再設定</button>
     </div>
-    <p class="tiny muted">ログインは端末間同期の準備用です。現時点ではログインしても記録はクラウドに送信されません。</p>
+    
   </section>`;
 }
 
@@ -12965,7 +13193,7 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
 }
 
 
-function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><div class="syncPackageActions"><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
+function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録は入れた瞬間にクラウド（Firebase）へ保存されます。電波がないときは端末にためておき、つながったときに自動で送ります。同じアカウントでログインしているほかの端末には、すぐに反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">クラウドからも削除され、ほかの端末からも消えます。取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
 
 function openInitialMergeReview(){
@@ -13638,36 +13866,74 @@ function memberModal(...args){
  return m;
 }
 
-function openMember(id){
- const old=data.members.find(x=>x.id===id)||{};
+async function openMember(id){
+ const {
+  prepareProfileOptionData,
+  migrateMemberProfile,
+  activeProfileOptionItems,
+  newProfileOptionId,
+  applyProfileOptionIds
+ }=await import('./profile-option-ids.js');
+
+ let migrated;
+
+ try{
+  migrated=prepareProfileOptionData(
+   data.settings,
+   data.members
+  );
+ }catch(error){
+  console.error(error);
+  alert('性別・役割マスタを読み込めませんでした。');
+  return;
+ }
+
+ let genderItems=structuredClone(
+  data.settings.genderItems??migrated.genders
+ );
+
+ let roleItems=structuredClone(
+  data.settings.roleItems??migrated.roles
+ );
+
+ let old=data.members.find(x=>x.id===id)||{};
+ let memberBaseline=JSON.stringify(old);
  let photo=old.photo||'';
 
- const defaultGenders=['女性','男性','無性','中性','未登録'];
- const defaultRoles=[];
+ const unique=values=>[...new Set(
+  values.filter(v=>typeof v==='string'&&v.trim())
+ )];
+
+ const migratedOld=migrated.members.find(
+  member=>member.id===id
+ )||old;
+
+ const fixedOld=applyProfileOptionIds(
+  migrateMemberProfile(
+   migratedOld,genderItems,roleItems
+  ),
+  genderItems,roleItems
+ );
+
+ let genderId=fixedOld.genderId||'';
+ let roleIds=[...fixedOld.roleIds];
+
+ let gender=fixedOld.gender||'';
+ let roles=[...fixedOld.roles];
+
+ let genders=activeProfileOptionItems(
+  genderItems
+ ).map(item=>item.name);
+
+ let roleOptions=activeProfileOptionItems(
+  roleItems
+ ).map(item=>item.name);
 
  const optionChanges=structuredClone(
   data.settings.profileOptions?.changes||{}
  );
  optionChanges.genders??=[];
  optionChanges.roles??=[];
-
-
- const unique=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
-
- let gender=old.gender||'';
- let roles=Array.isArray(old.roles)
-  ?unique(old.roles)
-  :unique([old.role||'']);
-
- let genders=unique([
-  ...(data.settings.profileOptions?.genders||defaultGenders),
-  gender
- ]);
-
- let roleOptions=unique([
-  ...(data.settings.profileOptions?.roles||defaultRoles),
-  ...roles
- ]);
 
  const ageMatch=String(old.age||'').match(/^(\d+)\s*(?:歳)?(?:\s*[〜～~－-]\s*(\d+)\s*(?:歳)?)?$/);
 
@@ -14137,29 +14403,40 @@ function openMember(id){
 
 
  function renderChoices(){
-  get('memGenderChoices').innerHTML=genders.map((value,i)=>`
+  const activeGenders=activeProfileOptionItems(genderItems);
+  const activeRoles=activeProfileOptionItems(roleItems);
+
+  genders=activeGenders.map(x=>x.name);
+  roleOptions=activeRoles.map(x=>x.name);
+
+  gender=activeGenders.find(x=>x.id===genderId)?.name||'';
+  roles=roleIds.map(id=>
+   activeRoles.find(x=>x.id===id)?.name
+  ).filter(Boolean);
+
+  get('memGenderChoices').innerHTML=activeGenders.map((item,i)=>`
    <button type="button"
-    class="profileChoice ${gender===value?'selected':''}"
+    class="profileChoice ${genderId===item.id?'selected':''}"
     data-gender-index="${i}"
-    aria-pressed="${gender===value}">
-    ${esc(value)}
+    aria-pressed="${genderId===item.id}">
+    ${esc(item.name)}
    </button>
   `).join('');
 
-  get('memRoleChoices').innerHTML=roleOptions.map((value,i)=>`
+  get('memRoleChoices').innerHTML=activeRoles.map((item,i)=>`
    <button type="button"
-    class="profileChoice ${roles.includes(value)?'selected':''}"
+    class="profileChoice ${roleIds.includes(item.id)?'selected':''}"
     data-role-index="${i}"
-    aria-pressed="${roles.includes(value)}">
-    ${esc(value)}
+    aria-pressed="${roleIds.includes(item.id)}">
+    ${esc(item.name)}
    </button>
   `).join('');
 
   m.querySelectorAll('[data-gender-index]').forEach(b=>{
    b.onclick=()=>{
     if(saving)return;
-    const value=genders[Number(b.dataset.genderIndex)];
-    gender=gender===value?'':value;
+    const item=activeGenders[Number(b.dataset.genderIndex)];
+    genderId=genderId===item.id?'':item.id;
     renderChoices();
    };
   });
@@ -14167,28 +14444,114 @@ function openMember(id){
   m.querySelectorAll('[data-role-index]').forEach(b=>{
    b.onclick=()=>{
     if(saving)return;
-    const value=roleOptions[Number(b.dataset.roleIndex)];
-    roles=roles.includes(value)
-     ?roles.filter(v=>v!==value)
-     :[...roles,value];
+    const item=activeRoles[Number(b.dataset.roleIndex)];
+    roleIds=roleIds.includes(item.id)
+     ?roleIds.filter(id=>id!==item.id)
+     :[...roleIds,item.id];
     renderChoices();
    };
   });
  }
 
+ async function saveFixedProfileOptions(nextGenders,nextRoles){
+  if(saving)return false;
+
+  saving=true;
+  updateButtons();
+
+  try{
+   return await withAutoSyncPaused(async()=>{
+    const previousSettings=data.settings;
+    const previousMembers=data.members;
+
+    if(!Array.isArray(previousSettings.genderItems)||
+       !Array.isArray(previousSettings.roleItems)){
+     alert('固定IDへの移行が完了していません。');
+     return false;
+    }
+
+    if(JSON.stringify(previousSettings.genderItems)!==
+       JSON.stringify(genderItems)||
+       JSON.stringify(previousSettings.roleItems)!==
+       JSON.stringify(roleItems)){
+     alert('選択肢が更新されています。編集画面を開き直してください。');
+     return false;
+    }
+
+    const nextMembers=previousMembers.map(member=>{
+     if(typeof member.genderId!=='string'||
+        !Array.isArray(member.roleIds)){
+      throw new Error('未移行のプロフィールがあります。');
+     }
+
+     const updated=applyProfileOptionIds(
+      member,nextGenders,nextRoles
+     );
+
+     return JSON.stringify(updated)===JSON.stringify(member)
+      ?member:stampSyncRecord(updated,member);
+    });
+
+    data.settings={
+     ...previousSettings,
+     genderItems:nextGenders,
+     roleItems:nextRoles,
+     profileOptions:{
+      ...previousSettings.profileOptions,
+      genders:activeProfileOptionItems(nextGenders)
+       .map(x=>x.name),
+      roles:activeProfileOptionItems(nextRoles)
+       .map(x=>x.name)
+     }
+    };
+
+    data.members=nextMembers;
+
+    if(!await save()){
+     data.settings=previousSettings;
+     data.members=previousMembers;
+     return false;
+    }
+
+    if(id){
+     const before=previousMembers.find(x=>x.id===id);
+     const after=nextMembers.find(x=>x.id===id);
+
+     if(before&&after&&
+        JSON.stringify(before)===memberBaseline){
+      old=after;
+      memberBaseline=JSON.stringify(after);
+     }
+    }
+
+    genderItems=structuredClone(nextGenders);
+    roleItems=structuredClone(nextRoles);
+
+    return true;
+   });
+  }catch(error){
+   console.error(error);
+   alert('選択肢を保存できませんでした。');
+   return false;
+  }finally{
+   saving=false;
+   updateButtons();
+  }
+ }
 
  function renderOptionManager(key){
   const isGender=key==='genders';
-  const values=isGender?genders:roleOptions;
+  const items=isGender?genderItems:roleItems;
+  const values=activeProfileOptionItems(items);
   const panel=get(isGender?'memGenderManager':'memRoleManager');
 
   panel.innerHTML=`
    <div style="padding:12px;margin:8px 0;
     border-radius:12px;background:#f2f7fb">
     <strong>選択肢の管理</strong>
-    ${values.map((value,i)=>`
+    ${values.map((item,i)=>`
      <div class="abilityMasterItem profileOptionRow">
-      <span>${esc(value)}</span>
+      <span>${esc(item.name)}</span>
       <div class="actions">
        <button type="button" class="small ghost"
         data-option-up="${i}"
@@ -14214,109 +14577,56 @@ function openMember(id){
   async function changeOption(index,deleting){
    if(saving)return;
 
-   const from=values[index];
-   if(!from)return;
+   const item=values[index];
+   if(!item)return;
 
-   const to=deleting?null:
-    prompt('変更後の名前',from)?.trim();
+   const name=deleting?item.name:
+    prompt('変更後の名前',item.name)?.trim();
 
    if(!deleting){
-    if(!to||to===from)return;
+    if(!name||name===item.name)return;
 
-    if(values.includes(to)||
-       optionChanges[key].some(x=>x.from===to)){
-     alert('使用済みの名前です。別の名前を入力してください。');
+    if(values.some(x=>x.id!==item.id&&x.name===name)){
+     alert('既に登録されている名前です。');
      return;
     }
    }
 
-   const count=data.members.filter(member=>
-    isGender?member.gender===from:
-     (Array.isArray(member.roles)
-      ?member.roles:[member.role]).includes(from)
+   const count=migrated.members.filter(member=>
+    isGender?member.genderId===item.id:
+     (member.roleIds||[]).includes(item.id)
    ).length;
 
    if(!confirm(
-    '「'+from+'」を'+
-    (deleting?'削除':'「'+to+'」に変更')+
+    '「'+item.name+'」を'+
+    (deleting?'削除':'「'+name+'」に変更')+
     'しますか？\\n登録済みプロフィールへの影響：'+count+
     '人\\nこの変更はすぐに保存されます。'
    ))return;
 
-   saving=true;
-   updateButtons();
+   const updated=stampSyncRecord({
+    ...item,
+    name,
+    archived:deleting
+   },item);
 
-   let saved=false;
+   const nextGenders=isGender
+    ?genderItems.map(x=>x.id===item.id?updated:x)
+    :genderItems;
 
-   try{
-    saved=await withAutoSyncPaused(async()=>{
-     const {
-      mergeProfileOptions,
-      applyProfileOptionChanges
-     }=await import('./sync-merge.js');
+   const nextRoles=isGender
+    ?roleItems
+    :roleItems.map(x=>x.id===item.id?updated:x);
 
-     const previousOptions=data.settings.profileOptions;
-     const previousMembers=data.members;
+   if(!await saveFixedProfileOptions(
+    nextGenders,nextRoles
+   ))return;
 
-     const nextOptions=mergeProfileOptions(
-      previousOptions,
-      {
-       changes:{
-        [key]:[
-         {from,to,updatedAt:new Date().toISOString()}
-        ]
-       }
-      }
-     );
-
-     const nextMembers=previousMembers.map(member=>{
-      const updated=applyProfileOptionChanges(
-       member,nextOptions
-      );
-
-      return JSON.stringify(updated)===JSON.stringify(member)
-       ?member
-       :stampSyncRecord(updated,member);
-     });
-
-     data.settings.profileOptions=nextOptions;
-     data.members=nextMembers;
-
-     if(!await save()){
-      data.members=previousMembers;
-      if(previousOptions===undefined){
-       delete data.settings.profileOptions;
-      }else{
-       data.settings.profileOptions=previousOptions;
-      }
-      return false;
-     }
-
-     Object.assign(
-      optionChanges,
-      structuredClone(nextOptions.changes)
-     );
-
-     return true;
-    });
-   }catch(error){
-    console.error(error);
-    alert('選択肢を保存できませんでした。');
-   }finally{
-    saving=false;
-    updateButtons();
-   }
-
-   if(!saved)return;
-
-   const replace=value=>value===from?to:value;
-
-   if(isGender){
-    genders=unique(genders.map(replace));
-    gender=replace(gender)||'';
-   }else{
-    roleOptions=unique(roleOptions.map(replace));
-    roles=unique(roles.map(replace));
+   if(deleting){
+    if(isGender&&genderId===item.id)genderId='';
+    if(!isGender){
+     roleIds=roleIds.filter(id=>id!==item.id);
+    }
    }
 
    renderChoices();
@@ -14333,56 +14643,29 @@ function openMember(id){
    [ordered[index],ordered[next]]=
     [ordered[next],ordered[index]];
 
-   saving=true;
-   updateButtons();
+   const positions=new Map(
+    ordered.map((item,i)=>[item.id,i])
+   );
 
-   try{
-    const saved=await withAutoSyncPaused(async()=>{
-     const {mergeProfileOptions}=
-      await import('./sync-merge.js');
+   const updatedItems=items.map(item=>{
+    if(item.archived)return item;
 
-     const previous=data.settings.profileOptions;
+    const order=positions.get(item.id);
 
-     const nextOptions=mergeProfileOptions(previous,{
-      order:{
-       [key]:{
-        values:ordered,
-        updatedAt:new Date().toISOString()
-       }
-      }
-     });
+    return item.order===order
+     ?item
+     :stampSyncRecord({...item,order},item);
+   });
 
-     data.settings.profileOptions=nextOptions;
+   const nextGenders=isGender?updatedItems:genderItems;
+   const nextRoles=isGender?roleItems:updatedItems;
 
-     if(!await save()){
-      if(previous===undefined){
-       delete data.settings.profileOptions;
-      }else{
-       data.settings.profileOptions=previous;
-      }
-      return false;
-     }
+   if(!await saveFixedProfileOptions(
+    nextGenders,nextRoles
+   ))return;
 
-     return true;
-    });
-
-    if(saved){
-     if(isGender){
-      genders=ordered;
-     }else{
-      roleOptions=ordered;
-     }
-
-     renderChoices();
-     renderOptionManager(key);
-    }
-   }catch(error){
-    console.error(error);
-    alert('並び順を保存できませんでした。');
-   }finally{
-    saving=false;
-    updateButtons();
-   }
+   renderChoices();
+   renderOptionManager(key);
   }
 
   panel.querySelectorAll('[data-option-up]').forEach(b=>{
@@ -14417,75 +14700,51 @@ function openMember(id){
   };
  }
 
- async function addProfileOption(key,value){
-  saving=true;
-  updateButtons();
+ async function addProfileOption(kind){
+  if(saving)return;
 
-  try{
-   return await withAutoSyncPaused(async()=>{
-    const {mergeProfileOptions}=await import('./sync-merge.js');
-    const previous=data.settings.profileOptions;
+  const isGender=kind==='gender';
+  const items=isGender?genderItems:roleItems;
+  const name=prompt(
+   isGender?'追加する性別の選択肢':'追加する役割の選択肢'
+  )?.trim();
 
-    const next=mergeProfileOptions(
-     previous,
-     {[key]:[value]}
-    );
+  if(!name)return;
 
-    if(!next[key].includes(value)){
-     alert('この名前は現在再登録できません。');
-     return false;
-    }
+  let item=items.find(x=>!x.archived&&x.name===name);
 
-    data.settings.profileOptions=next;
-
-    if(!await save()){
-     if(previous===undefined){
-      delete data.settings.profileOptions;
-     }else{
-      data.settings.profileOptions=previous;
-     }
-     return false;
-    }
-
-    return true;
+  if(!item){
+   item=stampSyncRecord({
+    id:newProfileOptionId(kind),
+    name,
+    order:Math.max(-1,...items.map(x=>x.order))+1,
+    archived:false
    });
-  }catch(error){
-   console.error(error);
-   alert('選択肢を保存できませんでした。');
-   return false;
-  }finally{
-   saving=false;
-   updateButtons();
+
+   const nextGenders=isGender
+    ?[...genderItems,item]:genderItems;
+
+   const nextRoles=isGender
+    ?roleItems:[...roleItems,item];
+
+   if(!await saveFixedProfileOptions(
+    nextGenders,nextRoles
+   ))return;
+  }
+
+  if(isGender)genderId=item.id;
+  else roleIds=[...new Set([...roleIds,item.id])];
+
+  renderChoices();
+
+  const panel=get(isGender?'memGenderManager':'memRoleManager');
+  if(!panel.hidden){
+   renderOptionManager(isGender?'genders':'roles');
   }
  }
 
- get('memGenderAdd').onclick=async()=>{
-  if(saving)return;
-  const value=prompt('追加する性別の選択肢')?.trim();
-  if(!value)return;
-  if(!await addProfileOption('genders',value))return;
-
-  genders=unique([...genders,value]);
-  gender=value;
-  renderChoices();
-  if(!get('memGenderManager').hidden){
-   renderOptionManager('genders');
-  }
- };
-
- get('memRoleAdd').onclick=async()=>{
-  if(saving)return;
-  const value=prompt('追加する役割の選択肢')?.trim();
-  if(!value)return;
-  if(!await addProfileOption('roles',value))return;
-
-  roleOptions=unique([...roleOptions,value]);
-  roles=unique([...roles,value]);
-  renderChoices();
-  if(!get('memRoleManager').hidden){
-   renderOptionManager('roles');
-  }
- };
+ get('memGenderAdd').onclick=()=>addProfileOption('gender');
+ get('memRoleAdd').onclick=()=>addProfileOption('role');
 
  renderChoices();
 
@@ -14618,102 +14877,116 @@ function openMember(id){
   saving=true;
   updateButtons();
 
-  let mergeProfileOptions,applyProfileOptionChanges;
-  let nextOptions;
-
   try{
-   ({
-    mergeProfileOptions,
-    applyProfileOptionChanges
-   }=await import('./sync-merge.js'));
-
-   nextOptions=mergeProfileOptions(
-    data.settings.profileOptions,
-    {
-     genders:[...genders],
-     roles:[...roleOptions],
-     changes:optionChanges
+   const saved=await withAutoSyncPaused(async()=>{
+    if(!Array.isArray(data.settings.genderItems)||
+       !Array.isArray(data.settings.roleItems)){
+     alert('固定IDへの移行が完了していません。');
+     return false;
     }
-   );
+
+    if(JSON.stringify(data.settings.genderItems)!==
+       JSON.stringify(genderItems)||
+       JSON.stringify(data.settings.roleItems)!==
+       JSON.stringify(roleItems)){
+     alert('選択肢が更新されています。編集画面を開き直してください。');
+     return false;
+    }
+
+    if(id){
+     const current=data.members.find(x=>x.id===id);
+
+     if(!current||
+        JSON.stringify(current)!==memberBaseline){
+      alert('プロフィールが更新または削除されています。編集画面を開き直してください。');
+      return false;
+     }
+    }
+
+    const previous=data.members;
+    const previousSettings=data.settings;
+
+    const nextOptions={
+     ...previousSettings.profileOptions,
+     genders:activeProfileOptionItems(genderItems).map(x=>x.name),
+     roles:activeProfileOptionItems(roleItems).map(x=>x.name)
+    };
+
+    const obj=stampSyncRecord({
+     ...old,
+     id:old.id||uid(),
+     name,
+     icon:old.icon||'☾',
+     reading:get('memReading').value.trim(),
+     genderId,
+     roleIds:[...roleIds],
+     gender,
+     roles:[...roles],
+     role:roles.join('、'),
+     ageFrom,
+     ageTo,
+     ageNote,
+     age:[ageFrom,ageTo].filter(v=>v!=='').join('〜')
+      +(ageNote?(ageFrom||ageTo?'（'+ageNote+'）':ageNote):''),
+     pronouns:old.pronouns||'',
+     profile:get('memRemarks').value,
+     likes:get('memLikes').value,
+     dislikes:get('memDislikes').value,
+     switchScenes:get('memSwitchScenes').value,
+     remarks:get('memRemarks').value,
+     introduction:get('memIntroduction').value,
+      abilities:[
+       ...memberAbilities.filter(x=>
+        !activeAbilities.some(item=>item.id===x.id)
+       ),
+       ...Array.from(m.querySelectorAll('[data-ability-id]')).map(row=>({
+        id:row.dataset.abilityId,
+        status:row.querySelector('[data-ability-status].selected')?.dataset.abilityStatus||'',
+        note:row.querySelector('.memberAbilityNote').value
+       })).filter(x=>x.status||x.note)
+      ],
+     presence,
+     mergedIntoIds:presence==='統合'?mergedIntoIds:[],
+     availability,
+     availabilityNote:get('memAvailabilityNote').value,
+     mbtiHistory:structuredClone(mbtiHistory),
+     instantSwitch:get('memInstant').checked,
+     ...(photo||old.photo!==undefined?{photo}:{})
+    },old);
+
+    data.members=id
+     ?previous.map(x=>x.id===id?obj:x)
+     :[...previous,obj];
+
+    data.members=data.members.map(member=>
+     member.id===obj.id
+      ?applyProfileOptionIds(member,genderItems,roleItems)
+      :member
+    );
+
+    data.settings={
+     ...previousSettings,
+     genderItems,
+     roleItems,
+     profileOptions:nextOptions
+    };
+
+    if(!await save()){
+     data.members=previous;
+     data.settings=previousSettings;
+     return false;
+    }
+    return true;
+   });
+
+   if(!saved)return;
   }catch(error){
    console.error(error);
-   alert('選択肢の変更を保存できませんでした。');
+   alert('プロフィールを保存できませんでした。');
+   return;
+  }finally{
    saving=false;
    updateButtons();
-   return;
-  }
-
-  const previous=data.members;
-  const previousOptions=data.settings.profileOptions;
-
-  const obj=stampSyncRecord({
-   ...old,
-   id:old.id||uid(),
-   name,
-   icon:old.icon||'☾',
-   reading:get('memReading').value.trim(),
-   gender,
-   roles:[...roles],
-   role:roles.join('、'),
-   ageFrom,
-   ageTo,
-   ageNote,
-   age:[ageFrom,ageTo].filter(v=>v!=='').join('〜')
-    +(ageNote?(ageFrom||ageTo?'（'+ageNote+'）':ageNote):''),
-   pronouns:old.pronouns||'',
-   profile:get('memRemarks').value,
-   likes:get('memLikes').value,
-   dislikes:get('memDislikes').value,
-   switchScenes:get('memSwitchScenes').value,
-   remarks:get('memRemarks').value,
-   introduction:get('memIntroduction').value,
-    abilities:[
-     ...memberAbilities.filter(x=>
-      !activeAbilities.some(item=>item.id===x.id)
-     ),
-     ...Array.from(m.querySelectorAll('[data-ability-id]')).map(row=>({
-      id:row.dataset.abilityId,
-      status:row.querySelector('[data-ability-status].selected')?.dataset.abilityStatus||'',
-      note:row.querySelector('.memberAbilityNote').value
-     })).filter(x=>x.status||x.note)
-    ],
-   presence,
-   mergedIntoIds:presence==='統合'?mergedIntoIds:[],
-   availability,
-   availabilityNote:get('memAvailabilityNote').value,
-   mbtiHistory:structuredClone(mbtiHistory),
-   instantSwitch:get('memInstant').checked,
-   ...(photo||old.photo!==undefined?{photo}:{})
-  },old);
-
-  data.members=id
-   ?previous.map(x=>x.id===id?obj:x)
-   :[...previous,obj];
-
-  data.members=data.members.map(member=>{
-   const updated=applyProfileOptionChanges(
-    member,nextOptions
-   );
-
-   if(JSON.stringify(updated)===JSON.stringify(member)){
-    return member;
-   }
-
-   return stampSyncRecord(updated,member);
-  });
-
-  data.settings.profileOptions=nextOptions;
-
-  if(!await save()){
-   data.members=previous;
-   if(previousOptions===undefined){
-    delete data.settings.profileOptions;
-   }else{
-    data.settings.profileOptions=previousOptions;
-   }
-   saving=false;
-   updateButtons();
-   return;
   }
 
   m.remove();
@@ -17305,7 +17578,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
@@ -17314,7 +17587,6 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
     if(a==='login'){
       if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
       await api.signInWithEmailAndPassword(window.firebaseAuth,email,password);
-      alert('ログインしました');
     }
 
     if(a==='register'){
@@ -17332,7 +17604,6 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
 
     if(a==='logout'){
       await api.signOut(window.firebaseAuth);
-      alert('ログアウトしました');
     }
 
     render();
@@ -17374,7 +17645,7 @@ if(!await save()){
  }
  return;
 }
-m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+m.remove();render()}}if(a==='export')await exportData();if(a==='exportPreLiveBackup')await exportPreLiveBackup();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
@@ -17481,6 +17752,10 @@ async function exportSyncPackage(){
    ? {switchMethodItems:data.settings.switchMethodItems}
    : {}),
    ...rouletteSyncFields(),
+   ...(data.settings.genderItems!==undefined
+    ?{genderItems:data.settings.genderItems}:{}),
+   ...(data.settings.roleItems!==undefined
+    ?{roleItems:data.settings.roleItems}:{}),
    profileOptions:data.settings.profileOptions??{},
    sharedTasks:{
     must:shared.must||[],
@@ -17796,9 +18071,15 @@ async function start(){
   },30000);
  }
 }
-window.addEventListener('firebase-auth-changed',()=>{
-  if(page==='settings')render();
-  scheduleAutoSync(500);
+window.addEventListener('firebase-auth-changed',event=>{
+  const user=event.detail;
+  if(user)connectCloud(user);
+  else{
+   window.memoriaCloud?.closeSession();
+   cloudUid=null;
+   cloudPhase='login';
+   render();
+  }
 });
 window.addEventListener('online',()=>scheduleAutoSync(500));
 document.addEventListener('visibilitychange',()=>{

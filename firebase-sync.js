@@ -1,3 +1,10 @@
+// 【旧形式専用・読み込みのみ】
+// 旧方式（schemaVersion 1〜3 / snapshots）のクラウドデータを読むためだけに残している。
+// 今の保存は cloud-store.js / cloud-session.js が行う。新しい機能をここに足さないこと。
+import {
+  validateProfileOptionItems
+} from "./profile-option-ids.js";
+
 import {
   collection,
   doc,
@@ -162,7 +169,32 @@ function validateSettingsForSync(settings) {
           )
         }
       : {}),
-    profileOptions: mergeProfileOptions(settings.profileOptions),
+    ...(settings.genderItems !== undefined
+      ? {
+          genderItems: validateProfileOptionItems(
+            settings.genderItems, "gender"
+          )
+        }
+      : {}),
+    ...(settings.roleItems !== undefined
+      ? {
+          roleItems: validateProfileOptionItems(
+            settings.roleItems, "role"
+          )
+        }
+      : {}),
+    profileOptions:
+      Array.isArray(settings.genderItems) &&
+      Array.isArray(settings.roleItems)
+        ? {
+            genders: settings.genderItems
+              .filter(item => !item.archived)
+              .map(item => item.name),
+            roles: settings.roleItems
+              .filter(item => !item.archived)
+              .map(item => item.name)
+          }
+        : mergeProfileOptions(settings.profileOptions),
     abilityItems: validateRecords(
       settings.abilityItems ?? [],
       "abilityItems"
@@ -264,6 +296,12 @@ function safeSettingsForSync(settings) {
           })
         }
       : {}),
+    ...(validated.genderItems !== undefined
+      ? { genderItems: validated.genderItems }
+      : {}),
+    ...(validated.roleItems !== undefined
+      ? { roleItems: validated.roleItems }
+      : {}),
     profileOptions: validated.profileOptions,
     abilityItems: validated.abilityItems.map(item => {
       if (
@@ -319,7 +357,7 @@ async function readSnapshotHistory(snapshotRef, profile, version) {
     return restoreLegacyHistory(profile.sync);
   }
 
-  if (version !== 2 && version !== 3) {
+  if (![2, 3, 4].includes(version)) {
     throw new Error("未対応の保存形式です。");
   }
 
@@ -359,7 +397,7 @@ function buildRouletteEntries(snapshotRef, settings, members) {
 }
 
 async function readSnapshotRoulette(snapshotRef, profile, version) {
-  if (version !== 3) {
+  if (![3, 4].includes(version)) {
     return {};
   }
 

@@ -10,3 +10,6 @@ index.html.before-*.bak
 *.bak
 firebase-backup/
 firebase-sync.before-merge.js
+
+# Firebase エミュレータのログ
+*-debug.log

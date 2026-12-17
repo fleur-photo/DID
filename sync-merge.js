@@ -1,3 +1,14 @@
+// 【旧形式専用】
+// 旧方式の「2台のデータを突き合わせて競合を作る」処理。今の即時保存方式では使っていない
+// （旧形式の読み込みの検証で一部の関数が呼ばれるだけ）。新しい機能をここに足さないこと。
+import {
+  validateProfileOptionItems,
+  activeProfileOptionItems,
+  applyProfileOptionIds,
+  hasFixedProfileOptions,
+  upgradeProfileOptionData
+} from "./profile-option-ids.js";
+
 const COLLECTIONS = [
   "members",
   "switches",
@@ -582,6 +593,19 @@ function validateDeviceData(device, label) {
   }
 
   validateSwitchMethodItems(device.settings.switchMethodItems);
+
+  if (device.settings.genderItems !== undefined) {
+    validateProfileOptionItems(
+      device.settings.genderItems, "gender"
+    );
+  }
+
+  if (device.settings.roleItems !== undefined) {
+    validateProfileOptionItems(
+      device.settings.roleItems, "role"
+    );
+  }
+
   validateRouletteHistory(device.settings.rouletteHistory);
   validatePendingCall(device.settings.pendingCall);
 
@@ -616,6 +640,8 @@ function mergeTombstones(...groups) {
         "sharedTasks.care",
     "abilityItems",
     "switchMethodItems",
+    "genderItems",
+    "roleItems",
     "rouletteHistory",
     "connections"
       ].includes(item.collection) ||
@@ -684,6 +710,8 @@ function mergeConflicts(...groups) {
     "sharedTasks.care",
     "abilityItems",
     "switchMethodItems",
+    "genderItems",
+    "roleItems",
     "rouletteHistory",
     "connections"
   ];
@@ -1139,7 +1167,7 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
     }
 
     if (
-      (name === "abilityItems" || name === "switchMethodItems") &&
+      (["abilityItems", "switchMethodItems", "genderItems", "roleItems"].includes(name)) &&
       existing.archived !== record.archived &&
       (existing.archived === true || record.archived === true)
     ) {
@@ -1674,6 +1702,15 @@ export function mergeSyncData(deviceA, deviceB) {
   const syncA = validateDeviceData(deviceA, "端末A");
   const syncB = validateDeviceData(deviceB, "端末B");
 
+  const fixedA=hasFixedProfileOptions(deviceA.settings);
+  const fixedB=hasFixedProfileOptions(deviceB.settings);
+
+  if(fixedA!==fixedB){
+    throw new Error(
+      "性別・役割マスタの移行状態が異なるため、同期を停止しました。"
+    );
+  }
+
   const rouletteA=collectRouletteHistory(
     deviceA.settings,
     deviceA.members
@@ -1742,17 +1779,12 @@ export function mergeSyncData(deviceA, deviceB) {
     conflicts
   );
 
-  result.settings.profileOptions = mergeProfileOptions(
-    deviceA.settings.profileOptions,
-    deviceB.settings.profileOptions
-  );
-
-  result.members = result.members.map(member =>
-    applyProfileOptionChanges(
-      member,
-      result.settings.profileOptions
-    )
-  );
+  result.settings.profileOptions = fixedA&&fixedB
+    ?{}
+    :mergeProfileOptions(
+      deviceA.settings.profileOptions,
+      deviceB.settings.profileOptions
+    );
 
   result.settings.abilityItems = mergeCollection(
     "abilityItems",
@@ -1772,6 +1804,54 @@ export function mergeSyncData(deviceA, deviceB) {
       deviceB.settings.switchMethodItems ?? [],
       tombstones,
       conflicts
+    );
+  }
+
+  for (const key of ["genderItems", "roleItems"]) {
+    if (
+      deviceA.settings[key] !== undefined ||
+      deviceB.settings[key] !== undefined
+    ) {
+      result.settings[key] = mergeCollection(
+        key,
+        deviceA.settings[key] ?? [],
+        deviceB.settings[key] ?? [],
+        tombstones,
+        conflicts
+      );
+    }
+  }
+
+  if (
+    result.settings.genderItems !== undefined &&
+    result.settings.roleItems !== undefined
+  ) {
+    result.settings.profileOptions = {
+      ...result.settings.profileOptions,
+      genders: activeProfileOptionItems(
+        result.settings.genderItems
+      ).map(item => item.name),
+      roles: activeProfileOptionItems(
+        result.settings.roleItems
+      ).map(item => item.name)
+    };
+
+    result.members = result.members.map(member =>
+      typeof member.genderId === "string" &&
+      Array.isArray(member.roleIds)
+        ? applyProfileOptionIds(
+            member,
+            result.settings.genderItems,
+            result.settings.roleItems
+          )
+        : member
+    );
+  } else {
+    result.members = result.members.map(member =>
+      applyProfileOptionChanges(
+        member,
+        result.settings.profileOptions
+      )
     );
   }
 
@@ -1905,10 +1985,27 @@ export function applyMergedSyncData(localData, mergedData) {
     )
     :{};
 
-  const profileOptions = mergeProfileOptions(
-    localSettings.profileOptions,
-    mergedData.settings.profileOptions
-  );
+  const genderItems=mergedData.settings.genderItems;
+  const roleItems=mergedData.settings.roleItems;
+
+  const hasFixedOptions=
+    Array.isArray(genderItems)&&
+    Array.isArray(roleItems);
+
+  const profileOptions=hasFixedOptions
+    ?{
+      ...mergedData.settings.profileOptions,
+      genders:activeProfileOptionItems(
+        genderItems
+      ).map(item=>item.name),
+      roles:activeProfileOptionItems(
+        roleItems
+      ).map(item=>item.name)
+    }
+    :mergeProfileOptions(
+      localSettings.profileOptions,
+      mergedData.settings.profileOptions
+    );
 
   return {
     ...localData,
@@ -1916,8 +2013,19 @@ export function applyMergedSyncData(localData, mergedData) {
     ...Object.fromEntries(
       COLLECTIONS.map(name => [name, mergedData[name]])
     ),
-    members: mergedData.members.map(
-      member => applyProfileOptionChanges(member, profileOptions)
+    members: mergedData.members.map(member =>
+      hasFixedOptions
+        ?(
+          typeof member.genderId==="string"&&
+          Array.isArray(member.roleIds)
+            ?applyProfileOptionIds(
+              member,genderItems,roleItems
+             )
+            :member
+         )
+        :applyProfileOptionChanges(
+          member,profileOptions
+         )
     ),
     sync: {
       tombstones: mergedData.sync.tombstones,
@@ -1936,9 +2044,22 @@ export function applyMergedSyncData(localData, mergedData) {
       ...(mergedData.settings.switchMethodItems !== undefined
         ? { switchMethodItems: mergedData.settings.switchMethodItems }
         : {}),
+      ...(mergedData.settings.genderItems !== undefined
+        ? { genderItems: mergedData.settings.genderItems }
+        : {}),
+      ...(mergedData.settings.roleItems !== undefined
+        ? { roleItems: mergedData.settings.roleItems }
+        : {}),
       connections: mergedData.settings.connections
         ?? localSettings.connections ?? [],
       ...rouletteSettings
     }
   };
+}
+
+
+// 旧形式同士を統合してから固定IDへ移行する
+export function mergeAndUpgradeProfileOptions(deviceA, deviceB) {
+  const merged = mergeSyncData(deviceA, deviceB);
+  return upgradeProfileOptionData(merged);
 }
