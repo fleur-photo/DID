@@ -5947,6 +5947,36 @@ body.scrolled .top{box-shadow:0 6px 20px rgba(78,112,137,.07)}
 @keyframes mToastOut{to{opacity:0;translate:-50% 8px}}
 @media(prefers-reduced-motion:reduce){.appToast,.appToast.leaving{animation:mScrimIn .15s ease both!important}.appToast.leaving{opacity:0}}
 </style>
+<style id="memoria-header-menu">
+/* ヘッダー右上のメニュー（三本線のボタン → アカウント・同期・ログアウト） */
+#storageStatus.headerhint{display:inline!important}
+.headerMenuBtn{position:relative;margin-left:auto;width:44px;height:44px;padding:0;border-radius:14px;background:transparent;color:var(--ink);display:grid;place-items:center}
+.headerMenuBtn[hidden]{display:none}
+.headerMenuBtn[aria-expanded="true"]{background:var(--blue2)}
+@media(hover:hover) and (pointer:fine){.headerMenuBtn:hover{background:var(--blue2)}}
+.headerMenuDot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#c99a3a;box-shadow:0 0 0 2px #fff}
+.headerMenuDot[data-tone="error"]{background:var(--danger)}
+.headerMenu{position:fixed;top:calc(62px + env(safe-area-inset-top) - 4px);right:12px;z-index:60;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:20px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(227,237,243,.9);box-shadow:0 18px 48px rgba(41,68,90,.18),0 2px 6px rgba(41,68,90,.06);transform-origin:top right;animation:hmIn .28s var(--spring) both}
+.headerMenu[hidden]{display:none}
+.headerMenu.leaving{animation:hmOut .16s var(--spring-out) both;pointer-events:none}
+@keyframes hmIn{from{opacity:0;scale:.92;translate:0 -6px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes hmOut{to{opacity:0;scale:.95;translate:0 -4px}}
+.hmAccount{display:flex;align-items:center;gap:12px;padding:12px}
+.hmIcon{flex:none;width:40px;height:40px;border-radius:12px;background:var(--blue2);color:var(--accent-ink);display:grid;place-items:center}
+.hmText{min-width:0}
+.hmText small{display:block;font-size:11px;color:var(--muted);font-weight:650}
+.hmText b{display:block;font-size:14px;line-height:1.4;word-break:break-all}
+.hmStatus{display:flex;align-items:center;gap:8px;margin:0 4px;padding:10px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.hmStatusDot{flex:none;width:8px;height:8px;border-radius:50%;background:#5f9a80}
+.headerMenu[data-sync="busy"] .hmStatusDot{background:var(--accent)}
+.headerMenu[data-sync="wait"] .hmStatusDot{background:#c99a3a}
+.headerMenu[data-sync="error"] .hmStatusDot{background:var(--danger)}
+.hmLogout{width:100%;min-height:48px;margin-top:6px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:transparent;color:var(--danger);font-weight:700;text-align:left}
+@media(hover:hover) and (pointer:fine){.hmLogout:hover{background:#f8eef0}}
+.hmLogout:active{background:#f8eef0}
+@media(prefers-reduced-motion:reduce){.headerMenu,.headerMenu.leaving{animation:mScrimIn .12s ease both!important}}
+@media(prefers-reduced-transparency:reduce){.headerMenu{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
 </head>
 <body>
 
@@ -5974,7 +6004,13 @@ body.scrolled .top{box-shadow:0 6px 20px rgba(78,112,137,.07)}
  </div>
 </div>
 
-<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerhint muted tiny" id="storageStatus">端末内に保存</div></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></header>
+<!-- ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）。toggleHeaderMenu() が開閉する -->
+<div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
+ <div class="hmAccount"><span class="hmIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small>ログイン中</small><b id="headerMenuEmail"></b></div></div>
+ <div class="hmStatus"><span class="hmStatusDot" id="headerMenuStatusDot"></span><span id="storageStatus"></span></div>
+ <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
+</div>
 <div class="shell">
 <aside><nav id="sideNav"></nav><div class="foot">記録はクラウドに保存され、どの端末からでも同じ内容が見られます。</div></aside>
 <main id="app"></main>
@@ -6027,7 +6063,7 @@ function alertTone(text){
  return 'info';
 }
 function confirmLabel(text){
- const pairs=[[/削除/,'削除する'],[/取り消/,'取り消す'],[/置き換え/,'置き換える'],[/採用/,'採用する'],[/変更/,'変更する'],[/修正/,'修正する'],[/記録/,'記録する'],[/保存/,'保存する'],[/アップロード|開始|同期/,'進める'],[/終了|終え/,'終了する']];
+ const pairs=[[/ログアウト/,'ログアウト'],[/削除/,'削除する'],[/取り消/,'取り消す'],[/置き換え/,'置き換える'],[/採用/,'採用する'],[/変更/,'変更する'],[/修正/,'修正する'],[/記録/,'記録する'],[/保存/,'保存する'],[/アップロード|開始|同期/,'進める'],[/終了|終え/,'終了する']];
  for(const [re,label] of pairs)if(re.test(text))return label;
  return 'OK';
 }
@@ -6130,6 +6166,7 @@ function appPrompt(message,value=''){return queueDialog({kind:'prompt',message,v
  *   lu('名前')            … Lucide のアイコン（絵文字の代わりに使う）
  *   presentSheet(el)      … ポップアップに開閉の動きを付ける（#modal を作ったら必ず呼ぶ）
  *   appAlert / appConfirm / appPrompt … アプリ内のお知らせ・確認・入力（標準の alert 等は使わない）
+ *   showSyncStatus() / toggleHeaderMenu() … ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）
  *   showSyncStatus()      … ヘッダー右の「✓ 同期済み」などの表示
  *
  * ■ 画面
@@ -6389,19 +6426,57 @@ function writeCloud(){
  showSyncStatus();
 }
 
+// 同期の状態は、ヘッダー右上のメニューの中に出す（#storageStatus）。
+// 送れていない記録があるとき・エラーのときだけ、メニューボタンに小さな点を付けて知らせる。
 function showSyncStatus(status){
  const el=document.getElementById('storageStatus');
  if(!el)return;
- if(cloudPhase!=='ready'){el.textContent='';return}
+ const btn=document.getElementById('headerMenuBtn');
+ if(btn)btn.hidden=cloudPhase!=='ready';
+ if(cloudPhase!=='ready'){el.textContent='';closeHeaderMenu();return}
  const value=status||window.memoriaCloud?.syncStatus()||'synced';
  el.textContent={
-  synced:'✓ 同期済み',
-  syncing:'↻ 同期中',
-  offline:'オフライン',
-  'offline-pending':'オフライン・同期待ち',
-  error:'! 同期エラー'
+  synced:'同期済み',
+  syncing:'同期中',
+  offline:'オフライン（記録はこの端末に残っています）',
+  'offline-pending':'オフライン・つながったら送ります',
+  error:'同期エラー（もう一度開き直してください）'
  }[value]||'';
+ const tone=value==='synced'?'ok':value==='syncing'?'busy':value==='error'?'error':'wait';
+ document.getElementById('headerMenu')?.setAttribute('data-sync',tone);
+ const dot=document.getElementById('headerMenuDot');
+ if(dot){dot.hidden=!(tone==='error'||value==='offline-pending');dot.dataset.tone=tone}
+ const email=document.getElementById('headerMenuEmail');
+ if(email)email.textContent=window.firebaseCurrentUser?.email||'';
 }
+function headerMenuOpen(){return !document.getElementById('headerMenu')?.hidden}
+function openHeaderMenu(){
+ const menu=document.getElementById('headerMenu'),btn=document.getElementById('headerMenuBtn');
+ if(!menu||!btn)return;
+ showSyncStatus();
+ // ホーム画面に追加したアプリでは上に時計の帯が入るので、ヘッダーの実際の下端に合わせる
+ menu.style.top=Math.round(document.querySelector('header.top').getBoundingClientRect().bottom+6)+'px';
+ menu.hidden=false;menu.classList.remove('leaving');
+ btn.setAttribute('aria-expanded','true');
+ document.getElementById('headerMenuLogout').focus({preventScroll:true});
+}
+function closeHeaderMenu(){
+ const menu=document.getElementById('headerMenu'),btn=document.getElementById('headerMenuBtn');
+ if(!menu||menu.hidden||menu.classList.contains('leaving'))return;
+ btn?.setAttribute('aria-expanded','false');
+ menu.classList.add('leaving');
+ setTimeout(()=>{menu.hidden=true;menu.classList.remove('leaving')},160);
+}
+function toggleHeaderMenu(){headerMenuOpen()?closeHeaderMenu():openHeaderMenu()}
+document.getElementById('headerMenuBtn').addEventListener('click',e=>{e.stopPropagation();toggleHeaderMenu()});
+document.addEventListener('click',e=>{if(headerMenuOpen()&&!e.target.closest('#headerMenu,#headerMenuBtn'))closeHeaderMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&headerMenuOpen()){closeHeaderMenu();document.getElementById('headerMenuBtn').focus()}});
+document.getElementById('headerMenuLogout').addEventListener('click',async()=>{
+ closeHeaderMenu();
+ if(!await appConfirm('ログアウトしますか？\n記録はクラウドに保存されています。もう一度ログインすれば、そのまま続きから使えます。'))return;
+ try{await window.firebaseAuthApi.signOut(window.firebaseAuth)}
+ catch(error){appAlert('ログアウトできませんでした\n'+(error?.message||error))}
+});
 
 function normalizeData(raw){
  const loadedSettings={...defaults.settings,...(raw?.settings||{})};
