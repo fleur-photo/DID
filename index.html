@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#eaf3fa">
-<meta name="description" content="交代・メモ・チャット・服薬を端末内に記録するアプリ">
+<meta name="description" content="交代・メモ・チャット・服薬を記録し、端末間で共有するアプリ">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -5762,6 +5762,41 @@ body:has(#app.fixedScreenActive) .shell{
 <input type="file" id="syncImportFiles" accept="application/json,.json" class="hidden" multiple>
 <script>
 const DB_NAME='shizukugikei-db', STORE='records';
+/* ============================================================================
+ * MEMORIA 画面と処理（index.html）の地図  ※AIや新しく参加した人は最初にここを読む
+ * ----------------------------------------------------------------------------
+ * 行番号はすぐ変わるので、関数名で検索すること。
+ *
+ * ■ データ
+ *   defaults              … data の形（記録の一覧と settings）
+ *   data                  … アプリ全体の記録。画面はすべて data から作る
+ *   normalizeData()       … クラウドや端末から読んだ data の形をそろえる
+ *
+ * ■ 保存（いちばん大事）
+ *   save() / saveStrict() … data を変えたら必ず呼ぶ。変わった記録だけ、すぐクラウドへ書く
+ *   writeCloud()          … save() の中で cloud-session.js の saveData() を呼ぶ
+ *   stampSyncRecord()     … 記録を作る・直すときに更新日時などを付ける（付けてから保存）
+ *   ※ クラウドの保存形式は cloud-store.js、ログイン後の流れは cloud-session.js
+ *   ※「競合」「同期ボタン」はもうない。あとから保存した方が残る
+ *
+ * ■ ログインとクラウド
+ *   connectCloud()        … ログイン後にクラウドを読み込む（初回は移行も）
+ *   applyRemote()         … ほかの端末の変更が届いたとき、data を入れ替えて画面を更新
+ *   renderCloudGate()     … 未ログイン・読み込み中・エラーのときの画面
+ *   showSyncStatus()      … ヘッダー右の「✓ 同期済み」などの表示
+ *
+ * ■ 画面
+ *   render()              … 今の page の画面を作り直す
+ *   homePage / switchPage / membersPage / notesPage / chatPage / medsPage /
+ *   masterPage / settingsPage … 各タブの画面（HTML文字列を返す）
+ *   modal()               … 編集用のポップアップ
+ *   bind()                … 画面のボタンに処理をつなぐ
+ *   actions()             … data-action="..." のボタンが押されたときの処理
+ *
+ * ■ 旧方式の名残（呼ばれない・消してよい候補）
+ *   scheduleAutoSync / runAutoSync / syncNow / openConflictReview / openInitialMergeReview
+ *   などの「同期」「競合」関連の関数は、即時保存方式では使っていない。
+ * ========================================================================== */
 const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';

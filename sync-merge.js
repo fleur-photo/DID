@@ -1,3 +1,6 @@
+// 【旧形式専用】
+// 旧方式の「2台のデータを突き合わせて競合を作る」処理。今の即時保存方式では使っていない
+// （旧形式の読み込みの検証で一部の関数が呼ばれるだけ）。新しい機能をここに足さないこと。
 import {
   validateProfileOptionItems,
   activeProfileOptionItems,

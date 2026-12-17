@@ -1,3 +1,6 @@
+// 【旧形式専用・読み込みのみ】
+// 旧方式（schemaVersion 1〜3 / snapshots）のクラウドデータを読むためだけに残している。
+// 今の保存は cloud-store.js / cloud-session.js が行う。新しい機能をここに足さないこと。
 import {
   validateProfileOptionItems
 } from "./profile-option-ids.js";

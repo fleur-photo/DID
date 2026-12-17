@@ -16,6 +16,12 @@
 
 画面の右上に同期状態が出る: `✓ 同期済み` / `↻ 同期中` / `オフライン・同期待ち` / `! 同期エラー`
 
+## 共同開発のルール
+
+- 作業の前に [`AGENTS.md`](AGENTS.md) を読む（AI に頼むときも、まずこれを読ませる）。
+- `main` に直接入れない。ブランチを切り、Pull Request を出す（テンプレートあり）。
+- `index.html` の `const defaults=` の直前に、処理の「地図」のコメントがある。
+
 ## 開発のはじめかた
 
 ```bash
@@ -49,6 +55,8 @@ npx firebase emulators:start --only firestore,auth
 | `public/` | そのまま公開するファイル（`sw.js`、`manifest.json`、アイコン） |
 | `firestore.rules` | Firestore のセキュリティルール（本人だけが自分のデータを読み書きできる） |
 | `tests/` | 自動テスト |
+| `AGENTS.md` / `CLAUDE.md` | AI と開発者への指示書（作業の決まり） |
+| `.github/pull_request_template.md` | Pull Request のひな形 |
 
 `public/` に置いていないファイルは、公開時に `dist/` へ入らない。
 
