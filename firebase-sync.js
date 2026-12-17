@@ -3,6 +3,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  deleteDoc,
+  onSnapshot,
   setDoc,
   writeBatch,
   runTransaction
@@ -71,14 +73,6 @@ function getUserRef() {
   }
 
   return doc(db, "users", user.uid);
-}
-
-function createUploadId() {
-  if (crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function validateRecords(records, label) {
@@ -314,30 +308,6 @@ function buildHistoryEntries(snapshotRef, sync) {
   };
 }
 
-async function readSnapshotHistory(snapshotRef, profile, version) {
-  if (version === 1) {
-    return restoreLegacyHistory(profile.sync);
-  }
-
-  if (version !== 2 && version !== 3) {
-    throw new Error("未対応の保存形式です。");
-  }
-
-  const records = {};
-
-  for (const name of ["tombstones", "conflicts"]) {
-    const snapshot = await getDocs(
-      collection(snapshotRef, name)
-    );
-
-    records[name] = snapshot.docs.map(item => ({
-      id: item.id,
-      value: item.data()
-    }));
-  }
-
-  return restoreHistory(profile.historyCounts, records);
-}
 
 function buildRouletteEntries(snapshotRef, settings, members) {
   const serialized = serializeRoulette(settings, members);
@@ -358,23 +328,6 @@ function buildRouletteEntries(snapshotRef, settings, members) {
   };
 }
 
-async function readSnapshotRoulette(snapshotRef, profile, version) {
-  if (version !== 3) {
-    return {};
-  }
-
-  const snapshot = await getDocs(
-    collection(snapshotRef, "rouletteHistory")
-  );
-
-  return restoreRoulette(
-    profile,
-    snapshot.docs.map(item => ({
-      id: item.id,
-      value: item.data()
-    }))
-  );
-}
 
 function validateEntries(entries) {
   const MAX_DOCUMENT_BYTES = 900 * 1024;
@@ -397,239 +350,84 @@ function validateEntries(entries) {
   }
 }
 
-export async function checkCloudData() {
-  const userRef = getUserRef();
 
-  const syncSnapshot = await getDoc(doc(userRef, "sync", "main"));
+// ---------------------------------------------------------------------------
+// 保存形式について（README「データの保存場所」も参照）
+//
+// 新形式（schemaVersion 4 / live）
+//   users/{uid}/sync/live                … 目印（移行元や旧形式の取り込み状況）
+//   users/{uid}/live/current/{種類}/{ID} … 記録を1件ずつ保存する。変更した分だけ書く。
+//
+// 旧形式（schemaVersion 1〜3 / snapshots）
+//   users/{uid}/sync/main                … 旧形式の目印
+//   users/{uid}/snapshots/{uploadId}/... … 同期のたびに作られた全件コピー
+//   旧形式のデータは一切削除しない。移行元・控えとしてそのまま残す。
+// ---------------------------------------------------------------------------
 
-  const legacyProfile = await getDoc(
-    doc(userRef, "profile", "main")
-  );
+const LIVE_SCHEMA_VERSION = 4;
+const LIVE_SUBCOLLECTIONS = [
+  ...COLLECTIONS,
+  "profile",
+  "tombstones",
+  "conflicts",
+  "rouletteHistory"
+];
+const LIVE_READY_TIMEOUT_MS = 20000;
 
-  const legacyCollections = await Promise.all(
-    COLLECTIONS.map(name =>
-      getDocs(collection(userRef, name))
-    )
-  );
-
-  const legacyCount = legacyCollections.reduce(
-    (total, snapshot) => total + snapshot.size,
-    0
-  );
-
-  return {
-    hasData:
-      syncSnapshot.exists() ||
-      legacyProfile.exists() ||
-      legacyCount > 0,
-
-    activeUploadId: syncSnapshot.exists()
-      ? syncSnapshot.data().uploadId || null
-      : null,
-
-    legacyData:
-      legacyProfile.exists() || legacyCount > 0
-  };
+function livePointerRef(userRef) {
+  return doc(userRef, "sync", "live");
 }
 
-export async function uploadInitialData(data) {
-  if (
-    !data ||
-    typeof data !== "object" ||
-    Array.isArray(data)
-  ) {
-    throw new Error("アップロードする端末データの形式が正しくありません。");
-  }
-
-  const validatedCollections = {};
-
-  for (const name of COLLECTIONS) {
-    validatedCollections[name] = validateRecords(data[name], name);
-  }
-
-  const validatedSettings = safeSettingsForSync(data.settings);
-  const validatedSync = safeSyncState(data.sync);
-
-  const userRef = getUserRef();
-
-  const status = await checkCloudData();
-
-  if (status.hasData) {
-    throw new Error(
-      "クラウドに既存データがあります。上書きしません。"
-    );
-  }
-
-  const uploadId = createUploadId();
-
-  const snapshotRef = doc(
-    userRef,
-    "snapshots",
-    uploadId
-  );
-
-  const history = buildHistoryEntries(snapshotRef, validatedSync);
-  const roulette = buildRouletteEntries(
-    snapshotRef, validatedSettings, validatedCollections.members
-  );
-  const entries = [...history.entries, ...roulette.entries];
-
-  entries.push({
-    ref: doc(snapshotRef, "profile", "main"),
-    value: {
-      settings: roulette.settings,
-        rouletteHistoryCount: roulette.rouletteHistoryCount,
-        pendingCall: roulette.pendingCall,
-      historyCounts: history.historyCounts,
-      updatedAt: new Date().toISOString()
-    }
-  });
-
-  for (const name of COLLECTIONS) {
-    const items = validatedCollections[name];
-
-    for (const item of items) {
-      if (!item.id) {
-        throw new Error(
-          `${name} にIDのないデータがあります。`
-        );
-      }
-
-      entries.push({
-        ref: doc(
-          collection(snapshotRef, name),
-          String(item.id)
-        ),
-        value: item
-      });
-    }
-  }
-
-  validateEntries(entries);
-
-  const stagingRef = doc(
-    userRef,
-    "syncStaging",
-    uploadId
-  );
-
-  await setDoc(stagingRef, {
-    status: "uploading",
-    total: entries.length,
-    createdAt: new Date().toISOString()
-  });
-
-  try {
-    let i = 0;
-    for (const chunk of splitEntries(entries)) {
-      const batch = writeBatch(db);
-
-      for (const entry of chunk) {
-        batch.set(entry.ref, entry.value);
-      }
-
-      await batch.commit();
-
-      i += chunk.length;
-
-      await setDoc(stagingRef, {
-        status: "uploading",
-        total: entries.length,
-        completed: i,
-        createdAt: new Date().toISOString()
-      });
-    }
-
-    await setDoc(stagingRef, {
-      status: "completed",
-      total: entries.length,
-      completed: entries.length,
-      completedAt: new Date().toISOString()
-    });
-
-    const pointerRef = doc(userRef, "sync", "main");
-
-    const published = await runTransaction(db, async transaction => {
-      const current = await transaction.get(pointerRef);
-
-      if (current.exists()) {
-        return false;
-      }
-
-      transaction.set(pointerRef, {
-        schemaVersion: 3,
-        status: "ready",
-        uploadId,
-        updatedAt: new Date().toISOString()
-      });
-
-      return true;
-    });
-
-    if (!published) {
-      throw new Error(
-        "別の端末が先に初回アップロードを完了しました。クラウドのデータは上書きしていません。"
-      );
-    }
-
-    return true;
-
-  } catch (error) {
-    await setDoc(stagingRef, {
-      status: "failed",
-      total: entries.length,
-      error: String(error.message || error),
-      failedAt: new Date().toISOString()
-    }).catch(() => {});
-
-    throw error;
-  }
+function legacyPointerRef(userRef) {
+  return doc(userRef, "sync", "main");
 }
 
-export async function downloadCloudData() {
-  const userRef = getUserRef();
+function liveRootRef(userRef) {
+  return doc(userRef, "live", "current");
+}
 
-  const syncSnapshot = await getDoc(
-    doc(userRef, "sync", "main")
-  );
+// Firestoreのマップは項目の順番を保証しないため、順番をそろえて比べる。
+export function stableStringify(value) {
+  if (Array.isArray(value)) {
+    return `[${value.map(item => stableStringify(item)).join(",")}]`;
+  }
 
-  if (
-    !syncSnapshot.exists() ||
-    syncSnapshot.data().status !== "ready" ||
-    !syncSnapshot.data().uploadId
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .filter(key => value[key] !== undefined)
+      .sort()
+      .map(key => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(",")}}`;
+  }
+
+  return JSON.stringify(value);
+}
+
+// Firestoreは undefined を保存できないため、JSONとして保存できる形にそろえる。
+function plainValue(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+// --- 旧形式・新形式で共通の組み立て処理 ------------------------------------
+
+// list(name) は [{ id, value }] を返す関数。
+async function assembleCloudData(profile, version, list) {
+  let history;
+
+  if (version === 1) {
+    history = restoreLegacyHistory(profile.sync);
+  } else if (
+    version === 2 ||
+    version === 3 ||
+    version === LIVE_SCHEMA_VERSION
   ) {
-    throw new Error(
-      "同期可能なクラウドデータがありません。"
-    );
+    history = restoreHistory(profile.historyCounts, {
+      tombstones: await list("tombstones"),
+      conflicts: await list("conflicts")
+    });
+  } else {
+    throw new Error("未対応の保存形式です。");
   }
-
-  const uploadId = syncSnapshot.data().uploadId;
-
-  const snapshotRef = doc(
-    userRef,
-    "snapshots",
-    uploadId
-  );
-
-  const profileSnapshot = await getDoc(
-    doc(snapshotRef, "profile", "main")
-  );
-
-  if (!profileSnapshot.exists()) {
-    throw new Error(
-      "プロフィールデータがありません。"
-    );
-  }
-
-  const profile = profileSnapshot.data();
-
-  const version = syncSnapshot.data().schemaVersion ?? 1;
-
-  const history = await readSnapshotHistory(
-    snapshotRef,
-    profile,
-    version
-  );
 
   const result = {
     members: [],
@@ -642,45 +440,74 @@ export async function downloadCloudData() {
     sync: history
   };
 
-  await Promise.all(COLLECTIONS.map(async name => {
-    const snapshot = await getDocs(
-      collection(snapshotRef, name)
-    );
+  for (const name of COLLECTIONS) {
+    const items = await list(name);
 
-    result[name] = snapshot.docs.map(item => {
-      const data = item.data();
+    result[name] = items.map(item => {
+      const data = item.value;
 
-      if (
-        data.id !== undefined &&
-        data.id !== item.id
-      ) {
+      if (data.id !== undefined && data.id !== item.id) {
         throw new Error(
           `${name} にドキュメントIDと記録IDが一致しないデータがあります。`
         );
       }
 
-      return {
-        ...data,
-        id: item.id
-      };
+      return { ...data, id: item.id };
     });
 
     validateRecords(result[name], name);
-  }));
+  }
+
+  const roulette =
+    version === 3 || version === LIVE_SCHEMA_VERSION
+      ? restoreRoulette(profile, await list("rouletteHistory"))
+      : {};
 
   result.settings = {
     ...safeSettingsForSync(profile.settings),
-    ...await readSnapshotRoulette(snapshotRef, profile, version)
+    ...roulette
   };
-  result.sync = history;
 
   return result;
 }
 
+function buildEntries(rootRef, data) {
+  const settings = safeSettingsForSync(data.settings);
+  const sync = safeSyncState(data.sync);
+  const history = buildHistoryEntries(rootRef, sync);
+  const roulette = buildRouletteEntries(rootRef, settings, data.members);
+  const entries = [...history.entries, ...roulette.entries];
 
-// クラウドの内容を取得して端末データと統合する。
-// 受信専用のため、クラウドへの書き込みは行わない。
-export async function pullCloudData(localData) {
+  for (const name of COLLECTIONS) {
+    for (const item of validateRecords(data[name], name)) {
+      entries.push({
+        ref: doc(collection(rootRef, name), String(item.id)),
+        value: item
+      });
+    }
+  }
+
+  // 件数情報を持つprofileは、ほかの記録を書き終えてから最後に書く。
+  entries.push({
+    ref: doc(rootRef, "profile", "main"),
+    value: {
+      settings: roulette.settings,
+      rouletteHistoryCount: roulette.rouletteHistoryCount,
+      pendingCall: roulette.pendingCall,
+      historyCounts: history.historyCounts
+    }
+  });
+
+  for (const entry of entries) {
+    entry.value = plainValue(entry.value);
+  }
+
+  validateEntries(entries);
+
+  return entries;
+}
+
+function safeDeviceData(localData) {
   if (
     !localData ||
     typeof localData !== "object" ||
@@ -689,220 +516,518 @@ export async function pullCloudData(localData) {
     throw new Error("端末データの形式が正しくありません。");
   }
 
-  const localCollections = {};
+  const result = {};
 
   for (const name of COLLECTIONS) {
-    localCollections[name] = validateRecords(localData[name], name);
+    result[name] = validateRecords(localData[name], name);
   }
 
-  const safeLocalData = {
-    ...localCollections,
-    settings: safeSettingsForSync(localData.settings),
-    sync: safeSyncState(localData.sync)
-  };
+  result.settings = safeSettingsForSync(localData.settings);
+  result.sync = safeSyncState(localData.sync);
 
+  return result;
+}
+
+async function commitOperations(operations) {
+  // profile（最後の要素）が必ず最後のまとまりに入るよう、順番どおりに分ける。
+  for (const chunk of splitEntries(operations)) {
+    const batch = writeBatch(db);
+
+    for (const operation of chunk) {
+      if (operation.type === "delete") {
+        batch.delete(operation.ref);
+      } else {
+        batch.set(operation.ref, operation.value);
+      }
+    }
+
+    await batch.commit();
+  }
+}
+
+// --- 旧形式（snapshots）の読み込み。書き込みはしない --------------------------
+
+async function readLegacyPointer(userRef) {
+  const snapshot = await getDoc(legacyPointerRef(userRef));
+
+  if (
+    !snapshot.exists() ||
+    snapshot.data().status !== "ready" ||
+    !snapshot.data().uploadId
+  ) {
+    return null;
+  }
+
+  return snapshot.data();
+}
+
+export async function downloadLegacySnapshot(uploadId, schemaVersion = 3) {
   const userRef = getUserRef();
-  const pointerRef = doc(userRef, "sync", "main");
+  const snapshotRef = doc(userRef, "snapshots", uploadId);
+  const profileSnapshot = await getDoc(doc(snapshotRef, "profile", "main"));
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const pointerSnapshot = await getDoc(pointerRef);
-
-    if (
-      !pointerSnapshot.exists() ||
-      pointerSnapshot.data().status !== "ready" ||
-      !pointerSnapshot.data().uploadId
-    ) {
-      throw new Error("同期可能なクラウドデータがありません。");
-    }
-
-    const baseUploadId = pointerSnapshot.data().uploadId;
-    const cloudData = await downloadCloudData();
-    const verifiedPointer = await getDoc(pointerRef);
-
-    if (
-      !verifiedPointer.exists() ||
-      verifiedPointer.data().status !== "ready" ||
-      verifiedPointer.data().uploadId !== baseUploadId
-    ) {
-      continue;
-    }
-
-    return mergeSyncData(safeLocalData, cloudData);
+  if (!profileSnapshot.exists()) {
+    throw new Error("旧形式のプロフィールデータがありません。");
   }
 
-  throw new Error(
-    "クラウドが更新され続けているため、受信を保留しました。"
+  return assembleCloudData(
+    profileSnapshot.data(),
+    schemaVersion,
+    async name => {
+      const snapshot = await getDocs(collection(snapshotRef, name));
+      return snapshot.docs.map(item => ({ id: item.id, value: item.data() }));
+    }
   );
 }
 
+// --- 新形式（live）のリアルタイム受信 ----------------------------------------
+// 一度受信を始めると、Firestoreは変わった記録だけを送ってくる。
+// 同期のたびに全件を読み直さないので、読み取り回数を大きく減らせる。
 
-// 端末とクラウドを統合し、新しいスナップショットとして公開する。
-// この関数は明示的に呼び出された場合のみクラウド通信を行う。
-export async function syncCloudData(localData) {
-  if (
-    !localData ||
-    typeof localData !== "object" ||
-    Array.isArray(localData)
-  ) {
-    throw new Error("端末データの形式が正しくありません。");
+const live = {
+  uid: null,
+  unsubscribers: [],
+  docs: new Map(),
+  ready: new Set(),
+  livePointer: undefined,
+  legacyPointer: undefined,
+  error: null,
+  waiters: []
+};
+
+function notifyLiveWaiters() {
+  const waiters = live.waiters;
+  live.waiters = [];
+  for (const resolve of waiters) resolve();
+}
+
+function liveIsReady() {
+  return (
+    live.livePointer !== undefined &&
+    live.legacyPointer !== undefined &&
+    LIVE_SUBCOLLECTIONS.every(name => live.ready.has(name))
+  );
+}
+
+function dispatchCloudChanged() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("firebase-cloud-changed"));
+  }
+}
+
+export function stopLiveSync() {
+  for (const unsubscribe of live.unsubscribers) {
+    try {
+      unsubscribe();
+    } catch {
+      // 停止時のエラーは無視してよい。
+    }
   }
 
-  const localCollections = {};
+  live.uid = null;
+  live.unsubscribers = [];
+  live.docs = new Map();
+  live.ready = new Set();
+  live.livePointer = undefined;
+  live.legacyPointer = undefined;
+  live.error = null;
+  notifyLiveWaiters();
+}
 
-  for (const name of COLLECTIONS) {
-    localCollections[name] = validateRecords(localData[name], name);
-  }
+export function startLiveSync(user) {
+  if (user?.uid && live.uid === user.uid) return;
 
-  const localSettings = safeSettingsForSync(localData.settings);
-  const localSync = safeSyncState(localData.sync);
+  stopLiveSync();
 
-  const safeLocalData = {
-    ...localCollections,
-    settings: localSettings,
-    sync: localSync
+  if (!user?.uid) return;
+
+  live.uid = user.uid;
+
+  const userRef = doc(db, "users", user.uid);
+  const rootRef = liveRootRef(userRef);
+
+  const onError = error => {
+    console.warn("クラウドの受信を停止しました:", error);
+    live.error = error;
+    notifyLiveWaiters();
   };
 
-  const userRef = getUserRef();
-  const pointerRef = doc(userRef, "sync", "main");
+  for (const name of LIVE_SUBCOLLECTIONS) {
+    live.unsubscribers.push(onSnapshot(
+      collection(rootRef, name),
+      snapshot => {
+        let remoteChange = false;
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const pointerSnapshot = await getDoc(pointerRef);
+        for (const change of snapshot.docChanges()) {
+          const path = change.doc.ref.path;
 
-    if (
-      !pointerSnapshot.exists() ||
-      pointerSnapshot.data().status !== "ready" ||
-      !pointerSnapshot.data().uploadId
-    ) {
+          if (change.type === "removed") {
+            live.docs.delete(path);
+          } else {
+            live.docs.set(path, change.doc.data());
+          }
+
+          if (!change.doc.metadata.hasPendingWrites) remoteChange = true;
+        }
+
+        const firstSnapshot = !live.ready.has(name);
+        live.ready.add(name);
+        notifyLiveWaiters();
+
+        if (!firstSnapshot && remoteChange && liveIsReady()) {
+          dispatchCloudChanged();
+        }
+      },
+      onError
+    ));
+  }
+
+  live.unsubscribers.push(onSnapshot(
+    livePointerRef(userRef),
+    snapshot => {
+      live.livePointer = snapshot.exists() ? snapshot.data() : null;
+      notifyLiveWaiters();
+    },
+    onError
+  ));
+
+  live.unsubscribers.push(onSnapshot(
+    legacyPointerRef(userRef),
+    snapshot => {
+      const previous = live.legacyPointer;
+      live.legacyPointer = snapshot.exists() ? snapshot.data() : null;
+      notifyLiveWaiters();
+
+      // 旧バージョンのアプリを使っている端末が同期した場合も取り込む。
+      if (
+        previous !== undefined &&
+        previous?.uploadId !== live.legacyPointer?.uploadId
+      ) {
+        dispatchCloudChanged();
+      }
+    },
+    onError
+  ));
+}
+
+async function waitLiveReady() {
+  const user = auth.currentUser;
+
+  if (!user) throw new Error("ログインが必要です。");
+
+  startLiveSync(user);
+
+  const deadline = Date.now() + LIVE_READY_TIMEOUT_MS;
+
+  while (!liveIsReady()) {
+    if (live.error) {
+      const code = live.error.code || "";
       throw new Error(
-        "同期できるクラウドデータがありません。先に初回アップロードが必要です。"
+        code === "permission-denied"
+          ? "クラウドの新しい保存場所を読む権限がありません。Firestoreのセキュリティルール（firestore.rules）を更新してください。"
+          : `クラウドに接続できませんでした: ${live.error.message || live.error}`
       );
     }
 
-    const baseUploadId = pointerSnapshot.data().uploadId;
-    const cloudData = await downloadCloudData();
+    const remaining = deadline - Date.now();
 
-    // ダウンロード中にクラウドの参照先が変わっていないか確認する。
-    const verifiedPointer = await getDoc(pointerRef);
-
-    if (
-      !verifiedPointer.exists() ||
-      verifiedPointer.data().status !== "ready" ||
-      verifiedPointer.data().uploadId !== baseUploadId
-    ) {
-      continue;
+    if (remaining <= 0) {
+      throw new Error("クラウドの読み込みに時間がかかっています。通信環境を確認してください。");
     }
 
-    const mergedData = mergeSyncData(safeLocalData, cloudData);
-    const validatedSettings = safeSettingsForSync(mergedData.settings);
-    const validatedSync = safeSyncState(mergedData.sync);
-
-    const uploadId = createUploadId();
-    const snapshotRef = doc(userRef, "snapshots", uploadId);
-    const stagingRef = doc(userRef, "syncStaging", uploadId);
-    const history = buildHistoryEntries(snapshotRef, validatedSync);
-    const roulette = buildRouletteEntries(
-      snapshotRef, validatedSettings, mergedData.members
-    );
-    const entries = [...history.entries, ...roulette.entries, {
-      ref: doc(snapshotRef, "profile", "main"),
-      value: {
-        settings: roulette.settings,
-        rouletteHistoryCount: roulette.rouletteHistoryCount,
-        pendingCall: roulette.pendingCall,
-        historyCounts: history.historyCounts,
-        updatedAt: new Date().toISOString()
-      }
-    }];
-
-    for (const name of COLLECTIONS) {
-      for (const item of validateRecords(mergedData[name], name)) {
-        entries.push({
-          ref: doc(collection(snapshotRef, name), String(item.id)),
-          value: item
-        });
-      }
-    }
-
-    validateEntries(entries);
-
-    await setDoc(stagingRef, {
-      status: "uploading",
-      total: entries.length,
-      createdAt: new Date().toISOString()
+    await new Promise(resolve => {
+      live.waiters.push(resolve);
+      setTimeout(resolve, Math.min(remaining, 1000));
     });
+  }
+}
 
-    try {
-      let i = 0;
-      for (const chunk of splitEntries(entries)) {
-        const batch = writeBatch(db);
+function listLive(rootRef, name) {
+  const prefix = `${collection(rootRef, name).path}/`;
+  const items = [];
 
-        for (const entry of chunk) {
-          batch.set(entry.ref, entry.value);
-        }
-
-        await batch.commit();
-
-        i += chunk.length;
-
-        await setDoc(stagingRef, {
-          status: "uploading",
-          total: entries.length,
-          completed: i,
-          createdAt: new Date().toISOString()
-        });
-      }
-
-      await setDoc(stagingRef, {
-        status: "completed",
-        total: entries.length,
-        completed: entries.length,
-        completedAt: new Date().toISOString()
-      });
-
-      const published = await runTransaction(db, async transaction => {
-        const current = await transaction.get(pointerRef);
-
-        if (
-          !current.exists() ||
-          current.data().status !== "ready" ||
-          current.data().uploadId !== baseUploadId
-        ) {
-          return false;
-        }
-
-        transaction.set(pointerRef, {
-          schemaVersion: 3,
-          status: "ready",
-          uploadId,
-          updatedAt: new Date().toISOString()
-        });
-
-        return true;
-      });
-
-      if (published) {
-        return mergedData;
-      }
-
-      await setDoc(stagingRef, {
-        status: "conflict",
-        total: entries.length,
-        completedAt: new Date().toISOString(),
-        reason: "クラウドが別の端末によって更新されました。"
-      });
-    } catch (error) {
-      await setDoc(stagingRef, {
-        status: "failed",
-        total: entries.length,
-        error: String(error.message || error),
-        failedAt: new Date().toISOString()
-      }).catch(() => {});
-
-      throw error;
+  for (const [path, value] of live.docs) {
+    if (path.startsWith(prefix) && !path.slice(prefix.length).includes("/")) {
+      items.push({ id: path.slice(prefix.length), value });
     }
   }
 
-  throw new Error(
-    "別の端末でクラウドが更新され続けています。少し待ってから再度同期してください。"
+  return items;
+}
+
+function readLiveData(userRef) {
+  const rootRef = liveRootRef(userRef);
+  const profile = live.docs.get(doc(rootRef, "profile", "main").path);
+
+  if (!profile) {
+    throw new Error("クラウドのプロフィールデータがまだ届いていません。");
+  }
+
+  return assembleCloudData(
+    profile,
+    LIVE_SCHEMA_VERSION,
+    async name => listLive(rootRef, name)
   );
+}
+
+let lastWriteCount = 0;
+
+// 直前の同期でクラウドに書き込んだ件数（テストと動作確認用）。
+export function getLastWriteCount() {
+  return lastWriteCount;
+}
+
+// 受信中のクラウドの内容と比べて、変わった記録だけを書き込む。
+async function writeLiveDiff(userRef, data) {
+  const rootRef = liveRootRef(userRef);
+  const entries = buildEntries(rootRef, data);
+  const wanted = new Set(entries.map(entry => entry.ref.path));
+  const operations = [];
+
+  for (const entry of entries) {
+    const current = live.docs.get(entry.ref.path);
+
+    if (
+      current === undefined ||
+      stableStringify(current) !== stableStringify(entry.value)
+    ) {
+      operations.push({ type: "set", ref: entry.ref, value: entry.value });
+    }
+  }
+
+  const deletes = [];
+
+  for (const name of LIVE_SUBCOLLECTIONS) {
+    for (const item of listLive(rootRef, name)) {
+      const ref = doc(collection(rootRef, name), item.id);
+      if (!wanted.has(ref.path)) deletes.push({ type: "delete", ref });
+    }
+  }
+
+  // profileを最後にするため、削除は先に行う。
+  const profileIndex = operations.findIndex(
+    operation => operation.ref.path === doc(rootRef, "profile", "main").path
+  );
+  const profile =
+    profileIndex >= 0 ? operations.splice(profileIndex, 1) : [];
+
+  const all = [...deletes, ...operations, ...profile];
+
+  if (all.length) await commitOperations(all);
+
+  lastWriteCount = all.length;
+  return all.length;
+}
+
+// 受信の控えに目印がまだ届いていないことがあるため、なければサーバーに直接確かめる。
+async function confirmPointers(userRef) {
+  if (!live.livePointer) {
+    const snapshot = await getDoc(livePointerRef(userRef));
+    if (snapshot.exists()) live.livePointer = snapshot.data();
+  }
+
+  if (!live.legacyPointer) {
+    const snapshot = await getDoc(legacyPointerRef(userRef));
+    if (snapshot.exists()) live.legacyPointer = snapshot.data();
+  }
+}
+
+// 旧形式から新形式へ1回だけ移す。旧形式のデータは消さない。
+async function ensureLive(userRef) {
+  await waitLiveReady();
+  await confirmPointers(userRef);
+
+  if (live.livePointer?.status === "ready") return "live";
+
+  if (live.livePointer) {
+    throw new Error("別の端末が初回アップロード中です。少し待ってから同期してください。");
+  }
+
+  const legacy = live.legacyPointer;
+
+  if (!legacy?.uploadId || legacy.status !== "ready") return "empty";
+
+  const legacyData = await downloadLegacySnapshot(
+    legacy.uploadId,
+    legacy.schemaVersion ?? 1
+  );
+
+  await writeLiveDiff(userRef, legacyData);
+
+  const pointerRef = livePointerRef(userRef);
+
+  await runTransaction(db, async transaction => {
+    const current = await transaction.get(pointerRef);
+
+    if (current.exists()) return;
+
+    transaction.set(pointerRef, {
+      schemaVersion: LIVE_SCHEMA_VERSION,
+      status: "ready",
+      migratedFromUploadId: legacy.uploadId,
+      legacyImportedUploadId: legacy.uploadId,
+      migratedAt: new Date().toISOString()
+    });
+  });
+
+  await confirmPointers(userRef);
+
+  return "migrated";
+}
+
+// 旧バージョンの端末が旧形式に書いた分があれば、統合対象に加える。
+async function withLegacyUpdates(cloudData) {
+  const legacy = live.legacyPointer;
+  const imported = live.livePointer?.legacyImportedUploadId;
+
+  if (
+    !legacy?.uploadId ||
+    legacy.status !== "ready" ||
+    legacy.uploadId === imported
+  ) {
+    return { data: cloudData, importedUploadId: null };
+  }
+
+  const legacyData = await downloadLegacySnapshot(
+    legacy.uploadId,
+    legacy.schemaVersion ?? 1
+  );
+
+  return {
+    data: mergeSyncData(cloudData, legacyData),
+    importedUploadId: legacy.uploadId
+  };
+}
+
+// --- 画面（index.html）から呼ばれる関数 ---------------------------------------
+// 関数名と戻り値の形は、以前のバージョンと同じにしている。
+
+export async function checkCloudData() {
+  const userRef = getUserRef();
+
+  await waitLiveReady();
+  await confirmPointers(userRef);
+
+  if (live.livePointer || live.legacyPointer?.uploadId) {
+    return {
+      hasData: true,
+      activeUploadId: live.livePointer
+        ? "live"
+        : live.legacyPointer.uploadId,
+      legacyData: false
+    };
+  }
+
+  // さらに古い形式（ユーザー直下に保存していた頃）のデータがないか確認する。
+  const legacyProfile = await getDoc(doc(userRef, "profile", "main"));
+  const legacyCollections = await Promise.all(
+    COLLECTIONS.map(name => getDocs(collection(userRef, name)))
+  );
+  const legacyCount = legacyCollections.reduce(
+    (total, snapshot) => total + snapshot.size,
+    0
+  );
+  const legacyData = legacyProfile.exists() || legacyCount > 0;
+
+  return {
+    hasData: legacyData,
+    activeUploadId: null,
+    legacyData
+  };
+}
+
+export async function uploadInitialData(data) {
+  const safeData = safeDeviceData(data);
+  const userRef = getUserRef();
+  const status = await checkCloudData();
+
+  if (status.hasData) {
+    throw new Error("クラウドに既存データがあります。上書きしません。");
+  }
+
+  const pointerRef = livePointerRef(userRef);
+
+  // 先に「この端末が初回アップロードする」という目印を取る。
+  // ほかの端末が先に取っていたら、何も書かずに止める。
+  const claimed = await runTransaction(db, async transaction => {
+    const current = await transaction.get(pointerRef);
+    const legacy = await transaction.get(legacyPointerRef(userRef));
+
+    if (current.exists() || legacy.exists()) return false;
+
+    transaction.set(pointerRef, {
+      schemaVersion: LIVE_SCHEMA_VERSION,
+      status: "uploading",
+      createdAt: new Date().toISOString()
+    });
+
+    return true;
+  });
+
+  if (!claimed) {
+    throw new Error("クラウドに既存データがあります。上書きしません。");
+  }
+
+  try {
+    await writeLiveDiff(userRef, safeData);
+  } catch (error) {
+    // 途中で失敗したら目印を外し、もう一度アップロードできるようにする。
+    await deleteDoc(pointerRef).catch(() => {});
+    throw error;
+  }
+
+  const ready = {
+    schemaVersion: LIVE_SCHEMA_VERSION,
+    status: "ready",
+    createdAt: new Date().toISOString()
+  };
+
+  await setDoc(pointerRef, ready);
+  live.livePointer = ready;
+
+  return true;
+}
+
+export async function downloadCloudData() {
+  const userRef = getUserRef();
+  const state = await ensureLive(userRef);
+
+  if (state === "empty") {
+    throw new Error("同期可能なクラウドデータがありません。");
+  }
+
+  return readLiveData(userRef);
+}
+
+// クラウドの内容を取得して端末データと統合する。クラウドへは書き込まない。
+export async function pullCloudData(localData) {
+  const safeLocalData = safeDeviceData(localData);
+  const cloud = await downloadCloudData();
+  const { data } = await withLegacyUpdates(cloud);
+
+  return mergeSyncData(safeLocalData, data);
+}
+
+// 端末とクラウドを統合し、変わった記録だけをクラウドに書き込む。
+export async function syncCloudData(localData) {
+  const safeLocalData = safeDeviceData(localData);
+  const userRef = getUserRef();
+  const cloud = await downloadCloudData();
+  const { data, importedUploadId } = await withLegacyUpdates(cloud);
+  const merged = mergeSyncData(safeLocalData, data);
+
+  await writeLiveDiff(userRef, merged);
+
+  if (importedUploadId) {
+    await setDoc(
+      livePointerRef(userRef),
+      {
+        legacyImportedUploadId: importedUploadId,
+        legacyImportedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+  }
+
+  return merged;
 }

@@ -13,7 +13,9 @@ import {
   uploadInitialData,
   downloadCloudData,
   syncCloudData,
-  pullCloudData
+  pullCloudData,
+  startLiveSync,
+  stopLiveSync
 } from "./firebase-sync.js";
 
 window.firebaseDb = db;
@@ -36,6 +38,10 @@ window.firebaseSyncApi = {
 
 onAuthStateChanged(auth, (user) => {
   window.firebaseCurrentUser = user;
+
+  // ログイン中はクラウドの変更をリアルタイムで受け取る。
+  if (user) startLiveSync(user);
+  else stopLiveSync();
 
   window.dispatchEvent(
     new CustomEvent("firebase-auth-changed", {

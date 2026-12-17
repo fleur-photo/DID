@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// MEMORIA の Firestore セキュリティルール
+// 方針: ログインした本人は、自分の users/{自分のuid} の下だけを読み書きできる。
+//       それ以外の場所は、誰も読めず書けない。
+// 本番への反映: npx firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

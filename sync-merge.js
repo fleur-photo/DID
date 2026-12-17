@@ -990,6 +990,27 @@ function medicationOrderDescendsFrom(newer, older) {
   );
 }
 
+function syncVersionKey(meta) {
+  return `${meta.updatedAt}|${meta.deviceId || ""}|${Number(meta.revision || 0)}`;
+}
+
+// child が parent を元に（何回か）編集された版かどうか。
+// 編集のたびに syncMeta.ancestors へ元の版の印を残しているので、それで判断する。
+export function recordDescendsFrom(child, parent) {
+  const childMeta = child?.syncMeta;
+  const parentMeta = parent?.syncMeta;
+
+  if (
+    !childMeta ||
+    !parentMeta?.updatedAt ||
+    !Array.isArray(childMeta.ancestors)
+  ) {
+    return false;
+  }
+
+  return childMeta.ancestors.includes(syncVersionKey(parentMeta));
+}
+
 function mergeCollection(name, left, right, tombstones, conflicts) {
   const deleted = new Set(
     tombstones
@@ -1135,6 +1156,16 @@ function mergeCollection(name, left, right, tombstones, conflicts) {
         record.id,
         { ...newerSyncMeta(existing, record) }
       );
+      continue;
+    }
+
+    // 片方がもう片方を元に編集された版なら、競合ではなく新しい方を採用する。
+    if (recordDescendsFrom(record, existing)) {
+      records.set(record.id, { ...record });
+      continue;
+    }
+
+    if (recordDescendsFrom(existing, record)) {
       continue;
     }
 
