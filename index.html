@@ -13613,6 +13613,31 @@ async function compressMemberPhoto(file){
  }
 }
 
+
+function memberModal(...args){
+ const m=modal(...args);
+ m.querySelector('#modalSave')
+  ?.parentElement.querySelector('[data-close]')
+  ?.remove();
+
+ const section=m.querySelector('section');
+ const header=section.firstElementChild;
+ section.style.overflow='hidden';
+ section.style.display='flex';
+ section.style.flexDirection='column';
+ header.style.flexShrink='0';
+ header.style.paddingBottom='12px';
+ header.style.borderBottom='1px solid #dce7ef';
+
+ const content=document.createElement('div');
+ content.style.cssText='flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-top:12px;overscroll-behavior:contain';
+ while(header.nextSibling){
+  content.append(header.nextSibling);
+ }
+ section.append(content);
+ return m;
+}
+
 function openMember(id){
  const old=data.members.find(x=>x.id===id)||{};
  let photo=old.photo||'';
@@ -13668,7 +13693,7 @@ function openMember(id){
  let processing=false;
  let saving=false;
 
- const m=modal(id?'プロフィールを編集':'人格を追加',`
+ const m=memberModal(id?'プロフィールを編集':'人格を追加',`
   <div class="memberPhotoEditor">
    <div class="memberPhotoPreview" id="memPhotoPreview">
     ${memberAvatar(old)}
