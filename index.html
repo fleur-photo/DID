@@ -5892,6 +5892,33 @@ body.scrolled .top{box-shadow:0 6px 20px rgba(78,112,137,.07)}
  #modal.leaving,#modal.leaving>*:first-child,.sheetLeaving,.sheetLeaving>*:first-child{animation:mScrimOut .15s ease both!important}
 }
 </style>
+<style id="memoria-dialog">
+/* ============================================================
+ * アプリ内の確認・お知らせ（appAlert / appConfirm / appPrompt が出す）
+ * ブラウザ標準の alert / confirm / prompt は見た目がアプリと合わないため使わない。
+ * ほかのポップアップ（#modal, z-index 10〜100）の上に重なる。
+ * ============================================================ */
+.appDialog{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:rgba(41,68,90,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:mScrimIn .2s ease both}
+.appDialogCard{width:min(340px,100%);background:rgba(255,255,255,.96);border:1px solid rgba(227,237,243,.9);border-radius:24px;padding:24px 20px 16px;box-shadow:0 24px 60px rgba(41,68,90,.22),0 2px 6px rgba(41,68,90,.08);text-align:center;animation:mSheetIn .38s var(--spring) both;max-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+.appDialog.leaving{animation:mScrimOut .18s ease both;pointer-events:none}
+.appDialog.leaving .appDialogCard{animation:mSheetOut .18s var(--spring-out) both}
+.appDialogIcon{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;background:var(--blue2);color:var(--accent);flex:none}
+.appDialog[data-tone="danger"] .appDialogIcon{background:#f8eef0;color:var(--danger)}
+.appDialog[data-tone="success"] .appDialogIcon{background:#edf6f1;color:#4f8a6e}
+.appDialog[data-tone="warning"] .appDialogIcon{background:#fbf5e8;color:#a7802f}
+.appDialogTitle{margin:0;font-size:16.5px;font-weight:800;line-height:1.5;color:var(--ink);text-wrap:balance}
+.appDialogBody{margin:8px 0 0;font-size:13.5px;line-height:1.75;color:#5f788a;white-space:pre-line;text-wrap:pretty;overflow:auto;text-align:left}
+.appDialogBody.short{text-align:center}
+.appDialogInput{margin-top:14px;width:100%;min-height:48px;border-radius:14px;font-size:16px}
+.appDialogActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;flex:none}
+.appDialogActions.single{grid-template-columns:1fr}
+.appDialogActions button{min-height:48px;border-radius:14px;font-size:15px;font-weight:750}
+.appDialogActions .appDialogCancel{background:#eef4f8;color:var(--ink)}
+.appDialogActions .appDialogOk{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(112,153,182,.28)}
+.appDialog[data-tone="danger"] .appDialogOk{background:var(--danger);box-shadow:0 6px 16px rgba(168,93,99,.26)}
+@media(prefers-reduced-motion:reduce){.appDialog,.appDialogCard,.appDialog.leaving,.appDialog.leaving .appDialogCard{animation:mScrimIn .15s ease both!important}}
+@media(prefers-reduced-transparency:reduce){.appDialog{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(41,68,90,.5)}.appDialogCard{background:#fff}}
+</style>
 </head>
 <body>
 
@@ -5947,6 +5974,95 @@ function lu(name,size='1.1em',fill=false){
  return `<svg class="lu" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name]}</svg>`;
 }
 /* ============================================================================
+ * アプリ内の確認・お知らせ・入力（ブラウザ標準の alert / confirm / prompt の代わり）
+ * ----------------------------------------------------------------------------
+ *   appAlert('保存しました')                 … お知らせ。OKで閉じる。待たなくてよい。
+ *   if(!await appConfirm('削除しますか？'))return; … はい/いいえ。true/false が返る。
+ *   const name=await appPrompt('名前','初期値') … 文字の入力。取り消すと null。
+ * - 文の1行目が見出し、2行目以降が本文になる（\n で区切る）。
+ * - 「削除」「取り消」などを含む確認は、赤いボタン（危険な操作）になる。
+ * - 同時に複数出たときは、順番に1つずつ出す。
+ * - 新しいコードでは、標準の alert / confirm / prompt を使わないこと。
+ * ========================================================================== */
+const DIALOG_ICONS={
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ success:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ warning:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ danger:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+ question:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'
+};
+let dialogQueue=Promise.resolve();
+function alertTone(text){
+ if(/できません|失敗|エラー|見つかりません|ありません|違い|ください|不足|多すぎ|超え/.test(text))return 'warning';
+ if(/しました|完了|送信|コピー|作成|保存/.test(text))return 'success';
+ return 'info';
+}
+function confirmLabel(text){
+ const pairs=[[/削除/,'削除する'],[/取り消/,'取り消す'],[/置き換え/,'置き換える'],[/採用/,'採用する'],[/変更/,'変更する'],[/修正/,'修正する'],[/記録/,'記録する'],[/保存/,'保存する'],[/アップロード|開始|同期/,'進める'],[/終了|終え/,'終了する']];
+ for(const [re,label] of pairs)if(re.test(text))return label;
+ return 'OK';
+}
+function openAppDialog({kind,message,value=''}){
+ const text=String(message??'');
+ const lines=text.split('\n');
+ const title=lines[0];
+ const body=lines.slice(1).join('\n').replace(/^\n+/,'');
+ const danger=kind==='confirm'&&/削除|取り消|置き換え|完全に|消え/.test(text);
+ const tone=kind==='alert'?alertTone(text):kind==='prompt'?'info':danger?'danger':'info';
+ const icon=kind==='prompt'?'edit':kind==='confirm'?(danger?'danger':'question'):tone;
+ const okLabel=kind==='confirm'?confirmLabel(title):kind==='prompt'?'決定':'OK';
+ return new Promise(resolve=>{
+  const before=document.activeElement;
+  const el=document.createElement('div');
+  el.className='appDialog';el.dataset.tone=tone;
+  el.setAttribute('role',kind==='alert'?'alertdialog':'dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML=`<div class="appDialogCard">
+   <div class="appDialogIcon"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIALOG_ICONS[icon]}</svg></div>
+   <h2 class="appDialogTitle" id="appDialogTitle">${esc(title)}</h2>
+   ${body?`<p class="appDialogBody ${body.length<40?'short':''}">${esc(body)}</p>`:''}
+   ${kind==='prompt'?`<input class="appDialogInput" type="text" enterkeyhint="done" aria-labelledby="appDialogTitle">`:''}
+   <div class="appDialogActions ${kind==='alert'?'single':''}">
+    ${kind==='alert'?'':'<button type="button" class="appDialogCancel">キャンセル</button>'}
+    <button type="button" class="appDialogOk">${okLabel}</button>
+   </div></div>`;
+  const input=el.querySelector('.appDialogInput');
+  if(input)input.value=value??'';
+  let done=false;
+  const finish=ok=>{
+   if(done)return;done=true;
+   document.removeEventListener('keydown',onKey,true);
+   el.classList.add('leaving');
+   setTimeout(()=>{el.remove();before?.focus?.({preventScroll:true})},180);
+   resolve(kind==='prompt'?(ok?input.value:null):kind==='confirm'?ok:undefined);
+  };
+  const onKey=e=>{
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(kind==='alert')}
+   else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();finish(true)}
+   else if(e.key==='Tab'){ // ポップアップの外へフォーカスが出ないようにする
+    const f=[...el.querySelectorAll('button,input')];const i=f.indexOf(document.activeElement);
+    e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+   }
+  };
+  document.addEventListener('keydown',onKey,true);
+  el.querySelector('.appDialogOk').addEventListener('click',()=>finish(true));
+  el.querySelector('.appDialogCancel')?.addEventListener('click',()=>finish(false));
+  // 背景を押したとき：お知らせは閉じる。確認・入力は誤操作を防ぐため閉じない。
+  el.addEventListener('click',e=>{if(e.target===el&&kind==='alert')finish(true)});
+  document.body.append(el);
+  (input||el.querySelector(kind==='confirm'&&danger?'.appDialogCancel':'.appDialogOk')).focus({preventScroll:true});
+  if(input)input.select();
+ });
+}
+function queueDialog(opts){
+ const run=dialogQueue.then(()=>openAppDialog(opts));
+ dialogQueue=run.catch(()=>{});
+ return run;
+}
+function appAlert(message){return queueDialog({kind:'alert',message})}
+function appConfirm(message){return queueDialog({kind:'confirm',message})}
+function appPrompt(message,value=''){return queueDialog({kind:'prompt',message,value})}
+/* ============================================================================
  * MEMORIA 画面と処理（index.html）の地図  ※AIや新しく参加した人は最初にここを読む
  * ----------------------------------------------------------------------------
  * 行番号はすぐ変わるので、関数名で検索すること。
@@ -5970,6 +6086,7 @@ function lu(name,size='1.1em',fill=false){
  *   renderAuthPage()      … ログイン専用ページ（#login / #register / #reset）。submitAuth() が送信
  *   lu('名前')            … Lucide のアイコン（絵文字の代わりに使う）
  *   presentSheet(el)      … ポップアップに開閉の動きを付ける（#modal を作ったら必ず呼ぶ）
+ *   appAlert / appConfirm / appPrompt … アプリ内のお知らせ・確認・入力（標準の alert 等は使わない）
  *   showSyncStatus()      … ヘッダー右の「✓ 同期済み」などの表示
  *
  * ■ 画面
@@ -6224,7 +6341,7 @@ function writeCloud(){
   });
  }catch(error){
   console.error('クラウドへの保存に失敗しました:',error);
-  alert('クラウドに保存できませんでした。\n\n'+(error?.message||error));
+  appAlert('クラウドに保存できませんでした。\n\n'+(error?.message||error));
  }
  showSyncStatus();
 }
@@ -6545,7 +6662,7 @@ async function exportPreLiveBackup(){
  const db=await dbOpen();
  let backup;
  try{backup=await readStoreValue(db,PRE_LIVE_BACKUP_KEY)}finally{db.close()}
- if(!backup){alert('この端末には、切り替え前の控えはありません。');return}
+ if(!backup){appAlert('この端末には、切り替え前の控えはありません。');return}
  const fileName='memoria-before-live-sync-'+backup.savedAt.slice(0,10)+'.json';
  const blob=new Blob([JSON.stringify({app:'雫月家',version:1,exportedAt:backup.savedAt,data:backup.data},null,2)],{type:'application/json'});
  const file=new File([blob],fileName,{type:'application/json'});
@@ -6557,7 +6674,7 @@ async function exportPreLiveBackup(){
   }
  }catch(err){
   if(err&&err.name==='AbortError')return;
-  alert('控えを保存できませんでした: '+(err?.message||err));
+  appAlert('控えを保存できませんでした: '+(err?.message||err));
  }
 }
 async function save(){
@@ -6582,7 +6699,7 @@ async function save(){
   return true;
  }catch(e){
   console.error('保存に失敗しました:',e);
-  alert('保存できませんでした。ブラウザのストレージ設定をご確認ください。');
+  appAlert('保存できませんでした。ブラウザのストレージ設定をご確認ください。');
   return false;
  }
 }
@@ -7555,7 +7672,7 @@ function openSwitchHistoryDetail(id){
 }
 
 async function deleteSwitchRecord(id){
- if(!confirm('交代記録を削除しますか？'))return;
+ if(!(await appConfirm('交代記録を削除しますか？')))return;
 
  await withAutoSyncPaused(async()=>{
   const record=data.switches.find(x=>x.id===id);
@@ -7588,7 +7705,7 @@ async function deleteSwitchRecord(id){
    await saveStrict();
   }catch(error){
    data=previous;
-   alert('交代記録を削除できませんでした。');
+   appAlert('交代記録を削除できませんでした。');
   }
 
   render();
@@ -7711,12 +7828,12 @@ function openAbility(id){
   const name=m.querySelector('#abilityName').value.trim();
 
   if(!name){
-   alert('項目名を入力してください。');
+   appAlert('項目名を入力してください。');
    return;
   }
 
   if(abilityItems().some(x=>x.name===name&&x.id!==id)){
-   alert('同じ名前の項目が登録されています。');
+   appAlert('同じ名前の項目が登録されています。');
    return;
   }
 
@@ -7747,7 +7864,7 @@ async function archiveAbility(id){
  const item=abilityItems().find(x=>x.id===id);
  if(!item)return;
 
- if(!confirm('「'+item.name+'」を一覧から削除しますか？'))return;
+ if(!(await appConfirm('「'+item.name+'」を一覧から削除しますか？')))return;
 
  const previous=data.settings.abilityItems;
 
@@ -7879,7 +7996,7 @@ function connectionsPage(){
 
 function openConnection(pair){
  if(data.members.length<2){
-  alert('人格を2人以上登録してください。');
+  appAlert('人格を2人以上登録してください。');
   return;
  }
 
@@ -7995,7 +8112,7 @@ function openConnection(pair){
   const ids=new Set(data.members.map(x=>x.id));
 
   if(!ids.has(a.value)||!ids.has(b.value)||a.value===b.value){
-   alert('異なる人格を2人選択してください。');
+   appAlert('異なる人格を2人選択してください。');
    return;
   }
 
@@ -8042,8 +8159,8 @@ function openConnection(pair){
 
  const deleteButton=m.querySelector('#deleteConnection');
  if(deleteButton){
-  deleteButton.onclick=()=>{
-   if(confirm('このつながりを削除しますか？')){
+  deleteButton.onclick=async ()=>{
+   if((await appConfirm('このつながりを削除しますか？'))){
     commit(true);
    }
   };
@@ -8227,7 +8344,7 @@ async function medicationCommit(change){
     data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error(error);
-    alert('薬の情報を保存できませんでした。');
+    appAlert('薬の情報を保存できませんでした。');
     return false;
    }
   });
@@ -8252,7 +8369,7 @@ function openMedicationCutoff(){
   const value=m.querySelector('#medicationCutoffInput').value;
 
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){
-   alert('時刻を入力してください。');
+   appAlert('時刻を入力してください。');
    return;
   }
 
@@ -8445,7 +8562,7 @@ async function deleteMedicationMaster(old,isPack,dialog){
   }
  }
 
- if(!confirm(message))return;
+ if(!(await appConfirm(message)))return;
 
  const buttons=[...dialog.querySelectorAll('button')];
  const disabled=buttons.map(b=>b.disabled);
@@ -8456,7 +8573,7 @@ async function deleteMedicationMaster(old,isPack,dialog){
 
   if(!current||
      JSON.stringify(current)!==JSON.stringify(old)){
-   alert('登録情報が変更されています。開き直してください。');
+   appAlert('登録情報が変更されています。開き直してください。');
    throw new Error('Medication changed');
   }
 
@@ -8465,7 +8582,7 @@ async function deleteMedicationMaster(old,isPack,dialog){
   );
 
   if(JSON.stringify(packs)!==originalRelated){
-   alert('一包化の情報が変更されています。開き直してください。');
+   appAlert('一包化の情報が変更されています。開き直してください。');
    throw new Error('Pack changed');
   }
 
@@ -8476,7 +8593,7 @@ async function deleteMedicationMaster(old,isPack,dialog){
    c.status!=='resolved'&&
    affected.has(c.recordId)
   )){
-   alert('先に同期の競合を解決してください。');
+   appAlert('先に同期の競合を解決してください。');
    throw new Error('Unresolved medication conflict');
   }
 
@@ -8634,17 +8751,17 @@ function openMedicationPack(id=''){
   const medIds=[...selected];
 
   if(!name){
-   alert('一包化の名前を入力してください。');
+   appAlert('一包化の名前を入力してください。');
    return;
   }
 
   if(!MEDICATION_TIMINGS.includes(timing)){
-   alert('服薬タイミングを選択してください。');
+   appAlert('服薬タイミングを選択してください。');
    return;
   }
 
   if(!medIds.length){
-   alert('一包化に含める薬を選択してください。');
+   appAlert('一包化に含める薬を選択してください。');
    return;
   }
 
@@ -8668,7 +8785,7 @@ function openMedicationPack(id=''){
    if(active&&medIds.some(medId=>
     !candidates.some(r=>r.id===medId)
    )){
-    alert('選択対象外の薬を確認してください。');
+    appAlert('選択対象外の薬を確認してください。');
     throw new Error('Invalid medication selection');
    }
 
@@ -8677,7 +8794,7 @@ function openMedicationPack(id=''){
    );
 
    if(active&&conflicts.length){
-    alert(
+    appAlert(
      '同じタイミングの一包化に薬が重複しています。\\n'+
      conflicts.map(r=>r.name).join('、')
     );
@@ -9285,7 +9402,7 @@ function bindMemoMedication(){
    medicationDoseDay(r)===memoDate
   )){
    if(medicationGroupHasConflict(groupId)){
-    alert('未解決の競合があります。先に同期の競合を解決してください。');
+    appAlert('未解決の競合があります。先に同期の競合を解決してください。');
     return;
    }
 
@@ -9691,7 +9808,7 @@ function openMemoCompletion(id){
     memoCompletionEvent(root,current,!mine,records)
    ];
   }).catch(error=>{
-   alert(error.message);
+   appAlert(error.message);
    return false;
   });
 
@@ -9802,7 +9919,7 @@ function openMemoThread(id){
   if(!body)return;
 
   if(!data.members.some(x=>x.id===author)){
-   alert('現在の人を設定してください。');
+   appAlert('現在の人を設定してください。');
    return;
   }
 
@@ -9832,7 +9949,7 @@ function openMemoThread(id){
 
    return [...records,record];
   }).catch(error=>{
-   alert(error.message);
+   appAlert(error.message);
    return false;
   });
 
@@ -9999,7 +10116,7 @@ function openMemoIncomingThreads(){
    const root=memoRecords().find(x=>x.id===id);
 
    if(!root){
-    alert('元のメモが見つかりません。');
+    appAlert('元のメモが見つかりません。');
     return;
    }
 
@@ -10128,7 +10245,7 @@ function openReactionPreferences(area,id){
   );
 
   if(invalidIndex!==-1){
-   alert((invalidIndex+1)+'番の欄に絵文字を1つ入力してください。');
+   appAlert((invalidIndex+1)+'番の欄に絵文字を1つ入力してください。');
    inputs[invalidIndex].focus();
    return;
   }
@@ -10138,7 +10255,7 @@ function openReactionPreferences(area,id){
   );
 
   if(new Set(normalized).size!==6){
-   alert('同じ絵文字が重複しています。異なる6種類を入力してください。');
+   appAlert('同じ絵文字が重複しています。異なる6種類を入力してください。');
    return;
   }
 
@@ -10272,9 +10389,9 @@ async function cancelMessage(area,id){
  if(!canCancelMessage(target))return;
  const original=JSON.stringify(target);
 
- if(!confirm(
+ if(!(await appConfirm(
   'この投稿を削除しますか？\n返信やリアクションも削除されます。'
- ))return;
+ )))return;
 
  const commit=area==='memo'?memoCommit:talkCommit;
  const collection=area==='memo'?'notes':'messages';
@@ -10293,7 +10410,7 @@ async function cancelMessage(area,id){
 
   if(saved)renderAfterReaction();
  }catch(error){
-  alert(error.message);
+  appAlert(error.message);
  }
 }
 
@@ -10399,7 +10516,7 @@ async function toggleMessageReaction(area,id,emoji){
    })];
   });
  }catch(error){
-  alert(error.message);
+  appAlert(error.message);
   return false;
  }
 }
@@ -10676,7 +10793,7 @@ async function memoCommit(next){
     data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error('メモ保存エラー',error);
-    alert('メモを保存できませんでした。');
+    appAlert('メモを保存できませんでした。');
     return false;
    }
   });
@@ -10693,7 +10810,7 @@ async function sendMemo(){
 
  if(!body)return;
  if(!data.members.some(m=>m.id===author)){
-  alert('現在の人を設定してください。');
+  appAlert('現在の人を設定してください。');
   return;
  }
 
@@ -10714,7 +10831,7 @@ async function sendMemo(){
  });
 
  if(record.recipientMode==='individual'&&!record.recipients.length){
-  alert('宛先を選び直してください。');
+  appAlert('宛先を選び直してください。');
   return;
  }
 
@@ -10811,7 +10928,7 @@ function editMemo(id){
   const editedDate=new Date(dateValue);
 
   if(!dateValue||!Number.isFinite(editedDate.getTime())){
-   alert('記録日時を確認してください。');
+   appAlert('記録日時を確認してください。');
    return;
   }
 
@@ -10819,7 +10936,7 @@ function editMemo(id){
    ?old.when:editedDate.toISOString();
 
   if(mode==='individual'&&!recipients.length){
-   alert('宛先を選択してください。');
+   appAlert('宛先を選択してください。');
    return;
   }
 
@@ -10887,7 +11004,7 @@ function editMemo(id){
     ...resets
    ];
   }).catch(error=>{
-   alert(error.message);
+   appAlert(error.message);
    return false;
   });
 
@@ -11131,9 +11248,9 @@ async function toggleTalkEnd(id){
 
  const ended=talkEnded(id);
 
- if(!confirm(ended
+ if(!(await appConfirm(ended
   ?'やり取りを再開しますか？'
-  :'このやり取りを終了しますか？'))return;
+  :'このやり取りを終了しますか？')))return;
 
  const saved=await talkCommit(records=>{
   if(data.currentMember!==author||
@@ -11722,7 +11839,7 @@ function openTalkPicker(){
  const owner=data.currentMember;
 
  if(!owner){
-  alert('先に現在の人格を設定してください。');
+  appAlert('先に現在の人格を設定してください。');
   return;
  }
 
@@ -11791,7 +11908,7 @@ async function talkCommit(next){
     data.sync=previousSync;
     data.settings.autoSyncPending=pending;
     console.error('トーク保存エラー',error);
-    alert('トークを保存できませんでした。');
+    appAlert('トークを保存できませんでした。');
     return false;
    }
   });
@@ -12080,7 +12197,7 @@ async function medicationDoseCommit(change){
    try{
     data.doses=data.doses.slice();
 
-    const changed=change();
+    const changed=await change();
 
     if(changed===false){
      data.doses=previousDoses;
@@ -12101,7 +12218,7 @@ async function medicationDoseCommit(change){
     data.settings.autoSyncPending=previousPending;
 
     console.error(error);
-    alert('服薬記録を保存できませんでした。');
+    appAlert('服薬記録を保存できませんでした。');
     return false;
    }
   });
@@ -12117,13 +12234,13 @@ async function medicationAddDose(
 
  if(skip&&counter)return false;
 
- const saved=await medicationDoseCommit(()=>{
+ const saved=await medicationDoseCommit(async ()=>{
   const target=medicationDoseTarget(
    id,timing,isPack
   );
 
   if(!target){
-   alert('薬の設定を確認してください。');
+   appAlert('薬の設定を確認してください。');
    return false;
   }
 
@@ -12134,7 +12251,7 @@ async function medicationAddDose(
   if(!counter&&members.some(m=>
    medicationSlotRecords(m.id,timing,day).length
   )){
-   alert('このタイミングには既に記録があります。');
+   appAlert('このタイミングには既に記録があります。');
    return false;
   }
 
@@ -12143,11 +12260,11 @@ async function medicationAddDose(
     members,now
    );
 
-   if(warnings.length&&!confirm(
+   if(warnings.length&&!(await appConfirm(
     '設定した服薬間隔に達していません。\n\n'+
     warnings.join('\n\n')+
     '\n\n実際に服用した事実を記録しますか？'
-   )){
+   ))){
     return false;
    }
   }
@@ -12181,7 +12298,7 @@ async function medicationAddDose(
 async function medicationRemoveDoseGroup(groupId){
  if(!groupId)return false;
 
- if(!confirm('この服薬記録を取り消しますか？')){
+ if(!(await appConfirm('この服薬記録を取り消しますか？'))){
   return false;
  }
 
@@ -12263,7 +12380,7 @@ function medicationGroupHasConflict(groupId){
 
 function openMedicationDoseTime(groupId){
  if(medicationGroupHasConflict(groupId)){
-  alert('未解決の競合があります。先に同期の競合を解決してください。');
+  appAlert('未解決の競合があります。先に同期の競合を解決してください。');
   return;
  }
 
@@ -12277,7 +12394,7 @@ function openMedicationDoseTime(groupId){
      !Number.isFinite(Date.parse(r.when))||
      r.when!==records[0].when
     )){
-  alert('記録内容を確認してください。');
+  appAlert('記録内容を確認してください。');
   return;
  }
 
@@ -12418,7 +12535,7 @@ function openMedicationDoseTime(groupId){
  deleteButton.onclick=async()=>{
   if(medicationDoseSaving||medicationSaving)return;
 
-  if(!confirm('この服薬記録を削除しますか？')){
+  if(!(await appConfirm('この服薬記録を削除しますか？'))){
    return;
   }
 
@@ -12433,7 +12550,7 @@ function openMedicationDoseTime(groupId){
     );
 
     if(JSON.stringify(current)!==original){
-     alert('記録が変更されています。開き直してください。');
+     appAlert('記録が変更されています。開き直してください。');
      return false;
     }
 
@@ -12471,7 +12588,7 @@ function openMedicationDoseTime(groupId){
   const edited=new Date(value);
 
   if(!value||!Number.isFinite(edited.getTime())){
-   alert('日時を入力してください。');
+   appAlert('日時を入力してください。');
    return;
   }
 
@@ -12481,32 +12598,32 @@ function openMedicationDoseTime(groupId){
   }
 
   if(edited.getTime()>Date.now()){
-   alert('未来の日時は指定できません。');
+   appAlert('未来の日時は指定できません。');
    return;
   }
 
   const when=edited.toISOString();
 
   if(medicationDay(when)!==oldDay){
-   alert('同じ服薬日の範囲内で指定してください。');
+   appAlert('同じ服薬日の範囲内で指定してください。');
    return;
   }
 
   saveButton.disabled=true;
 
   try{
-   const saved=await medicationDoseCommit(()=>{
+   const saved=await medicationDoseCommit(async ()=>{
     const current=data.doses.filter(r=>
      r.groupId===groupId
     );
 
     if(JSON.stringify(current)!==original){
-     alert('記録が変更されています。開き直してください。');
+     appAlert('記録が変更されています。開き直してください。');
      return false;
     }
 
     if(medicationGroupHasConflict(groupId)){
-     alert('未解決の競合があります。先に同期の競合を解決してください。');
+     appAlert('未解決の競合があります。先に同期の競合を解決してください。');
      return false;
     }
 
@@ -12548,11 +12665,11 @@ function openMedicationDoseTime(groupId){
      }
     }
 
-    if(warnings.length&&!confirm(
+    if(warnings.length&&!(await appConfirm(
      '設定間隔より短い服薬記録があります。\n\n'+
      warnings.join('\n\n')+
      '\n\n実際に服用した日時に修正しますか？'
-    )){
+    ))){
      return false;
     }
 
@@ -13144,7 +13261,7 @@ function bindMedicationScreen(){
 
   if(b.dataset.medScreenDay!==medicationDay()){
    render();
-   alert('対象日が切り替わりました。画面を確認してください。');
+   appAlert('対象日が切り替わりました。画面を確認してください。');
    return;
   }
 
@@ -13242,7 +13359,7 @@ async function openConflictReview(){
  }=await import('./sync-merge.js');
  const conflicts=(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved");
  if(!conflicts.length){
-  alert("未解決の競合はありません。");
+  appAlert("未解決の競合はありません。");
   return;
  }
  const labels={
@@ -13404,7 +13521,7 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
   if(remaining.length){
    await openConflictReview();
   }else{
-   alert('すべての競合を解決しました。');
+   appAlert('すべての競合を解決しました。');
   }
  }
  wrap.querySelector("#modalSave").onclick=()=>wrap.remove();
@@ -13422,9 +13539,9 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
    const groupId=button.dataset.resolveMedicationGroup;
    const when=button.dataset.medicationChoice;
 
-   if(!confirm(
+   if(!(await appConfirm(
     dateTime(when)+'を正式な服薬日時として採用しますか？'
-   ))return;
+   )))return;
 
    const buttons=[...wrap.querySelectorAll('button')];
    buttons.forEach(b=>b.disabled=true);
@@ -13435,7 +13552,7 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
       doses:data.doses,
       sync:data.sync
      })!==reviewSnapshot){
-      alert('記録が変更されています。競合画面を開き直してください。');
+      appAlert('記録が変更されています。競合画面を開き直してください。');
       return false;
      }
 
@@ -13470,10 +13587,10 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
    if(!conflict||!selected||conflict.status==="resolved")return;
    if(conflict.collection==='doses'&&
       conflict.versions.some(v=>v.groupId)){
-    alert('この服薬記録はセット単位で解決してください。');
+    appAlert('この服薬記録はセット単位で解決してください。');
     return;
    }
-   if(!confirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`))return;
+   if(!(await appConfirm(`候補${index+1}を正式な記録として採用しますか？\n採用しなかった候補も履歴に残ります。`)))return;
 
    let records;
    if(conflict.collection==="connections"){
@@ -13489,14 +13606,14 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
     records=data[conflict.collection];
    }
    if(!Array.isArray(records)){
-    alert("対象の記録一覧が見つかりません。変更していません。");
+    appAlert("対象の記録一覧が見つかりません。変更していません。");
     return;
    }
 
    if((data.sync.tombstones||[]).some(item=>
     item.collection===conflict.collection&&item.id===conflict.recordId
    )){
-    alert("この記録は削除済みのため、採用できません。削除記録は復活させません。");
+    appAlert("この記録は削除済みのため、採用できません。削除記録は復活させません。");
     return;
    }
 
@@ -13511,7 +13628,7 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
      conflict.versions.some(version=>version.archived===true)
     )
    ){
-    alert("このマスタ項目は削除済みです。復活を防ぐため、削除済みの候補を採用してください。");
+    appAlert("このマスタ項目は削除済みです。復活を防ぐため、削除済みの候補を採用してください。");
     return;
    }
 
@@ -13581,7 +13698,7 @@ function modal(title,body,saveLabel='保存'){const wrap=document.createElement(
 
 function openInitialMergeReview(){
  if(!pendingInitialMerge){
-  alert('確認できる統合結果がありません。');
+  appAlert('確認できる統合結果がありません。');
   return;
  }
 
@@ -13638,7 +13755,7 @@ function openInitialMergeReview(){
    m.remove();
    return;
   }
-  if(!confirm('統合結果をこの端末に保存します。よろしいですか？')){
+  if(!(await appConfirm('統合結果をこの端末に保存します。よろしいですか？'))){
    return;
   }
 
@@ -13657,13 +13774,13 @@ function openInitialMergeReview(){
    });
    pendingInitialMerge=null;
    m.remove();
-   alert('統合結果をこの端末に保存しました。クラウドへの送信は行っていません。');
+   appAlert('統合結果をこの端末に保存しました。クラウドへの送信は行っていません。');
    render();
   }catch(error){
    if(previous)data=previous;
    pendingInitialMerge=null;
    m.remove();
-   alert('保存できませんでした。元のデータは変更していません。\n'+(error?.message||'保存エラー'));
+   appAlert('保存できませんでした。元のデータは変更していません。\n'+(error?.message||'保存エラー'));
    render();
   }
  };
@@ -13933,9 +14050,9 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
   });
 
   area.querySelectorAll('[data-remove]').forEach(b=>{
-   b.onclick=()=>{
+   b.onclick=async ()=>{
     const i=Number(b.dataset.remove);
-    if(!confirm('この選択肢を削除しますか？'))return;
+    if(!(await appConfirm('この選択肢を削除しますか？')))return;
 
     if(methodDraft[i].id===editingMethodId){
      editingMethodId='';
@@ -13951,14 +14068,14 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
    const name=draftName.trim();
 
    if(!name){
-    alert('交代方法の名前を入力してください。');
+    appAlert('交代方法の名前を入力してください。');
     return;
    }
 
    if(methodDraft.some(x=>
     x.name===name&&x.id!==editingMethodId
    )){
-    alert('同じ名前の選択肢があります。');
+    appAlert('同じ名前の選択肢があります。');
     return;
    }
 
@@ -13997,7 +14114,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
   }
 
   if(draftName.trim()||editingMethodId){
-   alert('入力中の項目を追加・変更してから完了してください。');
+   appAlert('入力中の項目を追加・変更してから完了してください。');
    return;
   }
 
@@ -14068,12 +14185,12 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
 
  saveButton.onclick=async()=>{
   if(!dateField.value||(!unknown.checked&&!timeField.value)){
-   alert('日時を入力してください。');
+   appAlert('日時を入力してください。');
    return;
   }
 
   if(!data.members.some(x=>x.id===selected)){
-   alert('人格を選択してください。');
+   appAlert('人格を選択してください。');
    return;
   }
 
@@ -14081,7 +14198,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
    const pending=activePendingCall();
 
    if(!pending||pending.id!==pendingCallId){
-    alert('呼び出し待ちが変更されたか、有効期限が切れました。画面を閉じて確認してください。');
+    appAlert('呼び出し待ちが変更されたか、有効期限が切れました。画面を閉じて確認してください。');
     return;
    }
   }
@@ -14267,7 +14384,7 @@ async function openMember(id){
   );
  }catch(error){
   console.error(error);
-  alert('性別・役割マスタを読み込めませんでした。');
+  appAlert('性別・役割マスタを読み込めませんでした。');
   return;
  }
 
@@ -14680,9 +14797,9 @@ async function openMember(id){
   });
 
   m.querySelectorAll('[data-mbti-delete]').forEach(b=>{
-   b.onclick=()=>{
+   b.onclick=async ()=>{
     if(saving||mbtiEditing)return;
-    if(!confirm('このMBTIの記録を削除しますか？'))return;
+    if(!(await appConfirm('このMBTIの記録を削除しますか？')))return;
     mbtiHistory=mbtiHistory.filter(
      r=>r.id!==b.dataset.mbtiDelete
     );
@@ -14749,7 +14866,7 @@ async function openMember(id){
 
   if(!mbtiTypes.includes(type)||(!unknown&&!date)
    ||(!unknown&&!get('memMbtiDate').checkValidity())){
-   alert('MBTIと診断日を確認してください。');
+   appAlert('MBTIと診断日を確認してください。');
    return;
   }
 
@@ -14849,7 +14966,7 @@ async function openMember(id){
 
     if(!Array.isArray(previousSettings.genderItems)||
        !Array.isArray(previousSettings.roleItems)){
-     alert('固定IDへの移行が完了していません。');
+     appAlert('固定IDへの移行が完了していません。');
      return false;
     }
 
@@ -14857,7 +14974,7 @@ async function openMember(id){
        JSON.stringify(genderItems)||
        JSON.stringify(previousSettings.roleItems)!==
        JSON.stringify(roleItems)){
-     alert('選択肢が更新されています。編集画面を開き直してください。');
+     appAlert('選択肢が更新されています。編集画面を開き直してください。');
      return false;
     }
 
@@ -14914,7 +15031,7 @@ async function openMember(id){
    });
   }catch(error){
    console.error(error);
-   alert('選択肢を保存できませんでした。');
+   appAlert('選択肢を保存できませんでした。');
    return false;
   }finally{
    saving=false;
@@ -14964,13 +15081,13 @@ async function openMember(id){
    if(!item)return;
 
    const name=deleting?item.name:
-    prompt('変更後の名前',item.name)?.trim();
+    (await appPrompt('変更後の名前',item.name))?.trim();
 
    if(!deleting){
     if(!name||name===item.name)return;
 
     if(values.some(x=>x.id!==item.id&&x.name===name)){
-     alert('既に登録されている名前です。');
+     appAlert('既に登録されている名前です。');
      return;
     }
    }
@@ -14980,12 +15097,12 @@ async function openMember(id){
      (member.roleIds||[]).includes(item.id)
    ).length;
 
-   if(!confirm(
+   if(!(await appConfirm(
     '「'+item.name+'」を'+
     (deleting?'削除':'「'+name+'」に変更')+
     'しますか？\\n登録済みプロフィールへの影響：'+count+
     '人\\nこの変更はすぐに保存されます。'
-   ))return;
+   )))return;
 
    const updated=stampSyncRecord({
     ...item,
@@ -15088,9 +15205,9 @@ async function openMember(id){
 
   const isGender=kind==='gender';
   const items=isGender?genderItems:roleItems;
-  const name=prompt(
+  const name=(await appPrompt(
    isGender?'追加する性別の選択肢':'追加する役割の選択肢'
-  )?.trim();
+  ))?.trim();
 
   if(!name)return;
 
@@ -15210,7 +15327,7 @@ async function openMember(id){
    preview();
    get('memPhotoStatus').textContent='画像を選択しました。';
   }catch(e){
-   alert(e.message||'画像を読み込めませんでした。');
+   appAlert(e.message||'画像を読み込めませんでした。');
    get('memPhotoStatus').textContent='画像を変更できませんでした。';
   }finally{
    processing=false;
@@ -15233,7 +15350,7 @@ async function openMember(id){
   const name=get('memName').value.trim();
 
   if(!name){
-   alert('名前を入力してください');
+   appAlert('名前を入力してください');
    return;
   }
 
@@ -15243,17 +15360,17 @@ async function openMember(id){
 
   if(!get('memAgeFrom').checkValidity()
    ||!get('memAgeTo').checkValidity()){
-   alert('年齢は0以上の整数で入力してください。');
+   appAlert('年齢は0以上の整数で入力してください。');
    return;
   }
 
   if(ageFrom===''&&ageTo!==''){
-   alert('年齢の左側も入力してください。');
+   appAlert('年齢の左側も入力してください。');
    return;
   }
 
   if(ageFrom!==''&&ageTo!==''&&Number(ageFrom)>Number(ageTo)){
-   alert('年齢の範囲を確認してください。');
+   appAlert('年齢の範囲を確認してください。');
    return;
   }
 
@@ -15264,7 +15381,7 @@ async function openMember(id){
    const saved=await withAutoSyncPaused(async()=>{
     if(!Array.isArray(data.settings.genderItems)||
        !Array.isArray(data.settings.roleItems)){
-     alert('固定IDへの移行が完了していません。');
+     appAlert('固定IDへの移行が完了していません。');
      return false;
     }
 
@@ -15272,7 +15389,7 @@ async function openMember(id){
        JSON.stringify(genderItems)||
        JSON.stringify(data.settings.roleItems)!==
        JSON.stringify(roleItems)){
-     alert('選択肢が更新されています。編集画面を開き直してください。');
+     appAlert('選択肢が更新されています。編集画面を開き直してください。');
      return false;
     }
 
@@ -15281,7 +15398,7 @@ async function openMember(id){
 
      if(!current||
         JSON.stringify(current)!==memberBaseline){
-      alert('プロフィールが更新または削除されています。編集画面を開き直してください。');
+      appAlert('プロフィールが更新または削除されています。編集画面を開き直してください。');
       return false;
      }
     }
@@ -15365,7 +15482,7 @@ async function openMember(id){
    if(!saved)return;
   }catch(error){
    console.error(error);
-   alert('プロフィールを保存できませんでした。');
+   appAlert('プロフィールを保存できませんでした。');
    return;
   }finally{
    saving=false;
@@ -15376,7 +15493,7 @@ async function openMember(id){
   render();
  };
 }
-function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){alert('本文を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()},old);if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
+function openNote(id){const old=data.notes.find(x=>x.id===id)||{};const m=modal(id?'メモを編集':'メモを書く',`<label>タイトル</label><input id="noteTitle" value="${esc(old.title||'')}" placeholder="タイトル（任意）"><label>種類</label><select id="noteScope"><option value="shared" ${old.scope==='shared'?'selected':''}>全体共有</option><option value="personal" ${old.scope==='personal'?'selected':''}>個人メモ</option></select><div id="ownerWrap"><label>記録者</label><select id="noteOwner">${selectMember(old.owner)}</select></div><label>本文</label><textarea id="noteBody" style="min-height:160px">${esc(old.body||'')}</textarea>`);const scope=m.querySelector('#noteScope'),ow=m.querySelector('#ownerWrap');const toggle=()=>ow.classList.toggle('hidden',scope.value!=='personal');scope.onchange=toggle;toggle();m.querySelector('#modalSave').onclick=async()=>{const body=m.querySelector('#noteBody').value;if(!body.trim()){appAlert('本文を入力してください');return}const obj=stampSyncRecord({id:old.id||uid(),title:m.querySelector('#noteTitle').value,scope:scope.value,owner:m.querySelector('#noteOwner').value,body,updated:new Date().toISOString()},old);if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.push(obj);await save();m.remove();render()}}
 
 function openMedicationDepartment(id='',onSaved=null){
  const old=medicationDepartments()
@@ -15393,7 +15510,7 @@ function openMedicationDepartment(id='',onSaved=null){
   const name=m.querySelector('#departmentName').value.trim();
 
   if(!name){
-   alert('診療科の名前を入力してください。');
+   appAlert('診療科の名前を入力してください。');
    return;
   }
 
@@ -15592,7 +15709,7 @@ function openMed(id){
   .find(r=>r.id===id)||{};
 
  if(id&&!old.id){
-  alert('薬の情報が見つかりません。');
+  appAlert('薬の情報が見つかりません。');
   return;
  }
 
@@ -16054,11 +16171,11 @@ function openMed(id){
 
     if(!department)return;
 
-    if(!confirm(
+    if(!(await appConfirm(
      department.name+'を削除しますか？\n\n'+
      '関連する薬は未分類に移動します。'+
      '薬や服薬履歴は削除されません。'
-    ))return;
+    )))return;
 
     b.disabled=true;
 
@@ -16150,24 +16267,24 @@ function openMed(id){
   const minutes=Number(get('medIntervalMinutes').value);
 
   if(!name){
-   alert('薬の名前を入力してください。');
+   appAlert('薬の名前を入力してください。');
    return;
   }
 
   if(!scheduleType&&!old.id){
-   alert('薬の種類を選択してください。');
+   appAlert('薬の種類を選択してください。');
    return;
   }
 
   if(scheduleType==='scheduled'&&!timings.size){
-   alert('飲むタイミングを選択してください。');
+   appAlert('飲むタイミングを選択してください。');
    return;
   }
 
   if((scheduleType==='anytime'||scheduleType==='prn')&&
    dailyCount!==null&&
    (!Number.isSafeInteger(dailyCount)||dailyCount<1)){
-   alert('回数を確認してください。');
+   appAlert('回数を確認してください。');
    return;
   }
 
@@ -16175,7 +16292,7 @@ function openMed(id){
    !Number.isSafeInteger(minutes)||minutes<0||
    minutes>59||
    !Number.isSafeInteger(hours*60+minutes)){
-   alert('服薬間隔を確認してください。');
+   appAlert('服薬間隔を確認してください。');
    return;
   }
 
@@ -16207,7 +16324,7 @@ function openMed(id){
 
     if(!current||
      JSON.stringify(current)!==JSON.stringify(old)){
-     alert('薬の情報が変更されています。開き直してください。');
+     appAlert('薬の情報が変更されています。開き直してください。');
      throw new Error('Medication changed');
     }
    }
@@ -16222,7 +16339,7 @@ function openMed(id){
     );
 
    if(invalidPacks.length){
-    alert('先に関連する一包化の設定を変更してください。');
+    appAlert('先に関連する一包化の設定を変更してください。');
     throw new Error('Invalid pack membership');
    }
 
@@ -16271,7 +16388,7 @@ function openMed(id){
 }
 
 function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
-function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){alert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
+function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){appAlert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
 
 function lifeAge(value){
  if(!value)return '';
@@ -16310,7 +16427,7 @@ function openLifeView(){
   try{
    await navigator.clipboard.writeText(address);
    copy.textContent='コピーしました';
-  }catch(e){alert('住所をコピーできませんでした。')}
+  }catch(e){appAlert('住所をコピーできませんでした。')}
  };
 
  const map=m.querySelector('#openLifeMap');
@@ -16534,13 +16651,13 @@ function openHospitalEditor(index){
  m.querySelector('#modalSave').onclick=async()=>{
   const val=id=>m.querySelector('#'+id).value.trim();
   if(!val('hospitalName')){
-   alert('病院名を入力してください');
+   appAlert('病院名を入力してください');
    return;
   }
 
   const url=val('hospitalUrl');
   if(url&&!/^https?:\/\//i.test(url)){
-   alert('Webサイトは https:// または http:// から入力してください');
+   appAlert('Webサイトは https:// または http:// から入力してください');
    return;
   }
 
@@ -16571,7 +16688,7 @@ function openHospitalEditor(index){
 
  const del=m.querySelector('#hospitalDelete');
  if(del)del.onclick=async()=>{
-  if(!confirm('この病院を削除しますか？'))return;
+  if(!(await appConfirm('この病院を削除しますか？')))return;
   list.splice(index,1);
   if(!await saveHospitalList(list))return;
   m.remove();
@@ -16706,13 +16823,13 @@ function openContactEditor(index){
   const val=id=>m.querySelector('#'+id).value.trim();
 
   if(!val('contactName')){
-   alert('名前を入力してください');
+   appAlert('名前を入力してください');
    return;
   }
 
   const url=val('contactUrl');
   if(url&&!/^https?:\/\//i.test(url)){
-   alert('URLは https:// または http:// から入力してください');
+   appAlert('URLは https:// または http:// から入力してください');
    return;
   }
 
@@ -16737,7 +16854,7 @@ function openContactEditor(index){
 
  const del=m.querySelector('#contactDelete');
  if(del)del.onclick=async()=>{
-  if(!confirm('この連絡先を削除しますか？'))return;
+  if(!(await appConfirm('この連絡先を削除しますか？')))return;
   const next=list.filter((_,i)=>i!==index);
   if(!await saveContactList(next))return;
   m.remove();
@@ -17096,17 +17213,17 @@ function openRouletteResult(candidates){
   if(rolling||!selected||!rollInfo)return;
 
   if(selected.id===data.currentMember){
-   alert('現在の人格は呼び出し待ちにできません。');
+   appAlert('現在の人格は呼び出し待ちにできません。');
    return;
   }
 
   if(!data.members.some(x=>x.id===selected.id)){
-   alert('選ばれた人格が見つかりません。');
+   appAlert('選ばれた人格が見つかりません。');
    return;
   }
 
   if(activePendingCall()&&
-   !window.confirm('現在の呼び出し待ちを変更しますか？')){
+   !(await appConfirm('現在の呼び出し待ちを変更しますか？'))){
    return;
   }
 
@@ -17655,27 +17772,27 @@ function recordDeletion(collection,id,rouletteCreatedAt){
       :{})
   });
 }
-function confirmDelete(name,fn){if(confirm(name+'を削除しますか？')){fn();save().then(render)}}
+async function confirmDelete(name,fn){if((await appConfirm(name+'を削除しますか？'))){fn();save().then(render)}}
 
 let manualSyncRunning=false;
 
 async function syncNow(){
   if(manualSyncRunning||autoSyncPaused){
-    alert('別の処理を実行中です。完了までお待ちください。');
+    appAlert('別の処理を実行中です。完了までお待ちください。');
     return;
   }
   if(!window.firebaseCurrentUser){
-    alert('先にログインしてください。');
+    appAlert('先にログインしてください。');
     return;
   }
 
   const api=window.firebaseSyncApi;
   if(!api?.checkCloudData||!api?.uploadInitialData||!api?.syncCloudData){
-    alert('同期機能を読み込めませんでした。ページを再読み込みしてください。');
+    appAlert('同期機能を読み込めませんでした。ページを再読み込みしてください。');
     return;
   }
 
-  if(!confirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\n現在の人も同期します。ホーム情報など端末固有の設定は送信しません。'))return;
+  if(!(await appConfirm('クラウド同期を開始しますか？\n\n対象：人格プロフィール、交代記録、個人・共有メモ、チャット、薬、服薬記録、共有タスク、ルーレット履歴、呼び出し待ち、削除履歴、競合情報。\n\n現在の人も同期します。ホーム情報など端末固有の設定は送信しません。')))return;
 
   const loading=document.getElementById('memoriaLoading');
   const loadingText=loading.querySelector('.memoriaLoadingText');
@@ -17711,7 +17828,7 @@ async function syncNow(){
 
     if(!status.hasData){
       hideSyncLoading();
-      if(!confirm('クラウドに同期データはありません。\n\nこの端末の同期対象データを、初回データとしてクラウドにアップロードします。よろしいですか？'))return;
+      if(!(await appConfirm('クラウドに同期データはありません。\n\nこの端末の同期対象データを、初回データとしてクラウドにアップロードします。よろしいですか？')))return;
       showSyncLoading();
       await new Promise(resolve=>
         requestAnimationFrame(()=>requestAnimationFrame(resolve))
@@ -17719,7 +17836,7 @@ async function syncNow(){
       await api.uploadInitialData(snapshot);
       cloudPublished=true;
       hideSyncLoading();
-      alert('初回アップロードが完了しました。ほかの端末では「クラウドと同期」を押すと、このデータと統合できます。');
+      appAlert('初回アップロードが完了しました。ほかの端末では「クラウドと同期」を押すと、このデータと統合できます。');
       render();
       return;
     }
@@ -17729,7 +17846,7 @@ async function syncNow(){
     const {applyMergedSyncData}=await import('./sync-merge.js');
     if(JSON.stringify(data)!==fingerprint){
       hideSyncLoading();
-      alert('同期中に記録が変更されました。端末の記録を保持しました。もう一度同期してください。');
+      appAlert('同期中に記録が変更されました。端末の記録を保持しました。もう一度同期してください。');
       return;
     }
     previous=data;
@@ -17737,15 +17854,15 @@ async function syncNow(){
     data=applied;
     await saveStrict();
     hideSyncLoading();
-    alert('クラウドとの同期が完了しました。この端末にも統合結果を保存しました。');
+    appAlert('クラウドとの同期が完了しました。この端末にも統合結果を保存しました。');
     render();
   }catch(error){
     hideSyncLoading();
     if(cloudPublished){
       if(applied&&data===applied&&previous)data=previous;
-      alert('クラウド側の更新は完了しましたが、この端末への保存に失敗しました。端末の表示データは元に戻しました。もう一度同期すると統合できます。\n\n'+(error?.message||'保存エラー'));
+      appAlert('クラウド側の更新は完了しましたが、この端末への保存に失敗しました。端末の表示データは元に戻しました。もう一度同期すると統合できます。\n\n'+(error?.message||'保存エラー'));
     }else{
-      alert('同期できませんでした。クラウドの正式なデータは更新されていません。\n\n'+(error?.message||'同期エラー'));
+      appAlert('同期できませんでした。クラウドの正式なデータは更新されていません。\n\n'+(error?.message||'同期エラー'));
     }
     render();
   }
@@ -17790,7 +17907,7 @@ async function actions(a){
   if(!rouletteHistoryEditing||rouletteHistoryDeleting)return;
 
   if(manualSyncRunning||autoSyncPaused){
-   alert('同期処理中です。完了してから削除してください。');
+   appAlert('同期処理中です。完了してから削除してください。');
    return;
   }
 
@@ -17813,9 +17930,9 @@ async function actions(a){
 
   if(!targets.length)return;
 
-  if(!window.confirm(
+  if(!(await appConfirm(
    targets.length+'件のルーレット履歴を削除しますか？\\n交代記録は削除されません。'
-  ))return;
+  )))return;
 
   const ids=new Set(targets.map(record=>record.id));
   const previousHistory=data.settings.rouletteHistory;
@@ -17892,7 +18009,7 @@ async function actions(a){
   const pending=activePendingCall();
 
   if(!pending){
-   alert('呼び出し待ちの有効期限が切れました。');
+   appAlert('呼び出し待ちの有効期限が切れました。');
    render();
    return;
   }
@@ -17912,7 +18029,7 @@ async function actions(a){
   const previousHistory=data.settings.rouletteHistory;
   if(!activePendingCall())return;
 
-  if(!window.confirm('呼び出し待ちを取り消しますか？')){
+  if(!(await appConfirm('呼び出し待ちを取り消しますか？'))){
    return;
   }
 
@@ -17969,21 +18086,21 @@ if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=nul
     const password=document.getElementById('authPassword')?.value;
 
     if(a==='login'){
-      if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
+      if(!email||!password){appAlert('メールアドレスとパスワードを入力してください');return}
       await api.signInWithEmailAndPassword(window.firebaseAuth,email,password);
     }
 
     if(a==='register'){
-      if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
-      if(password.length<6){alert('パスワードは6文字以上にしてください');return}
+      if(!email||!password){appAlert('メールアドレスとパスワードを入力してください');return}
+      if(password.length<6){appAlert('パスワードは6文字以上にしてください');return}
       await api.createUserWithEmailAndPassword(window.firebaseAuth,email,password);
-      alert('アカウントを作成しました');
+      appAlert('アカウントを作成しました');
     }
 
     if(a==='resetPassword'){
-      if(!email){alert('メールアドレスを入力してください');return}
+      if(!email){appAlert('メールアドレスを入力してください');return}
       await api.sendPasswordResetEmail(window.firebaseAuth,email);
-      alert('パスワード再設定メールを送信しました');
+      appAlert('パスワード再設定メールを送信しました');
     }
 
     if(a==='logout'){
@@ -18002,7 +18119,7 @@ if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=nul
       'auth/too-many-requests':'試行回数が多すぎます。しばらく待ってください。',
       'auth/unauthorized-domain':'このサイトからのログインはまだ許可されていません。'
     };
-    alert(messages[error.code]||'エラーが発生しました。もう一度お試しください。');
+    appAlert(messages[error.code]||'エラーが発生しました。もう一度お試しください。');
   }
   return;
 }if(a==='reviewConflicts'){openConflictReview();return}if(a==='syncNow'){await syncNow();return}if(a==='toggleAutoSync'){
@@ -18029,7 +18146,7 @@ if(!await save()){
  }
  return;
 }
-m.remove();render()}}if(a==='export')await exportData();if(a==='exportPreLiveBackup')await exportPreLiveBackup();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+m.remove();render()}}if(a==='export')await exportData();if(a==='exportPreLiveBackup')await exportPreLiveBackup();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();appAlert('保存しました')}if(a==='clearAll'&&(await appConfirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？'))){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
@@ -18082,10 +18199,10 @@ async function exportData(){
  try{
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'雫月家のバックアップ',text:'「ファイルに保存」を選び、iCloud Driveなどに保管してください。'});
-   alert('共有メニューを閉じたら、iCloud Driveなどに保存できたか確認してください。');
+   appAlert('共有メニューを閉じたら、iCloud Driveなどに保存できたか確認してください。');
   }else{
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-   alert('バックアップファイルをダウンロードしました。ファイルアプリからiCloud Driveへ移動してください。');
+   appAlert('バックアップファイルをダウンロードしました。ファイルアプリからiCloud Driveへ移動してください。');
   }
 
  }catch(err){
@@ -18106,11 +18223,11 @@ async function exportData(){
 
    setTimeout(()=>URL.revokeObjectURL(url),3000);
 
-   alert('バックアップファイルをダウンロードしました。ダウンロードフォルダを確認してください。');
+   appAlert('バックアップファイルをダウンロードしました。ダウンロードフォルダを確認してください。');
   }catch(downloadErr){
    data.settings.lastBackupAt=previous;
    await save();
-   alert('バックアップを保存できませんでした。もう一度お試しください。');
+   appAlert('バックアップを保存できませんでした。もう一度お試しください。');
   }
  }
 }
@@ -18170,7 +18287,7 @@ async function exportSyncPackage(){
     title:'雫月家の同期用データ',
     text:'同期用データです。通常バックアップとは別に保管してください。'
    });
-   alert('共有メニューを閉じたら、ファイルが保存されたことを確認してください。');
+   appAlert('共有メニューを閉じたら、ファイルが保存されたことを確認してください。');
   }else{
    const url=URL.createObjectURL(blob);
    const a=document.createElement('a');
@@ -18180,7 +18297,7 @@ async function exportSyncPackage(){
    a.click();
    a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),3000);
-   alert('同期用データを書き出しました。ダウンロードフォルダを確認してください。');
+   appAlert('同期用データを書き出しました。ダウンロードフォルダを確認してください。');
   }
  }catch(error){
   if(error?.name==='AbortError')return;
@@ -18193,9 +18310,9 @@ async function exportSyncPackage(){
    a.click();
    a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),3000);
-   alert('同期用データをダウンロードしました。ダウンロードフォルダを確認してください。');
+   appAlert('同期用データをダウンロードしました。ダウンロードフォルダを確認してください。');
   }catch(downloadError){
-   alert('同期用データを書き出せませんでした。もう一度お試しください。');
+   appAlert('同期用データを書き出せませんでした。もう一度お試しください。');
   }
  }
 }
@@ -18256,7 +18373,7 @@ document.getElementById('syncImportFiles').onchange=async e=>{
   openInitialMergeReview();
  }catch(error){
   pendingInitialMerge=null;
-  alert('同期用データを読み込めませんでした。\n'+(error?.message||'ファイルを確認してください。'));
+  appAlert('同期用データを読み込めませんでした。\n'+(error?.message||'ファイルを確認してください。'));
  }finally{
   e.target.value='';
  }
@@ -18372,7 +18489,7 @@ document.getElementById('importFile').onchange=async e=>{
    }
   }
 
-  if(!confirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？'))return;
+  if(!(await appConfirm('現在のデータをバックアップ内容で置き換えます。先に現在のデータをバックアップしましたか？')))return;
 
   const restoredData={
    ...defaults,
@@ -18402,10 +18519,10 @@ document.getElementById('importFile').onchange=async e=>{
   });
 
   render();
-  alert('復元しました');
+  appAlert('復元しました');
  }catch(err){
   console.error('バックアップ復元エラー:',err);
-  alert('バックアップファイルを読み込めませんでした。形式や記録の内容を確認してください。');
+  appAlert('バックアップファイルを読み込めませんでした。形式や記録の内容を確認してください。');
  }finally{
   e.target.value='';
  }
