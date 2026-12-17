@@ -1648,6 +1648,9 @@ nav button.active .ni{
  color:#29343c;
 }
 
+
+/* 同期状態（✓ 同期済み など）を、どの画面幅でもヘッダーの右に出す */
+#storageStatus.headerhint{display:block!important;margin-left:auto;font-size:12px;white-space:nowrap}
 </style>
 
 <style>
@@ -5897,6 +5900,8 @@ function syncFingerprint(){
  });
 }
 function scheduleAutoSync(delay=1200){
+ // 即時保存方式では、まとめて同期する仕組みは使わない。
+ return;
  clearTimeout(autoSyncTimer);
  if(autoSyncPaused)return;
  if(!data.settings.autoSyncEnabled)return;
@@ -5979,7 +5984,188 @@ async function runAutoSync(){
   if(retryAfterRun)scheduleAutoSync(500);
  }
 }
+// ---- クラウド（即時保存方式） -------------------------------------------------
+// ログインすると、記録は入れた瞬間にクラウドへ保存される。電波がないときは端末にためて、
+// つながったら自動で送る。ほかの端末の変更はすぐに届く。「競合」はなく、あとから保存した方が残る。
+let cloudPhase='auth'; // auth: ログイン状態の確認中 / login: 未ログイン / loading: 読み込み中 / ready / error
+let cloudError='';
+let cloudUid=null;
+let cloudRenderTimer=null;
+const LOCAL_OWNER_KEY='memoria-local-owner';
+
+function writeCloud(){
+ if(cloudPhase!=='ready'||!window.memoriaCloud)return;
+ try{
+  window.memoriaCloud.saveData(data).catch(error=>{
+   console.error('クラウドへの保存に失敗しました:',error);
+   showSyncStatus('error');
+  });
+ }catch(error){
+  console.error('クラウドへの保存に失敗しました:',error);
+  alert('クラウドに保存できませんでした。\n\n'+(error?.message||error));
+ }
+ showSyncStatus();
+}
+
+function showSyncStatus(status){
+ const el=document.getElementById('storageStatus');
+ if(!el)return;
+ if(cloudPhase!=='ready'){el.textContent='';return}
+ const value=status||window.memoriaCloud?.syncStatus()||'synced';
+ el.textContent={
+  synced:'✓ 同期済み',
+  syncing:'↻ 同期中',
+  offline:'オフライン',
+  'offline-pending':'オフライン・同期待ち',
+  error:'! 同期エラー'
+ }[value]||'';
+}
+
+function normalizeData(raw){
+ const loadedSettings={...defaults.settings,...(raw?.settings||{})};
+ const loadedTasks=loadedSettings.sharedTasks;
+ loadedSettings.sharedTasks={
+  must:Array.isArray(loadedTasks?.must)?loadedTasks.must:[],
+  please:Array.isArray(loadedTasks?.please)?loadedTasks.please:[],
+  care:Array.isArray(loadedTasks?.care)?loadedTasks.care:[]
+ };
+ const result={
+  ...defaults,
+  ...raw,
+  sync:{tombstones:[],conflicts:[]},
+  settings:loadedSettings
+ };
+ normalizeCurrentMemberState(result);
+ return result;
+}
+
+// 端末内にも同じ内容を控えておく（起動直後の表示用）。クラウドには書かない。
+async function saveLocalCopy(){
+ const db=await dbOpen();
+ try{
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put(data,'main');
+   tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+ }finally{db.close()}
+}
+
+function userIsTyping(){
+ const active=document.activeElement;
+ return active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)&&!!active.closest('#app');
+}
+
+// ほかの端末の変更が届いたとき。入力中なら、入力が終わってから画面を更新する。
+function applyRemote(remote){
+ data=normalizeData(remote);
+ saveLocalCopy().catch(()=>{});
+ clearTimeout(cloudRenderTimer);
+ const refresh=()=>{
+  if(userIsTyping()){cloudRenderTimer=setTimeout(refresh,800);return}
+  render();
+ };
+ cloudRenderTimer=setTimeout(refresh,50);
+}
+
+async function connectCloud(user){
+ if(cloudUid===user.uid&&(cloudPhase==='ready'||cloudPhase==='loading'))return;
+ cloudUid=user.uid;
+ cloudPhase='loading';
+ cloudError='';
+ render();
+ try{
+  await savePreLiveBackupOnce();
+  const owner=localStorage.getItem(LOCAL_OWNER_KEY);
+  // 別のアカウントの記録を取り込まないようにする。
+  const localData=!owner||owner===user.uid?structuredClone(data):null;
+  const importedKey='memoria-v5-imported-'+user.uid;
+  const readyKey='memoria-v5-ready-'+user.uid;
+  const result=await window.memoriaCloud.openSession(user.uid,{
+   localData,
+   deviceImported:localStorage.getItem(importedKey)==='1',
+   offlineOk:localStorage.getItem(readyKey)==='1',
+   onRemote:applyRemote,
+   onStatus:showSyncStatus
+  });
+  localStorage.setItem(importedKey,'1');
+  localStorage.setItem(readyKey,'1');
+  localStorage.setItem(LOCAL_OWNER_KEY,user.uid);
+  data=normalizeData(result.data);
+  await saveLocalCopy();
+  cloudPhase='ready';
+  render();
+  showSyncStatus();
+ }catch(error){
+  console.error('クラウドの読み込みに失敗しました:',error);
+  cloudPhase='error';
+  cloudError=error?.message||String(error);
+  render();
+ }
+}
+
+function renderCloudGate(el){
+ if(cloudPhase==='ready')return false;
+ showSyncStatus();
+ if(cloudPhase==='login'){
+  el.innerHTML=head('ログイン','MEMORIAを使うにはログインが必要です')+authArea()+
+   '<p class="tiny muted" style="margin-top:10px">ログインすると、記録は入れた瞬間にクラウドへ保存され、ほかの端末にもすぐ反映されます。電波がないときは端末にためておき、つながったときに自動で送ります。</p>';
+  bind();
+  return true;
+ }
+ if(cloudPhase==='error'){
+  el.innerHTML=head('読み込みエラー','クラウドの記録を読み込めませんでした')+
+   `<section class="card"><p>${esc(cloudError)}</p><div class="actions" style="margin-top:12px"><button class="primary" data-action="retryCloud">もう一度読み込む</button><button class="ghost" data-action="logout">ログアウト</button></div></section>`;
+  bind();
+  return true;
+ }
+ el.innerHTML=`<section class="card" style="margin-top:30px;text-align:center"><p>クラウドの記録を読み込んでいます…</p><p class="tiny muted">初回は、これまでの記録をまとめるため少し時間がかかります。</p></section>`;
+ return true;
+}
+
+window.addEventListener('online',()=>showSyncStatus());
+window.addEventListener('offline',()=>showSyncStatus());
+
+// 即時保存方式に切り替える前の端末データを、端末内に1回だけ控えておく。
+const PRE_LIVE_BACKUP_KEY='backup-before-live-sync';
+function readStoreValue(db,key){
+ return new Promise((res,rej)=>{
+  const r=db.transaction(STORE,'readonly').objectStore(STORE).get(key);
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+ });
+}
+async function savePreLiveBackupOnce(){
+ const db=await dbOpen();
+ try{
+  if(await readStoreValue(db,PRE_LIVE_BACKUP_KEY))return;
+  await new Promise((res,rej)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).put({savedAt:new Date().toISOString(),data:structuredClone(data)},PRE_LIVE_BACKUP_KEY);
+   tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+ }finally{db.close()}
+}
+async function exportPreLiveBackup(){
+ const db=await dbOpen();
+ let backup;
+ try{backup=await readStoreValue(db,PRE_LIVE_BACKUP_KEY)}finally{db.close()}
+ if(!backup){alert('この端末には、切り替え前の控えはありません。');return}
+ const fileName='memoria-before-live-sync-'+backup.savedAt.slice(0,10)+'.json';
+ const blob=new Blob([JSON.stringify({app:'雫月家',version:1,exportedAt:backup.savedAt,data:backup.data},null,2)],{type:'application/json'});
+ const file=new File([blob],fileName,{type:'application/json'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'切り替え前の控え'});
+  }else{
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+ }catch(err){
+  if(err&&err.name==='AbortError')return;
+  alert('控えを保存できませんでした: '+(err?.message||err));
+ }
+}
 async function save(){
+ writeCloud();
  try{
   const fingerprint=syncFingerprint();
   const changed=lastSyncFingerprint!==null&&fingerprint!==lastSyncFingerprint;
@@ -5996,8 +6182,7 @@ async function save(){
   });
   db.close();
   lastSyncFingerprint=syncFingerprint();
-  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
-  if(changed)scheduleAutoSync();
+  showSyncStatus();
   return true;
  }catch(e){
   console.error('保存に失敗しました:',e);
@@ -6007,6 +6192,7 @@ async function save(){
 }
 
 async function saveStrict(){
+ writeCloud();
  const db=await dbOpen();
  try{
   await new Promise((resolve,reject)=>{
@@ -6016,7 +6202,7 @@ async function saveStrict(){
    tx.onerror=()=>reject(tx.error||new Error('保存に失敗しました。'));
    tx.onabort=()=>reject(tx.error||new Error('保存が中断されました。'));
   });
-  document.getElementById('storageStatus').textContent='✓ 端末内に保存済み';
+  showSyncStatus();
   lastSyncFingerprint=syncFingerprint();
  }finally{
   db.close();
@@ -6181,7 +6367,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){nav();const el=document.getElementById('app');const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -9285,12 +9471,20 @@ function memoMatchesAddress(n){
 
 
 const MEMO_READ_KEY='memoria-memo-read-v1';
+// メモの既読は、ほかの端末とも共有する（data.settings.memoRead）。
+// 以前この端末に保存していた既読は、最初に読むときに引き継ぐ。
+function memoReadStore(){
+ if(!data.settings.memoRead||typeof data.settings.memoRead!=='object'){
+  let legacy={};
+  try{legacy=JSON.parse(localStorage.getItem(MEMO_READ_KEY)||'{}')}catch(error){legacy={}}
+  data.settings.memoRead=legacy&&typeof legacy==='object'?legacy:{};
+ }
+ return structuredClone(data.settings.memoRead);
+}
 
 function memoReadIds(memberId){
  try{
-  const stored=JSON.parse(
-   localStorage.getItem(MEMO_READ_KEY)||'{}'
-  );
+  const stored=memoReadStore();
   const ids=stored[memberId];
   return new Set(Array.isArray(ids)?ids:[]);
  }catch(error){
@@ -9304,9 +9498,7 @@ function memoMarkRepliesRead(root){
  if(!current||root.author!==current)return;
 
  try{
-  const stored=JSON.parse(
-   localStorage.getItem(MEMO_READ_KEY)||'{}'
-  );
+  const stored=memoReadStore();
 
   const read=memoReadIds(current);
 
@@ -9318,9 +9510,8 @@ function memoMarkRepliesRead(root){
 
   stored[current]=[...read];
 
-  localStorage.setItem(
-   MEMO_READ_KEY,JSON.stringify(stored)
-  );
+  data.settings.memoRead=stored;
+  save();
  }catch(error){
   console.error('返信の既読保存エラー',error);
  }
@@ -12608,7 +12799,7 @@ function bindMedicationScreen(){
  });
 }
 
-function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
+function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
 function authArea(){
   const user = window.firebaseCurrentUser;
 
@@ -12616,10 +12807,8 @@ function authArea(){
     return `<section class="card" style="margin-bottom:15px">
       <h2>アカウント</h2>
       <p>ログイン中：${esc(user.email || '')}</p>
-      <button class="primary" data-action="syncNow">クラウドと同期</button>
-      <p class="tiny muted">このボタンを押したときだけ同期します。ログインしただけでは記録を送信しません。個人メモ・共有メモ・共有タスクなどを同期し、ホーム情報や端末ごとの設定は端末内に残します。</p>
+      <p class="tiny muted">記録は入れた瞬間にクラウドへ保存され、同じアカウントでログインしているほかの端末にもすぐ反映されます。</p>
       <button class="ghost" data-action="logout">ログアウト</button>
-      <p class="tiny muted">ログアウトしても、この端末の記録は削除されません。</p>
     </section>`;
   }
 
@@ -12635,7 +12824,7 @@ function authArea(){
       <button class="ghost" data-action="register">新規登録</button>
       <button class="ghost" data-action="resetPassword">パスワード再設定</button>
     </div>
-    <p class="tiny muted">ログインは端末間同期の準備用です。現時点ではログインしても記録はクラウドに送信されません。</p>
+    
   </section>`;
 }
 
@@ -12969,7 +13158,7 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#527f9e;padding:
 }
 
 
-function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-bottom:15px"><h2>同期の競合</h2><p class="muted tiny">端末間で内容が異なる記録を確認できます。候補を比較して採用する内容を選べます。採用しなかった候補も競合履歴に残ります。</p><p>未解決：${(data.sync?.conflicts||[]).filter(item=>item.status!=="resolved").length}件</p><button class="primary" data-action="reviewConflicts">競合内容を確認</button></section><section class="card" style="margin-bottom:15px"><h2>自動同期</h2><p class="muted tiny">有効にすると、同期対象の記録を追加・編集・削除したときに自動でクラウドへ同期します。オフライン中は保留し、接続が戻ると再試行します。初回アップロードは自動では行いません。</p><p>${data.settings.autoSyncEnabled?'自動同期：有効':'自動同期：無効'}</p><button class="${data.settings.autoSyncEnabled?'ghost':'primary'}" data-action="toggleAutoSync">${data.settings.autoSyncEnabled?'自動同期を停止':'自動同期を有効にする'}</button></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="import">バックアップから復元</button><div class="syncPackageActions"><button class="ghost" data-action="exportSyncPackage">同期用データを書き出す</button><button class="ghost" data-action="importSyncPackage">同期用データを読み込む</button></div></div><div class="notice" style="margin-top:12px">機種変更時は、新しいiPhoneでこのアプリを開き、「バックアップから復元」を選んで、iCloud Driveに保存したJSONファイルを指定してください。復元すると、その端末にある現在の記録はバックアップ内容に置き換わります。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録はこのブラウザのIndexedDBに保存されます。ログインだけではクラウドに送信されません。「クラウドと同期」ボタンによる手動同期と、自動同期を利用できます。自動同期は設定で有効にした場合に、同期対象の記録を追加・編集・削除したときに行われます。初回アップロードは手動で行います。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">削除は取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
+function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録は入れた瞬間にクラウド（Firebase）へ保存されます。電波がないときは端末にためておき、つながったときに自動で送ります。同じアカウントでログインしているほかの端末には、すぐに反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">クラウドからも削除され、ほかの端末からも消えます。取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
 
 function openInitialMergeReview(){
@@ -17354,7 +17543,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
@@ -17363,7 +17552,6 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
     if(a==='login'){
       if(!email||!password){alert('メールアドレスとパスワードを入力してください');return}
       await api.signInWithEmailAndPassword(window.firebaseAuth,email,password);
-      alert('ログインしました');
     }
 
     if(a==='register'){
@@ -17381,7 +17569,6 @@ if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
 
     if(a==='logout'){
       await api.signOut(window.firebaseAuth);
-      alert('ログアウトしました');
     }
 
     render();
@@ -17423,7 +17610,7 @@ if(!await save()){
  }
  return;
 }
-m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
+m.remove();render()}}if(a==='export')await exportData();if(a==='exportPreLiveBackup')await exportPreLiveBackup();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();alert('保存しました')}if(a==='clearAll'&&confirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？')){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }
@@ -17849,9 +18036,15 @@ async function start(){
   },30000);
  }
 }
-window.addEventListener('firebase-auth-changed',()=>{
-  if(page==='settings')render();
-  scheduleAutoSync(500);
+window.addEventListener('firebase-auth-changed',event=>{
+  const user=event.detail;
+  if(user)connectCloud(user);
+  else{
+   window.memoriaCloud?.closeSession();
+   cloudUid=null;
+   cloudPhase='login';
+   render();
+  }
 });
 window.addEventListener('online',()=>scheduleAutoSync(500));
 document.addEventListener('visibilitychange',()=>{

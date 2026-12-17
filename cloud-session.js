@@ -1,0 +1,238 @@
+// ログイン後のクラウド接続の流れ（移行・取り込み・保存）をまとめたもの。
+// 画面（index.html）からは window.memoriaCloud 経由で使う。
+
+import {
+  startCloud,
+  stopCloud,
+  waitCloud,
+  cloudEntries,
+  cloudDeleted,
+  cloudMarker,
+  cloudReady,
+  toEntries,
+  fromEntries,
+  diffEntries,
+  mergeNewest,
+  tombstoneMap,
+  writeEntries,
+  claimMigration,
+  finishMigration,
+  updateMarker,
+  readLegacyPointer,
+  syncStatus
+} from "./cloud-store.js";
+
+import {
+  upgradeProfileOptionData,
+  migrateMemberProfile,
+  legacyProfileOptionId
+} from "./profile-option-ids.js";
+
+const session = {
+  open: false,
+  uid: null,
+  baseline: new Map(),
+  local: null
+};
+
+function combine(...maps) {
+  const result = new Map();
+  for (const map of maps) {
+    for (const [key, value] of map) {
+      result.set(key, Math.max(result.get(key) ?? 0, value));
+    }
+  }
+  return result;
+}
+
+// 性別・役割マスタの固定ID化（友達の作業の続き）。
+// まだ固定IDになっていなければ全体を移行する。すでに移行済みなら、
+// 2台目の端末などから来た未移行のプロフィールだけを固定IDに直す（マスタにない名前は追加する）。
+// 失敗しても記録は失わないよう、元のまま返す。
+function upgrade(data) {
+  try {
+    const settings = data.settings || {};
+
+    if (settings.genderItems === undefined && settings.roleItems === undefined) {
+      return upgradeProfileOptionData(data);
+    }
+
+    const genders = [...(settings.genderItems || [])];
+    const roles = [...(settings.roleItems || [])];
+    const ensure = (list, kind, name) => {
+      if (typeof name !== "string" || !name.trim()) return;
+      if (list.some(item => item.name === name && !item.archived)) return;
+      list.push({
+        id: legacyProfileOptionId(kind, name),
+        name,
+        order: list.length,
+        archived: false
+      });
+    };
+
+    const members = (data.members || []).map(member => {
+      if (typeof member.genderId === "string" && Array.isArray(member.roleIds)) {
+        return member;
+      }
+      ensure(genders, "gender", member.gender);
+      const names = Array.isArray(member.roles)
+        ? member.roles
+        : member.role ? [member.role] : [];
+      for (const name of names) ensure(roles, "role", name);
+      return migrateMemberProfile(member, genders, roles);
+    });
+
+    return {
+      ...data,
+      members,
+      settings: { ...settings, genderItems: genders, roleItems: roles }
+    };
+  } catch (error) {
+    console.warn("性別・役割マスタの固定ID化を保留しました:", error);
+    return data;
+  }
+}
+
+async function waitForMarkerReady(timeout = 120000) {
+  const deadline = Date.now() + timeout;
+  while (cloudMarker()?.status !== "ready") {
+    if (Date.now() > deadline) {
+      throw new Error("別の端末でデータの移行中です。少し待ってからもう一度開いてください。");
+    }
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+}
+
+function commit(before, after) {
+  session.baseline = after;
+  return writeEntries(session.uid, diffEntries(before, after));
+}
+
+// ログイン直後に呼ぶ。クラウドの内容を返す（必要なら移行・取り込みをしてから）。
+// options:
+//   localData       端末に残っている記録（旧バージョンで保存していたもの）
+//   deviceImported  この端末の記録を取り込み済みか
+//   offlineOk       以前にこの端末で読み込めたことがあり、オフラインでも開いてよいか
+//   loadLegacy()    旧形式（snapshots）の最新データを返す関数
+//   onRemote(data)  ほかの端末の変更が届いたときに呼ばれる
+//   onStatus(s)     同期状態が変わったときに呼ばれる
+export async function openSession(uid, options) {
+  const {
+    localData,
+    deviceImported,
+    offlineOk,
+    loadLegacy,
+    onRemote,
+    onStatus
+  } = options;
+
+  session.open = false;
+  session.uid = uid;
+  session.local = localData;
+  session.baseline = new Map();
+
+  startCloud(uid, {
+    onStatus,
+    onChange: entries => {
+      if (!session.open) return;
+      session.baseline = new Map(entries);
+      onRemote?.(fromEntries(entries, session.local));
+    }
+  });
+
+  const online = typeof navigator === "undefined" || navigator.onLine !== false;
+  await waitCloud({ server: online || !offlineOk });
+
+  let steps = [];
+  let marker = cloudMarker();
+
+  // 1. 初めて新形式を使うとき: 旧形式のクラウドデータ＋この端末の記録から作る。
+  if (!marker) {
+    const legacyPointer = await readLegacyPointer(uid);
+    const claimed = await claimMigration(uid, {
+      migratedFromUploadId: legacyPointer?.uploadId || null
+    });
+
+    if (claimed) {
+      const legacyData = legacyPointer ? await loadLegacy() : null;
+      const base = legacyData || fromEntries(new Map());
+      let merged = mergeNewest(
+        base,
+        localData,
+        combine(tombstoneMap(localData?.sync), tombstoneMap(legacyData?.sync))
+      );
+      merged = upgrade(merged);
+
+      await commit(new Map(), toEntries(merged));
+      await finishMigration(uid, {
+        legacyImportedUploadId: legacyPointer?.uploadId || null
+      });
+      steps.push("migrated");
+      marker = { status: "ready", legacyImportedUploadId: legacyPointer?.uploadId || null };
+    } else {
+      await waitForMarkerReady();
+      marker = cloudMarker();
+    }
+  } else if (marker.status !== "ready") {
+    await waitForMarkerReady();
+    marker = cloudMarker();
+  }
+
+  session.baseline = new Map(cloudEntries());
+  let current = fromEntries(cloudEntries(), localData);
+
+  // 2. この端末に残っていた記録を、1回だけ取り込む（新しい方を残す）。
+  if (!deviceImported && !steps.includes("migrated") && localData) {
+    let merged = mergeNewest(
+      current,
+      localData,
+      combine(cloudDeleted(), tombstoneMap(localData.sync))
+    );
+    merged = upgrade(merged);
+    await commit(session.baseline, toEntries(merged));
+    current = merged;
+    steps.push("device-imported");
+  }
+
+  // 3. まだ古いアプリを使っている端末が旧形式に書いた分を取り込む。
+  if (online) {
+    const legacyPointer = await readLegacyPointer(uid).catch(() => null);
+    if (
+      legacyPointer?.uploadId &&
+      legacyPointer.uploadId !== marker?.legacyImportedUploadId
+    ) {
+      const legacyData = await loadLegacy();
+      const merged = upgrade(mergeNewest(
+        current,
+        legacyData,
+        combine(cloudDeleted(), tombstoneMap(legacyData?.sync))
+      ));
+      await commit(session.baseline, toEntries(merged));
+      await updateMarker(uid, { legacyImportedUploadId: legacyPointer.uploadId });
+      current = merged;
+      steps.push("legacy-imported");
+    }
+  }
+
+  session.open = true;
+  session.local = current;
+  return { data: current, steps };
+}
+
+// 記録を変えたら毎回呼ぶ。変わった分だけを、すぐにクラウドへ書く。
+// 同期的に差分を計算するので、呼んだ時点の内容が保存される。
+export function saveData(data) {
+  if (!session.open || !session.uid || !cloudReady()) return Promise.resolve(0);
+  session.local = data;
+  return commit(session.baseline, toEntries(data));
+}
+
+export function closeSession() {
+  stopCloud();
+  session.open = false;
+  session.uid = null;
+  session.baseline = new Map();
+  session.local = null;
+}
+
+export { syncStatus };

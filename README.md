@@ -1,34 +1,132 @@
-# 雫月家 | System Record
+# MEMORIA（雫月家 | System Record）
 
-雫月家の記録用Webアプリ（PWA）です。HTML / CSS / JavaScriptのみで構成しています。
+雫月家の記録用Webアプリ（PWA）。iPhone・Macのブラウザで動き、ホーム画面に追加して使う。
 
-## 主な機能
+- 本番: https://did-taupe.vercel.app （`main` ブランチを Vercel が自動で公開する）
+- 中身: HTML / CSS / JavaScript（Vite でまとめる）＋ Firebase（ログインとデータ保存）
 
-- 現在の人・交代記録・交代履歴
-- 人格プロフィール
-- 個人メモ・共有メモ（複数登録、個別修正・削除、全体の開閉）
-- 内部チャット
-- 暮らし・病院・連絡先のホーム情報
-- 服薬登録・記録
-- キーワード検索
-- JSON形式のバックアップ・復元
-- IndexedDBによる端末内保存、Service Workerによるオフライン起動
+## いちばん大事なこと（保存のしくみ）
 
-## GitHub Pagesで公開する場合
+- **ログイン必須**。アプリを開いたら、まずログインする。
+- **記録は入れた瞬間に Firestore（クラウド）へ保存する**。「同期ボタン」はない。
+- **電波がないとき**は、Firestore が端末の中にためておき、つながったら自動で送る（アプリを閉じても消えない）。
+- **ほかの端末の変更はリアルタイムで届く**（Firestore の `onSnapshot`）。
+- **「競合」という仕組みはない**。同じ記録を2台で直した場合は、あとから保存した方が残る。
+- **同期しないもの**: 端末ID、旧方式の自動同期の設定だけ。ホーム情報（暮らし・病院・連絡先）、服薬、表示設定、メモの既読なども含め、ほかは全部クラウドに入る。
 
-1. GitHubの `DID` リポジトリを開きます。
-2. `Add file` → `Upload files` を選びます。
-3. このフォルダ内の `index.html`、`manifest.json`、`sw.js`、`icon.svg`、`README.md`、`.nojekyll`、`.gitignore` をアップロードします（フォルダごとではなく中身を選択）。
-4. `Commit changes` を押します。
-5. リポジトリの `Settings` → `Pages` を開き、`Deploy from a branch`、`main`、`/(root)` を選んで保存します。
-6. 公開URLが表示されたら、そのURLをSafariで開けます。
+画面の右上に同期状態が出る: `✓ 同期済み` / `↻ 同期中` / `オフライン・同期待ち` / `! 同期エラー`
 
-## データについて
+## 開発のはじめかた
 
-通常の記録はブラウザ内のIndexedDBに保存され、GitHubへ送信されません。別の端末・ブラウザへの自動同期はありません。機種変更やブラウザのデータ消去に備えて、アプリ内のJSONバックアップを定期的に保存してください。
+```bash
+npm ci          # 必要な部品を入れる（初回だけ）
+npm run dev     # 手元で動かす（表示されたURLをブラウザで開く）
+npm test        # テストを動かす（下の「テスト」参照）
+npm run build   # 公開用に組み立てる（dist/ にできる）
+```
 
-**注意:** バックアップJSONには個人的な記録が含まれます。GitHubリポジトリにはアップロードしないでください。公開リポジトリに個人情報や記録を置かないでください。
+手元で練習用のFirebase（エミュレータ）につないで画面を試すとき:
 
-## ローカルで確認する場合
+```bash
+npx firebase emulators:start --only firestore,auth
+```
 
-`index.html` をブラウザで開いて画面を確認できます。PWAのホーム画面追加とService Workerによるオフライン機能にはHTTPSでの公開が必要です（localhostを除く）。
+別の画面で `npm run dev` を動かし、表示されたURLの末尾に `?emulator` を付けて開く（例: `http://localhost:5173/?emulator`）。本番のデータには触れない。`?emulator` は localhost のときだけ効く。
+
+テストとエミュレータには Java（21以上）が必要。
+
+## ファイルの役割
+
+| ファイル | 役割 |
+| --- | --- |
+| `index.html` | 画面とほとんどの処理。記録を変えたら `save()` を呼ぶ（これだけでクラウドに保存される） |
+| `firebase.js` | Firebase への接続設定。端末内に控えを持つ設定（persistentLocalCache）もここ |
+| `firebase-init.js` | ログイン状態の監視。`window.memoriaCloud` を画面に渡す |
+| `cloud-store.js` | クラウドの保存形式、差分の計算、受信、書き込み |
+| `cloud-session.js` | ログイン後の流れ（旧形式からの移行・端末の記録の取り込み・保存） |
+| `profile-option-ids.js` | 性別・役割マスタの固定ID化 |
+| `firebase-sync.js` / `sync-merge.js` | **旧形式**の読み込み専用（移行のためだけに残している） |
+| `public/` | そのまま公開するファイル（`sw.js`、`manifest.json`、アイコン） |
+| `firestore.rules` | Firestore のセキュリティルール（本人だけが自分のデータを読み書きできる） |
+| `tests/` | 自動テスト |
+
+`public/` に置いていないファイルは、公開時に `dist/` へ入らない。
+
+### 画面のコードを書くときの決まり
+
+- `data` を変えたら、必ず `save()` を呼ぶ。差分を計算して、変わった記録だけをクラウドに書く。
+- 記録を新しく作るときは `id` を必ず付ける（`uid()`）。同じ `id` の記録は1つのドキュメントになる。
+- 記録の一覧（`data.members` など）や、`data.settings` に新しい項目を足した場合は、`cloud-store.js` の `RECORD_LISTS` を確認する。`id` を持つ記録の一覧なら `RECORD_LISTS` に追加する。それ以外の設定はそのまま自動でクラウドに入る。
+- クラウドに送りたくない「この端末だけ」の設定は、`DEVICE_ONLY_SETTINGS` に足す。
+
+## データの保存場所（Firestore）
+
+### 新形式（schemaVersion 5 / 今使っている形）
+
+```
+users/{uid}/sync/v5                          目印（移行の状態、旧形式をどこまで取り込んだか）
+users/{uid}/v5/{種類}/items/{ID}              記録1件 = 1ドキュメント  { v: JSON文字列, pos: 並び順 }
+users/{uid}/v5/settings/fields/{設定の名前}    設定1項目 = 1ドキュメント { v: JSON文字列 }
+users/{uid}/v5/deleted/items/{種類/ID}        削除した記録の一覧（古い端末からの復活防止）  { at: 削除時刻 }
+```
+
+`{種類}`: `members` `switches` `notes` `messages` `meds` `doses` `sharedTasksMust` `sharedTasksPlease` `sharedTasksCare` `connections` `abilityItems` `switchMethodItems` `rouletteHistory` `genderItems` `roleItems`
+
+値を JSON 文字列で入れているのは、Firestore が保存できない形（配列の中の配列など）を避けるため。
+
+### 旧形式（消さずに残している）
+
+```
+users/{uid}/sync/main                 旧形式（schemaVersion 1〜3）の目印
+users/{uid}/snapshots/{uploadId}/...  旧方式で同期のたびに作られた全件コピー
+users/{uid}/syncStaging/{uploadId}    旧方式の送信記録
+```
+
+**旧形式のデータは1件も削除していない**。移行元・控えとしてそのまま残っている。
+
+## 新形式への移行（自動・1回だけ）
+
+ログインしたとき、`cloud-session.js` の `openSession()` が次を行う。
+
+1. 端末の中に「切り替え前の控え」を1回だけ保存する（設定 → バックアップと復元 →「切り替え前の控えを保存」で JSON として書き出せる。この JSON は「バックアップから復元」で読み込める）。
+2. `sync/v5` がなければ、最初の1台が移行する。旧形式の最新データ（`sync/main` が指すもの）と、その端末に残っていた記録を合わせて新形式に書く。
+3. 2台目以降の端末は、その端末に残っていた記録を1回だけ取り込む（クラウドにないものを足し、同じ記録は新しい方を残す。削除済みは復活させない）。
+4. まだ古いアプリのままの端末が旧形式に同期した場合も、次に開いたときに取り込む。
+5. 性別・役割マスタは固定IDに移す。2台目の端末から来た古い形式のプロフィールも固定IDに直す。
+
+別のアカウントでログインした場合、その端末の記録は取り込まない。
+
+## テスト
+
+```bash
+npm test
+```
+
+| テスト | 確かめること |
+| --- | --- |
+| `test-profile-option-migration.local.mjs` | 性別・役割マスタの固定ID化 |
+| `tests/rules.test.js` | 本人だけが自分のデータを読み書きでき、他人・未ログインは何もできない |
+| `tests/cloud.test.js` | 保存形式の変換／差分だけ書く／旧形式からの移行で旧データが残る／2台目の取り込み／リアルタイム受信／あとから保存した方が残る（競合なし）／削除と復活防止／古いアプリの端末からの取り込み／2台目のプロフィールの固定ID化 |
+
+`tests/fixtures/legacy-firebase-sync.js` は旧バージョンの同期処理のコピーで、「古いアプリを使い続けている端末」をテストで再現するためだけに使う。
+
+## 本番に出すときの手順
+
+1. 変更は `main` に直接入れず、ブランチを切って Pull Request を出す。Vercel が確認用URLを自動で作る。
+2. `npm test` が通ることを確かめる。
+3. `firestore.rules` を変えた場合は、**アプリより先に**ルールを本番へ反映する。
+
+   ```bash
+   npx firebase login
+   npx firebase deploy --only firestore:rules
+   ```
+
+4. 確認用URLで、Mac と iPhone の実機で試す。
+5. 問題なければ `main` にマージする（Vercel が本番に公開する）。
+
+## データについての注意
+
+- バックアップJSONには個人的な記録が含まれる。**リポジトリにはアップロードしない**（`.gitignore` で除外している）。
+- このリポジトリは公開されている。個人情報や記録、Firebase の管理用の鍵などを置かない。
+- `firebase.js` の接続設定（apiKey など）は公開されても問題ない種類のもの。データを守っているのは `firestore.rules`。
+- 「すべてのデータを削除」は、クラウドからも消え、ほかの端末からも消える。

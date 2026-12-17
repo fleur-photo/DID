@@ -1,4 +1,4 @@
-import { db, auth } from "./firebase.js";
+import { auth } from "./firebase.js";
 
 import {
   createUserWithEmailAndPassword,
@@ -8,15 +8,16 @@ import {
   sendPasswordResetEmail
 } from "firebase/auth";
 
-import {
-  checkCloudData,
-  uploadInitialData,
-  downloadCloudData,
-  syncCloudData,
-  pullCloudData
-} from "./firebase-sync.js";
+// 旧形式（snapshots）の読み込みだけに使う。新形式では書き込まない。
+import { downloadCloudData as downloadLegacyData } from "./firebase-sync.js";
 
-window.firebaseDb = db;
+import {
+  openSession,
+  saveData,
+  closeSession,
+  syncStatus
+} from "./cloud-session.js";
+
 window.firebaseAuth = auth;
 
 window.firebaseAuthApi = {
@@ -26,16 +27,17 @@ window.firebaseAuthApi = {
   sendPasswordResetEmail
 };
 
-window.firebaseSyncApi = {
-  checkCloudData,
-  uploadInitialData,
-  downloadCloudData,
-  syncCloudData,
-  pullCloudData
+window.memoriaCloud = {
+  openSession: (uid, options) =>
+    openSession(uid, { ...options, loadLegacy: downloadLegacyData }),
+  saveData,
+  closeSession,
+  syncStatus
 };
 
 onAuthStateChanged(auth, (user) => {
   window.firebaseCurrentUser = user;
+  window.firebaseAuthResolved = true;
 
   window.dispatchEvent(
     new CustomEvent("firebase-auth-changed", {
