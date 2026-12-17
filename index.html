@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#eaf3fa">
 <meta name="description" content="交代・メモ・チャット・服薬を端末内に記録するアプリ">
 <link rel="manifest" href="manifest.json">
@@ -5494,6 +5494,139 @@ body:has(.talkRoomLayout){
 
 </style>
 
+
+<style>
+.contactLineIcon svg {
+ width: 24px;
+ height: 24px;
+ color: #79a9c5;
+}
+#contactPhone {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 7px;
+}
+#contactPhone svg {
+ width: 19px;
+ height: 19px;
+ color: #79a9c5;
+ flex-shrink: 0;
+}
+</style>
+
+
+<style>
+/* 絞り込み欄の文字サイズを統一 */
+.memberFilters select,
+.findMemberFilters select {
+ font-size: 11px !important;
+ font-weight: 500;
+}
+
+/* 人物選択画面の固定レイアウト */
+.findMemberModal > section,
+.directSwitchPicker > section {
+ display: flex;
+ flex-direction: column;
+ max-height: 90vh !important;
+ max-height: 90dvh !important;
+ overflow: hidden !important;
+ box-sizing: border-box;
+}
+
+.findMemberModal > section > .itemtop,
+.directSwitchPicker > section > .itemtop {
+ flex-shrink: 0;
+}
+
+/* 検索・絞り込み部分を固定 */
+.findMemberModal .findMemberForm,
+.directSwitchPicker .candidateForm {
+ display: flex;
+ flex-direction: column;
+ flex: 1 1 auto;
+ min-height: 0;
+ overflow: hidden;
+}
+
+.findMemberModal .findMemberForm > :not(#findResults),
+.directSwitchPicker #candidateSearch {
+ flex-shrink: 0;
+}
+
+/* 展開した絞り込み条件が画面を占有しすぎないようにする */
+.findMemberModal .findAbilityBox,
+.findMemberModal .findRecentPanel {
+ max-height: 18dvh;
+ overflow-y: auto;
+}
+
+/* 人物一覧だけスクロール */
+.findMemberModal #findResults,
+.directSwitchPicker #candidateResults {
+ flex: 1 1 auto;
+ min-height: 0;
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ -webkit-overflow-scrolling: touch;
+}
+
+/* 下部の閉じるボタンを非表示 */
+.findMemberModal .findMemberForm + .actions {
+ display: none !important;
+}
+</style>
+
+
+<style>
+.departmentOptionRow {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 12px 0;
+ border-bottom: 1px solid #e5edf3;
+}
+.departmentOptionRow > span {
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+.departmentOptionActions {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ flex-shrink: 0;
+}
+.departmentDelete {
+ background: transparent;
+ color: #c87878;
+ font-size: 12px;
+}
+</style>
+
+
+<style>
+html, body {
+ touch-action: manipulation;
+}
+.talkGroupIcon {
+ width: 78%;
+ height: 78%;
+ max-width: 36px;
+ max-height: 36px;
+ color: #79a9c5;
+ display: block;
+}
+@media (max-width: 768px) {
+ input:not([type="checkbox"]):not([type="radio"]),
+ textarea,
+ select {
+  font-size: 16px !important;
+ }
+}
+</style>
+
 </head>
 <body>
 
@@ -7948,12 +8081,7 @@ function masterMedsPage(){
      <section class="medicationDepartmentSection">
       <div class="itemtop medicationDepartmentHeading">
        <h3>${esc(g.name)}</h3>
-       ${g.id!=='__none__'?`
-        <button class="ghost small"
-         data-med-edit-department="${esc(g.id)}">
-         編集
-        </button>
-       `:''}
+
       </div>
       <div class="card medicationMasterList">
        ${list.map(medicationMasterRow).join('')||
@@ -10498,7 +10626,18 @@ function talkRoomRow(room,member){
   class="talkRoomRow ${group?'group':''}"
   data-talk-room="${esc(room)}">
   <span class="talkAvatar">
-   ${group?'♧':memberAvatar(member)}
+   ${group?`<svg class="talkGroupIcon"
+ viewBox="0 0 48 48" fill="none"
+ stroke="currentColor" stroke-width="1.8"
+ stroke-linecap="round" stroke-linejoin="round"
+ aria-hidden="true">
+ <circle cx="24" cy="15" r="5"/>
+ <circle cx="10" cy="18" r="4"/>
+ <circle cx="38" cy="18" r="4"/>
+ <path d="M14 35v-3a10 10 0 0 1 20 0v3
+ M3 33v-3a7 7 0 0 1 9-7
+ M45 33v-3a7 7 0 0 0-9-7"/>
+ </svg>`:memberAvatar(member)}
   </span>
   <span class="talkRoomInfo">
    <strong>${group?'グループトーク':esc(member.name)}</strong>
@@ -14587,7 +14726,7 @@ function medicationStrengthOptions(value){
 
 
 function openMed(id){
- const old=medicationRecords()
+ let old=medicationRecords()
   .find(r=>r.id===id)||{};
 
  if(id&&!old.id){
@@ -15011,35 +15150,101 @@ function openMed(id){
   });
  };
 
- get('medEditDepartments').onclick=()=>{
+
+ function openDepartmentOptions(){
   const departments=medicationDepartments();
 
   const dialog=modal('診療科の選択肢を編集',`
    ${departments.map(r=>`
-    <div class="itemtop" style="margin:10px 0">
+    <div class="departmentOptionRow">
      <span>${esc(r.name)}</span>
-     <button type="button" class="ghost small"
-      data-edit-department="${esc(r.id)}">
-      編集
-     </button>
+     <div class="departmentOptionActions">
+      <button type="button" class="ghost small"
+       data-edit-department="${esc(r.id)}">編集</button>
+      <button type="button" class="small departmentDelete"
+       data-delete-department="${esc(r.id)}">削除</button>
+     </div>
     </div>
    `).join('')||
    '<p class="muted">登録されていません。</p>'}
   `,'閉じる');
 
-  dialog.querySelector('#modalSave').onclick=()=>
-   dialog.remove();
+  dialog.querySelector('.actions')?.remove();
 
   dialog.querySelectorAll('[data-edit-department]')
    .forEach(b=>b.onclick=()=>{
     dialog.remove();
-
     openMedicationDepartment(
      b.dataset.editDepartment,
-     ()=>renderDepartments()
+     ()=>{
+      renderDepartments();
+      openDepartmentOptions();
+     }
     );
    });
- };
+
+  dialog.querySelectorAll('[data-delete-department]')
+   .forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.deleteDepartment;
+    const department=medicationDepartments()
+     .find(r=>r.id===id);
+
+    if(!department)return;
+
+    if(!confirm(
+     department.name+'を削除しますか？\n\n'+
+     '関連する薬は未分類に移動します。'+
+     '薬や服薬履歴は削除されません。'
+    ))return;
+
+    b.disabled=true;
+
+    let updatedEditorRecord=null;
+
+    const saved=await medicationCommit(records=>{
+     recordDeletion('meds',id);
+
+     return records
+      .filter(r=>r.id!==id)
+      .map(r=>{
+       if(r.departmentId!==id)return r;
+
+       const updated=stampSyncRecord({
+        ...r,departmentId:''
+       },r);
+
+       if(r.id===old.id&&
+          JSON.stringify(r)===JSON.stringify(old)){
+        updatedEditorRecord=updated;
+       }
+
+       return updated;
+      });
+    });
+
+    if(!saved){
+     b.disabled=false;
+     return;
+    }
+
+    if(updatedEditorRecord){
+     old=updatedEditorRecord;
+    }
+
+    if(departmentId===id)departmentId='';
+    if(medicationDepartmentFilter===id){
+     medicationDepartmentFilter='';
+    }
+
+    render();
+    renderDepartments();
+    dialog.remove();
+    openDepartmentOptions();
+   });
+ }
+
+ get('medEditDepartments').onclick=openDepartmentOptions;
+
 
  m.querySelectorAll('[data-add-rating]')
   .forEach(b=>b.onclick=()=>
@@ -15235,6 +15440,7 @@ function openLifeView(){
   ${row('メモ',x.text)}
   ${x.address?'<button class="lifeMap" id="openLifeMap">📍 地図で開く</button>':''}
  `,'情報を修正');
+ m.querySelector(".actions [data-close]")?.remove();
 
  const copy=m.querySelector('#copyLifeAddress');
  if(copy)copy.onclick=async()=>{
@@ -15336,6 +15542,7 @@ function openHospitalList(){
    `).join('')||'<div class="empty">病院はまだ登録されていません</div>'}
   </div>
  `,'＋ 病院を追加');
+ m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-hospital-index]').forEach(b=>{
   b.onclick=()=>{
@@ -15392,6 +15599,7 @@ function openHospitalDetail(index){
    ${h.phone?'<button class="lifeOutline" id="hospitalPhone">電話する</button>':''}
   </div>
  `,'情報を修正');
+ m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelector('#hospitalBack').onclick=()=>{
   m.remove();
@@ -15529,7 +15737,14 @@ function openContactList(){
   <div class="hospitalList">
    ${list.map((c,i)=>`
     <button class="hospitalItem" data-contact-index="${i}">
-     <span class="hospitalIcon">☎</span>
+     <span class="hospitalIcon contactLineIcon"><svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="3"/>
+    <circle cx="9" cy="10" r="2.3"/>
+    <path d="M5.5 16c0-4 7-4 7 0M15 9h3M15 13h3"/>
+    </svg></span>
      <span class="hospitalTitle">
       <b>${esc(c.name||'名前未設定')}</b>
       <small>${esc(c.relation||'')}</small>
@@ -15539,6 +15754,7 @@ function openContactList(){
    `).join('')||'<div class="empty">連絡先はまだ登録されていません</div>'}
   </div>
  `,'＋ 連絡先を追加');
+ m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-contact-index]').forEach(b=>{
   b.onclick=()=>{
@@ -15565,7 +15781,14 @@ function openContactDetail(index){
  const m=modal('連絡先の詳細',`
   <button class="hospitalBack" id="contactBack">‹ 連絡先の一覧</button>
   <div class="hospitalHeading">
-   <span class="hospitalIcon">☎</span>
+   <span class="hospitalIcon contactLineIcon"><svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="3"/>
+    <circle cx="9" cy="10" r="2.3"/>
+    <path d="M5.5 16c0-4 7-4 7 0M15 9h3M15 13h3"/>
+    </svg></span>
    <div>
     <h2>${esc(c.name||'名前未設定')}</h2>
     <span class="contactRelation">${esc(c.relation||'関係性未登録')}</span>
@@ -15575,8 +15798,9 @@ function openContactDetail(index){
   ${row('URL',c.url)}
   ${/^https?:\/\//i.test(c.url||'')?'<div class="lifeTools"><button class="lifeOutline" id="contactWeb">サイトを開く</button></div>':''}
   ${row('メモ',c.text)}
-  ${c.phone?'<button class="lifeMap" id="contactPhone">☎ 電話する</button>':''}
+  ${c.phone?'<button class="lifeMap" id="contactPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"/></svg> 電話する</button>':''}
  `,'情報を修正');
+ m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelector('#contactBack').onclick=()=>{
   m.remove();
