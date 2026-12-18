@@ -42,7 +42,15 @@ AIに作業を頼むときは「AGENTS.md と README.md を読んでから作業
 - 作り直しはしない。今の色（`index.html` 冒頭の `:root`）と雰囲気を保ったまま整える。
 - タブや切り替えボタンで「選んでいる印」を付けるときは、`GLIDER_GROUPS`（`index.html`）に入れ物と選ばれた印のクラスを足す。印が前の項目から次の項目へ滑って移る（PokerART のタブバーと同じ考え方）。
 - 画面の入れ物（`#app` など）に translate / transform の動きを付けたら、終わったあとに必ずクラスを外す（`slideIn()` を使う）。値が残ると、中の `position:fixed`（メモ欄など）の位置がずれる。
+- ダークモードは、`:root` の色を自動で置き換える。置き換えたくない `<style>` には `data-no-dark` を付け、自分で `html.dark` の色を書く。
+- ガラスの見た目は `.glass` / `.navGlass` を使う。新しい部品で独自に `backdrop-filter` を書かない。
 - 新しく書く部分に絵文字を使わない。アイコンは `lu('名前')`（Lucide の形）を使う。足りない形は `LUCIDE` に https://lucide.dev/icons から写して足す。
+
+## 他の家とのつながり（フレンド・トーク・パートナー）
+
+- 読み書きは `social.js` の関数だけを通す（画面からは `window.memoriaSocial`）。自分の記録（`users/{uid}`）を相手が直接読むことはない。相手に見せるのは `shares/` の写しだけ。
+- パートナーが付けた記録は `partnerInbox/` に入り、DID 側の端末が取り込んで自分の記録にする。相手の `users/{uid}` には書かない。
+- 関係を確かめる処理は `firestore.rules` にある。新しい集まりを足したら、ルールと `tests/rules.test.js` も足す。
 
 ## 作業の流れ
 
