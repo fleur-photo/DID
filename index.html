@@ -5237,9 +5237,6 @@ body:has(.talkRoomLayout){
 .popupChoiceBtn{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:white;min-height:64px}
 .popupChoiceBtn b{font-size:16px;color:#247996}
 .popupChoiceBtn span{font-size:12px;color:#60727d;font-weight:400}
-/* iPhone の Safari は、割合で書いた高さを 0 として扱うことがあり、中身が画面の下に消えた。上下を 0 に留めて高さを決める */
-#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55}
-.popupRecSheet{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;width:min(560px,100%);background:var(--bg,#f4f8fb);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top)}
 .popupRecHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
 .popupRecHead h2{margin:0;font-size:18px}
 .popupRecClose{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--line)}
@@ -6601,6 +6598,67 @@ img,video,canvas,svg{max-width:100%}
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',';','0'].includes(e.key))e.preventDefault()});
 })();
 </script>
+<style id="popup-rec2">
+/* ポップアップ記録のモーダル（2026-12-18 Coffiest の見本どおり）。
+   スマホでは下から出るシート、パソコンでは真ん中のカード。
+   iPhone の Safari は割合で書いた高さを 0 にすることがあるので、高さは vh / dvh で決め、下の端に留める */
+#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#popupRec .popupRecSheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(560px,100%);height:90vh;height:90dvh;background:#fff;display:flex;flex-direction:column;border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(41,68,90,.18)}
+#popupRec .popupRecSheet::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#9fb3c1;opacity:.6}
+#popupRec.entering{animation:mScrimIn .25s ease both}
+#popupRec.entering .popupRecSheet{animation:mSheetUp .45s var(--spring) both}
+@media(min-width:761px){#popupRec .popupRecSheet{top:0;bottom:0;margin:auto;height:min(760px,90vh);border-radius:24px}#popupRec.entering .popupRecSheet{animation:mSheetIn .42s var(--spring) both}}
+@media(prefers-reduced-motion:reduce){#popupRec.entering,#popupRec.entering .popupRecSheet{animation:mScrimIn .15s ease both}}
+.pr2Head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 20px 14px;margin:0 20px;padding-left:0;padding-right:0;border-bottom:1px solid #e3e9ee;flex:none}
+.pr2Head h2{margin:0;font-size:20px;font-weight:800;color:#33495a;letter-spacing:-.01em}
+.pr2Close{min-height:44px;padding:0 16px;border-radius:14px;background:#eef3f7;color:#4d6577;font-weight:650;font-size:14px;white-space:nowrap}
+.pr2Body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 20px 20px}
+.pr2Status{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.pr2Status b{font-size:16px;color:#4b7a96}
+.pr2Dot{width:12px;height:12px;border-radius:50%;background:#5d8fae;animation:pr2Pulse 1.6s ease-in-out infinite}
+@keyframes pr2Pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pr2Dot{animation:none}}
+.pr2Count{margin-left:auto;font-size:13px;color:#4d6577;white-space:nowrap}
+.pr2Current{display:grid;justify-items:center;gap:8px;padding:18px 12px 20px;border-radius:18px;background:#e9f1f7;text-align:center}
+.pr2Current>span{font-size:12px;color:#5d7282}
+.pr2Current b{font-size:22px;color:#33495a}
+.pr2CurrentIcon{width:60px;height:60px;border-radius:50%;background:#d3e3ee;display:grid;place-items:center;font-size:26px;color:#4b7a96;overflow:hidden}
+.pr2CurrentIcon img{width:100%;height:100%;object-fit:cover}
+.pr2Summary strong{font-size:30px;color:#4b7a96;letter-spacing:.04em}
+.pr2Search{margin-top:14px;min-height:48px;border-radius:999px!important;border:1px solid #cfd9e0!important;background:#fff!important;padding:0 18px!important}
+#popupRec .pr2Search,#popupRec textarea{border:1px solid #c3cfd8!important;background:#f6f8fa!important;box-shadow:none!important}
+#popupRec .pr2Search:focus,#popupRec textarea:focus{border-color:#4d7a96!important;background:#fff!important;outline:none}
+#popupRec[data-view=done] .pr2Head .pr2Close{visibility:hidden}
+.pr2Unknown{width:100%;margin-top:12px;min-height:52px;border-radius:16px;background:#e9f1f7;color:#5d8fae;font-weight:650;font-size:16px;white-space:nowrap}
+.pr2Grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:340px){.pr2Grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pr2Member{display:grid;justify-items:center;align-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:16px;background:#f2f6f9;color:#33495a;font-weight:500;font-size:13px;min-width:0}
+.pr2Member.on{background:#d3e6f1}
+.pr2MemberIcon{width:32px;height:32px;display:grid;place-items:center;font-size:20px;color:#5d8fae;border-radius:50%;overflow:hidden}
+.pr2MemberIcon img{width:100%;height:100%;object-fit:cover}
+.pr2MemberName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr2Sub{font-size:13px;color:#5d7282;margin:18px 0 8px;font-weight:650}
+.pr2Recent{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pr2Recent li{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 4px 4px 14px;border-radius:12px;background:#f6f9fb}
+.pr2Time{font-variant-numeric:tabular-nums;color:#5d7282;font-size:13px}
+.pr2Recent b{font-size:14px;color:#33495a;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr2Undo{min-height:36px!important;padding:0 12px;border-radius:10px;background:#fff;color:#4d6577;font-size:12px;border:1px solid #dbe4ea;white-space:nowrap}
+.pr2Empty{font-size:12px;color:#5d7282;margin:0}
+.pr2Foot{flex:none;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e3e9ee;background:#fff}
+.pr2Primary{width:100%;min-height:52px;border-radius:999px;background:#1f2a33;color:#fff;font-weight:700;font-size:16px;white-space:nowrap}
+.pr2Secondary{width:100%;min-height:52px;border-radius:999px;background:#fff;color:#33495a;border:1px solid #cfd9e0;font-weight:650;font-size:15px}
+.pr2Label{display:block;font-size:13px;color:#5d7282;font-weight:650;margin:18px 0 8px}
+.pr2Radios{display:flex;gap:6px 18px;flex-wrap:wrap}
+.pr2Radio{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;font-size:17px;color:#1f2a33;font-weight:500;white-space:nowrap;cursor:pointer}
+.pr2Radio input{appearance:none;-webkit-appearance:none;width:26px;height:26px;min-height:0!important;margin:0;padding:0;border-radius:50%;border:1.5px solid #cfd9e0;background:#fff;display:grid;place-items:center;flex:none}
+.pr2Radio input:checked{border-color:#4b7a96}
+.pr2Radio input:checked::after{content:"";width:14px;height:14px;border-radius:50%;background:#4b7a96}
+#popupRec textarea{min-height:76px;border-radius:14px;border:1px solid #cfd9e0;background:#fff}
+.pr2Done{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center}
+.pr2DoneIcon{width:60px;height:60px;border-radius:50%;border:3px solid #5d8fae;color:#5d8fae;display:grid;place-items:center}
+.pr2Done b{font-size:20px;color:#4b7a96}
+.pr2Done p{margin:0 0 14px;font-size:13px;color:#5d7282}
+</style>
 </head>
 <body>
 
@@ -8244,25 +8302,30 @@ async function startPopup(){
  openPopupRecorder();
 }
 
-/* ---------- 記録中の画面 ---------- */
+/* ---------- 記録中の画面（1つのモーダルの中で「記録中 → 終了の入力 → 記録完了」と切り替わる） ---------- */
+
+let popupRecView='rec';   // rec：記録中 / end：終了の入力 / done：記録完了
+let popupEndDraft=null;   // 終了の入力の途中の値（記録中に戻っても消さない）
 
 function openPopupRecorder(){
  popupRecOpen=true;
  popupRecSearch='';
+ popupRecView='rec';
  drawPopupRecorder();
 }
 
 function closePopupRecorder(){
  popupRecOpen=false;
+ popupRecView='rec';
  document.getElementById('popupRec')?.remove();
 }
 
-function popupRecentMembers(){
- const seen=[];
- const push=id=>{if(id&&!seen.includes(id)&&data.members.some(m=>m.id===id))seen.push(id)};
- popupTapList().slice().sort((a,b)=>(Date.parse(b.when)||0)-(Date.parse(a.when)||0)).forEach(t=>push(t.member));
- data.switches.slice().sort(compareSwitchHistory).forEach(r=>push(r.to));
- return seen.slice(0,6);
+function popupConfirmedMembers(taps){
+ return [...new Set(taps.map(t=>t.member).filter(id=>id&&data.members.some(m=>m.id===id)))];
+}
+
+function popupRecHead(){
+ return `<header class="pr2Head"><h2>ポップアップ記録</h2><button type="button" class="pr2Close" data-popup-close>閉じる</button></header>`;
 }
 
 function popupRecorderHtml(p){
@@ -8271,44 +8334,83 @@ function popupRecorderHtml(p){
  const q=popupRecSearch.trim().toLowerCase();
  const members=popupActiveMembers().filter(m=>!q||
   String(m.name||'').toLowerCase().includes(q)||String(m.kana||m.reading||'').toLowerCase().includes(q));
- const recent=popupRecentMembers().map(id=>data.members.find(m=>m.id===id));
- const tile=m=>`<button type="button" class="popupMember ${last?.member===m.id?'last':''}" data-popup-tap="${esc(m.id)}">
-  <span class="popupMemberAvatar">${memberAvatar(m)}</span><span>${esc(m.name)}</span></button>`;
+ const cur=last?(last.member?data.members.find(m=>m.id===last.member):null):null;
+ const curAvatar=last?(cur?memberAvatar(cur):'?'):'—';
+ const curName=last?popupMemberName(last.member):'まだ押していません';
+ const tile=m=>`<button type="button" class="pr2Member ${last?.member===m.id?'on':''}" data-popup-tap="${esc(m.id)}" aria-pressed="${last?.member===m.id}">
+  <span class="pr2MemberIcon">${memberAvatar(m)}</span><span class="pr2MemberName">${esc(m.name)}</span></button>`;
+ const recent=taps.slice().reverse();
  return `<div class="popupRecSheet">
-  <header class="popupRecHead">
-   <h2>ポップアップ記録中</h2>
-   <button type="button" class="popupRecClose" data-popup-close aria-label="閉じる（記録は続きます）">${lu('x','20px')}</button>
-  </header>
-  <div class="popupRecStats">
-   <div><span>経過時間</span><b data-popup-stopwatch="${esc(p.start)}">${esc(popupStopwatch(popupElapsed(p)))}</b></div>
-   <div><span>交代</span><b>${taps.length}回</b></div>
-   <div><span>最後</span><b>${last?esc(popupMemberName(last.member))+' <small>'+esc(popupClock(last.when))+'</small>':'—'}</b></div>
+  ${popupRecHead()}
+  <div class="pr2Body">
+   <div class="pr2Status"><span class="pr2Dot" aria-hidden="true"></span><b>記録中</b><span class="pr2Count">交代 ${taps.length}回</span></div>
+   <div class="pr2Current"><span>現在の人格</span><div class="pr2CurrentIcon">${curAvatar}</div><b>${esc(curName)}</b></div>
+   <input id="popupSearch" class="pr2Search" type="search" placeholder="人格名で検索" value="${esc(popupRecSearch)}" autocomplete="off" aria-label="人格名で検索">
+   <button type="button" class="pr2Unknown" data-popup-tap="">? 誰か分からない</button>
+   <div class="pr2Grid">${members.map(tile).join('')||'<div class="tiny muted">見つかりません</div>'}</div>
+   <div class="popupRecFlash" aria-live="polite"></div>
+   <h3 class="pr2Sub">直近の記録</h3>
+   ${recent.length?`<ol class="pr2Recent">${recent.map((t,i)=>`<li><span class="pr2Time">${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b>${i===0?'<button type="button" class="pr2Undo" data-popup-undo>取り消す</button>':''}</li>`).join('')}</ol>`:'<p class="pr2Empty">まだ記録がありません。人格を押すと、時刻つきで記録されます。</p>'}
   </div>
-  <div class="popupRecFlash" aria-live="polite"></div>
-  <div class="popupRecBody">
-   <label class="popupSearch">${lu('search','16px')}<input id="popupSearch" type="search" placeholder="名前で探す" value="${esc(popupRecSearch)}" autocomplete="off"></label>
-   <button type="button" class="popupUnknown" data-popup-tap="">誰か分からない</button>
-   ${!q&&recent.length?`<h3>最近の人格</h3><div class="popupGrid">${recent.map(tile).join('')}</div>`:''}
-   <h3>${q?'見つかった人格':'すべての人格'}</h3>
-   <div class="popupGrid">${members.map(tile).join('')||'<div class="tiny muted">見つかりません</div>'}</div>
-  </div>
-  <footer class="popupRecFoot">
-   <button type="button" class="ghost" data-popup-undo ${taps.length?'':'disabled'}>直前の記録を取り消す</button>
-   <button type="button" class="primary" data-popup-end>記録を終了する</button>
-  </footer>
+  <footer class="pr2Foot"><button type="button" class="pr2Primary" data-popup-end>記録を終了する</button></footer>
  </div>`;
+}
+
+function popupRadioRow(key,value){
+ return `<div class="pr2Radios" role="radiogroup">${POPUP_CONDITIONS.map(v=>`<label class="pr2Radio"><input type="radio" name="pr2${key}" value="${v}" ${value===v?'checked':''}><span>${v}</span></label>`).join('')}</div>`;
+}
+
+function popupEndHtml(p){
+ const taps=popupTaps(p.id);
+ const d=popupEndDraft||{};
+ return `<div class="popupRecSheet">
+  ${popupRecHead()}
+  <div class="pr2Body">
+   <div class="pr2Current pr2Summary"><span>ポップアップ終了</span><strong>交代 ${taps.length}回</strong><span>確認できた人格 ${popupConfirmedMembers(taps).length}名</span></div>
+   <label class="pr2Label">終了時の心の状態</label>${popupRadioRow('mind',d.mind||'')}
+   <label class="pr2Label">終了時の体の状態</label>${popupRadioRow('body',d.body||'')}
+   <label class="pr2Label" for="popupTrigger">きっかけ・原因（任意）</label>
+   <textarea id="popupTrigger" rows="2" maxlength="200" placeholder="分かる範囲で記入">${esc(d.trigger||'')}</textarea>
+   <label class="pr2Label" for="popupMemo">備考（任意）</label>
+   <textarea id="popupMemo" rows="2" placeholder="その他の記録">${esc(d.memo||'')}</textarea>
+  </div>
+  <footer class="pr2Foot"><button type="button" class="pr2Primary" data-popup-save>保存して終了</button></footer>
+ </div>`;
+}
+
+function popupDoneHtml(){
+ return `<div class="popupRecSheet">
+  ${popupRecHead()}
+  <div class="pr2Body pr2Done">
+   <span class="pr2DoneIcon">${lu('check','30px')}</span>
+   <b>記録完了</b>
+   <p>交代履歴に記録しました。</p>
+   <button type="button" class="pr2Secondary" data-popup-close>閉じる</button>
+  </div>
+ </div>`;
+}
+
+function readPopupEndDraft(el){
+ // 画面に今出ているのが終了の入力のときだけ読む（記録中の画面から切り替える瞬間に、空で上書きしないため）
+ if(!el||el.dataset.view!=='end')return;
+ const v=k=>el.querySelector(`input[name="pr2${k}"]:checked`)?.value||'';
+ popupEndDraft={mind:v('mind'),body:v('body'),
+  trigger:el.querySelector('#popupTrigger')?.value||'',memo:el.querySelector('#popupMemo')?.value||''};
 }
 
 function drawPopupRecorder(){
  const p=activePopup();
  let el=document.getElementById('popupRec');
- if(!popupRecOpen||!p){el?.remove();popupRecOpen=false;return}
+ if(!popupRecOpen||(!p&&popupRecView!=='done')){el?.remove();popupRecOpen=false;popupRecView='rec';return}
+ // 記録中に別の端末で終了された場合などは、記録中の画面に戻す
+ if(!p&&popupRecView!=='done')popupRecView='rec';
+ readPopupEndDraft(el);
  const focused=document.activeElement?.id==='popupSearch';
  let html;
- try{html=popupRecorderHtml(p)}
+ try{html=popupRecView==='done'?popupDoneHtml():popupRecView==='end'?popupEndHtml(p):popupRecorderHtml(p)}
  catch(e){
   // 画面を作れないときに、暗い幕だけが残って何も押せなくなるのを防ぐ
-  console.error(e);el?.remove();popupRecOpen=false;
+  console.error(e);el?.remove();popupRecOpen=false;popupRecView='rec';
   appAlert('記録の画面を開けませんでした。ホームの「ポップアップ記録に戻る」からもう一度開いてください。');
   return;
  }
@@ -8317,17 +8419,32 @@ function drawPopupRecorder(){
   el.id='popupRec';
   el.setAttribute('role','dialog');
   el.setAttribute('aria-modal','true');
-  el.setAttribute('aria-label','ポップアップ記録中');
+  el.setAttribute('aria-label','ポップアップ記録');
+  // 開いた最初の1回だけ、下から出る動きを付ける（押すたびに描き直すので、毎回は動かさない）
+  el.className='entering';
+  setTimeout(()=>el.classList.remove('entering'),500);
   document.body.append(el);
  }
+ const scroll=el.querySelector('.pr2Body')?.scrollTop||0;
+ const sameView=el.dataset.view===popupRecView;
+ el.dataset.view=popupRecView;
  el.innerHTML=html;
+ if(sameView){const b=el.querySelector('.pr2Body');if(b)b.scrollTop=scroll}
+ el.querySelectorAll('[data-popup-close]').forEach(b=>b.onclick=()=>{
+  if(popupRecView==='end'){readPopupEndDraft(el);popupRecView='rec';drawPopupRecorder();return}
+  const wasDone=popupRecView==='done';
+  closePopupRecorder();
+  if(wasDone)render();
+ });
  const search=el.querySelector('#popupSearch');
- search.oninput=()=>{popupRecSearch=search.value;drawPopupRecorder()};
- if(focused){search.focus();search.setSelectionRange(search.value.length,search.value.length)}
- el.querySelector('[data-popup-close]').onclick=closePopupRecorder;
+ if(search){
+  search.oninput=()=>{popupRecSearch=search.value;drawPopupRecorder()};
+  if(focused){search.focus();search.setSelectionRange(search.value.length,search.value.length)}
+ }
  el.querySelectorAll('[data-popup-tap]').forEach(b=>b.onclick=()=>popupTap(b.dataset.popupTap));
- el.querySelector('[data-popup-undo]').onclick=popupUndo;
- el.querySelector('[data-popup-end]').onclick=()=>openPopupEnd();
+ el.querySelector('[data-popup-undo]')?.addEventListener('click',popupUndo);
+ el.querySelector('[data-popup-end]')?.addEventListener('click',()=>{popupRecView='end';drawPopupRecorder()});
+ el.querySelector('[data-popup-save]')?.addEventListener('click',e=>savePopupEnd(e.currentTarget));
 }
 
 function popupFlash(text){
@@ -8397,70 +8514,47 @@ function bindPopupInputs(m,state){
  });
 }
 
-/* ---------- 終了の確認 ---------- */
+/* ---------- 終了（保存） ---------- */
 
+// 前の版の呼び出し口（ホームなどから終了を開く）。今は同じモーダルの「終了の入力」に切り替える
 function openPopupEnd(){
- const p=activePopup();
- if(!p)return;
+ if(!activePopup())return;
+ popupRecOpen=true;
+ popupRecView='end';
+ drawPopupRecorder();
+}
+
+async function savePopupEnd(btn){
+ const el=document.getElementById('popupRec');
+ readPopupEndDraft(el);
+ const current=activePopup();
+ if(!current){popupRecView='rec';closePopupRecorder();render();return}
+ btn.disabled=true;
+ const d=popupEndDraft||{};
  const end=new Date().toISOString();
- const taps=popupTaps(p.id);
- const state={
-  mind:p.mind||'',body:p.body||'',
-  members:[...new Set(taps.map(t=>t.member).filter(id=>id&&data.members.some(m=>m.id===id)))]
- };
- const last=taps[taps.length-1];
- const m=modal('ポップアップ記録を終了',`
-  <div class="popupForm">
-   <dl class="popupEndInfo">
-    <dt>開始</dt><dd>${esc(popupDayTime(p.start))}</dd>
-    <dt>終了</dt><dd>${esc(popupDayTime(end))}</dd>
-    <dt>経過時間</dt><dd>${esc(popupDurationText(Date.parse(end)-Date.parse(p.start)))}</dd>
-    <dt>交代の回数</dt><dd>${taps.length}回</dd>
-    <dt>終了後の人格</dt><dd>${last?esc(popupMemberName(last.member)):'不明'}</dd>
-   </dl>
-   <label>確定した人格</label>
-   ${popupMemberChips(state.members)}
-   <label>個別の交代</label>
-   ${taps.length?`<ol class="popupTapsList">${taps.map(t=>`<li><span>${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b></li>`).join('')}</ol>`:'<div class="tiny muted">記録なし</div>'}
-   <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
-   <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
-   <label>きっかけ</label>
-   <input id="popupTrigger" maxlength="200" value="${esc(p.trigger||'')}" placeholder="分かれば">
-   <label>メモ</label>
-   <textarea id="popupMemo" rows="3">${esc(p.memo||'')}</textarea>
-  </div>`,'保存して終了');
- m.classList.add('popupFormModal');
- bindPopupInputs(m,state);
- // 保存せずに閉じたら、記録中に戻る（記録はそのまま続く）。
- m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{m.remove();drawPopupRecorder()});
- const saveBtn=m.querySelector('#modalSave');
- saveBtn.onclick=async()=>{
-  const current=activePopup();
-  if(!current||current.id!==p.id){m.remove();closePopupRecorder();render();return}
-  saveBtn.disabled=true;
-  const finalTaps=popupTaps(p.id);
-  const lastTap=finalTaps[finalTaps.length-1];
-  const before={popups:data.popups,switches:data.switches,member:data.currentMember,state:data.settings.currentMemberState};
-  const ended=stampSyncRecord({...current,status:'ended',end,members:state.members,mind:state.mind,body:state.body,
-   trigger:m.querySelector('#popupTrigger').value.trim(),memo:m.querySelector('#popupMemo').value},current);
-  data.popups=popupList().map(x=>x.id===p.id?ended:x);
-  // 終了時刻に、最後に記録した人格への通常の交代記録を1件だけ作る。最後が「誰か分からない」なら今の人格は不明。
-  if(lastTap?.member&&data.members.some(x=>x.id===lastTap.member)){
-   const sw=stampSyncRecord({id:uid(),when:popupLocal(Date.parse(end)),timeUnknown:false,
-    from:current.before||'',to:lastTap.member,mind:'',body:'',method:'',memo:'',popupId:p.id});
-   data.switches=[...data.switches,sw];
-   setCurrentMemberState(lastTap.member,sw.id);
-  }else{
-   setCurrentMemberState('');
-  }
-  if(!await save()){
-   data.popups=before.popups;data.switches=before.switches;data.currentMember=before.member;
-   data.settings.currentMemberState=before.state;saveBtn.disabled=false;return;
-  }
-  m.remove();
-  closePopupRecorder();
-  render();
- };
+ const finalTaps=popupTaps(current.id);
+ const lastTap=finalTaps[finalTaps.length-1];
+ const before={popups:data.popups,switches:data.switches,member:data.currentMember,state:data.settings.currentMemberState};
+ const ended=stampSyncRecord({...current,status:'ended',end,members:popupConfirmedMembers(finalTaps),
+  mind:d.mind||'',body:d.body||'',trigger:String(d.trigger||'').trim(),memo:d.memo||''},current);
+ data.popups=popupList().map(x=>x.id===current.id?ended:x);
+ // 終了時刻に、最後に記録した人格への通常の交代記録を1件だけ作る。最後が「誰か分からない」なら今の人格は不明。
+ if(lastTap?.member&&data.members.some(x=>x.id===lastTap.member)){
+  const sw=stampSyncRecord({id:uid(),when:popupLocal(Date.parse(end)),timeUnknown:false,
+   from:current.before||'',to:lastTap.member,mind:'',body:'',method:'',memo:'',popupId:current.id});
+  data.switches=[...data.switches,sw];
+  setCurrentMemberState(lastTap.member,sw.id);
+ }else{
+  setCurrentMemberState('');
+ }
+ if(!await save()){
+  data.popups=before.popups;data.switches=before.switches;data.currentMember=before.member;
+  data.settings.currentMemberState=before.state;btn.disabled=false;return;
+ }
+ popupEndDraft=null;
+ popupRecView='done';
+ drawPopupRecorder();
+ render();
 }
 
 /* ---------- 後から記録・編集 ---------- */
