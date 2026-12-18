@@ -6005,6 +6005,56 @@ button:active:not(:disabled){filter:brightness(1.04)}
  #app.pageIn.fromRight,#app.pageIn.fromLeft,.masterContent.tabIn{animation:mScrimIn .15s ease both!important}
 }
 </style>
+<style id="memoria-settings">
+/* ============================================================================
+ * 設定（iPhone の「設定」と同じ組み立て）と、家・アカウント削除のシート
+ * ========================================================================== */
+.setScreen{max-width:680px;margin:0 auto;padding-bottom:24px}
+.setProfile{width:100%;display:flex;align-items:center;gap:16px;padding:16px;margin:4px 0 8px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:left;color:var(--ink);box-shadow:0 1px 2px rgba(41,68,90,.04)}
+.setProfileText{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.setProfileText b{font-size:20px;font-weight:750;letter-spacing:-.01em}
+.setProfileText small{font-size:13px;color:var(--muted);overflow-wrap:anywhere;font-weight:500}
+.houseIcon{display:inline-grid;place-items:center;flex:none;border-radius:28%;object-fit:cover;background:linear-gradient(145deg,#eaf3f9,#d7e7f2);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(74,117,147,.1)}
+.setGroupTitle{margin:24px 16px 8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.setGroup{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px}
+.setGroupTitle+.setGroup{margin-top:0}
+.setRow{position:relative;width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;background:#fff;border-radius:0;color:var(--ink);font-weight:500;text-align:left}
+.setRow+.setRow::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
+@media(hover:hover) and (pointer:fine){button.setRow:hover{background:#f7fafc}}
+.setRowIcon{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;color:#fff;background:#8aa4b7}
+.setRowIcon.blue{background:#5f8fb3}.setRowIcon.teal{background:#4f9a9a}.setRowIcon.gray{background:#8293a1}.setRowIcon.green{background:#4e9a70}.setRowIcon.orange{background:#c98a3e}
+.setRow.danger .setRowIcon{background:#c2676e}
+.setRowLabel{flex:1 0 auto;font-size:16px;white-space:nowrap}
+.setRow.danger .setRowLabel{color:var(--danger);font-weight:600}
+.setRowValue{min-width:0;flex:0 1 auto;font-size:14px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setEmail{display:block;overflow:hidden;text-overflow:ellipsis}
+.setRowChevron{display:grid;place-items:center;color:#a9b8c3;flex:none}
+.setFoot{margin:8px 16px 0;font-size:12.5px;line-height:1.65;color:var(--muted)}
+/* 家のアイコンと名前の入力 */
+.houseForm{display:flex;flex-direction:column;align-items:stretch}
+.housePick{position:relative;align-self:center;padding:0;background:transparent;border-radius:28%;margin:4px 0 4px}
+.housePickImage{display:block;border-radius:28%;box-shadow:0 10px 30px rgba(74,117,147,.18)}
+.housePickBadge{position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-ink);color:#fff;border:3px solid #fff}
+.houseClear{align-self:center;background:transparent;color:var(--accent-ink);font-size:13px;padding:8px 12px;margin-top:4px}
+.houseHint{margin:8px 2px 0}
+.houseError{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff1f1;color:var(--danger);font-size:13px;line-height:1.5;animation:authShake .35s}
+.houseModal .card,.deleteAccountModal .card{max-width:440px}
+/* 登録直後の「家をつくる」画面 */
+.houseSetupHead{text-align:center;padding:40px 8px 24px}
+.houseStep{display:inline-block;padding:4px 12px;border-radius:99px;background:#e5f0f7;color:var(--accent-ink);font-size:12px;font-weight:700;letter-spacing:.04em}
+.houseSetupHead h1{font-size:24px;margin:16px 0 8px;letter-spacing:-.01em}
+.houseSetupHead p{margin:0;color:var(--muted);line-height:1.7}
+.houseSetup .authCard{padding-top:24px}
+.houseSetup .authSubmit{margin-top:20px}
+.houseLater{display:flex;justify-content:center;margin-top:8px}
+/* アカウント削除 */
+.deleteAccount p{line-height:1.7;margin:0 0 8px}
+.deleteAccount ul{margin:0 0 16px;padding-left:20px;line-height:1.8;color:var(--ink)}
+.hmIcon.hasHouse{background:transparent!important;padding:0}
+.hmIcon.hasHouse .houseIcon{width:36px!important;height:36px!important}
+.deleteBackup{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px}
+</style>
 </head>
 <body>
 
@@ -6035,7 +6085,7 @@ button:active:not(:disabled){filter:brightness(1.04)}
 <header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></header>
 <!-- ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）。toggleHeaderMenu() が開閉する -->
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
- <div class="hmAccount"><span class="hmIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small>ログイン中</small><b id="headerMenuEmail"></b></div></div>
+ <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
  <div class="hmStatus"><span class="hmStatusDot" id="headerMenuStatusDot"></span><span id="storageStatus"></span></div>
  <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
 </div>
@@ -6060,7 +6110,18 @@ const LUCIDE={
  idCard:'<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>',
  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
- arrowLeftRight:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>'
+ arrowLeftRight:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+ chevronRight:'<path d="m9 18 6-6-6-6"/>',
+ mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+ logOut:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+ download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+ upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ userX:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+ image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+ camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>'
 };
 function lu(name,size='1.1em',fill=false){
  return `<svg class="lu" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name]}</svg>`;
@@ -6209,7 +6270,7 @@ function appPrompt(message,value=''){return queueDialog({kind:'prompt',message,v
  *   scheduleAutoSync / runAutoSync / syncNow / openConflictReview / openInitialMergeReview
  *   などの「同期」「競合」関連の関数は、即時保存方式では使っていない。
  * ========================================================================== */
-const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'雫月家',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
+const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'',systemIcon:'',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
 let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncPaused=false,autoSyncVersion=0;
@@ -6476,6 +6537,14 @@ function showSyncStatus(status){
  if(dot){dot.hidden=!(tone==='error'||value==='offline-pending');dot.dataset.tone=tone}
  const email=document.getElementById('headerMenuEmail');
  if(email)email.textContent=window.firebaseCurrentUser?.email||'';
+ // 家の名前とアイコン（決めていなければ「ログイン中」と人の形のまま）
+ const house=document.getElementById('headerMenuHouse'),icon=document.getElementById('headerMenuIcon');
+ if(house&&icon&&cloudPhase==='ready'){
+  house.textContent=houseName()||'ログイン中';
+  if(!icon.dataset.person)icon.dataset.person=icon.innerHTML;
+  icon.innerHTML=data.settings.systemIcon?houseIcon(36):icon.dataset.person;
+  icon.classList.toggle('hasHouse',!!data.settings.systemIcon);
+ }
 }
 function headerMenuOpen(){return !document.getElementById('headerMenu')?.hidden}
 function openHeaderMenu(){
@@ -6499,12 +6568,13 @@ function toggleHeaderMenu(){headerMenuOpen()?closeHeaderMenu():openHeaderMenu()}
 document.getElementById('headerMenuBtn').addEventListener('click',e=>{e.stopPropagation();toggleHeaderMenu()});
 document.addEventListener('click',e=>{if(headerMenuOpen()&&!e.target.closest('#headerMenu,#headerMenuBtn'))closeHeaderMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&headerMenuOpen()){closeHeaderMenu();document.getElementById('headerMenuBtn').focus()}});
-document.getElementById('headerMenuLogout').addEventListener('click',async()=>{
- closeHeaderMenu();
+// ログアウト（ヘッダーのメニューと、設定の両方から使う）
+async function confirmLogout(){
  if(!await appConfirm('ログアウトしますか？\n記録はクラウドに保存されています。もう一度ログインすれば、そのまま続きから使えます。'))return;
  try{await window.firebaseAuthApi.signOut(window.firebaseAuth)}
  catch(error){appAlert('ログアウトできませんでした\n'+(error?.message||error))}
-});
+}
+document.getElementById('headerMenuLogout').addEventListener('click',()=>{closeHeaderMenu();confirmLogout()});
 
 function normalizeData(raw){
  const loadedSettings={...defaults.settings,...(raw?.settings||{})};
@@ -6591,7 +6661,9 @@ async function connectCloud(user){
 
 function renderCloudGate(el){
  // ログイン前と読み込み中は、メニューを隠してこのページだけを見せる（CSS: body.authMode）。
- document.body.classList.toggle('authMode',cloudPhase!=='ready');
+ const setup=cloudPhase==='ready'&&houseSetupPending();
+ document.body.classList.toggle('authMode',cloudPhase!=='ready'||setup);
+ if(setup){renderHouseSetup(el);return true}
  if(cloudPhase==='ready')return false;
  showSyncStatus();
  if(cloudPhase==='login'){
@@ -6754,7 +6826,7 @@ async function submitAuth(v){
    render();
    return;
   }
-  if(v==='register')await api.createUserWithEmailAndPassword(auth,email,password);
+  if(v==='register'){setHouseSetupPending(true);await api.createUserWithEmailAndPassword(auth,email,password)}
   else await api.signInWithEmailAndPassword(auth,email,password);
   // 成功：チェックの動きを一瞬見せてから、ホーム画面へ進む。
   authState.busy=false;authState.done=true;page='home';
@@ -6768,6 +6840,7 @@ async function submitAuth(v){
   },700);
  }catch(error){
   authState.busy=false;
+  setHouseSetupPending(false);
   const code=error?.code||'';
   const field=/password/.test(code)?'authPassword':/email|user-not-found/.test(code)?'authEmail':'';
   fail(AUTH_ERRORS[code]||('うまくいきませんでした（'+(code||error?.message||error)+'）'),field);
@@ -6803,25 +6876,6 @@ async function savePreLiveBackupOnce(){
    tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
   });
  }finally{db.close()}
-}
-async function exportPreLiveBackup(){
- const db=await dbOpen();
- let backup;
- try{backup=await readStoreValue(db,PRE_LIVE_BACKUP_KEY)}finally{db.close()}
- if(!backup){appAlert('この端末には、切り替え前の控えはありません。');return}
- const fileName='memoria-before-live-sync-'+backup.savedAt.slice(0,10)+'.json';
- const blob=new Blob([JSON.stringify({app:'雫月家',version:1,exportedAt:backup.savedAt,data:backup.data},null,2)],{type:'application/json'});
- const file=new File([blob],fileName,{type:'application/json'});
- try{
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'切り替え前の控え'});
-  }else{
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  }
- }catch(err){
-  if(err&&err.name==='AbortError')return;
-  appAlert('控えを保存できませんでした: '+(err?.message||err));
- }
 }
 async function save(){
  writeCloud();
@@ -13476,33 +13530,6 @@ function bindMedicationScreen(){
 }
 
 function searchPage(){return head('検索・データ出力','記録を検索し、iCloud Driveなどにバックアップできます')+`<section class="card"><label>キーワード検索</label><input id="query" placeholder="名前・メモ・メッセージ・薬名など"><div id="searchResults" style="margin-top:12px" class="muted tiny">キーワードを入力してください。</div></section><section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section>`}
-function authArea(){
-  const user = window.firebaseCurrentUser;
-
-  if(user){
-    return `<section class="card" style="margin-bottom:15px">
-      <h2>アカウント</h2>
-      <p>ログイン中：${esc(user.email || '')}</p>
-      <p class="tiny muted">記録は入れた瞬間にクラウドへ保存され、同じアカウントでログインしているほかの端末にもすぐ反映されます。</p>
-      <button class="ghost" data-action="logout">ログアウト</button>
-    </section>`;
-  }
-
-  return `<section class="card" style="margin-bottom:15px">
-    <h2>アカウント</h2>
-    <p class="muted tiny">メールアドレスでログイン、または新規登録できます。</p>
-    <label>メールアドレス</label>
-    <input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
-    <label>パスワード</label>
-    <input id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード">
-    <div class="actions" style="margin-top:12px">
-      <button class="primary" data-action="login">ログイン</button>
-      <button class="ghost" data-action="register">新規登録</button>
-      <button class="ghost" data-action="resetPassword">パスワード再設定</button>
-    </div>
-    
-  </section>`;
-}
 
 
 async function openConflictReview(){
@@ -13834,7 +13861,243 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#4b7491;padding:
 }
 
 
-function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録は入れた瞬間にクラウド（Firebase）へ保存されます。電波がないときは端末にためておき、つながったときに自動で送ります。同じアカウントでログインしているほかの端末には、すぐに反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">クラウドからも削除され、ほかの端末からも消えます。取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
+/* ============================================================================
+ * 設定（マスタ > 設定）
+ * iPhone の「設定」と同じ並べ方：角の丸い白い束（グループ）に行を並べ、束の下に小さな説明を置く。
+ * 機能は以前と同じ（家・ログアウト・バックアップ・復元・全削除）。アカウント削除だけ新しく足した。
+ * ========================================================================== */
+function houseName(){return String(data.settings.systemName||'').trim()}
+function houseIcon(size=56){
+ const icon=data.settings.systemIcon;
+ if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
+ return `<span class="houseIcon houseIconEmpty" style="width:${size}px;height:${size}px">${lu('house',Math.round(size*.46)+'px')}</span>`;
+}
+function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=false}){
+ const tag=action?'button':'div';
+ return `<${tag} ${action?`type="button" data-action="${action}"`:''} class="setRow ${danger?'danger':''}">
+  <span class="setRowIcon ${tone}">${lu(icon,'18px')}</span>
+  <span class="setRowLabel">${label}</span>
+  ${value?`<span class="setRowValue">${value}</span>`:''}
+  ${action&&chevron?`<span class="setRowChevron">${lu('chevronRight','16px')}</span>`:''}
+ </${tag}>`;
+}
+function settingsPage(){
+ const email=window.firebaseCurrentUser?.email||'';
+ const name=houseName();
+ const backupAt=data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだありません';
+ const restoreAt=data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだありません';
+ return `<div class="setScreen">
+  <button type="button" class="setProfile" data-action="editHouse">
+   ${houseIcon(60)}
+   <span class="setProfileText"><b>${name?esc(name):'家の名前を決める'}</b><small>${esc(email)}</small></span>
+   <span class="setRowChevron">${lu('chevronRight','18px')}</span>
+  </button>
+
+  <h3 class="setGroupTitle">家</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'editHouse',icon:'house',tone:'blue',label:'家の名前',value:name?esc(name):'未設定'})}
+   ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
+  </div>
+  <p class="setFoot">人格は、すべてこの家の中で管理します。名前とアイコンは、この家にログインしているどの端末でも同じものが出ます。</p>
+
+  <h3 class="setGroupTitle">アカウント</h3>
+  <div class="setGroup">
+   ${settingsRow({icon:'mail',tone:'gray',label:'メールアドレス',value:`<span class="setEmail">${esc(email)}</span>`})}
+   ${settingsRow({action:'logout',icon:'logOut',tone:'gray',label:'ログアウト'})}
+  </div>
+  <p class="setFoot">記録は入れた瞬間にクラウドへ保存され、同じアカウントでログインしているほかの端末にもすぐ反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p>
+
+  <h3 class="setGroupTitle">バックアップ</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'export',icon:'download',tone:'green',label:'バックアップを保存',value:backupAt})}
+   ${settingsRow({action:'import',icon:'upload',tone:'orange',label:'バックアップから復元',value:restoreAt})}
+  </div>
+  <p class="setFoot">すべての記録を1つのファイル（JSON）に保存します。iPhoneでは「ファイルに保存」からiCloud Driveに置けます。ファイルには個人的な記録が入るので、自分だけが見られる場所に置き、共有リンクは作らないでください。<br>機種変更のときは、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がファイルの中身に置き換わり、ほかの端末にも反映されます。</p>
+
+  <div class="setGroup">
+   ${settingsRow({action:'clearAll',icon:'trash',label:'すべての記録を削除',chevron:false,danger:true})}
+   ${settingsRow({action:'deleteAccount',icon:'userX',label:'アカウントを削除',chevron:false,danger:true})}
+  </div>
+  <p class="setFoot">「すべての記録を削除」は、アカウントを残して記録だけを消します。「アカウントを削除」は、ログイン情報と記録をすべて消します。どちらも取り消せないので、先にバックアップを保存してください。</p>
+ </div>`;
+}
+
+/* ============================================================================
+ * 家（〇〇家）
+ * 人格をまとめる1つの家。名前とアイコンは data.settings.systemName / systemIcon に置き、
+ * ほかの設定と同じようにクラウドへ保存する（どの端末でも同じものが出る）。
+ * 1つのアカウント = 1つの家。
+ * 新規登録の直後は、ホームの前に「家をつくる」画面を1回だけ出す（あとで決めることもできる）。
+ * ========================================================================== */
+const HOUSE_SETUP_KEY='memoriaHouseSetup';
+function houseSetupPending(){
+ try{return sessionStorage.getItem(HOUSE_SETUP_KEY)==='1'}catch{return false}
+}
+function setHouseSetupPending(on){
+ try{on?sessionStorage.setItem(HOUSE_SETUP_KEY,'1'):sessionStorage.removeItem(HOUSE_SETUP_KEY)}catch{}
+}
+// 家の名前とアイコンを入れる部品。設定のシートと、登録直後の画面の両方で使う。
+function houseFormHtml(){
+ return `<div class="houseForm">
+  <button type="button" class="housePick" data-house-pick aria-label="家のアイコンを選ぶ">
+   <span class="housePickImage" data-house-preview>${houseIcon(104)}</span>
+   <span class="housePickBadge">${lu('camera','16px')}</span>
+  </button>
+  <button type="button" class="houseClear" data-house-clear ${data.settings.systemIcon?'':'hidden'}>アイコンを外す</button>
+  <input type="file" accept="image/*" data-house-file hidden>
+  <label for="houseNameInput">家の名前</label>
+  <input id="houseNameInput" maxlength="30" placeholder="例：雫月家" autocomplete="off" value="${esc(houseName())}">
+  <p class="tiny muted houseHint">ホームやメニューに出る名前です。あとから設定でいつでも変えられます。</p>
+  <p class="houseError" data-house-error role="alert" hidden></p>
+ </div>`;
+}
+function bindHouseForm(root){
+ const state={icon:data.settings.systemIcon||'',busy:false};
+ const preview=root.querySelector('[data-house-preview]');
+ const clear=root.querySelector('[data-house-clear]');
+ const file=root.querySelector('[data-house-file]');
+ const error=root.querySelector('[data-house-error]');
+ const show=()=>{
+  preview.innerHTML=state.icon
+   ?`<img class="houseIcon" src="${esc(state.icon)}" alt="" style="width:104px;height:104px">`
+   :`<span class="houseIcon houseIconEmpty" style="width:104px;height:104px">${lu('house','48px')}</span>`;
+  clear.hidden=!state.icon;
+ };
+ root.querySelector('[data-house-pick]').onclick=()=>file.click();
+ clear.onclick=()=>{state.icon='';show()};
+ file.onchange=async()=>{
+  const picked=file.files?.[0];
+  file.value='';
+  if(!picked)return;
+  error.hidden=true;
+  state.busy=true;
+  try{state.icon=await compressMemberPhoto(picked);show()}
+  catch(e){error.textContent=e?.message||'画像を読み込めませんでした。';error.hidden=false}
+  finally{state.busy=false}
+ };
+ state.read=()=>({name:root.querySelector('#houseNameInput').value.trim(),icon:state.icon});
+ return state;
+}
+async function saveHouse({name,icon}){
+ const before={name:data.settings.systemName,icon:data.settings.systemIcon};
+ data.settings.systemName=name;
+ data.settings.systemIcon=icon;
+ if(!await save()){
+  data.settings.systemName=before.name;
+  data.settings.systemIcon=before.icon;
+  return false;
+ }
+ return true;
+}
+function openHouseEditor(){
+ const m=modal('家',houseFormHtml(),'保存');
+ m.classList.add('houseModal');
+ const form=bindHouseForm(m);
+ m.querySelector('#modalSave').onclick=async()=>{
+  if(form.busy)return;
+  if(!await saveHouse(form.read()))return;
+  m.remove();
+  render();
+  showSyncStatus();
+  appToast('保存しました');
+ };
+}
+// 新規登録の直後だけ出す画面（ログイン画面と同じ地の上に出す）
+function renderHouseSetup(el){
+ el.innerHTML=`<section class="authPage houseSetup">
+  <div class="authAura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="authInner">
+   <div class="houseSetupHead appear d0">
+    <span class="houseStep">はじめの設定</span>
+    <h1>あなたの家をつくりましょう</h1>
+    <p>人格はすべて、この家の中で管理します。名前とアイコンを決めてください。</p>
+   </div>
+   <form class="authCard appear d2" id="houseSetupForm" novalidate>
+    ${houseFormHtml()}
+    <button type="submit" class="authSubmit"><span>この家ではじめる</span></button>
+    <div class="houseLater"><button type="button" class="authLink" data-house-later>あとで決める</button></div>
+   </form>
+  </div>
+ </section>`;
+ const form=bindHouseForm(el);
+ const finish=()=>{setHouseSetupPending(false);page='home';render()};
+ el.querySelector('[data-house-later]').onclick=finish;
+ el.querySelector('#houseSetupForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(form.busy)return;
+  const value=form.read();
+  if(!value.name){
+   const error=el.querySelector('[data-house-error]');
+   error.textContent='家の名前を入れてください（あとで決める場合は、下の「あとで決める」を押してください）。';
+   error.hidden=false;
+   el.querySelector('#houseNameInput').focus();
+   return;
+  }
+  if(await saveHouse(value))finish();
+ };
+}
+
+/* アカウントの削除。パスワードでもう一度本人を確かめてから、記録とログイン情報をすべて消す。 */
+function openDeleteAccount(){
+ const email=window.firebaseCurrentUser?.email||'';
+ const m=modal('アカウントを削除',`
+  <div class="deleteAccount">
+   <p>次のものが<b>すべて消え、元に戻せません</b>。</p>
+   <ul>
+    <li>人格・交代の記録・メモ・トーク・薬などの記録すべて</li>
+    <li>家の名前とアイコン</li>
+    <li>ログイン情報（${esc(email)}）</li>
+   </ul>
+   <button type="button" class="ghost deleteBackup" data-delete-backup>${lu('download','16px')}<span>先にバックアップを保存する</span></button>
+   <label for="deletePassword">確認のため、パスワードを入れてください</label>
+   <input id="deletePassword" type="password" autocomplete="current-password" placeholder="パスワード">
+   <p class="houseError" data-delete-error role="alert" hidden></p>
+  </div>`,'削除する');
+ m.classList.add('deleteAccountModal');
+ const button=m.querySelector('#modalSave');
+ button.classList.remove('primary');
+ button.classList.add('danger');
+ const error=m.querySelector('[data-delete-error]');
+ m.querySelector('[data-delete-backup]').onclick=()=>exportData();
+ button.onclick=async()=>{
+  const password=m.querySelector('#deletePassword').value;
+  error.hidden=true;
+  if(!password){error.textContent='パスワードを入れてください。';error.hidden=false;return}
+  if(!await appConfirm('アカウントを削除しますか？\nこの家の記録とログイン情報がすべて消えます。取り消せません。'))return;
+  button.disabled=true;
+  m.querySelectorAll('[data-close]').forEach(b=>b.disabled=true);
+  const steps={records:'記録を消しています…',account:'ログイン情報を消しています…',device:'この端末の控えを消しています…'};
+  button.textContent='本人を確かめています…';
+  let closed=false;
+  try{
+   await window.memoriaAccount.deleteAccount(password,{
+    onStep:step=>{button.textContent=steps[step]||button.textContent},
+    beforeDelete:()=>{closed=true;window.memoriaCloud?.closeSession()}
+   });
+   try{
+    const db=await dbOpen();
+    await new Promise(res=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=res;tx.onerror=res});
+    db.close();
+   }catch{}
+   try{sessionStorage.setItem('memoriaAccountDeleted','1')}catch{}
+   location.replace(location.pathname+location.search+'#login');
+   location.reload();
+  }catch(e){
+   const code=e?.code||'';
+   error.textContent=/wrong-password|invalid-credential/.test(code)?'パスワードが違います。'
+    :code==='auth/too-many-requests'?'何度も失敗したため、少し時間をおいてからもう一度試してください。'
+    :code==='auth/network-request-failed'?'インターネットにつながっていません。電波のある所でもう一度試してください。'
+    :'削除できませんでした（'+(code||e?.message||e)+'）';
+   // 消し始めたあとで止まったときは、画面を読み込み直して今の状態から使えるようにする。
+   // もう一度「アカウントを削除」を押せば、残っている分を消せる。
+   if(closed){await appAlert(error.textContent+'\n画面を読み込み直します。');location.reload();return}
+   error.hidden=false;
+   button.disabled=false;
+   button.textContent='削除する';
+   m.querySelectorAll('[data-close]').forEach(b=>b.disabled=false);
+  }
+ };
+}
 
 
 /* 選んでいる印を滑らせる。描き直しで印が作り直されても、前の位置から次の位置へ動かす。
@@ -18322,7 +18585,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
@@ -18389,7 +18652,7 @@ if(!await save()){
  }
  return;
 }
-m.remove();render()}}if(a==='export')await exportData();if(a==='exportPreLiveBackup')await exportPreLiveBackup();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();appAlert('保存しました')}if(a==='clearAll'&&(await appConfirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？'))){
+m.remove();render()}}if(a==='export')await exportData();if(a==='exportSyncPackage')await exportSyncPackage();if(a==='import')document.getElementById('importFile').click();if(a==='importSyncPackage')document.getElementById('syncImportFiles').click();if(a==='saveSettings'){data.settings.systemName=document.getElementById('systemName').value.trim()||'雫月家';await save();appAlert('保存しました')}if(a==='clearAll'&&(await appConfirm('すべての記録を完全に削除します。この操作は取り消せません。よろしいですか？'))){
   for(const name of ['members','switches','notes','messages','meds','doses']){
     for(const item of data[name]||[])recordDeletion(name,item.id);
   }

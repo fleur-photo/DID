@@ -27,6 +27,11 @@ window.firebaseAuthApi = {
   sendPasswordResetEmail
 };
 
+// アカウントの削除（設定 > アカウントを削除）。使うときだけ読み込む。
+window.memoriaAccount = {
+  deleteAccount: (...args) => import("./account-delete.js").then(m => m.deleteAccount(...args))
+};
+
 window.memoriaCloud = {
   openSession: (uid, options) =>
     openSession(uid, { ...options, loadLegacy: downloadLegacyData }),
