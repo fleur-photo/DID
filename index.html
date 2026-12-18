@@ -6125,25 +6125,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .headerTools .headerMenuBtn{margin-left:0;border-radius:999px!important;background:transparent!important}
 .headerTools .headerMenuBtn[aria-expanded="true"]{background:var(--lg-lens)!important}
 /* ガラスの素材（押す部品） */
-.lgGlass,.headerTools,#mobileNav,.headerMenu,
+.lgGlass,.headerTools,html.navGlass #mobileNav,.headerMenu,
 .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{
  background:var(--lg-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;
  border:1px solid var(--lg-edge)!important;box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 -1px 0 var(--lg-edge-low),var(--lg-shade)!important}
 /* 切り替え（選んでいる印＝丸いレンズ） */
 .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{border-radius:999px!important;padding:4px!important}
 :is(.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes)>button{border-radius:999px!important;background:transparent!important;box-shadow:none!important;min-height:36px}
-:is(.masterTabs>.masterTab.active,.settingsSegment>button.selected,.memberListTabs>.memberListTab.active,.memoFilterSegments>button.selected,.memoCalendarModes>button.selected,.medScreenTabs>button.selected,.medicationMasterTabs>button.sel,.findRecentModes>button.selected,#mobileNav>button.active){
+:is(.masterTabs>.masterTab.active,.settingsSegment>button.selected,.memberListTabs>.memberListTab.active,.memoFilterSegments>button.selected,.memoCalendarModes>button.selected,.medScreenTabs>button.selected,.medicationMasterTabs>button.sel,.findRecentModes>button.selected,html.navGlass #mobileNav>button.active){
  background:var(--lg-lens)!important;color:var(--lg-accent)!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 2px 8px rgba(44,71,91,.12)!important}
 html body .gliderOn>.active,html body .gliderOn>.selected,html body .gliderOn>.sel{background:transparent!important;box-shadow:none!important}
 .segGlider{border-radius:999px!important}
-/* 下のメニュー：浮いたガラスのカプセル */
+/* 下のメニュー：浮いたガラスのカプセル（設定で「リキッドグラス」を選んだときだけ。html.navGlass） */
 @media(max-width:760px){
- #mobileNav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:5px!important;overflow:visible!important;height:64px;align-items:center}
- #mobileNav>button{flex:1;min-width:0!important;height:54px;min-height:54px!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important}
- #mobileNav>button.active{color:var(--lg-accent)!important;font-weight:650}
- #mobileNav .ni{background:transparent!important;width:auto!important;height:24px!important}
- main:not(.fixedScreenActive){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
- #app.fixedScreenActive{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+ html.navGlass #mobileNav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:5px!important;overflow:visible!important;height:64px;align-items:center}
+ html.navGlass #mobileNav>button{flex:1;min-width:0!important;height:54px;min-height:54px!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important}
+ html.navGlass #mobileNav>button.active{color:var(--lg-accent)!important;font-weight:650}
+ html.navGlass #mobileNav .ni{background:transparent!important;width:auto!important;height:24px!important}
+ html.navGlass main:not(.fixedScreenActive){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ html.navGlass #app.fixedScreenActive{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
 /* カード：すりガラス */
 .card,.hero,.sharedBox,.homeTop .hero,.homeTop .card,.setGroup,.setProfile{
@@ -6182,7 +6182,7 @@ h1{letter-spacing:-.02em}
  #app button:not(.memberCardButton),#app [role=button]{min-width:44px}
 }
 @media(prefers-reduced-transparency:reduce){
- .lgGlass,.headerTools,#mobileNav,.headerMenu,.card,.hero,.sharedBox,.setGroup,.setProfile,.appDialogCard,#modal>section,button.ghost,
+ .lgGlass,.headerTools,html.navGlass #mobileNav,.headerMenu,.card,.hero,.sharedBox,.setGroup,.setProfile,.appDialogCard,#modal>section,button.ghost,
  .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  body::before{display:none}
 }
@@ -6412,6 +6412,7 @@ const LUCIDE={
  chevronDown:'<path d="m6 9 6 6 6-6"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',
  minus:'<path d="M5 12h14"/>',
+ sparkles:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  listChecks:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
@@ -7474,7 +7475,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -14371,6 +14372,33 @@ function houseIcon(size=56){
 }
 /* 画面の明るさ（自動 / ライト / ダーク）。切り替えの本体は public/theme.js */
 const APPEARANCE_OPTIONS=[['auto','自動','sunMoon','端末の設定に合わせる'],['light','ライト','sun','いつも明るい画面'],['dark','ダーク','moon','いつも暗い画面（夜に目が疲れにくい）']];
+// 下のメニューのデザイン。classic＝元のデザイン（はじめはこちら）/ glass＝リキッドグラス。アカウントで共通。
+const NAV_STYLE_OPTIONS=[['classic','元のデザイン','image','画面の下に広がる、これまでのメニュー'],['glass','リキッドグラス','sparkles','浮かんだガラスのカプセル']];
+function navStyle(){return data.settings.navStyle==='glass'?'glass':'classic'}
+function navStyleLabel(){return (NAV_STYLE_OPTIONS.find(o=>o[0]===navStyle())||NAV_STYLE_OPTIONS[0])[1]}
+function applyNavStyle(){
+ const glass=cloudPhase==='ready'&&navStyle()==='glass';
+ if(document.documentElement.classList.contains('navGlass')===glass)return;
+ document.documentElement.classList.toggle('navGlass',glass);
+ // 選んでいる印の見た目は最初に読んで覚えているので、デザインを変えたら読み直す
+ gliderLook.clear();
+}
+function openNavStyle(){
+ const cur=navStyle();
+ const m=modal('下のメニュー',`<div class="appearanceList" role="radiogroup" aria-label="下のメニューのデザイン">
+  ${NAV_STYLE_OPTIONS.map(([id,label,icon,hint])=>`<button type="button" class="appearanceOption${id===cur?' on':''}" role="radio" aria-checked="${id===cur}" data-nav-style="${id}">
+   <span class="setRowIcon blue">${lu(icon,'18px')}</span><span class="appearanceText"><b>${label}</b><small>${hint}</small></span><span class="appearanceCheck">${id===cur?lu('check','20px'):''}</span></button>`).join('')}
+ </div>`,'閉じる');
+ m.classList.add('appearanceModal');
+ m.querySelectorAll('[data-nav-style]').forEach(b=>b.onclick=async()=>{
+  const before=data.settings.navStyle;
+  data.settings.navStyle=b.dataset.navStyle;
+  if(!await save()){data.settings.navStyle=before;return}
+  m.remove();
+  render();
+ });
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+}
 function appearanceLabel(){
  const v=window.memoriaTheme?.get?.()||'auto';
  return (APPEARANCE_OPTIONS.find(o=>o[0]===v)||APPEARANCE_OPTIONS[0])[1];
@@ -14743,8 +14771,9 @@ function settingsPage(){
   <h3 class="setGroupTitle">表示</h3>
   <div class="setGroup">
    ${settingsRow({action:'appearance',icon:'sunMoon',tone:'blue',label:'明るさ',value:appearanceLabel()})}
+   ${settingsRow({action:'navStyle',icon:'sparkles',tone:'teal',label:'下のメニュー',value:navStyleLabel()})}
   </div>
-  <p class="setFoot">「自動」は端末の設定（ライト / ダーク）に合わせます。この設定は端末ごとに保存されます。</p>
+  <p class="setFoot">「明るさ」の「自動」は端末の設定（ライト / ダーク）に合わせ、端末ごとに保存されます。「下のメニュー」はアカウントで共通です。</p>
 
   <h3 class="setGroupTitle">アカウント</h3>
   <div class="setGroup">
@@ -19432,7 +19461,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='navStyle'){openNavStyle();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
