@@ -5727,84 +5727,108 @@ body:has(#app.fixedScreenActive) .shell{
 
 <style id="memoria-auth-page">
 /* ============================================================
- * ログイン専用ページ（renderAuthPage が描く）
- * - ログインしていない間だけ body に .authMode が付き、
- *   左のメニューと下のタブを隠して、ヘッダーとこのページだけを見せる。
- * - 色は :root の MEMORIA の色だけを使う（.claude/skills/design-rules）。
+ * ログイン専用ページ（renderAuthPage が描く）。作りは RRPoker のログイン画面にそろえ、色は MEMORIA。
+ * - ログインしていない間だけ body に .authMode が付き、左のメニューと下のタブを隠して、
+ *   ヘッダーとこのページだけを見せる。
+ * - 上から：ロゴ → 白いカード（見出し・ラベル付きの入力欄・大きなボタン・切り替えの案内）
+ *   → ホームのイメージ → 特長 → 足もと。
+ * - 背景の光の玉はゆっくり漂う（CSS の動き。動きを減らす設定では止める）。
  * ============================================================ */
 body.authMode aside,body.authMode .mobilebar{display:none!important}
 body.authMode .shell{display:block}
 body.authMode main{max-width:none;padding:0!important}
-.authPage{position:relative;min-height:calc(100dvh - 62px);overflow:hidden;padding:28px 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.authPage{position:relative;min-height:calc(100dvh - 62px);overflow:hidden;padding:8px 24px calc(48px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;background-image:radial-gradient(rgba(74,117,147,.10) 1px,transparent 1px);background-size:22px 22px}
 .authAura{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.authAura i{position:absolute;border-radius:50%;filter:blur(48px);opacity:.55;animation:authFloat 16s ease-in-out infinite}
-.authAura i:nth-child(1){width:320px;height:320px;left:-90px;top:-60px;background:#cfe3f1}
-.authAura i:nth-child(2){width:260px;height:260px;right:-80px;top:140px;background:#e6eef8;animation-duration:19s;animation-delay:-6s}
-.authAura i:nth-child(3){width:220px;height:220px;left:30%;bottom:-80px;background:#dbeaf3;animation-duration:22s;animation-delay:-11s}
-@keyframes authFloat{0%,100%{transform:translate(0,0)}33%{transform:translate(24px,-18px)}66%{transform:translate(-18px,14px)}}
-.authInner{position:relative;width:100%;max-width:420px}
-.authHero{text-align:center;margin:8px 0 22px}
-.authMoon{position:relative;width:84px;height:84px;margin:0 auto 14px;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(78,112,137,.16),0 1px 2px rgba(78,112,137,.08);display:grid;place-items:center;animation:authDrop .7s cubic-bezier(.22,1,.36,1) both}
-.authMoon img{width:68px;height:68px;border-radius:18px;object-fit:cover}
-.authMoon::after{content:"";position:absolute;inset:-10px;border-radius:32px;border:1px solid rgba(112,153,182,.25);animation:authHalo 3.2s ease-out .8s infinite}
-@keyframes authDrop{0%{opacity:0;transform:translateY(-10px) scale(.7) rotate(-8deg)}60%{transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:none}}
-@keyframes authHalo{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
-.authTitle{margin:0;font-size:30px;font-weight:800;letter-spacing:.14em;background:linear-gradient(90deg,#38566d 0%,#7099b6 35%,#a9c8dd 50%,#7099b6 65%,#38566d 100%);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:authShimmer 3.6s linear .4s 2 both}
-@keyframes authShimmer{0%{background-position:100% center}100%{background-position:-100% center}}
-.authLead{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
-.appear{opacity:0;animation:authUp .6s cubic-bezier(.22,1,.36,1) forwards}
-.appear.d1{animation-delay:.08s}.appear.d2{animation-delay:.16s}.appear.d3{animation-delay:.24s}.appear.d4{animation-delay:.32s}
-@keyframes authUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.authCard{background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #e3edf3;border-radius:24px;padding:20px;box-shadow:0 14px 40px rgba(78,112,137,.10),0 1px 2px rgba(78,112,137,.05)}
-.authTabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#eef4f8;border-radius:14px;padding:4px;margin-bottom:18px}
-.authTabs .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(78,112,137,.12);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.authTabs[data-on="register"] .pill{transform:translateX(100%)}
-.authTabs button{position:relative;z-index:1;background:transparent;min-height:44px;color:var(--muted);font-weight:700;transition:color .2s}
-.authTabs button[aria-selected="true"]{color:var(--ink)}
-.authHeading{margin:0 0 4px;font-size:18px}
-.authSub{margin:0 0 14px;color:var(--muted);font-size:12.5px;line-height:1.7}
-.authField{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 6px 0 14px;min-height:52px;border:1.5px solid var(--line);border-radius:16px;background:#fbfdfe;transition:border-color .18s,box-shadow .18s,background .18s}
-.authField:focus-within{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(112,153,182,.16)}
-.authField.invalid{border-color:var(--danger);box-shadow:0 0 0 4px rgba(168,93,99,.10)}
-.authField svg{flex:none;color:var(--muted);transition:color .18s}
+.authAura i{position:absolute;border-radius:50%;animation:authFloat 14s ease-in-out infinite}
+.authAura i:nth-child(1){width:300px;height:300px;right:-60px;top:2%;background:radial-gradient(circle,rgba(112,153,182,.22) 0%,transparent 70%)}
+.authAura i:nth-child(2){width:240px;height:240px;left:-60px;top:46%;background:radial-gradient(circle,rgba(112,153,182,.14) 0%,transparent 70%);animation-duration:17s;animation-delay:-5s}
+.authAura i:nth-child(3){width:180px;height:180px;left:40%;top:72%;background:radial-gradient(circle,rgba(169,200,221,.20) 0%,transparent 70%);animation-duration:20s;animation-delay:-9s}
+@keyframes authFloat{0%,100%{transform:translate(0,0)}33%{transform:translate(28px,-20px)}66%{transform:translate(-20px,16px)}}
+.authInner{position:relative;width:100%;max-width:440px}
+.authHero{text-align:center;padding:40px 0 28px}
+.authMoon{position:relative;width:84px;height:84px;margin:0 auto 16px;border-radius:24px;background:#fff;box-shadow:0 8px 28px rgba(112,153,182,.30),0 2px 8px rgba(41,68,90,.08);display:grid;place-items:center;animation:authDrop .55s cubic-bezier(.22,1,.36,1) .06s both}
+.authMoon::before{content:"";position:absolute;inset:-14px;border-radius:32px;background:radial-gradient(circle,rgba(112,153,182,.24) 0%,transparent 70%);filter:blur(8px);z-index:-1}
+.authMoon img{width:70px;height:70px;border-radius:18px;object-fit:cover}
+@keyframes authDrop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
+.authTitle{margin:0 0 8px;font-size:30px;font-weight:900;letter-spacing:.12em;background:linear-gradient(90deg,#4a7593 0%,#7099b6 30%,#b9d4e6 48%,#7099b6 66%,#4a7593 100%);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:authShimmer 3s linear 3}
+@keyframes authShimmer{0%{background-position:-300% center}100%{background-position:300% center}}
+.authLead{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.appear{opacity:0;animation:authUp .55s cubic-bezier(.22,1,.36,1) forwards}
+.appear.d0{animation-delay:.02s}.appear.d1{animation-delay:.10s}.appear.d2{animation-delay:.18s}.appear.d3{animation-delay:.26s}.appear.d4{animation-delay:.34s}.appear.d5{animation-delay:.42s}
+@keyframes authUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.authCard{background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 12px rgba(41,68,90,.07),0 1px 2px rgba(41,68,90,.04)}
+.authBack{display:inline-flex;align-items:center;gap:6px;margin:-8px 0 8px -12px;min-height:44px;padding:0 12px;background:transparent;color:var(--accent-ink);font-weight:650}
+.authHeading{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.authSub{margin:0 0 16px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.authGroup{margin-top:12px}
+.authLabel{display:block;margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.authField{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px 0 14px;border:1.5px solid transparent;border-radius:14px;background:#f1f5f8;transition:border-color .18s,box-shadow .18s,background .18s}
+.authField:focus-within{border-color:var(--accent);background:#f8fbfd;box-shadow:0 0 0 3.5px rgba(112,153,182,.18)}
+.authField.invalid{border-color:var(--danger);background:#fdf5f5}
+.authField svg{flex:none;color:#8ea2b1;transition:color .18s}
 .authField:focus-within>svg{color:var(--accent-ink)}
 .authField input{flex:1;min-width:0;border:0;background:transparent;padding:14px 0;box-shadow:none!important;font-size:16px}
-.authField .eye{flex:none;width:44px;height:44px;padding:0;background:transparent;display:grid;place-items:center;color:var(--muted);border-radius:12px}
-.authHint{margin:8px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
-.authMeter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 2px 0}
+.authField input::placeholder{color:#94a6b4}
+.authEye{flex:none;min-width:52px;min-height:44px;padding:0 10px;background:transparent;color:var(--accent-ink);font-size:12px;font-weight:700;border-radius:10px}
+.authMeter{display:grid;grid-template-columns:repeat(3,1fr) auto;align-items:center;gap:4px;margin:8px 2px 0}
 .authMeter i{height:4px;border-radius:4px;background:#e3edf3;transition:background .25s}
-.authMeter[data-level="1"] i:nth-child(-n+1){background:#c7a3a6}
-.authMeter[data-level="2"] i:nth-child(-n+2){background:#a9c8dd}
-.authMeter[data-level="3"] i{background:var(--accent)}
-.authMsg{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.6}
+.authMeter[data-level="1"] i:nth-child(-n+1){background:#c98a8f}
+.authMeter[data-level="2"] i:nth-child(-n+2){background:#c9a45e}
+.authMeter[data-level="3"] i:nth-child(-n+3){background:#5f9a80}
+.authMeterText{min-width:3em;text-align:right;font-size:11px;font-weight:700;color:var(--muted)}
+.authMatch{margin:6px 2px 0;min-height:1.2em;font-size:12px;font-weight:650}
+.authMatch[data-state="ok"]{color:#4e8a6e}
+.authMatch[data-state="ng"]{color:var(--danger)}
+.authForgot{display:flex;justify-content:flex-end;margin:4px -12px -4px 0}
+.authMsg{display:flex;gap:8px;align-items:flex-start;margin-top:16px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6}
 .authMsg svg{flex:none;margin-top:1px}
-.authMsg.error{background:#f8eef0;color:#8a4a50;animation:authShake .4s ease}
-.authMsg.info{background:#eef5fa;color:var(--ink)}
+.authMsg.error{background:rgba(168,93,99,.07);border:1px solid rgba(168,93,99,.22);color:#8a4a50;animation:authShake .35s ease-out}
+.authMsg.info{background:#eef5fa;border:1px solid #dce9f2;color:var(--ink)}
 @keyframes authShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-.authSubmit{width:100%;min-height:52px;margin-top:18px;border-radius:16px;background:linear-gradient(135deg,#7ea6c1,#6690ad);color:#fff;font-size:15px;font-weight:750;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(102,144,173,.28);transition:box-shadow .2s,filter .2s}
+.authSubmit{position:relative;overflow:hidden;width:100%;min-height:54px;margin-top:16px;border-radius:16px;background:linear-gradient(135deg,#7ea6c1 0%,#5f89a7 100%);color:#fff;font-size:16px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 18px rgba(95,137,167,.32),0 1px 3px rgba(41,68,90,.08);transition:box-shadow .13s,filter .13s,scale .13s}
+.authSubmit::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 60%);pointer-events:none}
+@media(hover:hover) and (pointer:fine){.authSubmit:hover{box-shadow:0 6px 24px rgba(95,137,167,.42)}}
 .authSubmit:disabled{filter:saturate(.7);cursor:default}
-.authSubmit .spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:authSpin .8s linear infinite}
-.authSubmit.done{background:linear-gradient(135deg,#7fb39a,#5f9a80);box-shadow:0 8px 20px rgba(95,154,128,.28)}
-.authSubmit.done svg{stroke-dasharray:30;stroke-dashoffset:30;animation:authCheck .45s ease forwards}
+.authSubmit .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:authSpin .65s linear infinite}
+.authSubmit.done{background:linear-gradient(135deg,#6fae8d,#4e9070);box-shadow:0 4px 18px rgba(78,144,112,.35)}
+.authSubmit.done svg{stroke-dasharray:30;stroke-dashoffset:30;animation:authCheck .3s ease-out .05s forwards}
 @keyframes authSpin{to{transform:rotate(360deg)}}
 @keyframes authCheck{to{stroke-dashoffset:0}}
-.authLinks{display:flex;justify-content:center;margin-top:10px}
-.authLink{background:transparent;color:var(--accent-ink);font-weight:650;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
-.authBand{position:relative;margin:26px -16px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.authBand div{display:flex;gap:10px;width:max-content;animation:authMarquee 36s linear infinite}
-.authBand span{padding:7px 13px;border-radius:999px;background:#fff;border:1px solid #e3edf3;color:#5d7282;font-size:12px;font-weight:650;white-space:nowrap}
-@keyframes authMarquee{to{transform:translateX(-50%)}}
-.authFeatures{display:grid;gap:10px;margin-top:22px}
-.authFeature{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid #e8eff4}
+.authSwitch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px;margin-top:16px;font-size:13px;color:var(--muted)}
+.authLink{background:transparent;color:var(--accent-ink);font-weight:700;min-height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.authSection{margin:32px 4px 8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.authPreview{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 12px rgba(41,68,90,.07);animation:authUp .55s cubic-bezier(.22,1,.36,1) .26s forwards,authCardFloat 4.5s ease-in-out .9s 3}
+@keyframes authCardFloat{0%,100%{translate:0 0;rotate:-.6deg}50%{translate:0 -6px;rotate:.6deg}}
+.authPreviewTop{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.authPreviewLabel{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.authPreviewLive{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;opacity:.85}
+.authPreviewLive i{width:7px;height:7px;border-radius:50%;background:#fff;animation:authPulse 1.8s ease-in-out infinite}
+@keyframes authPulse{50%{opacity:.35}}
+.authPreviewMain{display:flex;align-items:center;gap:14px;padding:14px 20px 20px}
+.authPreviewHead{background:linear-gradient(135deg,#7ea6c1 0%,#4a7593 100%);color:#fff}
+.authPreviewAvatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35)}
+.authPreviewMain b{display:block;font-size:22px;font-weight:800}
+.authPreviewMain small{font-size:12px;opacity:.85}
+.authPreviewStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px}
+.authPreviewStats div{background:#f1f5f8;border-radius:10px;padding:8px 4px;text-align:center}
+.authPreviewStats small{display:block;font-size:10.5px;color:var(--muted)}
+.authPreviewStats b{display:block;margin-top:2px;font-size:14px}
+.authPreviewNote{margin:0;padding:0 16px 14px;font-size:10.5px;color:var(--muted)}
+.authFeatures{display:grid;gap:8px;margin-top:16px}
+.authFeature{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid #e8eff4}
 .authFeature .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--blue2);color:var(--accent-ink);display:grid;place-items:center}
 .authFeature b{display:block;font-size:13.5px}
 .authFeature small{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:2px}
-.authFeature .n{margin-left:auto;color:#b5c6d2;font-size:11px;font-weight:800;letter-spacing:.08em}
+.authFooter{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);text-align:center;color:var(--muted)}
+.authFooter div{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
+.authFooter img{width:24px;height:24px;border-radius:7px;object-fit:cover}
+.authFooter b{font-size:12px;letter-spacing:.08em}
+.authFooter small{font-size:10.5px}
 .authLoading{min-height:calc(100dvh - 62px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .authLoading .ring{width:44px;height:44px;border-radius:50%;border:3px solid #dbe8f0;border-top-color:var(--accent);animation:authSpin .9s linear infinite}
 .authLoading p{margin:0}
-@media(min-width:900px){.authPage{padding-top:56px}.authTitle{font-size:34px}.authFeatures{grid-template-columns:repeat(3,1fr)}.authInner{max-width:440px}.authFeaturesWrap{max-width:900px;width:100%}}
-@media(prefers-reduced-motion:reduce){.authPage *,.authLoading *{animation:none!important;transition:none!important}.appear{opacity:1}.authTitle{color:var(--ink)}}
+@media(min-width:900px){.authHero{padding-top:56px}.authTitle{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.authPage *,.authLoading *{animation:none!important;transition:none!important}.appear{opacity:1}.authTitle{color:var(--accent-ink)}}
 </style>
 <style id="memoria-polish">
 /* ============================================================
@@ -6701,7 +6725,10 @@ const AUTH_ICONS={
  alert:'<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
  back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
- arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+ arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ logIn:'<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>',
+ sparkle:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
 };
 function authIcon(name,size=20){
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AUTH_ICONS[name]}</svg>`;
@@ -6741,64 +6768,103 @@ function passwordLevel(pw){
 }
 
 function renderAuthPage(el){
+ try{if(sessionStorage.getItem('memoriaAccountDeleted')){sessionStorage.removeItem('memoriaAccountDeleted');authState.info='アカウントを削除しました。この家の記録とログイン情報は、すべて消えています。'}}catch{}
  const v=authView();
  const isReg=v==='register', isReset=v==='reset';
- const heading=isReset?'パスワードの再設定':isReg?'はじめまして':'おかえりなさい';
+ const title=isReset?'パスワードの再設定':isReg?'新規登録':'ログイン';
  const sub=isReset?'登録したメールアドレスに、パスワードを決め直すためのメールを送ります。'
-  :isReg?'メールアドレスとパスワードを決めるだけで始められます。確認メールは届きません。メールアドレスはログインIDとして使います。'
+  :isReg?'メールアドレスとパスワードを決めるだけで始められます。確認のメールは届きません。'
   :'同じアカウントで入ると、どの端末でも同じ記録が見られます。';
  const btn=isReset?'再設定メールを送る':isReg?'アカウントを作る':'ログイン';
- const field=(id,icon,type,ph,ac,extra='')=>`<label class="authField ${authState.invalid===id?'invalid':''}" for="${id}">${authIcon(icon)}<input id="${id}" type="${type}" placeholder="${ph}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" ${extra}></label>`;
  const msg=authState.error?`<div class="authMsg error" role="alert">${authIcon('alert',18)}<span>${esc(authState.error)}</span></div>`
   :authState.info?`<div class="authMsg info" role="status">${authIcon('info',18)}<span>${esc(authState.info)}</span></div>`:'';
- const submitInner=authState.done?`${authIcon('check',20)}<span>${isReg?'作成しました':'ログインしました'}</span>`
+ const submitInner=authState.done?`${authIcon('check',22)}<span>${isReg?'作成しました':'ログインしました'}</span>`
   :authState.busy?`<span class="spin" aria-hidden="true"></span><span>${isReset?'送信中':'確認中'}</span>`
-  :`<span>${btn}</span>${authIcon('arrow',18)}`;
+  :`${authIcon(isReset?'mail':isReg?'sparkle':'logIn',18)}<span>${btn}</span>`;
+ // ラベルを上に置いた入力欄（RRPoker と同じ形）。中の左にアイコン、右に「表示」ボタン。
+ const field=({id,label,icon,type,ph,ac,extra='',eye=false,after=''})=>`<div class="authGroup">
+  <label class="authLabel" for="${id}">${label}</label>
+  <div class="authField ${authState.invalid===id?'invalid':''}">${authIcon(icon,18)}<input id="${id}" type="${type}" placeholder="${ph}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" ${extra}>${eye?`<button type="button" class="authEye" data-auth-eye="${id}" aria-label="パスワードを表示">表示</button>`:''}</div>
+  ${after}
+ </div>`;
  el.innerHTML=`<section class="authPage">
   <div class="authAura" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="authInner">
    <div class="authHero">
     <div class="authMoon"><img src="icon.png" alt=""></div>
-    <h1 class="authTitle appear d1">MEMORIA</h1>
-    <p class="authLead appear d2">雫月家の記録を、入れた瞬間に。<br>どの端末からでも、同じ毎日へ。</p>
+    <h1 class="authTitle appear d0">MEMORIA</h1>
+    <p class="authLead appear d1">あなたの家の記録を、入れた瞬間に。<br>どの端末からでも、同じ毎日へ。</p>
    </div>
-   <form class="authCard appear d3" id="authForm" novalidate>
-    ${isReset?`<button type="button" class="authLink" data-auth-view="login" style="margin:-6px 0 6px -12px">${authIcon('back',18)}<span>ログインに戻る</span></button>`
-     :`<div class="authTabs" role="tablist" data-on="${v}"><span class="pill" aria-hidden="true"></span>
-      <button type="button" role="tab" aria-selected="${!isReg}" data-auth-view="login">ログイン</button>
-      <button type="button" role="tab" aria-selected="${isReg}" data-auth-view="register">新規登録</button></div>`}
-    <h2 class="authHeading">${heading}</h2>
+   <form class="authCard appear d2" id="authForm" novalidate>
+    ${isReset?`<button type="button" class="authBack" data-auth-view="login">${authIcon('back',18)}<span>ログインに戻る</span></button>`:''}
+    <h2 class="authHeading">${title}</h2>
     <p class="authSub">${sub}</p>
-    ${field('authEmail','mail','email','メールアドレス','email','inputmode="email" enterkeyhint="next"')}
-    ${isReset?'':`<label class="authField ${authState.invalid==='authPassword'?'invalid':''}" for="authPassword">${authIcon('lock')}<input id="authPassword" type="password" placeholder="パスワード${isReg?'（6文字以上）':''}" autocomplete="${isReg?'new-password':'current-password'}" enterkeyhint="${isReg?'next':'go'}"><button type="button" class="eye" data-auth-eye aria-label="パスワードを表示">${authIcon('eye')}</button></label>`}
-    ${isReg?`<div class="authMeter" data-level="0" aria-hidden="true"><i></i><i></i><i></i></div>
-     ${field('authPassword2','lock','password','パスワード（確認のためもう一度）','new-password','enterkeyhint="go"')}`:''}
+    ${field({id:'authEmail',label:'メールアドレス',icon:'mail',type:'email',ph:'name@example.com',ac:'email',extra:'inputmode="email" enterkeyhint="next"'})}
+    ${isReset?'':field({id:'authPassword',label:'パスワード',icon:'lock',type:'password',ph:isReg?'6文字以上':'パスワード',ac:isReg?'new-password':'current-password',extra:`enterkeyhint="${isReg?'next':'go'}"`,eye:true,
+     after:isReg?`<div class="authMeter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><span class="authMeterText"></span></div>`:''})}
+    ${isReg?field({id:'authPassword2',label:'パスワード（確認）',icon:'lock',type:'password',ph:'もう一度入れてください',ac:'new-password',extra:'enterkeyhint="go"',
+     after:'<p class="authMatch" aria-live="polite"></p>'}):''}
+    ${v==='login'?`<div class="authForgot"><button type="button" class="authLink" data-auth-view="reset">パスワードを忘れた方</button></div>`:''}
     ${msg}
     <button type="submit" class="authSubmit ${authState.done?'done':''}" ${authState.busy||authState.done?'disabled':''}>${submitInner}</button>
-    ${v==='login'?`<div class="authLinks"><button type="button" class="authLink" data-auth-view="reset">パスワードを忘れた方</button></div>`:''}
+    ${isReset?'':`<div class="authSwitch"><span>${isReg?'すでにアカウントをお持ちの方':'アカウントをお持ちでない方'}</span><button type="button" class="authLink" data-auth-view="${isReg?'login':'register'}">${isReg?'ログイン':'新規登録はこちら'}</button></div>`}
    </form>
+
+   <p class="authSection appear d3">ホームのイメージ</p>
+   <div class="authPreview appear d3" aria-hidden="true">
+    <div class="authPreviewHead">
+    <div class="authPreviewTop">
+     <span class="authPreviewLabel">いま表に出ている人</span>
+     <span class="authPreviewLive"><i></i>記録中</span>
+    </div>
+    <div class="authPreviewMain">
+     <span class="authPreviewAvatar">${authIcon('moon',26)}</span>
+     <div><b>しずく</b><small>交代してから 2時間14分</small></div>
+    </div>
+    </div>
+    <div class="authPreviewStats">
+     <div><small>今日の交代</small><b>3回</b></div>
+     <div><small>メモ</small><b>5件</b></div>
+     <div><small>服薬</small><b>済み</b></div>
+    </div>
+    <p class="authPreviewNote">画面のイメージです（名前と数字は見本）</p>
+   </div>
+
+   <div class="authFeatures appear d4">
+    <div class="authFeature"><span class="ic">${authIcon('cloud')}</span><div><b>入れた瞬間に保存</b><small>書いたものは、その場でクラウドに保存されます。</small></div></div>
+    <div class="authFeature"><span class="ic">${authIcon('sync')}</span><div><b>どの端末にもすぐ反映</b><small>iPhoneで書いたメモが、Macにもすぐ届きます。</small></div></div>
+    <div class="authFeature"><span class="ic">${authIcon('wifiOff')}</span><div><b>電波がなくても書ける</b><small>つながったときに、自動で送ります。</small></div></div>
+   </div>
+
+   <footer class="authFooter appear d5">
+    <div><img src="icon.png" alt=""><b>MEMORIA</b></div>
+    <small>System Record</small>
+   </footer>
   </div>
-  <div class="authBand appear d4" aria-hidden="true"><div>${(()=>{const w=['交代の記録','人格プロフィール','メモ','トーク','服薬','ルーレット','つながり','共有メモ','能力','切り替え方法'];const s=w.map(t=>`<span>${t}</span>`).join('');return s+s})()}</div></div>
-  <div class="authFeaturesWrap authInner appear d4"><div class="authFeatures">
-   <div class="authFeature"><span class="ic">${authIcon('cloud')}</span><div><b>入れた瞬間に保存</b><small>書いたものは、その場でクラウドに保存されます。</small></div><span class="n">01</span></div>
-   <div class="authFeature"><span class="ic">${authIcon('sync')}</span><div><b>どの端末にもすぐ反映</b><small>iPhoneで書いたメモが、Macにもすぐ届きます。</small></div><span class="n">02</span></div>
-   <div class="authFeature"><span class="ic">${authIcon('wifiOff')}</span><div><b>電波がなくても書ける</b><small>つながったときに、自動で送ります。</small></div><span class="n">03</span></div>
-  </div></div>
  </section>`;
  const email=document.getElementById('authEmail');
  email.value=authState.email;
  email.addEventListener('input',()=>{authState.email=email.value});
  el.querySelectorAll('[data-auth-view]').forEach(b=>b.addEventListener('click',()=>setAuthView(b.dataset.authView)));
- el.querySelector('[data-auth-eye]')?.addEventListener('click',e=>{
-  const b=e.currentTarget, input=document.getElementById('authPassword');
-  const show=input.type==='password';
-  input.type=show?'text':'password';
-  b.innerHTML=authIcon(show?'eyeOff':'eye');
+ el.querySelectorAll('[data-auth-eye]').forEach(b=>b.addEventListener('click',()=>{
+  const ids=['authPassword','authPassword2'].filter(id=>document.getElementById(id));
+  const show=document.getElementById(b.dataset.authEye).type==='password';
+  ids.forEach(id=>{document.getElementById(id).type=show?'text':'password'});
+  b.textContent=show?'隠す':'表示';
   b.setAttribute('aria-label',show?'パスワードを隠す':'パスワードを表示');
-  input.focus();
- });
- const pw=document.getElementById('authPassword'), meter=el.querySelector('.authMeter');
- if(pw&&meter)pw.addEventListener('input',()=>{meter.dataset.level=passwordLevel(pw.value)});
+ }));
+ const pw=document.getElementById('authPassword'), pw2=document.getElementById('authPassword2'), meter=el.querySelector('.authMeter'), match=el.querySelector('.authMatch');
+ const levels=['','弱い','ふつう','強い'];
+ const check=()=>{
+  if(meter){const level=passwordLevel(pw.value);meter.dataset.level=level;meter.querySelector('.authMeterText').textContent=levels[level]}
+  if(match){
+   const state=!pw2.value?'':pw2.value===pw.value?'ok':'ng';
+   match.dataset.state=state;
+   match.textContent=state==='ok'?'パスワードが一致しました':state==='ng'?'パスワードが一致しません':'';
+  }
+ };
+ pw?.addEventListener('input',check);
+ pw2?.addEventListener('input',check);
  document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();submitAuth(authView())});
 }
 
