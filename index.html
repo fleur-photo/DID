@@ -7167,7 +7167,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -14297,6 +14297,22 @@ function placeGliders(){
    glider.style.opacity='1';
    if(glider.style.transform!==`translate(${rect.x}px, ${rect.y}px)`&&glider.style.transform!==`translate(${rect.x}px,${rect.y}px)`||glider.style.width!==rect.w+'px'||glider.style.height!==rect.h+'px')set(glider,rect);
    gliderLast.set(key,rect);
+  });
+ }
+}
+// 描き直しの直前に、印がいま画面のどこにあるかを読んでおく。動いている途中で描き直しても、
+// 行き先ではなく「今見えている位置」から続きを動かせる（途中で次のタブを押しても飛ばない）。
+function captureGliders(){
+ for(const [selector] of GLIDER_GROUPS){
+  document.querySelectorAll(selector).forEach((box,index)=>{
+   const glider=[...box.children].find(child=>child.classList.contains('segGlider'));
+   if(!glider)return;
+   const boxRect=box.getBoundingClientRect(),own=glider.getBoundingClientRect();
+   gliderLast.set(selector+'#'+index,{
+    x:Math.round(own.left-boxRect.left-box.clientLeft+box.scrollLeft),
+    y:Math.round(own.top-boxRect.top-box.clientTop+box.scrollTop),
+    w:Math.round(own.width),h:Math.round(own.height)
+   });
   });
  }
 }
