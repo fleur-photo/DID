@@ -6090,7 +6090,104 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
 .hmIcon.hasHouse{background:transparent!important;padding:0}
 .hmIcon.hasHouse .houseIcon{width:36px!important;height:36px!important}
 .deleteBackup{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px}
+.appearanceList{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.appearanceOption{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px;border-radius:16px;background:transparent;text-align:left;font-weight:400}
+.appearanceOption.on{background:var(--blue2)}
+.appearanceText{flex:1;display:flex;flex-direction:column;gap:2px}.appearanceText b{font-weight:650}.appearanceText small{color:var(--muted);font-size:13px}
+.appearanceCheck{width:22px;color:var(--accent-ink)}
+.appearanceModal .actions button.ghost{display:none}
 </style>
+<style id="memoria-glass" data-no-dark>
+/* ===== リキッドグラス（2026-12-18 承認の模型どおり） =====
+ 押す部品（上の帯のボタン・下のメニュー・切り替え・ボタン・シート）は透けるガラス、
+ カードは一段濃いすりガラスにして、重なっても読めるようにしている。
+ ダークモードの色はここで自分で持つ（theme.js の自動変換の対象外：data-no-dark）。 */
+:root{--lg-bg:#e9f1f7;--lg-blob1:rgba(143,186,214,.5);--lg-blob2:rgba(184,176,222,.32);--lg-blob3:rgba(166,214,203,.32);
+ --lg-glass:rgba(226,238,247,.5);--lg-glass-strong:rgba(236,244,250,.86);--lg-edge:rgba(255,255,255,.82);--lg-edge-low:rgba(63,108,138,.16);
+ --lg-lens:rgba(255,255,255,.78);--lg-shade:0 10px 30px rgba(44,71,91,.14);--lg-surface:rgba(255,255,255,.62);--lg-surface-edge:rgba(255,255,255,.88);
+ --lg-chip:rgba(79,125,156,.1);--lg-field:rgba(255,255,255,.72);--lg-accent:#3f6c8a;--lg-accent-fill:#4f7d9c;--lg-scrim:rgba(30,50,66,.24)}
+html.dark{--lg-bg:#0b141b;--lg-blob1:rgba(54,98,130,.5);--lg-blob2:rgba(76,64,128,.36);--lg-blob3:rgba(40,96,88,.32);
+ --lg-glass:rgba(40,62,80,.42);--lg-glass-strong:rgba(24,38,50,.9);--lg-edge:rgba(190,222,242,.24);--lg-edge-low:rgba(0,0,0,.35);
+ --lg-lens:rgba(168,203,226,.2);--lg-shade:0 14px 34px rgba(0,0,0,.46);--lg-surface:rgba(28,44,57,.62);--lg-surface-edge:rgba(170,205,228,.16);
+ --lg-chip:rgba(168,203,226,.13);--lg-field:rgba(20,34,45,.72);--lg-accent:#a8cbe2;--lg-accent-fill:#5e8fb0;--lg-scrim:rgba(0,0,0,.48)}
+html,body{background:var(--lg-bg)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(60% 40% at 8% 6%,var(--lg-blob1),transparent 70%),radial-gradient(55% 35% at 96% 45%,var(--lg-blob2),transparent 70%),radial-gradient(60% 40% at 18% 96%,var(--lg-blob3),transparent 70%)}
+.shell,main,#app{background:transparent!important}
+/* 上の帯：不透明な帯をやめ、下の内容がぼけて見える「端のぼかし」にする */
+.top{background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;
+ -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+ background:linear-gradient(color-mix(in srgb,var(--lg-bg) 78%,transparent) 55%,transparent);
+ -webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.headerTools:not(:has(>button:not([hidden]))){display:none!important}
+.headerTools{margin-left:auto;display:flex;align-items:center;padding:2px;border-radius:999px}
+.headerTools .headerMenuBtn{margin-left:0;border-radius:999px!important;background:transparent!important}
+.headerTools .headerMenuBtn[aria-expanded="true"]{background:var(--lg-lens)!important}
+/* ガラスの素材（押す部品） */
+.lgGlass,.headerTools,#mobileNav,.headerMenu,
+.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{
+ background:var(--lg-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;
+ border:1px solid var(--lg-edge)!important;box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 -1px 0 var(--lg-edge-low),var(--lg-shade)!important}
+/* 切り替え（選んでいる印＝丸いレンズ） */
+.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{border-radius:999px!important;padding:4px!important}
+:is(.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes)>button{border-radius:999px!important;background:transparent!important;box-shadow:none!important;min-height:36px}
+:is(.masterTabs>.masterTab.active,.settingsSegment>button.selected,.memberListTabs>.memberListTab.active,.memoFilterSegments>button.selected,.memoCalendarModes>button.selected,.medScreenTabs>button.selected,.medicationMasterTabs>button.sel,.findRecentModes>button.selected,#mobileNav>button.active){
+ background:var(--lg-lens)!important;color:var(--lg-accent)!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 2px 8px rgba(44,71,91,.12)!important}
+html body .gliderOn>.active,html body .gliderOn>.selected,html body .gliderOn>.sel{background:transparent!important;box-shadow:none!important}
+.segGlider{border-radius:999px!important}
+/* 下のメニュー：浮いたガラスのカプセル */
+@media(max-width:760px){
+ #mobileNav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:5px!important;overflow:visible!important;height:64px;align-items:center}
+ #mobileNav>button{flex:1;min-width:0!important;height:54px;min-height:54px!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important}
+ #mobileNav>button.active{color:var(--lg-accent)!important;font-weight:650}
+ #mobileNav .ni{background:transparent!important;width:auto!important;height:24px!important}
+ main:not(.fixedScreenActive){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ #app.fixedScreenActive{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+/* カード：すりガラス */
+.card,.hero,.sharedBox,.homeTop .hero,.homeTop .card,.setGroup,.setProfile{
+ background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
+ box-shadow:inset 0 1px 0 var(--lg-surface-edge),0 4px 18px rgba(44,71,91,.07)!important}
+html.dark :is(.card,.hero,.sharedBox,.setGroup,.setProfile){box-shadow:inset 0 1px 0 var(--lg-surface-edge),0 6px 22px rgba(0,0,0,.35)!important}
+/* ボタン */
+button.primary{background:var(--lg-accent-fill)!important;color:#fff!important;border-radius:999px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 20px rgba(63,108,138,.28)!important}
+button.ghost{background:var(--lg-glass)!important;border:1px solid var(--lg-edge)!important;border-radius:999px!important;color:var(--lg-accent)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 var(--lg-edge)!important}
+/* 入力欄 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{background:var(--lg-field)!important;border-color:var(--lg-surface-edge)!important;border-radius:14px!important}
+/* 右上のメニュー・確認の画面・シート：濃いガラス */
+.headerMenu,.appDialogCard,#modal>section{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;backdrop-filter:blur(30px) saturate(190%)!important;border:1px solid var(--lg-edge)!important}
+.headerMenu{border-radius:26px!important}
+#modal{background:var(--lg-scrim)!important}
+@media(max-width:760px){
+ /* 画面の下から出るシートにする。指で下に払うと閉じる（enableSheetDrag） */
+ #modal{place-items:end center!important;padding:0!important}
+ #modal>section{width:100%!important;max-height:88vh!important;border-radius:30px 30px 0 0!important;padding-top:26px!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;position:relative;touch-action:pan-y}
+ #modal>section::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.45}
+ #modal>*:first-child{animation-name:mSheetUp!important;animation-duration:.45s!important}
+ #modal.leaving>*:first-child{animation:mSheetDown .22s var(--spring-out) both!important}
+ #modal.dragging>*:first-child,#modal.dragged>*:first-child{animation:none!important}
+}
+/* ダーク：グラデーションの文字（ログインの MEMORIA）は明るい色で作り直す */
+html.dark .authTitle{background-image:linear-gradient(90deg,#9cc2dc 0%,#cfe3f1 30%,#ffffff 48%,#cfe3f1 66%,#9cc2dc 100%)!important}
+/* 文字：大きい見出しは少し詰める（Apple の字詰めの考え方） */
+h1{letter-spacing:-.02em}
+.heroName,.setProfile b,.authTitle{letter-spacing:-.015em}
+/* 押せる場所は 44px 以上（Apple の決まり） */
+@media(pointer:coarse){
+ #app button,#app [role=button],#app select,.headerMenu button{min-height:44px}
+ #app button:not(.memberCardButton),#app [role=button]{min-width:44px}
+}
+@media(prefers-reduced-transparency:reduce){
+ .lgGlass,.headerTools,#mobileNav,.headerMenu,.card,.hero,.sharedBox,.setGroup,.setProfile,.appDialogCard,#modal>section,button.ghost,
+ .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body::before{display:none}
+}
+</style>
+<script src="./theme.js"></script>
 </head>
 <body>
 
@@ -6118,7 +6215,7 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
  </div>
 </div>
 
-<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerTools" id="headerTools"><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></div></header>
 <!-- ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）。toggleHeaderMenu() が開閉する -->
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
  <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
@@ -6148,6 +6245,17 @@ const LUCIDE={
  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
  arrowLeftRight:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+ chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+ chevronDown:'<path d="m6 9 6 6 6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ minus:'<path d="M5 12h14"/>',
+ chevronUp:'<path d="m18 15-6-6-6 6"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ arrowLeft:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ sunMoon:'<path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
  logOut:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
  download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
@@ -7462,7 +7570,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
   </div>
  </div>
  <div class="currentActions">
-  <button class="primary" data-action="newSwitch">＋ 交代を記録</button>
+  <button class="primary" data-action="newSwitch">${lu('plus','16px')} 交代を記録</button>
   <button class="currentSearch" data-action="findMember">${lu('search')} 呼び出す人を探す</button>
  </div>
 </section><div class="homeInfoCards">
@@ -7481,7 +7589,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
   <button class="homeInfoCard" data-view-info="${key}">
    <span class="homeInfoIcon">${icon}</span>
    <span class="homeInfoTitle">${title}</span>
-   <span class="homeInfoArrow">›</span>
+   <span class="homeInfoArrow">${lu('chevronRight','18px')}</span>
   </button>
  `).join('')}
 </div></div>${homeTodayHistory()}<div class="foot">記録は入れた瞬間にクラウドへ保存され、同じアカウントのほかの端末にもすぐ反映されます。</div>`}
@@ -7551,7 +7659,7 @@ function homeTodayHistory(){
    <div class="todayHistoryHead">
     <h2>今日の交代履歴</h2>
     <button class="todayHistoryLink" data-go="switches">
-     履歴で見る ›
+     履歴で見る ${lu('chevronRight','16px')}
     </button>
    </div>
    <div class="todayHistoryDate">
@@ -7612,14 +7720,14 @@ function sharedMemoHome(){
    </div>
    <div class="memoControls">
     ${collapsed?'':`<button class="memoEdit" data-action="editSharedMemo">${sharedMemoEditing?'完了':'修正'}</button>`}
-    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${collapsed?'▼':'▲'}</button>
+    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${lu(collapsed?'chevronDown':'chevronUp','18px')}</button>
    </div>
   </div>
   ${collapsed?'':groups.map(([key,title])=>`
    <div class="memoGroup">
     <div class="itemtop">
      <b>${title}</b>
-     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">＋ 追加</button>`:''}
+     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">${lu('plus','14px')} 追加</button>`:''}
     </div>
     ${(tasks[key]||[]).map(x=>`
      <div class="memoEntry">
@@ -7768,7 +7876,7 @@ function switchPage(){
  }
 
  return head('履歴','',
-  '<button class="primary" data-action="newSwitch">＋ 記録する</button>')
+  `<button class="primary" data-action="newSwitch">${lu('plus','16px')} 記録する</button>`)
   +tabs+switchHistoryContent();
 }
 
@@ -7900,7 +8008,7 @@ function switchHistoryContent(){
   <div class="switchCompactToolbar">
    <button class="ghost small switchHistoryFilter"
     data-action="switchHistoryFilter">
-    人：${esc(filterName)} ⌄
+    人：${esc(filterName)} ${lu('chevronDown','14px')}
    </button>
    <span class="tiny muted">右の時間＝次の交代まで</span>
   </div>
@@ -8071,7 +8179,7 @@ function abilityItems(){
 function abilitiesPage(){
  return `
   <button class="memberAdd" data-action="newAbility">
-   ＋ 項目を追加
+   ${lu('plus','16px')} 項目を追加
   </button>
   <div class="memberListCount">
    登録項目　${abilityItems().length}件
@@ -8227,7 +8335,7 @@ function connectionsPage(){
 
  return `
   <button class="memberAdd" data-action="newConnection">
-   ＋ つながりを追加
+   ${lu('plus','16px')} つながりを追加
   </button>
   <div class="memberListCount">
    登録済み ${pairs.length}組
@@ -8255,7 +8363,7 @@ function connectionsPage(){
        </span>
        <span class="connectionVisualMiddle">
         <span class="connectionVisualArrow">
-         ${left&&right?lu('arrowLeftRight'):left?'→':'←'}
+         ${left&&right?lu('arrowLeftRight'):left?lu('arrowRight'):lu('arrowLeft')}
         </span>
         ${(forward.instant||reverse.instant)
          ?'<span class="connectionVisualInstant">'+lu('zap','1em',true)+'</span>':''}
@@ -8264,7 +8372,7 @@ function connectionsPage(){
         <span class="connectionVisualAvatar">${memberAvatar(second)}</span>
         <span>${esc(memberName(b))}</span>
        </span>
-       <span class="connectionVisualEditMark">›</span>
+       <span class="connectionVisualEditMark">${lu('chevronRight','16px')}</span>
       </button>
      </section>
     `;
@@ -8318,7 +8426,7 @@ function openConnection(pair){
      ${lu('arrowLeftRight')} 両方向
     </button>
     <button type="button" data-direction="forward">
-     → 片方向（上の人から下の人）
+     ${lu('arrowRight','16px')} 片方向（上の人から下の人）
     </button>
    </div>
 
@@ -8742,7 +8850,7 @@ function medicationMasterRow(m){
    </div>
    <button class="medicationChevron"
     data-edit-med="${esc(m.id)}"
-    aria-label="薬の詳細">›</button>
+    aria-label="薬の詳細">${lu('chevronRight','18px')}</button>
   </div>
  `;
 }
@@ -9111,7 +9219,7 @@ function medicationPackMasterContent(){
  return `
   <div class="medicationMasterActions">
    <button class="primary" data-med-add-pack>
-    ＋ 一包化を登録
+    ${lu('plus','16px')} 一包化を登録
    </button>
   </div>
 
@@ -9231,10 +9339,10 @@ function masterMedsPage(){
 
    <div class="medicationMasterActions">
     <button class="ghost small" data-med-add-department>
-     ＋ 診療科
+     ${lu('plus','14px')} 診療科
     </button>
     <button class="primary" data-action="newMed">
-     ＋ 薬を登録
+     ${lu('plus','16px')} 薬を登録
     </button>
    </div>
 
@@ -9402,7 +9510,7 @@ function membersPage(){
   </div>
 
   <button class="memberAdd" data-action="newMember">
-   ＋ 人格を追加
+   ${lu('plus','16px')} 人格を追加
   </button>
 
   <div class="memberListTabs">
@@ -9600,7 +9708,7 @@ function memoMedicationRow(records){
    ${editable?`
     <button class="memoMedicationEdit"
      data-memo-medication-edit="${esc(first.groupId)}"
-     aria-label="服薬記録を修正">›</button>
+     aria-label="服薬記録を修正">${lu('chevronRight','18px')}</button>
    `:''}
   </div>`;
 }
@@ -9772,9 +9880,9 @@ function memoCalendar(){
     data-memo-new aria-label="新しいメモを書く">${lu('plus','20px')}</button>
   </div>
   <div class="memoCalendarNav">
-   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">‹</button>
+   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">${lu('chevronLeft','20px')}</button>
    <button data-memo-today>今日</button>
-   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">›</button>
+   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">${lu('chevronRight','20px')}</button>
   </div>
    <div class="memoCalendarGrid">
     ${['日','月','火','水','木','金','土']
@@ -9987,8 +10095,8 @@ function memoCompletionStatus(n){
   return {
    done:completed.size>0,
    label:completed.size
-    ?'✓ 対応済み（'+[...completed].map(memberName).join('、')+'）'
-    :'○ 未対応'
+    ?'対応済み（'+[...completed].map(memberName).join('、')+'）'
+    :'未対応'
   };
  }
 
@@ -9998,8 +10106,8 @@ function memoCompletionStatus(n){
  return {
   done,
   label:done
-   ?'✓ 全員対応済み'
-   :`${count?'✓':'○'} ${count}/${recipients.length}人対応済み`
+   ?'全員対応済み'
+   :`${count}/${recipients.length}人対応済み`
  };
 }
 
@@ -10011,7 +10119,7 @@ function memoCompletionMarkup(n){
  return `<button type="button"
   class="memoCompletionStatus ${status.done?'done':''}"
   data-memo-completion="${esc(n.id)}">
-  ${esc(status.label)}
+  ${status.done?lu('check','14px')+' ':''}${esc(status.label)}
  </button>`;
 }
 
@@ -10040,7 +10148,7 @@ function openMemoCompletion(id){
     <div class="memoCompletionPerson">
      <span>${esc(memberName(person))}</span>
      <span class="${completed.has(person)?'done':''}">
-      ${completed.has(person)?'✓ 対応済み':'未対応'}
+      ${completed.has(person)?lu('check','14px')+' 対応済み':'未対応'}
      </span>
     </div>
    `).join('')||'<div class="empty">まだ対応されていません。</div>'}
@@ -10355,7 +10463,7 @@ function memoReplyShortcut(){
  return `<button type="button"
   id="memoReplyShortcut" class="memoReplyShortcut">
   <span>自分への返信　${count}件</span>
-  <span>›</span>
+  <span>${lu('chevronRight','16px')}</span>
  </button>`;
 }
 
@@ -10384,7 +10492,7 @@ function openMemoIncomingThreads(){
        返信 ${replies.length}件
       </div>
      </div>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">返信はありません。</div>'}
   </div>
@@ -11017,7 +11125,7 @@ function notesPage(){
 
    ${memoMedicationFromScreen?`
     <button class="memoMedicationBack"
-     data-memo-medication-back>‹ 服薬に戻る</button>
+     data-memo-medication-back>${lu('chevronLeft','18px')} 服薬に戻る</button>
    `:''}
    ${memoCalendar()}
    ${memoDisplayFilters()}
@@ -11041,7 +11149,7 @@ function notesPage(){
    <section class="memoComposer">
     <div class="memoComposerInput">
      <button type="button" id="memoRecipient"
-      class="memoRecipientButton">${esc(memoRecipientLabel())} ▾</button>
+      class="memoRecipientButton">${esc(memoRecipientLabel())} ${lu('chevronDown','14px')}</button>
      <textarea id="memoDraft" rows="1"
       placeholder="${member?esc(member.name)+' として送る':'書いた人を決めずに送る'}"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
@@ -11166,7 +11274,7 @@ function editMemo(id){
   <button type="button" id="memoEditRecipients"
    class="memoEditRecipients">
    <span>${esc(label())}</span>
-   <span>›</span>
+   <span class="rowChevron">${lu('chevronRight','16px')}</span>
   </button>
 
   <div class="memoEditLabel">記録日時</div>
@@ -11899,7 +12007,7 @@ function talkListPage(){
 
  return head('トーク','',`
   <button class="talkNewButton"
-   id="talkNew" aria-label="新規トーク">＋</button>
+   id="talkNew" aria-label="新規トーク">${lu('plus','20px')}</button>
  `)+`
  <div class="talkCurrent">
   現在の人格：${esc(owner?memberName(owner):'未設定')}
@@ -12136,7 +12244,7 @@ function chatPage(){
  <div class="talkRoomLayout">
  <div class="talkRoomHeader">
   <button class="ghost" id="talkBack"
-   aria-label="トーク一覧へ戻る">‹</button>
+   aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
   <strong>${talkRoom==='group'
    ?'グループトーク':esc(memberName(talkRoom))}</strong>
   <button class="ghost talkSearchButton" id="talkSearch">検索</button>
@@ -12791,7 +12899,7 @@ function openMedicationDoseTime(groupId){
 
     <button type="button"
      class="medicationDoseEditClose"
-     aria-label="閉じる">×</button>
+     aria-label="閉じる">${lu('x','20px')}</button>
    </header>
 
    <div class="medicationDoseEditBody">
@@ -13224,7 +13332,7 @@ function medicationScreenSlotControls(
      taken?'remove':'add',
      id,timing,isPack,
      taken?slot.record.groupId:''
-    )}>✓</button>
+    )}>${lu('check','18px')}</button>
   </div>`;
 }
 
@@ -13275,7 +13383,7 @@ function medicationScreenControls(m,timing){
     <button
      aria-label="服薬記録を1回追加する"
      ${medicationScreenAction('add',m.id,timing)}>
-     ＋
+     ${lu('plus','18px')}
     </button>
    </div>
   </div>`;
@@ -13418,7 +13526,7 @@ function medicationScreenPack(pack,members){
       <b>${esc(pack.name)}</b>
       <button class="medScreenContents"
        data-med-screen-contents="${esc(pack.id)}">
-       中身 ▼
+       中身 ${lu('chevronDown','14px')}
       </button>
      </div>
     </div>
@@ -13542,7 +13650,7 @@ function medsPage(){
     `:'<span></span>'}
 
     <button data-med-screen-history>
-     これまでの記録（メモ） ›
+     これまでの記録（メモ） ${lu('chevronRight','16px')}
     </button>
    </div>
 
@@ -13639,7 +13747,7 @@ function bindMedicationScreen(){
   const contents=card.querySelector('.medScreenPackContents');
 
   contents.hidden=!contents.hidden;
-  b.textContent=contents.hidden?'中身 ▼':'中身 ▲';
+  b.innerHTML='中身 '+lu(contents.hidden?'chevronDown':'chevronUp','14px');
  });
 
  document.querySelectorAll('[data-med-screen-info]')
@@ -14008,6 +14116,26 @@ function houseIcon(size=56){
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
  return `<span class="houseIcon houseIconEmpty" style="width:${size}px;height:${size}px">${lu('house',Math.round(size*.46)+'px')}</span>`;
 }
+/* 画面の明るさ（自動 / ライト / ダーク）。切り替えの本体は public/theme.js */
+const APPEARANCE_OPTIONS=[['auto','自動','sunMoon','端末の設定に合わせる'],['light','ライト','sun','いつも明るい画面'],['dark','ダーク','moon','いつも暗い画面（夜に目が疲れにくい）']];
+function appearanceLabel(){
+ const v=window.memoriaTheme?.get?.()||'auto';
+ return (APPEARANCE_OPTIONS.find(o=>o[0]===v)||APPEARANCE_OPTIONS[0])[1];
+}
+function openAppearance(){
+ const cur=window.memoriaTheme?.get?.()||'auto';
+ const m=modal('明るさ',`<div class="appearanceList" role="radiogroup" aria-label="明るさ">
+  ${APPEARANCE_OPTIONS.map(([id,label,icon,hint])=>`<button type="button" class="appearanceOption${id===cur?' on':''}" role="radio" aria-checked="${id===cur}" data-appearance="${id}">
+   <span class="setRowIcon blue">${lu(icon,'18px')}</span><span class="appearanceText"><b>${label}</b><small>${hint}</small></span><span class="appearanceCheck">${id===cur?lu('check','20px'):''}</span></button>`).join('')}
+ </div>`,'閉じる');
+ m.classList.add('appearanceModal');
+ m.querySelectorAll('[data-appearance]').forEach(b=>b.onclick=()=>{
+  window.memoriaTheme?.set?.(b.dataset.appearance);
+  m.remove();
+  render();
+ });
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+}
 function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=false}){
  const tag=action?'button':'div';
  return `<${tag} ${action?`type="button" data-action="${action}"`:''} class="setRow ${danger?'danger':''}">
@@ -14035,6 +14163,12 @@ function settingsPage(){
    ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
   </div>
   <p class="setFoot">人格は、すべてこの家の中で管理します。名前とアイコンは、この家にログインしているどの端末でも同じものが出ます。</p>
+
+  <h3 class="setGroupTitle">表示</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'appearance',icon:'sunMoon',tone:'blue',label:'明るさ',value:appearanceLabel()})}
+  </div>
+  <p class="setFoot">「自動」は端末の設定（ライト / ダーク）に合わせます。この設定は端末ごとに保存されます。</p>
 
   <h3 class="setGroupTitle">アカウント</h3>
   <div class="setGroup">
@@ -14239,7 +14373,7 @@ function openDeleteAccount(){
 /* 選んでいる印を滑らせる。描き直しで印が作り直されても、前の位置から次の位置へ動かす。
  * 色・角丸・影は、選ばれている項目の元の見た目を最初に1回だけ読んでそのまま使う（デザインは変えない）。 */
 const GLIDER_GROUPS=[
- ['#mobileNav','button.active','.ni'],
+ ['#mobileNav','button.active'],
  ['#sideNav','button.active'],
  ['.masterTabs','.masterTab.active'],
  ['.settingsSegment','button.selected'],
@@ -14251,6 +14385,8 @@ const GLIDER_GROUPS=[
  ['.findRecentModes','button.selected']
 ];
 const gliderLast=new Map(),gliderLook=new Map();
+/* 明るさを切り替えたら、覚えていた「選んでいる印」の色を捨てて塗り直す */
+window.addEventListener('memoria-theme',()=>{gliderLook.clear();if(typeof placeGliders==='function')requestAnimationFrame(placeGliders)});
 function placeGliders(){
  for(const [selector,activeSelector,partSelector] of GLIDER_GROUPS){
   document.querySelectorAll(selector).forEach((box,index)=>{
@@ -14347,11 +14483,67 @@ function slideIn(el,cls,from,to,order){
 
 /* ポップアップ（#modal）を開いたときに呼ぶ。閉じるとき（.remove()）も、同じ道を戻る動きを付ける。
  * 閉じる動きの間に次のポップアップが開いても取り違えないよう、すぐに id を外してから消す。 */
+/* シートを指で下に払って閉じる（Apple の「指と一緒に動く・勢いを受け継ぐ」考え方）。
+ 指の位置どおりに動かし、離した時の速さから行き先を予測して、閉じるか戻るかを決める。
+ 中身が上までスクロールされている時だけ下に引ける（中のスクロールと取り合わないため）。 */
+function enableSheetDrag(wrap){
+ const sheet=wrap.firstElementChild;
+ if(!sheet||!matchMedia('(max-width:760px)').matches)return;
+ let startY=0,lastY=0,lastT=0,vel=0,dy=0,active=false,decided=false,pid=null;
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ sheet.addEventListener('pointerdown',e=>{
+  if(e.button!==0||wrap.classList.contains('leaving'))return;
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(sheet.scrollTop>0)return;
+  active=true;decided=false;dy=0;vel=0;startY=lastY=e.clientY;lastT=e.timeStamp;pid=e.pointerId;
+ });
+ sheet.addEventListener('pointermove',e=>{
+  if(!active||e.pointerId!==pid)return;
+  const d=e.clientY-startY;
+  if(!decided){
+   /* 10px 動くまでは、押したのか引いたのか決めない（押し間違いを防ぐ） */
+   if(Math.abs(d)<10)return;
+   if(d<0){active=false;return}
+   decided=true;
+   try{sheet.setPointerCapture(pid)}catch(_){}
+   wrap.classList.add('dragging');
+   sheet.style.transition='none';
+  }
+  const dt=Math.max(1,e.timeStamp-lastT);
+  vel=(e.clientY-lastY)/dt*1000;
+  lastY=e.clientY;lastT=e.timeStamp;
+  dy=Math.max(0,d);
+  sheet.style.transform=`translateY(${dy}px)`;
+ });
+ const end=e=>{
+  if(!active||e.pointerId!==pid)return;
+  active=false;
+  if(!decided)return;
+  wrap.classList.remove('dragging');
+  /* 勢いの予測（Apple のサンプルと同じ式）。行き先が高さの1/3を超えたら閉じる */
+  const d=.998,projected=dy+(vel/1000)*d/(1-d);
+  const h=sheet.getBoundingClientRect().height;
+  if(projected>h/3||vel>900){
+   wrap.classList.add('dragged');
+   const ms=reduce()?120:Math.max(140,Math.min(320,(h-dy)/Math.max(vel,900)*1000));
+   sheet.style.transition=`transform ${ms}ms cubic-bezier(.2,.8,.4,1)`;
+   sheet.style.transform='translateY(100%)';
+   setTimeout(()=>wrap.remove(),ms);
+  }else{
+   sheet.style.transition=reduce()?'none':'transform .42s cubic-bezier(.22,1,.36,1)';
+   sheet.style.transform='';
+  }
+ };
+ sheet.addEventListener('pointerup',end);
+ sheet.addEventListener('pointercancel',end);
+}
 function presentSheet(el){
+ if(el.id==='modal'||el.classList.contains('medicationDoseEditOverlay'))enableSheetDrag(el);
  const removeNow=el.remove.bind(el);
  el.remove=()=>{
   if(el.classList.contains('leaving'))return;
   if(el.id==='modal')el.removeAttribute('id');
+  if(el.classList.contains('dragged')){removeNow();return}
   el.classList.add('leaving','sheetLeaving');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(removeNow,reduce?150:200);
@@ -14674,7 +14866,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
      maxlength="60"
      value="${esc(draftName)}">
     <button type="button" id="swAddMethod">
-     ${editingMethodId?'変更':'＋ 追加'}
+     ${editingMethodId?'変更':`${lu('plus','14px')} 追加`}
     </button>
    </div>
    <div class="tiny muted">
@@ -15170,7 +15362,7 @@ async function openMember(id){
   <label>性別</label>
   <div class="profileChoices" id="memGenderChoices"></div>
   <button class="ghost small profileOptionAdd"
-   id="memGenderAdd">＋ 選択肢を追加</button>
+   id="memGenderAdd">${lu('plus','14px')} 選択肢を追加</button>
   <button type="button"
    class="ghost small profileOptionAdd"
    id="memGenderManage">選択肢を管理</button>
@@ -15179,7 +15371,7 @@ async function openMember(id){
   <label>役割（複数選択可）</label>
   <div class="profileChoices" id="memRoleChoices"></div>
   <button class="ghost small profileOptionAdd"
-   id="memRoleAdd">＋ 選択肢を追加</button>
+   id="memRoleAdd">${lu('plus','14px')} 選択肢を追加</button>
   <button type="button"
    class="ghost small profileOptionAdd"
    id="memRoleManage">選択肢を管理</button>
@@ -15206,7 +15398,7 @@ async function openMember(id){
    <div class="profileMbtiHead">
     <label>MBTI</label>
     <button type="button" class="ghost small"
-     id="memMbtiAdd">＋ 追加</button>
+     id="memMbtiAdd">${lu('plus','14px')} 追加</button>
    </div>
 
    <div id="memMbtiLatest"></div>
@@ -15337,7 +15529,7 @@ async function openMember(id){
         data-merge-target="${esc(member.id)}"
         aria-pressed="${mergedIntoIds.includes(member.id)}">
         <span>${esc(member.name)}</span>
-        <span class="memberMergeCheck">✓</span>
+        <span class="memberMergeCheck">${lu('check','16px')}</span>
        </button>
       `).join('')||'<p class="tiny muted">選択できる人格がいません。</p>'}
    </div>
@@ -15433,7 +15625,7 @@ async function openMember(id){
        aria-label="MBTIを編集" title="編集">${lu('pencil')}</button>
       <button type="button" class="ghost small"
        data-mbti-delete="${esc(r.id)}"
-       aria-label="MBTIを削除" title="削除">×</button>
+       aria-label="MBTIを削除" title="削除">${lu('x','16px')}</button>
      </div>
     </div>
    </div>
@@ -16402,7 +16594,7 @@ function openMed(id){
    <header class="medicationEditorHeader">
     <h2>${id?'薬を編集':'薬を追加'}</h2>
     <button type="button" id="medEditorClose"
-     aria-label="閉じる">×</button>
+     aria-label="閉じる">${lu('x','20px')}</button>
    </header>
 
    <div class="medicationEditorBody">
@@ -16419,7 +16611,7 @@ function openMed(id){
 
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       id="medAddDepartment">＋ 診療科を追加</button>
+       id="medAddDepartment">${lu('plus','14px')} 診療科を追加</button>
       <button type="button" class="medOutline"
        id="medEditDepartments">診療科の選択肢を編集</button>
      </div>
@@ -16484,7 +16676,7 @@ function openMed(id){
      <div id="medPurposeRows"></div>
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       data-add-rating="purpose">＋ 目的を追加</button>
+       data-add-rating="purpose">${lu('plus','14px')} 目的を追加</button>
       <button type="button" class="medOutline"
        data-edit-rating="purpose">目的の選択肢を編集</button>
      </div>
@@ -16495,7 +16687,7 @@ function openMed(id){
      <div id="medSideEffectRows"></div>
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       data-add-rating="sideEffects">＋ 副作用を追加</button>
+       data-add-rating="sideEffects">${lu('plus','14px')} 副作用を追加</button>
       <button type="button" class="medOutline"
        data-edit-rating="sideEffects">副作用の選択肢を編集</button>
      </div>
@@ -17181,11 +17373,11 @@ function openHospitalList(){
       <b>${esc(h.name||'名称未設定')}</b>
       <small>${esc(h.department||'')}</small>
      </span>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">病院はまだ登録されていません</div>'}
   </div>
- `,'＋ 病院を追加');
+ `,`${lu('plus','16px')} 病院を追加`);
  m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-hospital-index]').forEach(b=>{
@@ -17212,7 +17404,7 @@ function openHospitalDetail(index){
 
  const supplies=Array.isArray(h.supplies)?h.supplies:[];
  const m=modal('病院の詳細',`
-  <button class="hospitalBack" id="hospitalBack">‹ 病院の一覧</button>
+  <button class="hospitalBack" id="hospitalBack">${lu('chevronLeft','18px')} 病院の一覧</button>
   <div class="hospitalHeading">
    <span class="hospitalIcon">${lu('cross','1em',true)}</span>
    <div>
@@ -17393,11 +17585,11 @@ function openContactList(){
       <b>${esc(c.name||'名前未設定')}</b>
       <small>${esc(c.relation||'')}</small>
      </span>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">連絡先はまだ登録されていません</div>'}
   </div>
- `,'＋ 連絡先を追加');
+ `,`${lu('plus','16px')} 連絡先を追加`);
  m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-contact-index]').forEach(b=>{
@@ -17423,7 +17615,7 @@ function openContactDetail(index){
  </div>`;
 
  const m=modal('連絡先の詳細',`
-  <button class="hospitalBack" id="contactBack">‹ 連絡先の一覧</button>
+  <button class="hospitalBack" id="contactBack">${lu('chevronLeft','18px')} 連絡先の一覧</button>
   <div class="hospitalHeading">
    <span class="hospitalIcon contactLineIcon"><svg viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="1.6"
@@ -17988,10 +18180,10 @@ function openFindMember(){
  const stepper=(key,value,label)=>`
   <div class="findStepper">
    <button type="button" data-step="${key}"
-    data-delta="-1" aria-label="${label}を減らす">−</button>
+    data-delta="-1" aria-label="${label}を減らす">${lu('minus','16px')}</button>
    <span id="findValue_${key}">${value}</span>
    <button type="button" data-step="${key}"
-    data-delta="1" aria-label="${label}を増やす">＋</button>
+    data-delta="1" aria-label="${label}を増やす">${lu('plus','16px')}</button>
   </div>
  `;
 
@@ -18748,7 +18940,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
