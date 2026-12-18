@@ -44,7 +44,9 @@ export const RECORD_LISTS = [
   { path: ["settings", "switchMethodItems"], name: "switchMethodItems", optional: true },
   { path: ["settings", "rouletteHistory"], name: "rouletteHistory", optional: true },
   { path: ["settings", "genderItems"], name: "genderItems", optional: true },
-  { path: ["settings", "roleItems"], name: "roleItems", optional: true }
+  { path: ["settings", "roleItems"], name: "roleItems", optional: true },
+  // 通知（30日分）。アプリが自分で作る記録。
+  { path: ["notices"], name: "notices", optional: true }
 ];
 
 // クラウドに送らない、この端末だけの項目。

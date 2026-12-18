@@ -6292,6 +6292,62 @@ html body #modal .filterSearch input{flex:1;border:0!important;background:transp
 #houseBioInput{width:100%;resize:vertical;min-height:84px}
 .houseBioCount{text-align:right;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .modalDelete{width:100%;margin-top:18px}
+.setRowIcon.red{background:#d9655f}
+/* ===== 通知 ===== */
+/* 右上のベル（メニューの横）。未読の数を赤で出す */
+.headerBellBtn{position:relative;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:999px;background:transparent!important;box-shadow:none!important;color:var(--ink)!important}
+.headerBellBtn:active{background:var(--lg-chip)!important}
+.bellBadge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--lg-glass-strong,#fff);font-variant-numeric:tabular-nums}
+.bellBadge[hidden]{display:none}
+/* 上から降りてくる帯（インスタと同じ形。色はリキッドグラス） */
+.noticeBanner{position:fixed;z-index:60;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-width:520px;margin:0 auto;transform:translateY(calc(-100% - 24px - env(safe-area-inset-top)));transition:transform .5s cubic-bezier(.2,.9,.25,1.12);touch-action:none}
+.noticeBanner.in{transform:translateY(0)}
+.noticeBanner.out{transform:translateY(calc(-100% - 24px - env(safe-area-inset-top)));transition:transform .3s cubic-bezier(.4,0,1,1)}
+.noticeBanner.dragging{transition:none}
+.noticeBannerBody{width:100%;min-height:68px!important;display:flex;align-items:center;gap:12px;padding:12px 14px!important;border-radius:22px!important;text-align:left;color:var(--ink)!important;background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--lg-edge-low)!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 12px 36px rgba(31,52,68,.22)!important}
+.noticeBannerText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.noticeBannerText b{font-size:14px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.noticeBannerText span{font-size:13.5px;line-height:1.35;color:var(--ink);opacity:.86;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.noticeBannerBody small{align-self:flex-start;flex:none;font-size:11.5px;color:var(--muted)}
+.noticeIcon{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--lg-accent-fill)}
+.noticeIcon-med{background:#4e9a70}
+.noticeIcon-dm{background:#5f8fb3}
+.noticeIcon-social{background:#c98a3e}
+@media(prefers-reduced-motion:reduce){.noticeBanner,.noticeBanner.out{transition:opacity .2s ease}.noticeBanner{transform:none;opacity:0}.noticeBanner.in{opacity:1}.noticeBanner.out{opacity:0;transform:none}}
+@media(prefers-reduced-transparency:reduce){.noticeBannerBody{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 通知の一覧 */
+.noticeGroup{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.noticeGroup:first-of-type{margin-top:4px}
+.noticeList{display:flex;flex-direction:column}
+.noticeRow{display:flex;align-items:center;gap:12px;min-height:60px!important;padding:8px 4px!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;text-align:left}
+.noticeRow:active{background:var(--lg-chip)!important}
+.noticeRow.unread{background:var(--lg-chip)!important}
+.noticeRowText{flex:1;min-width:0;font-size:14px;line-height:1.45}
+.noticeRowText small{display:block;font-size:12px;color:var(--muted)}
+.noticeDot{flex:none;width:9px;height:9px;border-radius:50%;background:#ff3040}
+.noticeEmpty{line-height:1.7}
+/* 通知の設定 */
+.noticeToggles{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--lg-surface);border:1px solid var(--lg-surface-edge)}
+.noticeToggle{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;margin:0;font-weight:600;cursor:pointer}
+.noticeToggle+.noticeToggle{border-top:1px solid var(--lg-surface-edge)}
+.noticeToggleIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--lg-chip);color:var(--lg-accent)}
+.noticeToggleLabel{flex:1;font-size:15px}
+.noticeToggle input{position:absolute;opacity:0;width:1px;height:1px}
+.noticeSwitch{position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:rgba(120,140,155,.32);transition:background .25s ease}
+.noticeSwitch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.noticeToggle input:checked+.noticeSwitch{background:#4e9a70}
+.noticeToggle input:checked+.noticeSwitch::after{transform:translateX(20px)}
+.noticeToggle input:focus-visible+.noticeSwitch{outline:2px solid var(--lg-accent);outline-offset:2px}
+.noticeQuiet{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.noticeQuiet[hidden]{display:none}
+.noticeQuiet label{flex:1;display:flex;flex-direction:column;gap:4px;margin:0;font-size:12.5px;color:var(--muted)}
+.noticeQuiet span{padding-bottom:12px;color:var(--muted)}
+/* 薬の登録：区分ごとの通知の時刻 */
+.medNoticeTimes{margin-top:12px}
+.medNoticeTimes:empty{display:none}
+.medNoticeRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.medNoticeRow>span{width:52px;font-weight:650}
+.medNoticeRow input{flex:1;max-width:160px}
 </style>
 <script src="./theme.js"></script>
 </head>
@@ -6321,7 +6377,7 @@ html body #modal .filterSearch input{flex:1;border:0!important;background:transp
  </div>
 </div>
 
-<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerTools" id="headerTools"><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></div></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerTools" id="headerTools"><button type="button" class="headerBellBtn" id="headerBellBtn" aria-label="通知" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="bellBadge" hidden></span></button><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></div></header>
 <!-- ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）。toggleHeaderMenu() が開閉する -->
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
  <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
@@ -6840,6 +6896,7 @@ async function confirmLogout(){
 }
 document.getElementById('headerMenuLogout').addEventListener('click',()=>{closeHeaderMenu();confirmLogout()});
 document.getElementById('headerMenuSettings').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')go('settings')});
+document.getElementById('headerBellBtn').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')openNoticeList()});
 
 function normalizeData(raw){
  const loadedSettings={...defaults.settings,...(raw?.settings||{})};
@@ -6916,6 +6973,7 @@ async function connectCloud(user){
   cloudPhase='ready';
   render();
   showSyncStatus();
+  startNoticeWatch();
  }catch(error){
   console.error('クラウドの読み込みに失敗しました:',error);
   cloudPhase='error';
@@ -7329,7 +7387,7 @@ function navButton([id,ic,t]){
  const label=unread?`${t}（未読 ${unread}件）`:t;
  return `<button class="${current?'active':''}" data-go="${id}" aria-label="${label}"><span class="ni">${icon}${badge}</span><span class="navText">${t}</span></button>`;
 }
-function nav(){const html=navItems.map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html}
+function nav(){const html=navItems.map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html;updateNoticeBell()}
 
 function prepareFixedScreen(){
  const app=document.getElementById('app');
@@ -14375,6 +14433,288 @@ function markTalkRead(){
  Promise.resolve(save()).finally(()=>{talkReadSaving=false;nav()});
 }
 
+/* ============================================================================
+ * 通知（アプリを開いている間だけ）
+ * - 通知は data.notices に入れてクラウドへ保存する（30日分。アカウントで1つ）。
+ * - 出来事ごとに決まった ID を付けるので、同じ出来事を2回通知しない（2台で開いていても1件になる）。
+ * - 上から降りてくる帯（インスタと同じ形）を出す。通知しない時間帯は帯を出さず、一覧と未読の数にだけ入れる。
+ * - 種類：med（薬の時刻）/ dm（他の家からのDM）/ social（フレンド申請など）。家の中のトークは通知しない。
+ * ========================================================================== */
+const NOTICE_KEEP_DAYS=30;
+const NOTICE_TYPES=[
+ ['med','薬の時刻','pill'],
+ ['dm','他の家からのメッセージ','messageCircle'],
+ ['social','フレンド申請など','userPlus']
+];
+function noticePrefs(){
+ const p=data.settings.noticePrefs&&typeof data.settings.noticePrefs==='object'?data.settings.noticePrefs:{};
+ return {
+  med:p.med!==false,dm:p.dm!==false,social:p.social!==false,
+  quietOn:p.quietOn===true,
+  quietFrom:/^\d{2}:\d{2}$/.test(p.quietFrom)?p.quietFrom:'23:00',
+  quietTo:/^\d{2}:\d{2}$/.test(p.quietTo)?p.quietTo:'07:00',
+  hideBody:p.hideBody===true
+ };
+}
+function noticeList(){return Array.isArray(data.notices)?data.notices:[]}
+function noticeUnreadCount(){
+ if(cloudPhase!=='ready')return 0;
+ return noticeList().filter(n=>!n.read).length;
+}
+const hhmm=value=>{const [h,m]=String(value).split(':').map(Number);return h*60+m};
+// 通知しない時間帯か（23:00〜7:00 のように日をまたぐ時間帯にも対応）
+function inQuietHours(date=new Date(),prefs=noticePrefs()){
+ if(!prefs.quietOn)return false;
+ const now=date.getHours()*60+date.getMinutes();
+ const from=hhmm(prefs.quietFrom),to=hhmm(prefs.quietTo);
+ if(from===to)return true;
+ return from<to?(now>=from&&now<to):(now>=from||now<to);
+}
+// 通知を1件足す。同じ ID がもうあれば何もしない。banner=false なら一覧にだけ入れる。
+async function addNotice({id,type,title,body='',target='',at=new Date().toISOString()},{banner=true}={}){
+ if(cloudPhase!=='ready'||!id)return false;
+ const prefs=noticePrefs();
+ if(prefs[type]===false)return false;
+ if(noticeList().some(n=>n.id===id))return false;
+ if((data.sync?.tombstones||[]).some(t=>t.collection==='notices'&&t.id===id))return false;
+ const notice=stampSyncRecord({id,type,title,body,target,at,read:false});
+ data.notices=[...noticeList(),notice];
+ if(!await save()){data.notices=noticeList().filter(n=>n.id!==id);return false}
+ updateNoticeBell();
+ if(banner&&!inQuietHours(new Date(),prefs))showNoticeBanner(notice);
+ return true;
+}
+function noticeBodyText(n,prefs=noticePrefs()){
+ if(prefs.hideBody&&n.type!=='med')return n.type==='dm'?'新しいメッセージが届きました':'新しいお知らせがあります';
+ return n.body||'';
+}
+function noticeIconHtml(n){
+ const icon=(NOTICE_TYPES.find(t=>t[0]===n.type)||[])[2]||'bell';
+ return `<span class="noticeIcon noticeIcon-${esc(n.type||'')}">${lu(icon,'20px')}</span>`;
+}
+function noticeTimeLabel(at){
+ const t=Date.parse(at);if(!Number.isFinite(t))return '';
+ const diff=Math.max(0,Date.now()-t)/60000;
+ if(diff<1)return 'たった今';
+ if(diff<60)return Math.floor(diff)+'分前';
+ if(diff<1440)return Math.floor(diff/60)+'時間前';
+ return Math.floor(diff/1440)+'日前';
+}
+function openNoticeTarget(n){
+ if(n?.target&&typeof n.target==='string')go(n.target);
+}
+
+/* 上から降りてくる帯。指で上に払うと消え、押すとその画面へ。4.5秒で自動で上へ戻る。
+ * 続けて届いたときは、前の帯が戻ってから次を出す。 */
+const noticeQueue=[];
+let noticeShowing=false;
+function showNoticeBanner(n){
+ noticeQueue.push(n);
+ if(!noticeShowing)nextNoticeBanner();
+}
+function nextNoticeBanner(){
+ const n=noticeQueue.shift();
+ if(!n){noticeShowing=false;return}
+ noticeShowing=true;
+ const el=document.createElement('div');
+ el.className='noticeBanner';
+ el.setAttribute('role','status');
+ el.innerHTML=`<button type="button" class="noticeBannerBody">
+  ${noticeIconHtml(n)}
+  <span class="noticeBannerText"><b>${esc(n.title||'MEMORIA')}</b><span>${esc(noticeBodyText(n))}</span></span>
+  <small>${noticeTimeLabel(n.at)}</small>
+ </button>`;
+ document.body.append(el);
+ requestAnimationFrame(()=>el.classList.add('in'));
+ let timer=setTimeout(()=>leave(),4500);
+ let startY=null,dy=0,startT=0,moved=false;
+ const leave=(up=true)=>{
+  clearTimeout(timer);
+  if(el.classList.contains('out'))return;
+  el.style.transform='';
+  el.classList.remove('in','dragging');
+  el.classList.add('out');
+  setTimeout(()=>{el.remove();nextNoticeBanner()},up?320:0);
+ };
+ el.addEventListener('pointerdown',e=>{startY=e.clientY;startT=performance.now();dy=0;moved=false;clearTimeout(timer);el.setPointerCapture?.(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(startY===null)return;
+  dy=e.clientY-startY;
+  if(Math.abs(dy)>6)moved=true;
+  if(moved){el.classList.add('dragging');el.style.transform=`translateY(${dy<0?dy:dy*.25}px)`}
+ });
+ const end=()=>{
+  if(startY===null)return;
+  const v=dy/Math.max(1,performance.now()-startT)*1000;
+  startY=null;
+  el.classList.remove('dragging');
+  if(moved&&(dy<-30||v<-500)){leave();return}
+  el.style.transform='';
+  if(!moved){leave();openNoticeTarget(n);markNoticesRead([n.id]);return}
+  timer=setTimeout(()=>leave(),3000);
+ };
+ el.addEventListener('pointerup',end);
+ el.addEventListener('pointercancel',()=>{startY=null;el.classList.remove('dragging');el.style.transform='';timer=setTimeout(()=>leave(),3000)});
+}
+
+async function markNoticesRead(ids=null){
+ const targets=noticeList().filter(n=>!n.read&&(!ids||ids.includes(n.id)));
+ if(!targets.length)return;
+ const set=new Set(targets.map(n=>n.id));
+ const before=data.notices;
+ data.notices=noticeList().map(n=>set.has(n.id)?stampSyncRecord({...n,read:true},n):n);
+ if(!await save())data.notices=before;
+ updateNoticeBell();
+}
+// 30日より古い通知を消す（開いたときに1回）
+async function pruneOldNotices(){
+ const limit=Date.now()-NOTICE_KEEP_DAYS*86400000;
+ const old=noticeList().filter(n=>{const t=Date.parse(n.at);return Number.isFinite(t)&&t<limit});
+ if(!old.length)return;
+ for(const n of old)recordDeletion('notices',n.id);
+ const ids=new Set(old.map(n=>n.id));
+ data.notices=noticeList().filter(n=>!ids.has(n.id));
+ await save();
+}
+
+// 右上のベル。未読の数を赤で出す。
+function updateNoticeBell(){
+ const bell=document.getElementById('headerBellBtn');
+ if(!bell)return;
+ bell.hidden=cloudPhase!=='ready';
+ const n=noticeUnreadCount();
+ const badge=bell.querySelector('.bellBadge');
+ badge.hidden=!n;
+ badge.textContent=n>99?'99+':String(n);
+ bell.setAttribute('aria-label',n?`通知（未読 ${n}件）`:'通知');
+}
+
+// 通知の一覧（ベルから開く）。開いたら全部を既読にする。今日・今週・それより前に分ける。
+function openNoticeList(){
+ const list=[...noticeList()].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const unread=new Set(list.filter(n=>!n.read).map(n=>n.id));
+ const start=new Date();start.setHours(0,0,0,0);
+ const today=start.getTime(),week=today-6*86400000;
+ const groups=[['今日',n=>Date.parse(n.at)>=today],['今週',n=>Date.parse(n.at)>=week&&Date.parse(n.at)<today],['それより前',n=>Date.parse(n.at)<week]];
+ const prefs=noticePrefs();
+ const m=modal('通知',list.length?groups.map(([label,test])=>{
+  const items=list.filter(test);
+  if(!items.length)return '';
+  return `<h3 class="noticeGroup">${label}</h3>
+   <div class="noticeList">${items.map(n=>`
+    <button type="button" class="noticeRow ${unread.has(n.id)?'unread':''}" data-notice-open="${esc(n.id)}">
+     ${noticeIconHtml(n)}
+     <span class="noticeRowText"><b>${esc(n.title||'')}</b> ${esc(noticeBodyText(n,prefs))}<small>${noticeTimeLabel(n.at)}</small></span>
+     ${unread.has(n.id)?'<span class="noticeDot" aria-label="未読"></span>':''}
+    </button>`).join('')}</div>`;
+ }).join(''):'<div class="empty noticeEmpty">通知はまだありません。<br>薬の時刻やメッセージがここに届きます。</div>','閉じる');
+ m.classList.add('noticeModal');
+ // 一覧は見るだけなので、下の「キャンセル / 閉じる」は出さない（上の「閉じる」と下に払うで閉じる）
+ m.querySelector('.actions')?.remove();
+ m.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=()=>{
+  const n=list.find(x=>x.id===b.dataset.noticeOpen);
+  m.remove();openNoticeTarget(n);
+ });
+ markNoticesRead();
+}
+
+/* 薬の時刻の通知。薬ごと・区分ごとに入れた時刻（med.noticeTimes）になったら1回だけ出す。
+ * 同じ区分・同じ時刻の薬は1件にまとめる。その区分の薬がもう全部記録済みなら出さない。
+ * 時刻から10分以内なら帯を出し、それより後に開いたときは一覧にだけ入れる（その日のうちだけ）。 */
+function localDateKey(d=new Date()){
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function medDoseRecorded(med,timing,day){
+ return data.doses.some(d=>d.med===med.id&&d.timing===timing&&medicationDoseDay(d)===day);
+}
+let medNoticeBusy=false;
+async function checkMedicationNotices(now=new Date()){
+ if(cloudPhase!=='ready'||medNoticeBusy||!noticePrefs().med)return;
+ medNoticeBusy=true;
+ try{
+  const groups=new Map();
+  for(const med of medicationRecords()){
+   if(!medicationIsActive(med)||med.scheduleType!=='scheduled'||!med.noticeTimes)continue;
+   for(const timing of med.timings||[]){
+    const time=med.noticeTimes[timing];
+    if(!/^\d{2}:\d{2}$/.test(time||''))continue;
+    const key=timing+'|'+time;
+    if(!groups.has(key))groups.set(key,{timing,time,meds:[]});
+    groups.get(key).meds.push(med);
+   }
+  }
+  const nowMin=now.getHours()*60+now.getMinutes();
+  const dateKey=localDateKey(now);
+  for(const {timing,time,meds} of groups.values()){
+   const at=hhmm(time);
+   if(nowMin<at)continue;
+   const fireAt=new Date(now);fireAt.setHours(Math.floor(at/60),at%60,0,0);
+   const day=medicationDay(fireAt);
+   const waiting=meds.filter(m=>!medDoseRecorded(m,timing,day));
+   if(!waiting.length)continue;
+   await addNotice({
+    id:`med-${dateKey}-${timing}-${time.replace(':','')}`,
+    type:'med',
+    title:`${timing}の薬の時間です`,
+    body:waiting.map(m=>m.name).filter(Boolean).join('、'),
+    target:'meds',
+    at:fireAt.toISOString()
+   },{banner:nowMin-at<=10});
+  }
+ }finally{medNoticeBusy=false}
+}
+let noticeTimer=null;
+function startNoticeWatch(){
+ if(noticeTimer)return;
+ pruneOldNotices();
+ checkMedicationNotices();
+ noticeTimer=setInterval(()=>checkMedicationNotices(),20000);
+}
+
+// 通知の設定（設定 > 通知）
+function noticeSettingsLabel(){
+ const p=noticePrefs();
+ const on=NOTICE_TYPES.filter(([k])=>p[k]).length;
+ return on===NOTICE_TYPES.length?'すべてオン':on?`${on}種類オン`:'オフ';
+}
+function openNoticeSettings(){
+ const p=noticePrefs();
+ const toggle=(key,label,on,icon)=>`<label class="noticeToggle">
+  <span class="noticeToggleIcon">${lu(icon,'18px')}</span>
+  <span class="noticeToggleLabel">${label}</span>
+  <input type="checkbox" data-pref="${key}" ${on?'checked':''}>
+  <span class="noticeSwitch" aria-hidden="true"></span>
+ </label>`;
+ const m=modal('通知',`
+  <h3 class="noticeGroup">通知する出来事</h3>
+  <div class="noticeToggles">${NOTICE_TYPES.map(([k,label,icon])=>toggle(k,label,p[k],icon)).join('')}</div>
+  <p class="tiny muted">家の中のトーク（人格どうし）は通知しません。通知はアプリを開いている間だけ出ます。</p>
+  <h3 class="noticeGroup">通知しない時間帯</h3>
+  <div class="noticeToggles">${toggle('quietOn','時間帯を決める',p.quietOn,'moon')}</div>
+  <div class="noticeQuiet" ${p.quietOn?'':'hidden'}>
+   <label>はじめ<input type="time" data-pref-time="quietFrom" value="${esc(p.quietFrom)}"></label>
+   <span aria-hidden="true">〜</span>
+   <label>おわり<input type="time" data-pref-time="quietTo" value="${esc(p.quietTo)}"></label>
+  </div>
+  <p class="tiny muted">この時間帯は、上から降りてきません。通知の一覧と未読の数には入ります。</p>
+  <h3 class="noticeGroup">表示</h3>
+  <div class="noticeToggles">${toggle('hideBody','メッセージの本文を隠す',p.hideBody,'x')}</div>
+  <p class="tiny muted">オンにすると、通知には「新しいメッセージが届きました」とだけ出ます。</p>
+ `,'保存');
+ m.querySelector('[data-pref="quietOn"]').onchange=e=>{m.querySelector('.noticeQuiet').hidden=!e.target.checked};
+ const b=m.querySelector('#modalSave');
+ b.onclick=async()=>{
+  const next={...p};
+  m.querySelectorAll('[data-pref]').forEach(i=>{next[i.dataset.pref]=i.checked});
+  m.querySelectorAll('[data-pref-time]').forEach(i=>{if(/^\d{2}:\d{2}$/.test(i.value))next[i.dataset.prefTime]=i.value});
+  const before=data.settings.noticePrefs;
+  data.settings.noticePrefs=next;
+  b.disabled=true;
+  if(!await save()){data.settings.noticePrefs=before;b.disabled=false;return}
+  m.remove();render();appToast('保存しました');
+ };
+}
+
 function settingsPage(){
  const email=window.firebaseCurrentUser?.email||'';
  const name=houseName();
@@ -14393,6 +14733,12 @@ function settingsPage(){
    ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
   </div>
   <p class="setFoot">人格は、すべてこの家の中で管理します。名前とアイコンは、この家にログインしているどの端末でも同じものが出ます。</p>
+
+  <h3 class="setGroupTitle">通知</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'noticeSettings',icon:'bell',tone:'red',label:'通知',value:noticeSettingsLabel()})}
+  </div>
+  <p class="setFoot">薬の時刻、他の家からのメッセージ、フレンド申請などを、アプリを開いている間に上からお知らせします。薬の時刻は、薬の登録画面で区分ごとに入れます。</p>
 
   <h3 class="setGroupTitle">表示</h3>
   <div class="setGroup">
@@ -16817,6 +17163,8 @@ function openMed(id){
  let departmentId=old.departmentId||'';
  let scheduleType=old.scheduleType||'';
  const timings=new Set(old.timings||[]);
+ // 区分ごとの通知の時刻（例：{朝:'08:00'}）。空の区分は通知しない。
+ const noticeTimes=new Map(Object.entries(old.noticeTimes&&typeof old.noticeTimes==='object'?old.noticeTimes:{}).filter(([t,v])=>/^\d{2}:\d{2}$/.test(v)));
 
  const ratings={
   purpose:new Map(
@@ -16884,6 +17232,7 @@ function openMed(id){
       <label>飲むタイミング（複数選択可）</label>
       <div id="medTimingChips"
        class="medEditorChips"></div>
+      <div id="medNoticeTimes" class="medNoticeTimes"></div>
      </div>
 
      <div class="medEditorSection"
@@ -17130,6 +17479,25 @@ function openMed(id){
     renderTimings();
    };
   });
+  renderNoticeTimes();
+ }
+
+ // 選んだ区分ごとに「通知の時刻」を入れる欄（入れなければ、その区分は通知しない）
+ function renderNoticeTimes(){
+  const root=get('medNoticeTimes');
+  const list=MEDICATION_TIMINGS.filter(t=>timings.has(t));
+  root.innerHTML=list.length?`<label>通知の時刻（入れた区分だけ、その時刻に通知する）</label>
+   ${list.map(t=>`<div class="medNoticeRow">
+    <span>${esc(t)}</span>
+    <input type="time" data-notice-timing="${esc(t)}" value="${esc(noticeTimes.get(t)||'')}" aria-label="${esc(t)}の通知の時刻">
+    <button type="button" class="ghost small" data-notice-clear="${esc(t)}" ${noticeTimes.get(t)?'':'hidden'}>通知しない</button>
+   </div>`).join('')}`:'';
+  root.querySelectorAll('[data-notice-timing]').forEach(input=>input.onchange=()=>{
+   const t=input.dataset.noticeTiming;
+   if(/^\d{2}:\d{2}$/.test(input.value))noticeTimes.set(t,input.value);else noticeTimes.delete(t);
+   renderNoticeTimes();
+  });
+  root.querySelectorAll('[data-notice-clear]').forEach(b=>b.onclick=()=>{noticeTimes.delete(b.dataset.noticeClear);renderNoticeTimes()});
  }
 
  function renderRatings(type){
@@ -17454,6 +17822,9 @@ function openMed(id){
     timings:scheduleType==='scheduled'
      ?MEDICATION_TIMINGS.filter(t=>timings.has(t))
      :[],
+    noticeTimes:scheduleType==='scheduled'
+     ?Object.fromEntries(MEDICATION_TIMINGS.filter(t=>timings.has(t)&&noticeTimes.has(t)).map(t=>[t,noticeTimes.get(t)]))
+     :{},
     dose,
     amount,
     unit,
@@ -19061,7 +19432,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
