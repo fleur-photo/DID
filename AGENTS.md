@@ -60,6 +60,15 @@ AIに作業を頼むときは「AGENTS.md と README.md を読んでから作業
 4. もう1人が中身を見てからマージする。
 5. `firestore.rules` を変えた場合は、マージより先に `npx firebase deploy --only firestore:rules` を実行する。
 
+### Coffiest の指示：作業が1つ終わるたびに本番に出す
+
+Coffiest が AI に頼む作業は、1つ終わるたびに「Pull Request → マージ → 本番（https://did-taupe.vercel.app）で反映を確かめる」まで行う。いくつもまとめてから出さない。
+
+- 上の 4.「もう1人が中身を見てからマージする」とぶつかる。Coffiest の作業では、この指示を優先して、見てもらう前にマージする。
+- その代わり、マージ前に `npm test` が全部通ること、Vercel の確認用URLのビルドが成功していることを必ず確かめる。
+- fleur-photo は、マージ済みの Pull Request をあとから見て、気になる点があれば伝える。
+- `firestore.rules` を変える作業だけは、本番のルールを先に出す必要があるので、fleur-photo（Firebase の持ち主）に頼んでから出す。
+
 ## 今だれが何をしているか
 
 作業を始める前に、GitHub の Pull Request 一覧と、作業中のブランチを確認する。
