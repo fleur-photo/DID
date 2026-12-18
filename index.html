@@ -6659,6 +6659,23 @@ img,video,canvas,svg{max-width:100%}
 .pr2Done b{font-size:20px;color:#4b7a96}
 .pr2Done p{margin:0 0 14px;font-size:13px;color:#5d7282}
 </style>
+<style id="no-break">
+/* 文字の崩れ止め：丸いボタンや短い言葉が、1文字ずつ縦に折り返されないようにする */
+.switchCondition button{white-space:nowrap;line-height:1;flex:none;display:inline-grid;place-items:center}
+.switchCondition button[data-value="不明"],.switchCondition button[data-v="不明"]{font-size:13px;font-weight:600;letter-spacing:-.02em}
+/* 短い言葉のボタン・見出しは1行のまま。入りきらないときは文字を少し小さくする */
+.currentSearch{white-space:nowrap;font-size:clamp(12px,3.5vw,14px)!important;letter-spacing:-.01em;min-width:0}
+#friendSearchGo,.friendIdField .primary{white-space:nowrap;flex:none;min-width:56px}
+.connectionToggle,.connectionToggle span{white-space:nowrap;flex:none}
+.switchDetailHeading .connectionToggle{display:flex!important;align-items:center;gap:8px;margin:0}
+.memoCalendarHeader b{white-space:nowrap}
+/* 日付と時刻は日付の方を広く取る。両方が入りきらない狭い画面では縦に並べ、数字が切れないようにする */
+.switchDateRow{flex-wrap:wrap}
+.switchDateRow input[type=date]{flex:3 1 160px!important;width:auto!important;padding-left:10px;padding-right:8px}
+.switchDateRow input[type=time]{flex:2 1 125px!important;width:auto!important;padding-left:10px;padding-right:8px}
+/* 人格の名前は途中で折り返さず、長いときは「…」で省く */
+.candidateName{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+</style>
 </head>
 <body>
 
