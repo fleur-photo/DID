@@ -5147,6 +5147,84 @@ body:has(.talkRoomLayout){
 </style>
 
 
+<style id="medication-dark-line" data-no-dark>
+/* ダークモードで時間帯の丸をつなぐ縦線が薄すぎたのを見えるようにする */
+html.dark .medScreenTimeline:before{
+ background:#3d6577!important;
+}
+</style>
+
+<style id="medication-missed">
+.medScreenCard.missed{
+ background:#fff8e1;
+ border-color:#f0a040;
+}
+.medScreenCard.missed.skipped{
+ background:#f1f3f5;
+ border-color:#dce1e5;
+}
+.medScreenCard.missed:not(:has(.medScreenBadge)){
+ padding-top:23px;
+}
+.medScreenMissedTag{
+ position:absolute;
+ right:0;
+ top:-7px;
+ display:flex;
+ align-items:center;
+ border-radius:20px;
+ background:white;
+ border:1px solid #f0a040;
+ font-size:11px;
+ overflow:hidden;
+}
+.medScreenMissedTag span{
+ padding:3px 8px 3px 10px;
+ color:#c46a00;
+ font-weight:650;
+}
+.medScreenMissedTag button{
+ border:0;
+ border-left:1px solid #f0c890;
+ background:transparent;
+ color:#5f737e;
+ padding:3px 10px 3px 8px;
+ font-size:11px;
+ min-height:0;
+}
+.medScreenMissedTag.skipped{
+ border-color:#d6e2e8;
+}
+.medScreenMissedTag.skipped span{
+ color:#677279;
+}
+.medScreenMissedTag.skipped button{
+ border-left-color:#d6e2e8;
+}
+.medScreenMissedTimeline{
+ margin-bottom:8px;
+}
+/* 回数の「−」「＋」：ボタンの最小幅44pxの決まりで列からはみ出し、右端が切れていたのを直す */
+html body .medScreenCounter{
+ grid-template-columns:34px auto 34px;
+}
+html body .medScreenCounter button{
+ min-width:0!important;
+ min-height:0!important;
+ width:100%;
+}
+html body .medScreenMissedTag button,
+html body .medScreenMissedTag span{
+ min-height:0!important;
+ height:22px;
+ line-height:16px;
+ box-shadow:none;
+ border-radius:0;
+ display:inline-flex;
+ align-items:center;
+}
+</style>
+
 <style id="medication-final-ui">
 .medScreenTiming.allTaken::before,
 .medScreenTiming.allTaken>h3::before{
@@ -6090,7 +6168,266 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
 .hmIcon.hasHouse{background:transparent!important;padding:0}
 .hmIcon.hasHouse .houseIcon{width:36px!important;height:36px!important}
 .deleteBackup{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px}
+.appearanceList{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.appearanceOption{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px;border-radius:16px;background:transparent;text-align:left;font-weight:400}
+.appearanceOption.on{background:var(--blue2)}
+.appearanceText{flex:1;display:flex;flex-direction:column;gap:2px}.appearanceText b{font-weight:650}.appearanceText small{color:var(--muted);font-size:13px}
+.appearanceCheck{width:22px;color:var(--accent-ink)}
+.appearanceModal .actions button.ghost{display:none}
 </style>
+<style id="memoria-glass" data-no-dark>
+/* ===== リキッドグラス（2026-12-18 承認の模型どおり） =====
+ 押す部品（上の帯のボタン・下のメニュー・切り替え・ボタン・シート）は透けるガラス、
+ カードは一段濃いすりガラスにして、重なっても読めるようにしている。
+ ダークモードの色はここで自分で持つ（theme.js の自動変換の対象外：data-no-dark）。 */
+:root{--lg-bg:#e9f1f7;--lg-blob1:rgba(143,186,214,.5);--lg-blob2:rgba(184,176,222,.32);--lg-blob3:rgba(166,214,203,.32);
+ --lg-glass:rgba(226,238,247,.5);--lg-glass-strong:rgba(236,244,250,.86);--lg-edge:rgba(255,255,255,.82);--lg-edge-low:rgba(63,108,138,.16);
+ --lg-lens:rgba(255,255,255,.78);--lg-shade:0 10px 30px rgba(44,71,91,.14);--lg-surface:rgba(255,255,255,.62);--lg-surface-edge:rgba(255,255,255,.88);
+ --lg-chip:rgba(79,125,156,.1);--lg-field:rgba(255,255,255,.72);--lg-accent:#3f6c8a;--lg-accent-fill:#4f7d9c;--lg-scrim:rgba(30,50,66,.24)}
+html.dark{--lg-bg:#0b141b;--lg-blob1:rgba(54,98,130,.5);--lg-blob2:rgba(76,64,128,.36);--lg-blob3:rgba(40,96,88,.32);
+ --lg-glass:rgba(40,62,80,.42);--lg-glass-strong:rgba(24,38,50,.9);--lg-edge:rgba(190,222,242,.24);--lg-edge-low:rgba(0,0,0,.35);
+ --lg-lens:rgba(168,203,226,.2);--lg-shade:0 14px 34px rgba(0,0,0,.46);--lg-surface:rgba(28,44,57,.62);--lg-surface-edge:rgba(170,205,228,.16);
+ --lg-chip:rgba(168,203,226,.13);--lg-field:rgba(20,34,45,.72);--lg-accent:#a8cbe2;--lg-accent-fill:#5e8fb0;--lg-scrim:rgba(0,0,0,.48)}
+html,body{background:var(--lg-bg)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(60% 40% at 8% 6%,var(--lg-blob1),transparent 70%),radial-gradient(55% 35% at 96% 45%,var(--lg-blob2),transparent 70%),radial-gradient(60% 40% at 18% 96%,var(--lg-blob3),transparent 70%)}
+.shell,main,#app{background:transparent!important}
+/* 上の帯：不透明な帯をやめ、下の内容がぼけて見える「端のぼかし」にする */
+.top{background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;
+ -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+ background:linear-gradient(color-mix(in srgb,var(--lg-bg) 78%,transparent) 55%,transparent);
+ -webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.headerTools:not(:has(>button:not([hidden]))){display:none!important}
+.headerTools{margin-left:auto;display:flex;align-items:center;padding:2px;border-radius:999px}
+.headerTools .headerMenuBtn{margin-left:0;border-radius:999px!important;background:transparent!important}
+.headerTools .headerMenuBtn[aria-expanded="true"]{background:var(--lg-lens)!important}
+/* ガラスの素材（押す部品） */
+.lgGlass,.headerTools,html.navGlass #mobileNav,.headerMenu,
+.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{
+ background:var(--lg-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;
+ border:1px solid var(--lg-edge)!important;box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 -1px 0 var(--lg-edge-low),var(--lg-shade)!important}
+/* 切り替え（選んでいる印＝丸いレンズ） */
+.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{border-radius:999px!important;padding:4px!important}
+:is(.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes)>button{border-radius:999px!important;background:transparent!important;box-shadow:none!important;min-height:36px}
+:is(.masterTabs>.masterTab.active,.settingsSegment>button.selected,.memberListTabs>.memberListTab.active,.memoFilterSegments>button.selected,.memoCalendarModes>button.selected,.medScreenTabs>button.selected,.medicationMasterTabs>button.sel,.findRecentModes>button.selected,html.navGlass #mobileNav>button.active){
+ background:var(--lg-lens)!important;color:var(--lg-accent)!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 2px 8px rgba(44,71,91,.12)!important}
+html body .gliderOn>.active,html body .gliderOn>.selected,html body .gliderOn>.sel{background:transparent!important;box-shadow:none!important}
+.segGlider{border-radius:999px!important}
+/* 下のメニュー：浮いたガラスのカプセル（設定で「リキッドグラス」を選んだときだけ。html.navGlass） */
+@media(max-width:760px){
+ html.navGlass #mobileNav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:5px!important;overflow:visible!important;height:64px;align-items:center}
+ html.navGlass #mobileNav>button{flex:1;min-width:0!important;height:54px;min-height:54px!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important}
+ html.navGlass #mobileNav>button.active{color:var(--lg-accent)!important;font-weight:650}
+ html.navGlass #mobileNav .ni{background:transparent!important;width:auto!important;height:24px!important}
+ html.navGlass main:not(.fixedScreenActive){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ html.navGlass #app.fixedScreenActive{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+/* カード：すりガラス */
+.card,.hero,.sharedBox,.homeTop .hero,.homeTop .card,.setGroup,.setProfile{
+ background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
+ box-shadow:inset 0 1px 0 var(--lg-surface-edge),0 4px 18px rgba(44,71,91,.07)!important}
+html.dark :is(.card,.hero,.sharedBox,.setGroup,.setProfile){box-shadow:inset 0 1px 0 var(--lg-surface-edge),0 6px 22px rgba(0,0,0,.35)!important}
+/* ボタン */
+button.primary{background:var(--lg-accent-fill)!important;color:#fff!important;border-radius:999px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 20px rgba(63,108,138,.28)!important}
+button.ghost{background:var(--lg-glass)!important;border:1px solid var(--lg-edge)!important;border-radius:999px!important;color:var(--lg-accent)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 var(--lg-edge)!important}
+/* 入力欄 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{background:var(--lg-field)!important;border-color:var(--lg-surface-edge)!important;border-radius:14px!important}
+/* 右上のメニュー・確認の画面・シート：濃いガラス */
+.headerMenu,.appDialogCard,#modal>section{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;backdrop-filter:blur(30px) saturate(190%)!important;border:1px solid var(--lg-edge)!important}
+.headerMenu{border-radius:26px!important}
+#modal{background:var(--lg-scrim)!important}
+@media(max-width:760px){
+ /* 画面の下から出るシートにする。指で下に払うと閉じる（enableSheetDrag） */
+ #modal{place-items:end center!important;padding:0!important}
+ #modal>section{width:100%!important;max-height:88vh!important;border-radius:30px 30px 0 0!important;padding-top:26px!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;position:relative;touch-action:pan-y}
+ #modal>section::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.45}
+ #modal>*:first-child{animation-name:mSheetUp!important;animation-duration:.45s!important}
+ #modal.leaving>*:first-child{animation:mSheetDown .22s var(--spring-out) both!important}
+ #modal.dragging>*:first-child,#modal.dragged>*:first-child{animation:none!important}
+}
+/* ダーク：グラデーションの文字（ログインの MEMORIA）は明るい色で作り直す */
+html.dark .authTitle{background-image:linear-gradient(90deg,#9cc2dc 0%,#cfe3f1 30%,#ffffff 48%,#cfe3f1 66%,#9cc2dc 100%)!important}
+/* 文字：大きい見出しは少し詰める（Apple の字詰めの考え方） */
+h1{letter-spacing:-.02em}
+.heroName,.setProfile b,.authTitle{letter-spacing:-.015em}
+/* 押せる場所は 44px 以上（Apple の決まり） */
+@media(pointer:coarse){
+ #app button,#app [role=button],#app select,.headerMenu button{min-height:44px}
+ #app button:not(.memberCardButton),#app [role=button]{min-width:44px}
+}
+@media(prefers-reduced-transparency:reduce){
+ .lgGlass,.headerTools,html.navGlass #mobileNav,.headerMenu,.card,.hero,.sharedBox,.setGroup,.setProfile,.appDialogCard,#modal>section,button.ghost,
+ .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body::before{display:none}
+}
+/* 下のメニュー：マスタは家のアイコン（丸）。選ぶと輪で囲む（インスタのプロフィールのタブと同じ） */
+.ni{position:relative}
+.navHouse{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;overflow:hidden}
+.navHouse .houseIcon{width:26px!important;height:26px!important;border-radius:50%!important;box-shadow:none!important}
+.navHouse .houseIconEmpty{background:transparent!important;color:currentColor!important}
+.navHouse .houseIconEmpty svg{width:22px!important;height:22px!important}
+button.active .navHouse:has(img){box-shadow:0 0 0 1.5px var(--lg-bg,#fff),0 0 0 3px currentColor}
+/* トークの未読の数（赤い丸） */
+.navBadge{position:absolute;top:-6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--lg-glass-strong,#fff);font-variant-numeric:tabular-nums;letter-spacing:0}
+/* 右上のメニューの「設定」 */
+.hmItem{width:100%;min-height:48px;margin-top:6px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:transparent;color:var(--ink);font-weight:650;text-align:left}
+.hmItem:active{background:var(--lg-chip)}
+@media(hover:hover) and (pointer:fine){.hmItem:hover{background:var(--lg-chip)}}
+.hmItem+.hmLogout{margin-top:0}
+/* 重ねて開く画面（設定）の上の帯：戻る・見出し */
+.pushBar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:-4px 0 10px}
+.pushBack{width:44px;height:44px;min-height:44px;display:grid;place-items:center;border-radius:999px;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;padding:0}
+.pushBack:active{background:var(--lg-chip)!important}
+.pushTitle{margin:0;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.01em}
+/* ===== マスタ（インスタのマイページ風） ===== */
+.profileScreen{max-width:640px;margin:0 auto}
+.profileHead{padding:4px 2px 0}
+.profileTop{display:flex;align-items:center;gap:18px}
+.profileAvatar{flex:none;width:90px;height:90px;min-height:90px;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent!important;box-shadow:none!important}
+.profileAvatar .houseIcon{width:86px!important;height:86px!important;border-radius:50%!important;box-shadow:0 0 0 1px var(--lg-surface-edge),0 6px 18px rgba(44,71,91,.12)!important}
+.profileAvatar .houseIconEmpty svg{width:40px;height:40px}
+.profileStats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.profileStat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:4px 0;border-radius:14px;background:transparent!important;box-shadow:none!important;color:var(--ink)!important}
+.profileStat b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2}
+.profileStat span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.profileStat:active{background:var(--lg-chip)!important}
+.profileText{margin-top:12px}
+.profileName{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.profileId{min-height:28px!important;padding:0!important;margin-top:1px;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--muted)!important;font-size:13.5px;font-weight:500;text-align:left}
+.profileIdEmpty{color:var(--lg-accent)!important;font-weight:650}
+.profileBio{margin:4px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.profileActions{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:14px}
+.profileBtn{min-height:36px!important;height:36px;padding:0 6px!important;letter-spacing:-.01em;border-radius:10px!important;background:var(--lg-chip)!important;border:1px solid var(--lg-surface-edge)!important;box-shadow:none!important;color:var(--ink)!important;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profileBtnIcon{display:grid;place-items:center;padding:0!important}
+.profileBtn:active{transform:scale(.97);background:var(--lg-lens)!important}
+@media(pointer:coarse){.profileBtn{min-height:44px!important;height:44px}}
+/* タブ（アイコン＋小さい文字）と、下を滑る線 */
+.profileTabsWrap{position:relative;display:flex;align-items:stretch;margin:16px -16px 0;border-bottom:1px solid var(--lg-surface-edge)}
+.profileTabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr)}
+.profileTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px!important;padding:6px 2px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:11px;font-weight:600}
+.profileTab span{white-space:nowrap}
+.profileTab.active{color:var(--ink)!important}
+.profileTab:active{opacity:.6}
+.profileTabLine{position:absolute;left:0;bottom:-1px;height:2px;width:0;border-radius:2px;background:var(--ink);transition:transform .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1);will-change:transform}
+.profileFilter{position:relative;flex:none;width:48px;min-height:54px!important;display:grid;place-items:center;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;border-left:1px solid var(--lg-surface-edge)!important}
+.profileFilter.on{color:var(--lg-accent)!important}
+.profileFilterCount{position:absolute;top:8px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--lg-accent-fill);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+@media(prefers-reduced-motion:reduce){.profileTabLine{transition:none}}
+/* マス目（3列） */
+.masterContent{padding-top:2px}
+.profileGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -16px 0}
+.gridTile{position:relative;aspect-ratio:1/1;min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px!important;border-radius:0!important;background:var(--lg-surface)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;overflow:hidden}
+.gridTile:active{filter:brightness(.94)}
+.gridAvatar{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;background:var(--lg-chip);color:var(--lg-accent);font-size:28px;line-height:1;box-shadow:inset 0 0 0 1px var(--lg-surface-edge)}
+.gridAvatar>img{width:100%!important;height:100%!important;border-radius:50%!important}
+.gridAvatar img{object-fit:cover}
+.gridAvatar.small{width:40px;height:40px}
+.gridAvatar.small{font-size:18px}
+.gridPair{display:flex}
+.gridPair .gridAvatar+.gridAvatar{margin-left:-10px;box-shadow:0 0 0 2px var(--lg-surface)}
+.gridTileName{max-width:100%;font-size:13px;font-weight:650;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.gridArrow{display:inline-block;margin:0 3px;vertical-align:-1px;color:var(--muted)}
+.gridTileSub{font-size:11.5px;color:var(--muted);line-height:1.2;text-align:center}
+.gridGlyph{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--lg-chip);color:var(--lg-accent)}
+.gridAdd{color:var(--lg-accent)!important;background:var(--lg-chip)!important}
+.gridAddMark{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:1.5px dashed currentColor;opacity:.85}
+.gridAdd .gridTileName{font-size:12px}
+.gridDeparted .gridAvatar{filter:grayscale(1);opacity:.55}
+.gridDeparted .gridTileName{color:var(--muted)}
+.gridSection{margin:22px 0 6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.gridSection span{font-variant-numeric:tabular-nums;margin-left:4px}
+.gridFilterNote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 6px;font-size:13px;color:var(--muted)}
+.gridFilterClear{min-height:36px!important;padding:0 12px!important;border-radius:999px!important;background:var(--lg-chip)!important;box-shadow:none!important;color:var(--lg-accent)!important;font-size:13px;font-weight:650}
+@media(min-width:761px){.profileTabsWrap,.profileGrid{margin-left:0;margin-right:0}.profileGrid{gap:4px}.gridTile{border-radius:10px!important}}
+/* 絞り込みのシート */
+.filterSheet>section{max-height:88vh;overflow:auto}
+.filterHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.filterHead h2{margin:0;font-size:18px}
+.filterReset{min-height:36px!important;padding:0 10px!important;background:transparent!important;box-shadow:none!important;color:var(--lg-accent)!important;font-weight:650}
+.filterReset:disabled{opacity:.35}
+.filterSearch{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;border-radius:12px;background:var(--lg-field);border:1px solid var(--lg-surface-edge);color:var(--muted)}
+html body #modal .filterSearch input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:42px;font-size:16px}
+.filterLabel{margin:16px 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.filterChips{display:flex;flex-wrap:wrap;gap:6px}
+.filterChip{min-height:36px!important;padding:0 14px!important;border-radius:999px!important;background:var(--lg-chip)!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--ink)!important;font-size:13.5px;font-weight:600}
+.filterChip.on{background:var(--lg-accent-fill)!important;color:#fff!important}
+@media(pointer:coarse){.filterChip{min-height:44px!important}}
+.filterAbilities{display:flex;flex-direction:column;gap:6px}
+.filterAbility{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--lg-surface-edge)}
+.filterAbility>span{font-size:14px;font-weight:600}
+.filterTri{display:flex;gap:4px}
+.filterTri button{min-width:52px;min-height:44px!important;padding:2px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:12px!important;background:var(--lg-chip)!important;box-shadow:none!important;color:var(--ink)!important;font-size:15px;font-weight:700;line-height:1.1}
+.filterTri button small{font-size:9.5px;font-weight:600;color:var(--muted)}
+.filterTri button.on{background:var(--lg-accent-fill)!important;color:#fff!important}
+.filterTri button.on small{color:rgba(255,255,255,.85)}
+.filterFoot{position:sticky;bottom:-16px;margin:18px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--lg-glass-strong) 30%)}
+.filterDone{width:100%;min-height:48px!important}
+/* プロフィール編集の自己紹介・項目の削除 */
+#houseBioInput{width:100%;resize:vertical;min-height:84px}
+.houseBioCount{text-align:right;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.modalDelete{width:100%;margin-top:18px}
+.setRowIcon.red{background:#d9655f}
+/* ===== 通知 ===== */
+/* 右上のベル（メニューの横）。未読の数を赤で出す */
+.headerBellBtn{position:relative;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:999px;background:transparent!important;box-shadow:none!important;color:var(--ink)!important}
+.headerBellBtn:active{background:var(--lg-chip)!important}
+.bellBadge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--lg-glass-strong,#fff);font-variant-numeric:tabular-nums}
+.bellBadge[hidden]{display:none}
+/* 上から降りてくる帯（インスタと同じ形。色はリキッドグラス） */
+.noticeBanner{position:fixed;z-index:60;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-width:520px;margin:0 auto;transform:translateY(calc(-100% - 24px - env(safe-area-inset-top)));transition:transform .5s cubic-bezier(.2,.9,.25,1.12);touch-action:none}
+.noticeBanner.in{transform:translateY(0)}
+.noticeBanner.out{transform:translateY(calc(-100% - 24px - env(safe-area-inset-top)));transition:transform .3s cubic-bezier(.4,0,1,1)}
+.noticeBanner.dragging{transition:none}
+.noticeBannerBody{width:100%;min-height:68px!important;display:flex;align-items:center;gap:12px;padding:12px 14px!important;border-radius:22px!important;text-align:left;color:var(--ink)!important;background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--lg-edge-low)!important;box-shadow:inset 0 1px 0 var(--lg-edge),0 12px 36px rgba(31,52,68,.22)!important}
+.noticeBannerText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.noticeBannerText b{font-size:14px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.noticeBannerText span{font-size:13.5px;line-height:1.35;color:var(--ink);opacity:.86;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.noticeBannerBody small{align-self:flex-start;flex:none;font-size:11.5px;color:var(--muted)}
+.noticeIcon{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--lg-accent-fill)}
+.noticeIcon-med{background:#4e9a70}
+.noticeIcon-dm{background:#5f8fb3}
+.noticeIcon-social{background:#c98a3e}
+@media(prefers-reduced-motion:reduce){.noticeBanner,.noticeBanner.out{transition:opacity .2s ease}.noticeBanner{transform:none;opacity:0}.noticeBanner.in{opacity:1}.noticeBanner.out{opacity:0;transform:none}}
+@media(prefers-reduced-transparency:reduce){.noticeBannerBody{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 通知の一覧 */
+.noticeGroup{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.noticeGroup:first-of-type{margin-top:4px}
+.noticeList{display:flex;flex-direction:column}
+.noticeRow{display:flex;align-items:center;gap:12px;min-height:60px!important;padding:8px 4px!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;text-align:left}
+.noticeRow:active{background:var(--lg-chip)!important}
+.noticeRow.unread{background:var(--lg-chip)!important}
+.noticeRowText{flex:1;min-width:0;font-size:14px;line-height:1.45}
+.noticeRowText small{display:block;font-size:12px;color:var(--muted)}
+.noticeDot{flex:none;width:9px;height:9px;border-radius:50%;background:#ff3040}
+.noticeEmpty{line-height:1.7}
+/* 通知の設定 */
+.noticeToggles{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--lg-surface);border:1px solid var(--lg-surface-edge)}
+.noticeToggle{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;margin:0;font-weight:600;cursor:pointer}
+.noticeToggle+.noticeToggle{border-top:1px solid var(--lg-surface-edge)}
+.noticeToggleIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--lg-chip);color:var(--lg-accent)}
+.noticeToggleLabel{flex:1;font-size:15px}
+.noticeToggle input{position:absolute;opacity:0;width:1px;height:1px}
+.noticeSwitch{position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:rgba(120,140,155,.32);transition:background .25s ease}
+.noticeSwitch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.noticeToggle input:checked+.noticeSwitch{background:#4e9a70}
+.noticeToggle input:checked+.noticeSwitch::after{transform:translateX(20px)}
+.noticeToggle input:focus-visible+.noticeSwitch{outline:2px solid var(--lg-accent);outline-offset:2px}
+.noticeQuiet{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.noticeQuiet[hidden]{display:none}
+.noticeQuiet label{flex:1;display:flex;flex-direction:column;gap:4px;margin:0;font-size:12.5px;color:var(--muted)}
+.noticeQuiet span{padding-bottom:12px;color:var(--muted)}
+/* 薬の登録：区分ごとの通知の時刻 */
+.medNoticeTimes{margin-top:12px}
+.medNoticeTimes:empty{display:none}
+.medNoticeRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.medNoticeRow>span{width:52px;font-weight:650}
+.medNoticeRow input{flex:1;max-width:160px}
+</style>
+<script src="./theme.js"></script>
 </head>
 <body>
 
@@ -6118,11 +6455,12 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
  </div>
 </div>
 
-<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></header>
+<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""> MEMORIA</div><div class="headerTools" id="headerTools"><button type="button" class="headerBellBtn" id="headerBellBtn" aria-label="通知" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="bellBadge" hidden></span></button><button type="button" class="headerMenuBtn" id="headerMenuBtn" aria-label="メニュー" aria-haspopup="true" aria-expanded="false" aria-controls="headerMenu" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span class="headerMenuDot" id="headerMenuDot" hidden></span></button></div></header>
 <!-- ヘッダー右上のメニュー（ログイン情報・同期の状態・ログアウト）。toggleHeaderMenu() が開閉する -->
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
  <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
  <div class="hmStatus"><span class="hmStatusDot" id="headerMenuStatusDot"></span><span id="storageStatus"></span></div>
+ <button type="button" class="hmItem" id="headerMenuSettings" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></button>
  <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
 </div>
 <div class="shell">
@@ -6148,6 +6486,30 @@ const LUCIDE={
  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
  arrowLeftRight:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+ chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+ chevronDown:'<path d="m6 9 6 6 6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ minus:'<path d="M5 12h14"/>',
+ sparkles:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ listChecks:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+ slidersHorizontal:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+ userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+ userCheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ qrCode:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+ scanLine:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ messageCircle:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+ chevronUp:'<path d="m18 15-6-6-6 6"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ arrowLeft:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ sunMoon:'<path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
  logOut:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
  download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
@@ -6319,6 +6681,7 @@ const navItems=[
  ['master','▦','マスタ']
 ];
 let masterTab='members';
+let settingsFrom='master';
 let historyTab='switches';
 let switchHistoryMemberFilter='';
 let rouletteHistoryEditing=false;
@@ -6591,7 +6954,7 @@ function openHeaderMenu(){
  menu.style.top=Math.round(document.querySelector('header.top').getBoundingClientRect().bottom+6)+'px';
  menu.hidden=false;menu.classList.remove('leaving');
  btn.setAttribute('aria-expanded','true');
- document.getElementById('headerMenuLogout').focus({preventScroll:true});
+ document.getElementById('headerMenuSettings').focus({preventScroll:true});
 }
 function closeHeaderMenu(){
  const menu=document.getElementById('headerMenu'),btn=document.getElementById('headerMenuBtn');
@@ -6611,6 +6974,8 @@ async function confirmLogout(){
  catch(error){appAlert('ログアウトできませんでした\n'+(error?.message||error))}
 }
 document.getElementById('headerMenuLogout').addEventListener('click',()=>{closeHeaderMenu();confirmLogout()});
+document.getElementById('headerMenuSettings').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')go('settings')});
+document.getElementById('headerBellBtn').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')openNoticeList()});
 
 function normalizeData(raw){
  const loadedSettings={...defaults.settings,...(raw?.settings||{})};
@@ -6687,6 +7052,7 @@ async function connectCloud(user){
   cloudPhase='ready';
   render();
   showSyncStatus();
+  startNoticeWatch();
  }catch(error){
   console.error('クラウドの読み込みに失敗しました:',error);
   cloudPhase='error';
@@ -7044,14 +7410,23 @@ function go(p){
   rouletteHistorySelected.clear();
  }
 
- if(p==='members'||p==='settings'){
+ if(p==='members'){
   masterTab=p;
   p='master';
  }
+ // 設定は、右上のメニューから「重ねて開く」画面。開いた元の画面を覚えておき、戻るでそこへ帰る。
+ if(p==='settings'&&page!=='settings')settingsFrom=page;
  const changed=p!==page;
  const previousPage=page;
  page=p;
  render();
+ if(changed&&(p==='settings'||previousPage==='settings')){
+  // 開くときは右から入り、戻るときは左から入る
+  slideIn(document.getElementById('app'),'pageIn',previousPage,p,p==='settings'?[previousPage,'settings']:[p,'settings']);
+  document.body.classList.remove('scrolled');
+  window.scrollTo(0,0);
+  return;
+ }
  // タブを切り替えたときだけ、中身を入れる（保存のたびの描き直しでは動かさない）。
  // 並びの右のタブへ行くときは右から、左へ行くときは左から入る。
  if(changed){
@@ -7080,7 +7455,18 @@ function navIcon(id){
   aria-hidden="true">${icons[id]||''}</svg>`;
 }
 
-function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
+// 下のメニュー。マスタは家のアイコン（丸）、トークは未読の数を赤で出す（インスタと同じ）。
+function navButton([id,ic,t]){
+ const current=(page==='settings'?settingsFrom:page)===id;
+ const unread=id==='chat'?talkUnreadCount():0;
+ const icon=id==='master'
+  ?`<span class="navHouse">${houseIcon(26)}</span>`
+  :navIcon(id);
+ const badge=unread?`<span class="navBadge" aria-hidden="true">${unread>99?'99+':unread}</span>`:'';
+ const label=unread?`${t}（未読 ${unread}件）`:t;
+ return `<button class="${current?'active':''}" data-go="${id}" aria-label="${label}"><span class="ni">${icon}${badge}</span><span class="navText">${t}</span></button>`;
+}
+function nav(){const html=navItems.map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html;updateNoticeBell()}
 
 function prepareFixedScreen(){
  const app=document.getElementById('app');
@@ -7167,7 +7553,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -7462,7 +7848,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
   </div>
  </div>
  <div class="currentActions">
-  <button class="primary" data-action="newSwitch">＋ 交代を記録</button>
+  <button class="primary" data-action="newSwitch">${lu('plus','16px')} 交代を記録</button>
   <button class="currentSearch" data-action="findMember">${lu('search')} 呼び出す人を探す</button>
  </div>
 </section><div class="homeInfoCards">
@@ -7481,7 +7867,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
   <button class="homeInfoCard" data-view-info="${key}">
    <span class="homeInfoIcon">${icon}</span>
    <span class="homeInfoTitle">${title}</span>
-   <span class="homeInfoArrow">›</span>
+   <span class="homeInfoArrow">${lu('chevronRight','18px')}</span>
   </button>
  `).join('')}
 </div></div>${homeTodayHistory()}<div class="foot">記録は入れた瞬間にクラウドへ保存され、同じアカウントのほかの端末にもすぐ反映されます。</div>`}
@@ -7551,7 +7937,7 @@ function homeTodayHistory(){
    <div class="todayHistoryHead">
     <h2>今日の交代履歴</h2>
     <button class="todayHistoryLink" data-go="switches">
-     履歴で見る ›
+     履歴で見る ${lu('chevronRight','16px')}
     </button>
    </div>
    <div class="todayHistoryDate">
@@ -7612,14 +7998,14 @@ function sharedMemoHome(){
    </div>
    <div class="memoControls">
     ${collapsed?'':`<button class="memoEdit" data-action="editSharedMemo">${sharedMemoEditing?'完了':'修正'}</button>`}
-    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${collapsed?'▼':'▲'}</button>
+    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${lu(collapsed?'chevronDown':'chevronUp','18px')}</button>
    </div>
   </div>
   ${collapsed?'':groups.map(([key,title])=>`
    <div class="memoGroup">
     <div class="itemtop">
      <b>${title}</b>
-     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">＋ 追加</button>`:''}
+     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">${lu('plus','14px')} 追加</button>`:''}
     </div>
     ${(tasks[key]||[]).map(x=>`
      <div class="memoEntry">
@@ -7768,7 +8154,7 @@ function switchPage(){
  }
 
  return head('履歴','',
-  '<button class="primary" data-action="newSwitch">＋ 記録する</button>')
+  `<button class="primary" data-action="newSwitch">${lu('plus','16px')} 記録する</button>`)
   +tabs+switchHistoryContent();
 }
 
@@ -7900,7 +8286,7 @@ function switchHistoryContent(){
   <div class="switchCompactToolbar">
    <button class="ghost small switchHistoryFilter"
     data-action="switchHistoryFilter">
-    人：${esc(filterName)} ⌄
+    人：${esc(filterName)} ${lu('chevronDown','14px')}
    </button>
    <span class="tiny muted">右の時間＝次の交代まで</span>
   </div>
@@ -8068,30 +8454,6 @@ function abilityItems(){
   ?data.settings.abilityItems.filter(x=>x&&!x.archived):[];
 }
 
-function abilitiesPage(){
- return `
-  <button class="memberAdd" data-action="newAbility">
-   ＋ 項目を追加
-  </button>
-  <div class="memberListCount">
-   登録項目　${abilityItems().length}件
-  </div>
-  <div class="abilityList">
-   ${abilityItems().map(item=>`
-    <div class="abilityMasterItem">
-     <span>${esc(item.name)}</span>
-     <div class="actions">
-      <button class="small ghost"
-       data-action="editAbility:${esc(item.id)}">編集</button>
-      <button class="small danger"
-       data-action="deleteAbility:${esc(item.id)}">削除</button>
-     </div>
-    </div>
-   `).join('')}
-  </div>
-  ${abilityItems().length?'':'<div class="empty">項目はまだ登録されていません。</div>'}
- `;
-}
 
 function openAbility(id){
  const old=abilityItems().find(x=>x.id===id);
@@ -8101,7 +8463,12 @@ function openAbility(id){
   <label>項目名</label>
   <input id="abilityName"
    value="${esc(old?.name||'')}">
+  ${old?'<button type="button" class="danger modalDelete" id="abilityDelete">この項目を削除</button>':''}
  `);
+ m.querySelector('#abilityDelete')?.addEventListener('click',async()=>{
+  m.remove();
+  await archiveAbility(id);
+ });
 
  const b=m.querySelector('#modalSave');
  b.onclick=async()=>{
@@ -8222,57 +8589,6 @@ function connectionDirection(from,to){
  )||{};
 }
 
-function connectionsPage(){
- const pairs=connectionPairs();
-
- return `
-  <button class="memberAdd" data-action="newConnection">
-   ＋ つながりを追加
-  </button>
-  <div class="memberListCount">
-   登録済み ${pairs.length}組
-  </div>
-  <div class="connectionVisualList">
-   ${pairs.map(([a,b],i)=>{
-    const forward=connectionDirection(a,b);
-    const reverse=connectionDirection(b,a);
-    const both=(forward.easy||forward.instant)&&
-               (reverse.easy||reverse.instant);
-    const left=both||forward.easy||forward.instant;
-    const right=both||reverse.easy||reverse.instant;
-    const first=data.members.find(x=>x.id===a);
-    const second=data.members.find(x=>x.id===b);
-
-    return `
-     <section class="connectionVisualCard">
-      <button type="button"
-       class="connectionVisualEdit"
-       data-action="editConnection:${i}"
-       aria-label="${esc(memberName(a))}と${esc(memberName(b))}を編集">
-       <span class="connectionVisualPerson">
-        <span class="connectionVisualAvatar">${memberAvatar(first)}</span>
-        <span>${esc(memberName(a))}</span>
-       </span>
-       <span class="connectionVisualMiddle">
-        <span class="connectionVisualArrow">
-         ${left&&right?lu('arrowLeftRight'):left?'→':'←'}
-        </span>
-        ${(forward.instant||reverse.instant)
-         ?'<span class="connectionVisualInstant">'+lu('zap','1em',true)+'</span>':''}
-       </span>
-       <span class="connectionVisualPerson">
-        <span class="connectionVisualAvatar">${memberAvatar(second)}</span>
-        <span>${esc(memberName(b))}</span>
-       </span>
-       <span class="connectionVisualEditMark">›</span>
-      </button>
-     </section>
-    `;
-   }).join('')}
-  </div>
-  ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}
- `;
-}
 
 function openConnection(pair){
  if(data.members.length<2){
@@ -8318,7 +8634,7 @@ function openConnection(pair){
      ${lu('arrowLeftRight')} 両方向
     </button>
     <button type="button" data-direction="forward">
-     → 片方向（上の人から下の人）
+     ${lu('arrowRight','16px')} 片方向（上の人から下の人）
     </button>
    </div>
 
@@ -8447,35 +8763,321 @@ function openConnection(pair){
  }
 }
 
+/* ============================================================================
+ * マスタ（インスタのマイページ風）
+ * 上：家のアイコン・数字（人格 / パートナー / フレンド）・名前・@フレンドID・自己紹介・ボタン
+ * 下：タブ（人格 / できるできない / つながり / 薬）と、3列のマス目。左上のマスは「＋（追加）」。
+ * できること（追加・編集・削除・絞り込み）は今までと同じ。見た目と置き場所だけを変えている。
+ * ========================================================================== */
+const MASTER_TABS=[
+ ['members','人格','users'],
+ ['abilities','できるできない','listChecks'],
+ ['connections','つながり','link'],
+ ['meds','薬','pill']
+];
+
+// 人格の絞り込み（タブの右端のボタンから開くシートで決める）。画面を描き直しても残す。
+const memberFilter={q:'',role:'',status:'',gender:'',abilities:new Map()};
+function memberFilterCount(){
+ return (memberFilter.q?1:0)+(memberFilter.role?1:0)+(memberFilter.status?1:0)+
+  (memberFilter.gender?1:0)+memberFilter.abilities.size;
+}
+function memberMatchesFilter(m,f=memberFilter){
+ const q=f.q.trim().normalize('NFKC').toLowerCase();
+ const text=((m.name||'')+' '+(m.reading||'')).normalize('NFKC').toLowerCase();
+ return (!q||text.includes(q))&&
+  (!f.role||memberRoles(m).includes(f.role))&&
+  (!f.status||(f.status==='__unset__'?!m.availability:m.availability===f.status))&&
+  (!f.gender||m.gender===f.gender)&&
+  [...f.abilities].every(([id,status])=>
+   Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status===status));
+}
+function sortedMembersByReading(){
+ return [...data.members].sort((a,b)=>
+  String(a.reading||a.name||'').normalize('NFKC')
+   .localeCompare(String(b.reading||b.name||'').normalize('NFKC'),'ja'));
+}
+const isDepartedMember=m=>['いない','統合'].includes(m.presence);
+
+function houseBio(){
+ return typeof data.settings.houseBio==='string'?data.settings.houseBio:'';
+}
+
+// パートナーとフレンドの数（フレンド・パートナーの機能ができるまでは 0）
+function profilePartnerCount(){return typeof socialPartners==='function'?socialPartners().length:0}
+function profileFriendCount(){return typeof socialFriends==='function'?socialFriends().length:0}
+function profileFriendId(){return typeof myFriendId==='function'?myFriendId():''}
+
+function profileHeadHtml(){
+ const name=houseName();
+ const id=profileFriendId();
+ const bio=houseBio();
+ const active=data.members.filter(m=>!isDepartedMember(m)).length;
+ return `<section class="profileHead">
+  <div class="profileTop">
+   <button type="button" class="profileAvatar" data-profile-edit aria-label="プロフィールを編集">${houseIcon(86)}</button>
+   <div class="profileStats">
+    <button type="button" class="profileStat" data-master-tab-jump="members"><b>${active}</b><span>人格</span></button>
+    <button type="button" class="profileStat" data-profile-list="partners"><b>${profilePartnerCount()}</b><span>パートナー</span></button>
+    <button type="button" class="profileStat" data-profile-list="friends"><b>${profileFriendCount()}</b><span>フレンド</span></button>
+   </div>
+  </div>
+  <div class="profileText">
+   <h1 class="profileName">${name?esc(name):'家の名前を決める'}</h1>
+   ${id
+    ?`<button type="button" class="profileId" data-copy-friend-id="${esc(id)}" aria-label="フレンドID @${esc(id)} をコピー">@${esc(id)}</button>`
+    :`<button type="button" class="profileId profileIdEmpty" data-profile-edit>フレンドIDを決める</button>`}
+   ${bio?`<p class="profileBio">${esc(bio)}</p>`:''}
+  </div>
+  <div class="profileActions">
+   <button type="button" class="profileBtn" data-profile-edit>プロフィールを編集</button>
+   <button type="button" class="profileBtn" data-profile-share>プロフィールをシェア</button>
+   <button type="button" class="profileBtn profileBtnIcon" data-profile-find aria-label="フレンドIDで探して申請">${lu('userPlus','18px')}</button>
+  </div>
+ </section>`;
+}
+
+function profileTabsHtml(){
+ const count=memberFilterCount();
+ return `<div class="profileTabsWrap">
+  <div class="profileTabs" role="tablist" aria-label="マスタの中身">
+   ${MASTER_TABS.map(([id,label,icon])=>`
+    <button type="button" role="tab" class="profileTab ${masterTab===id?'active':''}"
+     aria-selected="${masterTab===id}" data-master-tab="${id}">
+     ${lu(icon,'22px')}<span>${label}</span>
+    </button>`).join('')}
+   <span class="profileTabLine" aria-hidden="true"></span>
+  </div>
+  ${masterTab==='members'?`
+   <button type="button" class="profileFilter ${count?'on':''}" data-member-filter
+    aria-label="絞り込み${count?`（${count}件で絞り込み中）`:''}">
+    ${lu('slidersHorizontal','20px')}${count?`<span class="profileFilterCount">${count}</span>`:''}
+   </button>`:''}
+ </div>`;
+}
+
 function masterPage(){
- const tabs=[
-  ['members','人格'],
-  ['abilities','できるできない'],
-  ['connections','つながり'],
-  ['meds','薬'],
-  ['settings','設定']
- ];
-
- const contents={
-  members:membersPage,
-  meds:masterMedsPage,
-  settings:settingsPage,
-  abilities:abilitiesPage,
-  connections:connectionsPage
- };
-
- return head('マスタ','登録情報・アプリの管理')+`
-  <div class="masterTabs">
-   ${tabs.map(([id,label])=>`
-    <button class="masterTab ${masterTab===id?'active':''}"
-     data-master-tab="${id}">${label}</button>
-   `).join('')}
-  </div>
+ return `<div class="profileScreen">
+  ${profileHeadHtml()}
+  ${profileTabsHtml()}
   <div class="masterContent">
-   ${(contents[masterTab]||membersPage)()}
+   ${({members:membersPage,abilities:abilitiesPage,connections:connectionsPage,meds:masterMedsPage}[masterTab]||membersPage)()}
   </div>
+ </div>`;
+}
+
+function gridAddTile(action,label){
+ return `<button type="button" class="gridTile gridAdd" data-action="${action}" aria-label="${label}">
+  <span class="gridAddMark">${lu('plus','30px')}</span>
+  <span class="gridTileName">${label}</span>
+ </button>`;
+}
+
+function memberGridTile(m,departed=false){
+ return `<button type="button" class="gridTile ${departed?'gridDeparted':''}" data-edit-member="${esc(m.id)}">
+  <span class="gridAvatar">${memberAvatar(m)}</span>
+  <span class="gridTileName">${esc(m.name||'名前なし')}</span>
+ </button>`;
+}
+
+function membersPage(){
+ const all=sortedMembersByReading();
+ const filtering=memberFilterCount()>0;
+ const shown=all.filter(m=>memberMatchesFilter(m));
+ const active=shown.filter(m=>!isDepartedMember(m));
+ const departed=shown.filter(isDepartedMember);
+ return `
+  ${filtering?`<div class="gridFilterNote">
+   <span>${shown.length}人が当てはまる</span>
+   <button type="button" class="gridFilterClear" data-member-filter-clear>絞り込みを解除</button>
+  </div>`:''}
+  <div class="profileGrid">
+   ${filtering?'':gridAddTile('newMember','人格を追加')}
+   ${active.map(m=>memberGridTile(m)).join('')}
+  </div>
+  ${!all.length?'<div class="empty">人格プロフィールはありません。左上の「＋」から追加できます。</div>':''}
+  ${filtering&&!shown.length?'<div class="empty">条件に一致する人はいません。</div>':''}
+  ${departed.length?`
+   <h2 class="gridSection">いなくなった人 <span>${departed.length}</span></h2>
+   <div class="profileGrid">${departed.map(m=>memberGridTile(m,true)).join('')}</div>`:''}
  `;
 }
+
+function abilitiesPage(){
+ const items=abilityItems();
+ const canCount=id=>data.members.filter(m=>!isDepartedMember(m)&&
+  Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status==='できる')).length;
+ return `<div class="profileGrid">
+  ${gridAddTile('newAbility','項目を追加')}
+  ${items.map(item=>`
+   <button type="button" class="gridTile gridTextTile" data-action="editAbility:${esc(item.id)}">
+    <span class="gridGlyph">${lu('listChecks','24px')}</span>
+    <span class="gridTileName">${esc(item.name)}</span>
+    <span class="gridTileSub">できる ${canCount(item.id)}人</span>
+   </button>`).join('')}
+ </div>
+ ${items.length?'':'<div class="empty">項目はまだ登録されていません。</div>'}`;
+}
+
+function connectionsPage(){
+ const pairs=connectionPairs();
+ return `<div class="profileGrid">
+  ${gridAddTile('newConnection','つながりを追加')}
+  ${pairs.map(([a,b],i)=>{
+   const forward=connectionDirection(a,b);
+   const reverse=connectionDirection(b,a);
+   const fw=forward.easy||forward.instant,rv=reverse.easy||reverse.instant;
+   const both=fw&&rv;
+   const instant=forward.instant||reverse.instant;
+   // 片方向のときは、矢印の元の人を左に出す
+   const [left,right]=(!fw&&rv)?[b,a]:[a,b];
+   const first=data.members.find(x=>x.id===left);
+   const second=data.members.find(x=>x.id===right);
+   return `<button type="button" class="gridTile gridTextTile" data-action="editConnection:${i}"
+     aria-label="${esc(memberName(left))}と${esc(memberName(right))}のつながりを編集">
+    <span class="gridPair"><span class="gridAvatar small">${memberAvatar(first)}</span><span class="gridAvatar small">${memberAvatar(second)}</span></span>
+    <span class="gridTileName">${esc(memberName(left))}<span class="gridArrow">${lu(both?'arrowLeftRight':'arrowRight','13px')}</span>${esc(memberName(right))}</span>
+    <span class="gridTileSub">${both?'両方向':'片方向'}${instant?'・瞬時交代':''}</span>
+   </button>`;
+  }).join('')}
+ </div>
+ ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}`;
+}
+
+// 人格の絞り込みシート。名前・よみがな、役割、状態、性別、できるできない を1つにまとめる。
+// 押したそばから後ろのマス目に効き、下のボタンに「○人を表示」と当てはまる人数を出す。
+function openMemberFilter(){
+ const roles=[...new Set([...(data.settings.profileOptions?.roles||[]),...data.members.flatMap(memberRoles)]
+  .filter(v=>typeof v==='string'&&v.trim()))];
+ const genders=[...new Set([...(data.settings.profileOptions?.genders||['女性','男性','無性','中性','未登録']),
+  ...data.members.map(m=>m.gender||'')].filter(v=>typeof v==='string'&&v.trim()))];
+ const statuses=[['呼び出せる','呼び出せる'],['今は休み','今は休み'],['基本出ない','基本出ない'],['__unset__','未設定']];
+ const chips=(key,list)=>`<div class="filterChips" data-filter-key="${key}">
+  <button type="button" class="filterChip" data-value="" aria-pressed="false">すべて</button>
+  ${list.map(([value,label])=>`<button type="button" class="filterChip" data-value="${esc(value)}" aria-pressed="false">${esc(label)}</button>`).join('')}
+ </div>`;
+ const wrap=document.createElement('div');
+ wrap.id='modal';
+ wrap.className='filterSheet';
+ wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';
+ wrap.innerHTML=`<section class="card" role="dialog" aria-label="人格の絞り込み">
+  <div class="filterHead">
+   <h2>絞り込み</h2>
+   <button type="button" class="filterReset" data-filter-reset>リセット</button>
+  </div>
+  <div class="filterSearch">
+   ${lu('search','18px')}
+   <input id="filterSearchInput" type="search" placeholder="名前・よみがなで探す" aria-label="名前・よみがなで探す" autocomplete="off">
+  </div>
+  <h3 class="filterLabel">役割</h3>
+  ${roles.length?chips('role',roles.map(v=>[v,v])):'<p class="tiny muted">役割はまだありません。</p>'}
+  <h3 class="filterLabel">状態</h3>
+  ${chips('status',statuses)}
+  <h3 class="filterLabel">性別</h3>
+  ${chips('gender',genders.map(v=>[v,v]))}
+  <h3 class="filterLabel">できるできない</h3>
+  <div class="filterAbilities">
+   ${abilityItems().map(item=>`<div class="filterAbility" data-filter-ability="${esc(item.id)}">
+    <span>${esc(item.name)}</span>
+    <div class="filterTri">
+     ${[['できる','○'],['できない','×'],['条件付き','△']].map(([status,symbol])=>`
+      <button type="button" data-filter-status="${status}" aria-label="${esc(item.name)}：${status}" aria-pressed="false">${symbol}<small>${status}</small></button>`).join('')}
+    </div>
+   </div>`).join('')||'<p class="tiny muted">登録された項目はありません。</p>'}
+  </div>
+  <div class="filterFoot">
+   <button type="button" class="primary filterDone" data-close></button>
+  </div>
+ </section>`;
+ document.body.append(wrap);
+ presentSheet(wrap);
+ const input=wrap.querySelector('#filterSearchInput');
+ input.value=memberFilter.q;
+ const sync=()=>{
+  wrap.querySelectorAll('[data-filter-key]').forEach(group=>{
+   const current=memberFilter[group.dataset.filterKey];
+   group.querySelectorAll('.filterChip').forEach(b=>{
+    const on=b.dataset.value===current;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+   });
+  });
+  wrap.querySelectorAll('[data-filter-ability]').forEach(row=>{
+   row.querySelectorAll('[data-filter-status]').forEach(b=>{
+    const on=memberFilter.abilities.get(row.dataset.filterAbility)===b.dataset.filterStatus;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+   });
+  });
+  const n=data.members.filter(m=>memberMatchesFilter(m)).length;
+  wrap.querySelector('.filterDone').textContent=memberFilterCount()?`${n}人を表示`:'閉じる';
+  wrap.querySelector('[data-filter-reset]').disabled=!memberFilterCount();
+  render();
+ };
+ input.oninput=()=>{memberFilter.q=input.value;sync()};
+ wrap.querySelectorAll('[data-filter-key]').forEach(group=>group.querySelectorAll('.filterChip').forEach(b=>b.onclick=()=>{
+  memberFilter[group.dataset.filterKey]=b.dataset.value;sync();
+ }));
+ wrap.querySelectorAll('[data-filter-ability]').forEach(row=>row.querySelectorAll('[data-filter-status]').forEach(b=>b.onclick=()=>{
+  const id=row.dataset.filterAbility,status=b.dataset.filterStatus;
+  if(memberFilter.abilities.get(id)===status)memberFilter.abilities.delete(id);
+  else memberFilter.abilities.set(id,status);
+  sync();
+ }));
+ wrap.querySelector('[data-filter-reset]').onclick=()=>{clearMemberFilter();input.value='';sync()};
+ wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());
+ wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});
+ sync();
+}
+function clearMemberFilter(){
+ memberFilter.q='';memberFilter.role='';memberFilter.status='';memberFilter.gender='';
+ memberFilter.abilities.clear();
+}
+
+// タブの下の線。前の位置から、選んだタブの位置へ滑らせる。
+let profileTabLineFrom=null;
+function placeProfileTabLine(){
+ const bar=document.querySelector('.profileTabs');
+ const line=bar?.querySelector('.profileTabLine');
+ const active=bar?.querySelector('.profileTab.active');
+ if(!line||!active)return;
+ const to={x:active.offsetLeft,w:active.offsetWidth};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(profileTabLineFrom&&!reduce&&(profileTabLineFrom.x!==to.x||profileTabLineFrom.w!==to.w)){
+  line.style.transition='none';
+  line.style.transform=`translateX(${profileTabLineFrom.x}px)`;
+  line.style.width=profileTabLineFrom.w+'px';
+  void line.offsetWidth;
+  line.style.transition='';
+ }
+ line.style.transform=`translateX(${to.x}px)`;
+ line.style.width=to.w+'px';
+ profileTabLineFrom=to;
+}
+
+function bindMasterProfile(){
+ if(page!=='master')return;
+ placeProfileTabLine();
+ document.querySelectorAll('[data-profile-edit]').forEach(b=>b.onclick=()=>openHouseEditor());
+ document.querySelectorAll('[data-master-tab-jump]').forEach(b=>b.onclick=()=>{
+  document.querySelector(`[data-master-tab="${b.dataset.masterTabJump}"]`)?.click();
+  document.querySelector('.profileTabsWrap')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
+ document.querySelectorAll('[data-profile-list]').forEach(b=>b.onclick=()=>{
+  if(typeof openSocialList==='function')openSocialList(b.dataset.profileList);
+ });
+ document.querySelector('[data-profile-share]')?.addEventListener('click',()=>{
+  if(typeof openProfileShare==='function')openProfileShare();
+ });
+ document.querySelector('[data-profile-find]')?.addEventListener('click',()=>{
+  if(typeof openFriendFind==='function')openFriendFind();
+ });
+ document.querySelectorAll('[data-copy-friend-id]').forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText('@'+b.dataset.copyFriendId);appToast('フレンドIDをコピーしました')}
+  catch{appAlert('コピーできませんでした。\n@'+b.dataset.copyFriendId)}
+ });
+ document.querySelector('[data-member-filter]')?.addEventListener('click',openMemberFilter);
+ document.querySelector('[data-member-filter-clear]')?.addEventListener('click',()=>{clearMemberFilter();render()});
+}
+
 
 
 // Medication management foundation
@@ -8742,7 +9344,7 @@ function medicationMasterRow(m){
    </div>
    <button class="medicationChevron"
     data-edit-med="${esc(m.id)}"
-    aria-label="薬の詳細">›</button>
+    aria-label="薬の詳細">${lu('chevronRight','18px')}</button>
   </div>
  `;
 }
@@ -9111,7 +9713,7 @@ function medicationPackMasterContent(){
  return `
   <div class="medicationMasterActions">
    <button class="primary" data-med-add-pack>
-    ＋ 一包化を登録
+    ${lu('plus','16px')} 一包化を登録
    </button>
   </div>
 
@@ -9231,10 +9833,10 @@ function masterMedsPage(){
 
    <div class="medicationMasterActions">
     <button class="ghost small" data-med-add-department>
-     ＋ 診療科
+     ${lu('plus','14px')} 診療科
     </button>
     <button class="primary" data-action="newMed">
-     ＋ 薬を登録
+     ${lu('plus','16px')} 薬を登録
     </button>
    </div>
 
@@ -9316,169 +9918,7 @@ function memberFilterOptions(values){
   .join('');
 }
 
-let memberListTab='active';
 
-function membersPage(){
- const roleOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.roles||[]),
-  ...data.members.flatMap(memberRoles)
- ]);
- const genderOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.genders||
-   ['女性','男性','無性','中性','未登録']),
-  ...data.members.map(m=>m.gender||'')
- ]);
- const sortedMembers=[...data.members].sort((a,b)=>
-  String(a.reading||a.name||'').normalize('NFKC')
-   .localeCompare(
-    String(b.reading||b.name||'').normalize('NFKC'),
-    'ja'
-   )
- );
- const archivedMembers=sortedMembers.filter(m=>
-  ['いない','統合'].includes(m.presence)
- );
- const activeMembers=sortedMembers.filter(m=>
-  !['いない','統合'].includes(m.presence)
- );
- const memberById=new Map(data.members.map(m=>[m.id,m]));
- return `
-
-
-  <div class="memberSearch">
-   <svg viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="1.7"
-    stroke-linecap="round" aria-hidden="true">
-    <circle cx="10.5" cy="10.5" r="6.5"/>
-    <path d="m16 16 5 5"/>
-   </svg>
-   <input id="memberSearch"
-    placeholder="名前・よみがなから探す"
-    aria-label="人格を検索">
-  </div>
-
-  <div class="memberFilters">
-   <select id="memberRoleFilter" aria-label="役割">
-    <option value="">役割：すべて</option>
-    ${roleOptions}
-   </select>
-   <select id="memberStatusFilter" aria-label="状態">
-    <option value="">状態：すべて</option>
-    <option value="呼び出せる">呼び出せる</option>
-    <option value="今は休み">今は休み</option>
-    <option value="基本出ない">基本出ない</option>
-    <option value="__unset__">未設定</option>
-   </select>
-   <select id="memberGenderFilter" aria-label="性別">
-    <option value="">性別：すべて</option>
-    ${genderOptions}
-   </select>
-  </div>
-
-  <details class="memberAbilityFilters">
-   <summary>できるできない</summary>
-   ${abilityItems().map(item=>`
-    <div class="memberAbilityFilterRow"
-     data-filter-ability="${esc(item.id)}">
-     <span>${esc(item.name)}</span>
-     ${[
-      ['○','できる'],
-      ['×','できない'],
-      ['△','条件付き']
-     ].map(([symbol,status])=>`
-      <button type="button"
-       data-filter-status="${status}"
-       aria-label="${esc(item.name)}：${status}"
-       aria-pressed="false">${symbol}</button>
-     `).join('')}
-    </div>
-   `).join('')||'<p class="tiny muted">登録された項目はありません。</p>'}
-  </details>
-
-  <div class="memberFilterReset">
-   <button type="button" id="memberFilterReset">
-    絞り込みを解除
-   </button>
-  </div>
-
-  <button class="memberAdd" data-action="newMember">
-   ＋ 人格を追加
-  </button>
-
-  <div class="memberListTabs">
-   <button type="button"
-    class="memberListTab ${memberListTab==='active'?'active':''}"
-    data-member-list-tab="active">
-    人格一覧 <span>${activeMembers.length}</span>
-   </button>
-   <button type="button"
-    class="memberListTab ${memberListTab==='archived'?'active':''}"
-    data-member-list-tab="archived">
-    いなくなった人 <span>${archivedMembers.length}</span>
-   </button>
-  </div>
-
-  <div class="memberListCount" id="memberListCount"></div>
-
-  <div class="memberGrid" id="activeMemberGrid">
-   ${activeMembers.map(m=>`
-    <div class="memberTile"
-     data-member-id="${esc(m.id)}"
-     data-member-search="${esc((m.name||'')+' '+(m.reading||''))}">
-     <button class="memberTileOpen"
-      data-edit-member="${esc(m.id)}">
-      <span class="memberTileAvatar">
-       ${memberAvatar(m)}
-      </span>
-      <span class="memberTileName">
-       ${esc(m.name)}
-      </span>
-
-       ${m.availability==='今は休み'
-        ?'<span class="memberRestBadge">今は休み</span>':''}
-      </button>
-
-    </div>
-   `).join('')}
-  </div>
-
-  <div id="memberListEmpty" class="empty"
-   ${activeMembers.length?'hidden':''}>
-   人格プロフィールはありません。
-  </div>
-
-  <div class="memberGrid" id="archivedMemberGrid"
-   ${memberListTab==='archived'?'':'hidden'}>
-   ${archivedMembers.map(m=>{
-    const targets=(m.mergedIntoIds||[])
-     .map(id=>memberById.get(id))
-     .filter(Boolean);
-    return `
-     <div class="memberTile"
-      data-member-id="${esc(m.id)}"
-      data-member-search="${esc((m.name||'')+' '+(m.reading||''))}"
-      data-member-archived="true">
-      <button class="memberTileOpen"
-       data-edit-member="${esc(m.id)}">
-       <span class="memberTileAvatar memberArchivedAvatar">
-        ${memberAvatar(m)}
-       </span>
-       <span class="memberTileName">${esc(m.name)}</span>
-       ${m.presence==='統合'
-        ?`<span class="tiny muted">統合 → ${targets.map(x=>esc(x.name)).join('・')||'未登録'}</span>`
-        :'<span class="tiny muted">消滅</span>'}
-      </button>
-     </div>
-    `;
-   }).join('')}
-  </div>
-
-  <div id="archivedMemberEmpty" class="empty"
-   ${archivedMembers.length?'hidden':''}>
-   いなくなった人はいません。
-  </div>
- `;
-}
 
 let memoDate='';
 
@@ -9600,7 +10040,7 @@ function memoMedicationRow(records){
    ${editable?`
     <button class="memoMedicationEdit"
      data-memo-medication-edit="${esc(first.groupId)}"
-     aria-label="服薬記録を修正">›</button>
+     aria-label="服薬記録を修正">${lu('chevronRight','18px')}</button>
    `:''}
   </div>`;
 }
@@ -9772,9 +10212,9 @@ function memoCalendar(){
     data-memo-new aria-label="新しいメモを書く">${lu('plus','20px')}</button>
   </div>
   <div class="memoCalendarNav">
-   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">‹</button>
+   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">${lu('chevronLeft','20px')}</button>
    <button data-memo-today>今日</button>
-   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">›</button>
+   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">${lu('chevronRight','20px')}</button>
   </div>
    <div class="memoCalendarGrid">
     ${['日','月','火','水','木','金','土']
@@ -9987,8 +10427,8 @@ function memoCompletionStatus(n){
   return {
    done:completed.size>0,
    label:completed.size
-    ?'✓ 対応済み（'+[...completed].map(memberName).join('、')+'）'
-    :'○ 未対応'
+    ?'対応済み（'+[...completed].map(memberName).join('、')+'）'
+    :'未対応'
   };
  }
 
@@ -9998,8 +10438,8 @@ function memoCompletionStatus(n){
  return {
   done,
   label:done
-   ?'✓ 全員対応済み'
-   :`${count?'✓':'○'} ${count}/${recipients.length}人対応済み`
+   ?'全員対応済み'
+   :`${count}/${recipients.length}人対応済み`
  };
 }
 
@@ -10011,7 +10451,7 @@ function memoCompletionMarkup(n){
  return `<button type="button"
   class="memoCompletionStatus ${status.done?'done':''}"
   data-memo-completion="${esc(n.id)}">
-  ${esc(status.label)}
+  ${status.done?lu('check','14px')+' ':''}${esc(status.label)}
  </button>`;
 }
 
@@ -10040,7 +10480,7 @@ function openMemoCompletion(id){
     <div class="memoCompletionPerson">
      <span>${esc(memberName(person))}</span>
      <span class="${completed.has(person)?'done':''}">
-      ${completed.has(person)?'✓ 対応済み':'未対応'}
+      ${completed.has(person)?lu('check','14px')+' 対応済み':'未対応'}
      </span>
     </div>
    `).join('')||'<div class="empty">まだ対応されていません。</div>'}
@@ -10355,7 +10795,7 @@ function memoReplyShortcut(){
  return `<button type="button"
   id="memoReplyShortcut" class="memoReplyShortcut">
   <span>自分への返信　${count}件</span>
-  <span>›</span>
+  <span>${lu('chevronRight','16px')}</span>
  </button>`;
 }
 
@@ -10384,7 +10824,7 @@ function openMemoIncomingThreads(){
        返信 ${replies.length}件
       </div>
      </div>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">返信はありません。</div>'}
   </div>
@@ -11017,7 +11457,7 @@ function notesPage(){
 
    ${memoMedicationFromScreen?`
     <button class="memoMedicationBack"
-     data-memo-medication-back>‹ 服薬に戻る</button>
+     data-memo-medication-back>${lu('chevronLeft','18px')} 服薬に戻る</button>
    `:''}
    ${memoCalendar()}
    ${memoDisplayFilters()}
@@ -11041,7 +11481,7 @@ function notesPage(){
    <section class="memoComposer">
     <div class="memoComposerInput">
      <button type="button" id="memoRecipient"
-      class="memoRecipientButton">${esc(memoRecipientLabel())} ▾</button>
+      class="memoRecipientButton">${esc(memoRecipientLabel())} ${lu('chevronDown','14px')}</button>
      <textarea id="memoDraft" rows="1"
       placeholder="${member?esc(member.name)+' として送る':'書いた人を決めずに送る'}"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
@@ -11166,7 +11606,7 @@ function editMemo(id){
   <button type="button" id="memoEditRecipients"
    class="memoEditRecipients">
    <span>${esc(label())}</span>
-   <span>›</span>
+   <span class="rowChevron">${lu('chevronRight','16px')}</span>
   </button>
 
   <div class="memoEditLabel">記録日時</div>
@@ -11899,7 +12339,7 @@ function talkListPage(){
 
  return head('トーク','',`
   <button class="talkNewButton"
-   id="talkNew" aria-label="新規トーク">＋</button>
+   id="talkNew" aria-label="新規トーク">${lu('plus','20px')}</button>
  `)+`
  <div class="talkCurrent">
   現在の人格：${esc(owner?memberName(owner):'未設定')}
@@ -11954,6 +12394,21 @@ let talkViewportBase=0;
 
 let memoViewportBase=0;
 
+/* 入力欄の下に空ける量（見えている画面の下端から測る）。
+ * キーボードが出ているときは 0（キーボードのすぐ上に付ける）。
+ * 出ていないときは、下のメニューの上端までの距離。メニューの「高さ」ではなく上端の位置で測るので、
+ * 画面の下から浮いたメニュー（リキッドグラス）でも、下に広がるメニュー（元のデザイン）でも、すぐ上に来る。 */
+function composerBottomInset(keyboard){
+ if(keyboard)return 0;
+ const nav=document.getElementById('mobileNav');
+ if(!nav||getComputedStyle(nav).display==='none')return 0;
+ const viewport=window.visualViewport;
+ const bottom=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight);
+ return Math.max(0,bottom-nav.getBoundingClientRect().top);
+}
+// キーボードやメニューと入力欄のあいだのすき間（キーボードのときは詰める）
+const composerGap=keyboard=>keyboard?4:8;
+
 function updateMemoComposerLayout(){
  const screen=document.querySelector('.memoScreen');
  const composer=screen?.querySelector('.memoComposer');
@@ -11980,9 +12435,7 @@ function updateMemoComposerLayout(){
 
  body.classList.toggle('memoKeyboardOpen',keyboard);
 
- const nav=document.getElementById('mobileNav');
- const navHeight=mobile&&!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ const navSpace=mobile?composerBottomInset(keyboard):0;
 
  const rect=screen.getBoundingClientRect();
  const composerHeight=composer.getBoundingClientRect().height;
@@ -11990,7 +12443,7 @@ function updateMemoComposerLayout(){
  screen.style.setProperty('--memo-composer-left',rect.left+'px');
  screen.style.setProperty('--memo-composer-width',rect.width+'px');
  screen.style.setProperty('--memo-composer-top',
-  Math.max(offset,offset+height-navHeight-composerHeight-8)+'px');
+  Math.max(offset,offset+height-navSpace-composerHeight-composerGap(keyboard))+'px');
  screen.style.setProperty('--memo-composer-space',
   (composerHeight+16)+'px');
 }
@@ -12038,11 +12491,9 @@ function updateTalkRoomLayout(){
   window.scrollTo(0,0);
  }
 
- const nav=document.getElementById('mobileNav');
  const header=document.querySelector('.top');
 
- const navHeight=!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ const navSpace=composerBottomInset(keyboard);
 
  const headerHeight=!keyboard&&header
   ?header.getBoundingClientRect().height:0;
@@ -12055,7 +12506,7 @@ function updateTalkRoomLayout(){
 
  room.style.setProperty(
   '--talk-room-height',
-  Math.max(0,Math.floor(height-headerHeight-navHeight-8))+'px'
+  Math.max(0,Math.floor(height-headerHeight-navSpace-composerGap(keyboard)))+'px'
  );
 }
 
@@ -12136,7 +12587,7 @@ function chatPage(){
  <div class="talkRoomLayout">
  <div class="talkRoomHeader">
   <button class="ghost" id="talkBack"
-   aria-label="トーク一覧へ戻る">‹</button>
+   aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
   <strong>${talkRoom==='group'
    ?'グループトーク':esc(memberName(talkRoom))}</strong>
   <button class="ghost talkSearchButton" id="talkSearch">検索</button>
@@ -12505,6 +12956,10 @@ function medicationDoseDay(record){
   return record.day||'';
  }
 
+ if(typeof record.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(record.day)){
+  return record.day;
+ }
+
  return medicationDay(record.when);
 }
 
@@ -12566,11 +13021,13 @@ async function medicationDoseCommit(change){
 }
 
 async function medicationAddDose(
- id,timing,isPack=false,skip=false
+ id,timing,isPack=false,skip=false,targetDay=''
 ){
  const counter=timing==='いつでも'||timing==='頓服';
+ const past=Boolean(targetDay)&&targetDay!==medicationDay();
 
- if(skip&&counter)return false;
+ if(past&&timing==='頓服')return false;
+ if(skip&&counter&&!past)return false;
 
  const saved=await medicationDoseCommit(async ()=>{
   const target=medicationDoseTarget(
@@ -12584,13 +13041,24 @@ async function medicationAddDose(
 
   const {pack,members}=target;
   const now=new Date().toISOString();
-  const day=medicationDay(now);
+  const day=past?targetDay:medicationDay(now);
 
   if(!counter&&members.some(m=>
    medicationSlotRecords(m.id,timing,day).length
   )){
    appAlert('このタイミングには既に記録があります。');
    return false;
+  }
+
+  if(past&&counter){
+   const med=members[0];
+   const count=medicationScreenRecords(med.id,day).length;
+   const skipped=medicationMissedAnytimeSkip(med.id,day);
+
+   if(skipped||count>=Number(med.dailyCount||0)){
+    appAlert('この日の分は既に記録があります。');
+    return false;
+   }
   }
 
   if(!skip){
@@ -12622,7 +13090,8 @@ async function medicationAddDose(
      packId:pack.id,
      packName:pack.name
     }:{}),
-    ...(skip?{day}:{when:now})
+    ...(skip?{day}:{when:now}),
+    ...(past&&!skip?{day}:{})
    }));
   }
 
@@ -12791,7 +13260,7 @@ function openMedicationDoseTime(groupId){
 
     <button type="button"
      class="medicationDoseEditClose"
-     aria-label="閉じる">×</button>
+     aria-label="閉じる">${lu('x','20px')}</button>
    </header>
 
    <div class="medicationDoseEditBody">
@@ -13065,12 +13534,31 @@ function medicationScreenToday(){
   '（'+'日月火水木金土'[d.getDay()]+'）';
 }
 
-function medicationScreenRecords(id){
+function medicationScreenRecords(id,day=medicationDay()){
  return data.doses.filter(r=>
   r.med===id&&
   r.status==='服用した'&&
-  medicationDay(r.when)===medicationDay()
+  medicationDoseDay(r)===day
  );
+}
+
+function medicationMissedAnytimeSkip(id,day){
+ return data.doses.find(r=>
+  r.med===id&&
+  r.timing==='いつでも'&&
+  r.status==='スキップ'&&
+  r.day===day
+ )||null;
+}
+
+function medicationMissedDay(){
+ return memoShift(medicationDay(),-1);
+}
+
+function medicationExistedOn(record,day){
+ const created=record?.syncMeta?.createdAt;
+ if(!created||!Number.isFinite(Date.parse(created)))return true;
+ return medicationDay(created)<=day;
 }
 
 
@@ -13126,9 +13614,7 @@ function medicationScreenInterval(m,timing){
  </div>`;
 }
 
-function medicationScreenSlot(members,timing){
- const day=medicationDay();
-
+function medicationScreenSlot(members,timing,day=medicationDay()){
  const groups=members.map(m=>
   medicationSlotRecords(m.id,timing,day)
  );
@@ -13168,9 +13654,10 @@ function medicationScreenSlot(members,timing){
 }
 
 function medicationScreenAction(
- action,id,timing,isPack=false,groupId=''
+ action,id,timing,isPack=false,groupId='',targetDay=''
 ){
  return `
+  data-med-screen-target="${esc(targetDay)}"
   data-med-screen-action="${esc(action)}"
   data-med-screen-id="${esc(id)}"
   data-med-screen-timing="${esc(timing)}"
@@ -13180,7 +13667,27 @@ function medicationScreenAction(
  `;
 }
 
-function medicationScreenSkip(id,timing,isPack,slot){
+function medicationScreenSkip(id,timing,isPack,slot,missed=''){
+ if(missed){
+  if(slot.state==='skipped'){
+   return `<div class="medScreenMissedTag skipped">
+    <span>スキップ</span>
+    <button ${medicationScreenAction(
+     'remove',id,timing,isPack,slot.record.groupId,missed
+    )}>取り消す</button>
+   </div>`;
+  }
+
+  if(slot.state!=='empty')return '';
+
+  return `<div class="medScreenMissedTag">
+   <span>飲み忘れ</span>
+   <button ${medicationScreenAction(
+    'skip',id,timing,isPack,'',missed
+   )}>スキップ</button>
+  </div>`;
+ }
+
  if(slot.state!=='empty')return '';
 
  return `<button class="medScreenSkip"
@@ -13190,8 +13697,14 @@ function medicationScreenSkip(id,timing,isPack,slot){
 }
 
 function medicationScreenSlotControls(
- id,timing,isPack,slot
+ id,timing,isPack,slot,missed=''
 ){
+ if(missed&&slot.state==='skipped'){
+  return `<div class="medScreenControls medScreenSkippedControls">
+   <span>飲まなかった（スキップ）</span>
+  </div>`;
+ }
+
  if(slot.state==='mixed'){
   return `<div class="medScreenControls">
    <span class="medScreenMixed">
@@ -13223,23 +13736,31 @@ function medicationScreenSlotControls(
     ${medicationScreenAction(
      taken?'remove':'add',
      id,timing,isPack,
-     taken?slot.record.groupId:''
-    )}>✓</button>
+     taken?slot.record.groupId:'',
+     missed
+    )}>${lu('check','18px')}</button>
   </div>`;
 }
 
-function medicationScreenControls(m,timing){
+function medicationScreenControls(m,timing,missed=''){
  const counter=timing==='いつでも'||timing==='頓服';
 
  if(!counter){
   return medicationScreenSlotControls(
    m.id,timing,false,
-   medicationScreenSlot([m],timing)
+   medicationScreenSlot([m],timing,missed||medicationDay()),
+   missed
   );
  }
 
+ if(missed&&medicationMissedAnytimeSkip(m.id,missed)){
+  return `<div class="medScreenControls medScreenSkippedControls">
+   <span>飲まなかった（スキップ）</span>
+  </div>`;
+ }
+
  const last=medicationLastDose(m.id);
- const records=medicationScreenRecords(m.id);
+ const records=medicationScreenRecords(m.id,missed||medicationDay());
 
  const removable=records
   .filter(r=>
@@ -13266,7 +13787,7 @@ function medicationScreenControls(m,timing){
      aria-label="服薬記録を1回取り消す"
      ${latest
       ?medicationScreenAction(
-       'remove',m.id,timing,false,latest.groupId
+       'remove',m.id,timing,false,latest.groupId,missed
       )
       :'disabled'}>−</button>
 
@@ -13274,8 +13795,8 @@ function medicationScreenControls(m,timing){
 
     <button
      aria-label="服薬記録を1回追加する"
-     ${medicationScreenAction('add',m.id,timing)}>
-     ＋
+     ${medicationScreenAction('add',m.id,timing,false,'',missed)}>
+     ${lu('plus','18px')}
     </button>
    </div>
   </div>`;
@@ -13352,23 +13873,25 @@ function openMedicationScreenInfo(id){
  m.querySelector('#modalSave').onclick=()=>m.remove();
 }
 
-function medicationScreenIndividual(m,timing){
+function medicationScreenIndividual(m,timing,missed=''){
  const counter=timing==='いつでも'||timing==='頓服';
  const purpose=medicationRatingSummary(m,'purpose');
+ const anytimeSkip=missed&&timing==='いつでも'
+  ?medicationMissedAnytimeSkip(m.id,missed):null;
  const slot=counter
-  ?{state:'empty'}
-  :medicationScreenSlot([m],timing);
+  ?(anytimeSkip?{state:'skipped',record:anytimeSkip}:{state:'empty'})
+  :medicationScreenSlot([m],timing,missed||medicationDay());
 
  return `
-  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''} ${missed?'missed':''}">
    ${!counter?`
     <span class="medScreenBadge individual">個別</span>
-    ${medicationScreenSkip(m.id,timing,false,slot)}
-   `:''}
+    ${medicationScreenSkip(m.id,timing,false,slot,missed)}
+   `:missed?medicationScreenSkip(m.id,timing,false,slot,missed):''}
 
    <div class="medScreenCardBody">
     <div class="medScreenDescription">
-     ${medicationScreenInterval(m,timing)}
+     ${missed?'':medicationScreenInterval(m,timing)}
 
      <div class="medScreenName">
       <b>${esc(m.name)}</b>
@@ -13393,22 +13916,22 @@ function medicationScreenIndividual(m,timing){
      `:''}
     </div>
 
-    ${medicationScreenControls(m,timing)}
+    ${medicationScreenControls(m,timing,missed)}
    </div>
   </article>
  `;
 }
 
-function medicationScreenPack(pack,members){
- const slot=medicationScreenSlot(members,pack.timing);
+function medicationScreenPack(pack,members,missed=''){
+ const slot=medicationScreenSlot(members,pack.timing,missed||medicationDay());
  return `
-  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''} ${missed?'missed':''}">
    <span class="medScreenBadge">一包化</span>
-   ${medicationScreenSkip(pack.id,pack.timing,true,slot)}
+   ${medicationScreenSkip(pack.id,pack.timing,true,slot,missed)}
 
    <div class="medScreenCardBody">
     <div class="medScreenDescription">
-     ${slot.state==='empty'?members.map(m=>{
+     ${slot.state==='empty'&&!missed?members.map(m=>{
       const label=medicationScreenInterval(m,pack.timing);
       return label?`<div class="medScreenPackInterval">
        <span>${esc(m.name)}</span>${label}
@@ -13418,14 +13941,14 @@ function medicationScreenPack(pack,members){
       <b>${esc(pack.name)}</b>
       <button class="medScreenContents"
        data-med-screen-contents="${esc(pack.id)}">
-       中身 ▼
+       中身 ${lu('chevronDown','14px')}
       </button>
      </div>
     </div>
 
 
      ${medicationScreenSlotControls(
-      pack.id,pack.timing,true,slot
+      pack.id,pack.timing,true,slot,missed
      )}
     </div>
 
@@ -13500,6 +14023,84 @@ function medicationScreenTiming(timing,records,packs){
  `;
 }
 
+function medicationMissedSection(records,packs){
+ const day=medicationMissedDay();
+ const existing=records.filter(m=>medicationExistedOn(m,day));
+ const existingPacks=packs.filter(p=>medicationExistedOn(p,day));
+ const sections=[];
+
+ for(const timing of MEDICATION_TIMINGS){
+  const candidates=existing.filter(m=>
+   m.scheduleType==='scheduled'&&
+   Array.isArray(m.timings)&&
+   m.timings.includes(timing)
+  );
+  const used=new Set();
+  const cards=[];
+
+  for(const pack of existingPacks.filter(p=>p.timing===timing)){
+   const ids=Array.isArray(pack.medIds)?pack.medIds:[];
+   const members=candidates.filter(m=>ids.includes(m.id));
+
+   if(!ids.length||
+      members.length!==ids.length||
+      ids.some(id=>used.has(id))||
+      new Set(ids).size!==ids.length){
+    continue;
+   }
+
+   members.forEach(m=>used.add(m.id));
+   const state=medicationScreenSlot(members,timing,day).state;
+   if(state==='empty'||state==='skipped'){
+    cards.push(medicationScreenPack(pack,members,day));
+   }
+  }
+
+  for(const m of candidates){
+   if(used.has(m.id))continue;
+   const state=medicationScreenSlot([m],timing,day).state;
+   if(state==='empty'||state==='skipped'){
+    cards.push(medicationScreenIndividual(m,timing,day));
+   }
+  }
+
+  if(cards.length)sections.push({timing,cards});
+ }
+
+ const anytime=existing.filter(m=>{
+  if(m.scheduleType!=='anytime')return false;
+  const need=Number(m.dailyCount||0);
+  if(!Number.isFinite(need)||need<=0)return false;
+  if(medicationMissedAnytimeSkip(m.id,day))return true;
+  return medicationScreenRecords(m.id,day).length<need;
+ });
+
+ if(anytime.length){
+  sections.push({
+   timing:'いつでも',
+   cards:anytime.map(m=>medicationScreenIndividual(m,'いつでも',day))
+  });
+ }
+
+ if(!sections.length)return '';
+
+ const d=new Date(day+'T12:00:00');
+ const label=(d.getMonth()+1)+'/'+d.getDate()+
+  '（'+'日月火水木金土'[d.getDay()]+'）';
+
+ return `
+  <h2 class="medScreenMissedTitle">昨日 ${esc(label)} の分</h2>
+  <div class="medScreenTimeline medScreenMissedTimeline">
+   ${sections.map(x=>`
+    <section class="medScreenTiming">
+     <h3>${esc(x.timing)}</h3>
+     <div class="medScreenTimingCards">${x.cards.join('')}</div>
+    </section>
+   `).join('')}
+  </div>
+ `;
+}
+
 function medsPage(){
  const records=medicationSortedRecords()
   .filter(medicationIsActive);
@@ -13542,11 +14143,12 @@ function medsPage(){
     `:'<span></span>'}
 
     <button data-med-screen-history>
-     これまでの記録（メモ） ›
+     これまでの記録（メモ） ${lu('chevronRight','16px')}
     </button>
    </div>
 
    ${medicationScreenTab==='daily'?`
+    ${medicationMissedSection(records,packs)}
     <h2>今日 ${esc(medicationScreenToday())} の分</h2>
 
     ${!records.length&&!packs.length?`
@@ -13619,7 +14221,8 @@ function bindMedicationScreen(){
     );
    }else if(action==='add'||action==='skip'){
     await medicationAddDose(
-     id,timing,isPack,action==='skip'
+     id,timing,isPack,action==='skip',
+     b.dataset.medScreenTarget||''
     );
    }
   }finally{
@@ -13639,7 +14242,7 @@ function bindMedicationScreen(){
   const contents=card.querySelector('.medScreenPackContents');
 
   contents.hidden=!contents.hidden;
-  b.textContent=contents.hidden?'中身 ▼':'中身 ▲';
+  b.innerHTML='中身 '+lu(contents.hidden?'chevronDown':'chevronUp','14px');
  });
 
  document.querySelectorAll('[data-med-screen-info]')
@@ -14008,6 +14611,53 @@ function houseIcon(size=56){
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
  return `<span class="houseIcon houseIconEmpty" style="width:${size}px;height:${size}px">${lu('house',Math.round(size*.46)+'px')}</span>`;
 }
+/* 画面の明るさ（自動 / ライト / ダーク）。切り替えの本体は public/theme.js */
+const APPEARANCE_OPTIONS=[['auto','自動','sunMoon','端末の設定に合わせる'],['light','ライト','sun','いつも明るい画面'],['dark','ダーク','moon','いつも暗い画面（夜に目が疲れにくい）']];
+// 下のメニューのデザイン。classic＝元のデザイン（はじめはこちら）/ glass＝リキッドグラス。アカウントで共通。
+const NAV_STYLE_OPTIONS=[['classic','元のデザイン','image','画面の下に広がる、これまでのメニュー'],['glass','リキッドグラス','sparkles','浮かんだガラスのカプセル']];
+function navStyle(){return data.settings.navStyle==='glass'?'glass':'classic'}
+function navStyleLabel(){return (NAV_STYLE_OPTIONS.find(o=>o[0]===navStyle())||NAV_STYLE_OPTIONS[0])[1]}
+function applyNavStyle(){
+ const glass=cloudPhase==='ready'&&navStyle()==='glass';
+ if(document.documentElement.classList.contains('navGlass')===glass)return;
+ document.documentElement.classList.toggle('navGlass',glass);
+ // 選んでいる印の見た目は最初に読んで覚えているので、デザインを変えたら読み直す
+ gliderLook.clear();
+}
+function openNavStyle(){
+ const cur=navStyle();
+ const m=modal('下のメニュー',`<div class="appearanceList" role="radiogroup" aria-label="下のメニューのデザイン">
+  ${NAV_STYLE_OPTIONS.map(([id,label,icon,hint])=>`<button type="button" class="appearanceOption${id===cur?' on':''}" role="radio" aria-checked="${id===cur}" data-nav-style="${id}">
+   <span class="setRowIcon blue">${lu(icon,'18px')}</span><span class="appearanceText"><b>${label}</b><small>${hint}</small></span><span class="appearanceCheck">${id===cur?lu('check','20px'):''}</span></button>`).join('')}
+ </div>`,'閉じる');
+ m.classList.add('appearanceModal');
+ m.querySelectorAll('[data-nav-style]').forEach(b=>b.onclick=async()=>{
+  const before=data.settings.navStyle;
+  data.settings.navStyle=b.dataset.navStyle;
+  if(!await save()){data.settings.navStyle=before;return}
+  m.remove();
+  render();
+ });
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+}
+function appearanceLabel(){
+ const v=window.memoriaTheme?.get?.()||'auto';
+ return (APPEARANCE_OPTIONS.find(o=>o[0]===v)||APPEARANCE_OPTIONS[0])[1];
+}
+function openAppearance(){
+ const cur=window.memoriaTheme?.get?.()||'auto';
+ const m=modal('明るさ',`<div class="appearanceList" role="radiogroup" aria-label="明るさ">
+  ${APPEARANCE_OPTIONS.map(([id,label,icon,hint])=>`<button type="button" class="appearanceOption${id===cur?' on':''}" role="radio" aria-checked="${id===cur}" data-appearance="${id}">
+   <span class="setRowIcon blue">${lu(icon,'18px')}</span><span class="appearanceText"><b>${label}</b><small>${hint}</small></span><span class="appearanceCheck">${id===cur?lu('check','20px'):''}</span></button>`).join('')}
+ </div>`,'閉じる');
+ m.classList.add('appearanceModal');
+ m.querySelectorAll('[data-appearance]').forEach(b=>b.onclick=()=>{
+  window.memoriaTheme?.set?.(b.dataset.appearance);
+  m.remove();
+  render();
+ });
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+}
 function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=false}){
  const tag=action?'button':'div';
  return `<${tag} ${action?`type="button" data-action="${action}"`:''} class="setRow ${danger?'danger':''}">
@@ -14017,6 +14667,323 @@ function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=fal
   ${action&&chevron?`<span class="setRowChevron">${lu('chevronRight','16px')}</span>`:''}
  </${tag}>`;
 }
+// 設定の画面（右上のメニューから開く）。上に「戻る」と見出しを置き、中身は今までの設定のまま。
+function settingsScreen(){
+ return `<div class="pushBar">
+  <button type="button" class="pushBack" data-settings-back aria-label="戻る">${lu('chevronLeft','24px')}</button>
+  <h1 class="pushTitle">設定</h1>
+  <span class="pushBarSide" aria-hidden="true"></span>
+ </div>`+settingsPage();
+}
+
+/* トークの未読。最後にトークを開いていた時刻（data.settings.talkLastReadAt）より後に届いた
+ * メッセージを数える。アカウントで1つなので、ほかの端末で読めば、この端末でも消える。
+ * まだ一度も開いていない（時刻がない）間は 0 とする（今までのメッセージを全部未読にしない）。 */
+function talkMessageTime(m){
+ const t=Date.parse(m?.when||'');
+ return Number.isFinite(t)?t:0;
+}
+function talkUnreadCount(){
+ if(cloudPhase!=='ready')return 0;
+ const last=Date.parse(data.settings.talkLastReadAt||'');
+ if(!Number.isFinite(last))return 0;
+ return data.messages.filter(m=>m.kind==='talk-message'&&talkMessageTime(m)>last).length;
+}
+let talkReadSaving=false;
+function markTalkRead(){
+ if(page!=='chat'||cloudPhase!=='ready'||talkReadSaving)return;
+ const latest=Math.max(0,...data.messages.filter(m=>m.kind==='talk-message').map(talkMessageTime));
+ const last=Date.parse(data.settings.talkLastReadAt||'');
+ // 時刻がまだなければ今の時刻、あれば一番新しいメッセージの時刻まで進める（戻しはしない）
+ const next=Number.isFinite(last)?Math.max(last,latest):Math.max(Date.now(),latest);
+ if(Number.isFinite(last)&&next<=last)return;
+ talkReadSaving=true;
+ data.settings.talkLastReadAt=new Date(next).toISOString();
+ Promise.resolve(save()).finally(()=>{talkReadSaving=false;nav()});
+}
+
+/* ============================================================================
+ * 通知（アプリを開いている間だけ）
+ * - 通知は data.notices に入れてクラウドへ保存する（30日分。アカウントで1つ）。
+ * - 出来事ごとに決まった ID を付けるので、同じ出来事を2回通知しない（2台で開いていても1件になる）。
+ * - 上から降りてくる帯（インスタと同じ形）を出す。通知しない時間帯は帯を出さず、一覧と未読の数にだけ入れる。
+ * - 種類：med（薬の時刻）/ dm（他の家からのDM）/ social（フレンド申請など）。家の中のトークは通知しない。
+ * ========================================================================== */
+const NOTICE_KEEP_DAYS=30;
+const NOTICE_TYPES=[
+ ['med','薬の時刻','pill'],
+ ['dm','他の家からのメッセージ','messageCircle'],
+ ['social','フレンド申請など','userPlus']
+];
+function noticePrefs(){
+ const p=data.settings.noticePrefs&&typeof data.settings.noticePrefs==='object'?data.settings.noticePrefs:{};
+ return {
+  med:p.med!==false,dm:p.dm!==false,social:p.social!==false,
+  quietOn:p.quietOn===true,
+  quietFrom:/^\d{2}:\d{2}$/.test(p.quietFrom)?p.quietFrom:'23:00',
+  quietTo:/^\d{2}:\d{2}$/.test(p.quietTo)?p.quietTo:'07:00',
+  hideBody:p.hideBody===true
+ };
+}
+function noticeList(){return Array.isArray(data.notices)?data.notices:[]}
+function noticeUnreadCount(){
+ if(cloudPhase!=='ready')return 0;
+ return noticeList().filter(n=>!n.read).length;
+}
+const hhmm=value=>{const [h,m]=String(value).split(':').map(Number);return h*60+m};
+// 通知しない時間帯か（23:00〜7:00 のように日をまたぐ時間帯にも対応）
+function inQuietHours(date=new Date(),prefs=noticePrefs()){
+ if(!prefs.quietOn)return false;
+ const now=date.getHours()*60+date.getMinutes();
+ const from=hhmm(prefs.quietFrom),to=hhmm(prefs.quietTo);
+ if(from===to)return true;
+ return from<to?(now>=from&&now<to):(now>=from||now<to);
+}
+// 通知を1件足す。同じ ID がもうあれば何もしない。banner=false なら一覧にだけ入れる。
+async function addNotice({id,type,title,body='',target='',at=new Date().toISOString()},{banner=true}={}){
+ if(cloudPhase!=='ready'||!id)return false;
+ const prefs=noticePrefs();
+ if(prefs[type]===false)return false;
+ if(noticeList().some(n=>n.id===id))return false;
+ if((data.sync?.tombstones||[]).some(t=>t.collection==='notices'&&t.id===id))return false;
+ const notice=stampSyncRecord({id,type,title,body,target,at,read:false});
+ data.notices=[...noticeList(),notice];
+ if(!await save()){data.notices=noticeList().filter(n=>n.id!==id);return false}
+ updateNoticeBell();
+ if(banner&&!inQuietHours(new Date(),prefs))showNoticeBanner(notice);
+ return true;
+}
+function noticeBodyText(n,prefs=noticePrefs()){
+ if(prefs.hideBody&&n.type!=='med')return n.type==='dm'?'新しいメッセージが届きました':'新しいお知らせがあります';
+ return n.body||'';
+}
+function noticeIconHtml(n){
+ const icon=(NOTICE_TYPES.find(t=>t[0]===n.type)||[])[2]||'bell';
+ return `<span class="noticeIcon noticeIcon-${esc(n.type||'')}">${lu(icon,'20px')}</span>`;
+}
+function noticeTimeLabel(at){
+ const t=Date.parse(at);if(!Number.isFinite(t))return '';
+ const diff=Math.max(0,Date.now()-t)/60000;
+ if(diff<1)return 'たった今';
+ if(diff<60)return Math.floor(diff)+'分前';
+ if(diff<1440)return Math.floor(diff/60)+'時間前';
+ return Math.floor(diff/1440)+'日前';
+}
+function openNoticeTarget(n){
+ if(n?.target&&typeof n.target==='string')go(n.target);
+}
+
+/* 上から降りてくる帯。指で上に払うと消え、押すとその画面へ。4.5秒で自動で上へ戻る。
+ * 続けて届いたときは、前の帯が戻ってから次を出す。 */
+const noticeQueue=[];
+let noticeShowing=false;
+function showNoticeBanner(n){
+ noticeQueue.push(n);
+ if(!noticeShowing)nextNoticeBanner();
+}
+function nextNoticeBanner(){
+ const n=noticeQueue.shift();
+ if(!n){noticeShowing=false;return}
+ noticeShowing=true;
+ const el=document.createElement('div');
+ el.className='noticeBanner';
+ el.setAttribute('role','status');
+ el.innerHTML=`<button type="button" class="noticeBannerBody">
+  ${noticeIconHtml(n)}
+  <span class="noticeBannerText"><b>${esc(n.title||'MEMORIA')}</b><span>${esc(noticeBodyText(n))}</span></span>
+  <small>${noticeTimeLabel(n.at)}</small>
+ </button>`;
+ document.body.append(el);
+ requestAnimationFrame(()=>el.classList.add('in'));
+ let timer=setTimeout(()=>leave(),4500);
+ let startY=null,dy=0,startT=0,moved=false;
+ const leave=(up=true)=>{
+  clearTimeout(timer);
+  if(el.classList.contains('out'))return;
+  el.style.transform='';
+  el.classList.remove('in','dragging');
+  el.classList.add('out');
+  setTimeout(()=>{el.remove();nextNoticeBanner()},up?320:0);
+ };
+ el.addEventListener('pointerdown',e=>{startY=e.clientY;startT=performance.now();dy=0;moved=false;clearTimeout(timer);el.setPointerCapture?.(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(startY===null)return;
+  dy=e.clientY-startY;
+  if(Math.abs(dy)>6)moved=true;
+  if(moved){el.classList.add('dragging');el.style.transform=`translateY(${dy<0?dy:dy*.25}px)`}
+ });
+ const end=()=>{
+  if(startY===null)return;
+  const v=dy/Math.max(1,performance.now()-startT)*1000;
+  startY=null;
+  el.classList.remove('dragging');
+  if(moved&&(dy<-30||v<-500)){leave();return}
+  el.style.transform='';
+  if(!moved){leave();openNoticeTarget(n);markNoticesRead([n.id]);return}
+  timer=setTimeout(()=>leave(),3000);
+ };
+ el.addEventListener('pointerup',end);
+ el.addEventListener('pointercancel',()=>{startY=null;el.classList.remove('dragging');el.style.transform='';timer=setTimeout(()=>leave(),3000)});
+}
+
+async function markNoticesRead(ids=null){
+ const targets=noticeList().filter(n=>!n.read&&(!ids||ids.includes(n.id)));
+ if(!targets.length)return;
+ const set=new Set(targets.map(n=>n.id));
+ const before=data.notices;
+ data.notices=noticeList().map(n=>set.has(n.id)?stampSyncRecord({...n,read:true},n):n);
+ if(!await save())data.notices=before;
+ updateNoticeBell();
+}
+// 30日より古い通知を消す（開いたときに1回）
+async function pruneOldNotices(){
+ const limit=Date.now()-NOTICE_KEEP_DAYS*86400000;
+ const old=noticeList().filter(n=>{const t=Date.parse(n.at);return Number.isFinite(t)&&t<limit});
+ if(!old.length)return;
+ for(const n of old)recordDeletion('notices',n.id);
+ const ids=new Set(old.map(n=>n.id));
+ data.notices=noticeList().filter(n=>!ids.has(n.id));
+ await save();
+}
+
+// 右上のベル。未読の数を赤で出す。
+function updateNoticeBell(){
+ const bell=document.getElementById('headerBellBtn');
+ if(!bell)return;
+ bell.hidden=cloudPhase!=='ready';
+ const n=noticeUnreadCount();
+ const badge=bell.querySelector('.bellBadge');
+ badge.hidden=!n;
+ badge.textContent=n>99?'99+':String(n);
+ bell.setAttribute('aria-label',n?`通知（未読 ${n}件）`:'通知');
+}
+
+// 通知の一覧（ベルから開く）。開いたら全部を既読にする。今日・今週・それより前に分ける。
+function openNoticeList(){
+ const list=[...noticeList()].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const unread=new Set(list.filter(n=>!n.read).map(n=>n.id));
+ const start=new Date();start.setHours(0,0,0,0);
+ const today=start.getTime(),week=today-6*86400000;
+ const groups=[['今日',n=>Date.parse(n.at)>=today],['今週',n=>Date.parse(n.at)>=week&&Date.parse(n.at)<today],['それより前',n=>Date.parse(n.at)<week]];
+ const prefs=noticePrefs();
+ const m=modal('通知',list.length?groups.map(([label,test])=>{
+  const items=list.filter(test);
+  if(!items.length)return '';
+  return `<h3 class="noticeGroup">${label}</h3>
+   <div class="noticeList">${items.map(n=>`
+    <button type="button" class="noticeRow ${unread.has(n.id)?'unread':''}" data-notice-open="${esc(n.id)}">
+     ${noticeIconHtml(n)}
+     <span class="noticeRowText"><b>${esc(n.title||'')}</b> ${esc(noticeBodyText(n,prefs))}<small>${noticeTimeLabel(n.at)}</small></span>
+     ${unread.has(n.id)?'<span class="noticeDot" aria-label="未読"></span>':''}
+    </button>`).join('')}</div>`;
+ }).join(''):'<div class="empty noticeEmpty">通知はまだありません。<br>薬の時刻やメッセージがここに届きます。</div>','閉じる');
+ m.classList.add('noticeModal');
+ // 一覧は見るだけなので、下の「キャンセル / 閉じる」は出さない（上の「閉じる」と下に払うで閉じる）
+ m.querySelector('.actions')?.remove();
+ m.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=()=>{
+  const n=list.find(x=>x.id===b.dataset.noticeOpen);
+  m.remove();openNoticeTarget(n);
+ });
+ markNoticesRead();
+}
+
+/* 薬の時刻の通知。薬ごと・区分ごとに入れた時刻（med.noticeTimes）になったら1回だけ出す。
+ * 同じ区分・同じ時刻の薬は1件にまとめる。その区分の薬がもう全部記録済みなら出さない。
+ * 時刻から10分以内なら帯を出し、それより後に開いたときは一覧にだけ入れる（その日のうちだけ）。 */
+function localDateKey(d=new Date()){
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function medDoseRecorded(med,timing,day){
+ return data.doses.some(d=>d.med===med.id&&d.timing===timing&&medicationDoseDay(d)===day);
+}
+let medNoticeBusy=false;
+async function checkMedicationNotices(now=new Date()){
+ if(cloudPhase!=='ready'||medNoticeBusy||!noticePrefs().med)return;
+ medNoticeBusy=true;
+ try{
+  const groups=new Map();
+  for(const med of medicationRecords()){
+   if(!medicationIsActive(med)||med.scheduleType!=='scheduled'||!med.noticeTimes)continue;
+   for(const timing of med.timings||[]){
+    const time=med.noticeTimes[timing];
+    if(!/^\d{2}:\d{2}$/.test(time||''))continue;
+    const key=timing+'|'+time;
+    if(!groups.has(key))groups.set(key,{timing,time,meds:[]});
+    groups.get(key).meds.push(med);
+   }
+  }
+  const nowMin=now.getHours()*60+now.getMinutes();
+  const dateKey=localDateKey(now);
+  for(const {timing,time,meds} of groups.values()){
+   const at=hhmm(time);
+   if(nowMin<at)continue;
+   const fireAt=new Date(now);fireAt.setHours(Math.floor(at/60),at%60,0,0);
+   const day=medicationDay(fireAt);
+   const waiting=meds.filter(m=>!medDoseRecorded(m,timing,day));
+   if(!waiting.length)continue;
+   await addNotice({
+    id:`med-${dateKey}-${timing}-${time.replace(':','')}`,
+    type:'med',
+    title:`${timing}の薬の時間です`,
+    body:waiting.map(m=>m.name).filter(Boolean).join('、'),
+    target:'meds',
+    at:fireAt.toISOString()
+   },{banner:nowMin-at<=10});
+  }
+ }finally{medNoticeBusy=false}
+}
+let noticeTimer=null;
+function startNoticeWatch(){
+ if(noticeTimer)return;
+ pruneOldNotices();
+ checkMedicationNotices();
+ noticeTimer=setInterval(()=>checkMedicationNotices(),20000);
+}
+
+// 通知の設定（設定 > 通知）
+function noticeSettingsLabel(){
+ const p=noticePrefs();
+ const on=NOTICE_TYPES.filter(([k])=>p[k]).length;
+ return on===NOTICE_TYPES.length?'すべてオン':on?`${on}種類オン`:'オフ';
+}
+function openNoticeSettings(){
+ const p=noticePrefs();
+ const toggle=(key,label,on,icon)=>`<label class="noticeToggle">
+  <span class="noticeToggleIcon">${lu(icon,'18px')}</span>
+  <span class="noticeToggleLabel">${label}</span>
+  <input type="checkbox" data-pref="${key}" ${on?'checked':''}>
+  <span class="noticeSwitch" aria-hidden="true"></span>
+ </label>`;
+ const m=modal('通知',`
+  <h3 class="noticeGroup">通知する出来事</h3>
+  <div class="noticeToggles">${NOTICE_TYPES.map(([k,label,icon])=>toggle(k,label,p[k],icon)).join('')}</div>
+  <p class="tiny muted">家の中のトーク（人格どうし）は通知しません。通知はアプリを開いている間だけ出ます。</p>
+  <h3 class="noticeGroup">通知しない時間帯</h3>
+  <div class="noticeToggles">${toggle('quietOn','時間帯を決める',p.quietOn,'moon')}</div>
+  <div class="noticeQuiet" ${p.quietOn?'':'hidden'}>
+   <label>はじめ<input type="time" data-pref-time="quietFrom" value="${esc(p.quietFrom)}"></label>
+   <span aria-hidden="true">〜</span>
+   <label>おわり<input type="time" data-pref-time="quietTo" value="${esc(p.quietTo)}"></label>
+  </div>
+  <p class="tiny muted">この時間帯は、上から降りてきません。通知の一覧と未読の数には入ります。</p>
+  <h3 class="noticeGroup">表示</h3>
+  <div class="noticeToggles">${toggle('hideBody','メッセージの本文を隠す',p.hideBody,'x')}</div>
+  <p class="tiny muted">オンにすると、通知には「新しいメッセージが届きました」とだけ出ます。</p>
+ `,'保存');
+ m.querySelector('[data-pref="quietOn"]').onchange=e=>{m.querySelector('.noticeQuiet').hidden=!e.target.checked};
+ const b=m.querySelector('#modalSave');
+ b.onclick=async()=>{
+  const next={...p};
+  m.querySelectorAll('[data-pref]').forEach(i=>{next[i.dataset.pref]=i.checked});
+  m.querySelectorAll('[data-pref-time]').forEach(i=>{if(/^\d{2}:\d{2}$/.test(i.value))next[i.dataset.prefTime]=i.value});
+  const before=data.settings.noticePrefs;
+  data.settings.noticePrefs=next;
+  b.disabled=true;
+  if(!await save()){data.settings.noticePrefs=before;b.disabled=false;return}
+  m.remove();render();appToast('保存しました');
+ };
+}
+
 function settingsPage(){
  const email=window.firebaseCurrentUser?.email||'';
  const name=houseName();
@@ -14035,6 +15002,19 @@ function settingsPage(){
    ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
   </div>
   <p class="setFoot">人格は、すべてこの家の中で管理します。名前とアイコンは、この家にログインしているどの端末でも同じものが出ます。</p>
+
+  <h3 class="setGroupTitle">通知</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'noticeSettings',icon:'bell',tone:'red',label:'通知',value:noticeSettingsLabel()})}
+  </div>
+  <p class="setFoot">薬の時刻、他の家からのメッセージ、フレンド申請などを、アプリを開いている間に上からお知らせします。薬の時刻は、薬の登録画面で区分ごとに入れます。</p>
+
+  <h3 class="setGroupTitle">表示</h3>
+  <div class="setGroup">
+   ${settingsRow({action:'appearance',icon:'sunMoon',tone:'blue',label:'明るさ',value:appearanceLabel()})}
+   ${settingsRow({action:'navStyle',icon:'sparkles',tone:'teal',label:'下のメニュー',value:navStyleLabel()})}
+  </div>
+  <p class="setFoot">「明るさ」の「自動」は端末の設定（ライト / ダーク）に合わせ、端末ごとに保存されます。「下のメニュー」はアカウントで共通です。</p>
 
   <h3 class="setGroupTitle">アカウント</h3>
   <div class="setGroup">
@@ -14073,7 +15053,7 @@ function setHouseSetupPending(on){
  try{on?sessionStorage.setItem(HOUSE_SETUP_KEY,'1'):sessionStorage.removeItem(HOUSE_SETUP_KEY)}catch{}
 }
 // 家の名前とアイコンを入れる部品。設定のシートと、登録直後の画面の両方で使う。
-function houseFormHtml(){
+function houseFormHtml({profile=false}={}){
  return `<div class="houseForm">
   <button type="button" class="housePick" data-house-pick aria-label="家のアイコンを選ぶ">
    <span class="housePickImage" data-house-preview>${houseIcon(104)}</span>
@@ -14084,6 +15064,9 @@ function houseFormHtml(){
   <label for="houseNameInput">家の名前</label>
   <input id="houseNameInput" maxlength="30" placeholder="例：雫月家" autocomplete="off" value="${esc(houseName())}">
   <p class="tiny muted houseHint">ホームやメニューに出る名前です。あとから設定でいつでも変えられます。</p>
+  ${profile?`<label for="houseBioInput">自己紹介</label>
+  <textarea id="houseBioInput" maxlength="150" rows="3" placeholder="この家のことを短く紹介する（150文字まで）">${esc(houseBio())}</textarea>
+  <p class="tiny muted houseBioCount" data-house-bio-count></p>`:''}
   <p class="houseError" data-house-error role="alert" hidden></p>
  </div>`;
 }
@@ -14111,22 +15094,34 @@ function bindHouseForm(root){
   catch(e){error.textContent=e?.message||'画像を読み込めませんでした。';error.hidden=false}
   finally{state.busy=false}
  };
- state.read=()=>({name:root.querySelector('#houseNameInput').value.trim(),icon:state.icon});
+ const bio=root.querySelector('#houseBioInput');
+ if(bio){
+  const counter=root.querySelector('[data-house-bio-count]');
+  const count=()=>{counter.textContent=`${[...bio.value].length} / 150`};
+  bio.addEventListener('input',count);count();
+ }
+ state.read=()=>({
+  name:root.querySelector('#houseNameInput').value.trim(),
+  icon:state.icon,
+  ...(bio?{bio:[...bio.value.trim()].slice(0,150).join('')}:{})
+ });
  return state;
 }
-async function saveHouse({name,icon}){
- const before={name:data.settings.systemName,icon:data.settings.systemIcon};
+async function saveHouse({name,icon,bio}){
+ const before={name:data.settings.systemName,icon:data.settings.systemIcon,bio:data.settings.houseBio};
  data.settings.systemName=name;
  data.settings.systemIcon=icon;
+ if(bio!==undefined)data.settings.houseBio=bio;
  if(!await save()){
   data.settings.systemName=before.name;
   data.settings.systemIcon=before.icon;
+  if(bio!==undefined)data.settings.houseBio=before.bio;
   return false;
  }
  return true;
 }
 function openHouseEditor(){
- const m=modal('家',houseFormHtml(),'保存');
+ const m=modal('プロフィールを編集',houseFormHtml({profile:true}),'保存');
  m.classList.add('houseModal');
  const form=bindHouseForm(m);
  m.querySelector('#modalSave').onclick=async()=>{
@@ -14239,7 +15234,7 @@ function openDeleteAccount(){
 /* 選んでいる印を滑らせる。描き直しで印が作り直されても、前の位置から次の位置へ動かす。
  * 色・角丸・影は、選ばれている項目の元の見た目を最初に1回だけ読んでそのまま使う（デザインは変えない）。 */
 const GLIDER_GROUPS=[
- ['#mobileNav','button.active','.ni'],
+ ['#mobileNav','button.active'],
  ['#sideNav','button.active'],
  ['.masterTabs','.masterTab.active'],
  ['.settingsSegment','button.selected'],
@@ -14251,6 +15246,8 @@ const GLIDER_GROUPS=[
  ['.findRecentModes','button.selected']
 ];
 const gliderLast=new Map(),gliderLook=new Map();
+/* 明るさを切り替えたら、覚えていた「選んでいる印」の色を捨てて塗り直す */
+window.addEventListener('memoria-theme',()=>{gliderLook.clear();if(typeof placeGliders==='function')requestAnimationFrame(placeGliders)});
 function placeGliders(){
  for(const [selector,activeSelector,partSelector] of GLIDER_GROUPS){
   document.querySelectorAll(selector).forEach((box,index)=>{
@@ -14347,11 +15344,67 @@ function slideIn(el,cls,from,to,order){
 
 /* ポップアップ（#modal）を開いたときに呼ぶ。閉じるとき（.remove()）も、同じ道を戻る動きを付ける。
  * 閉じる動きの間に次のポップアップが開いても取り違えないよう、すぐに id を外してから消す。 */
+/* シートを指で下に払って閉じる（Apple の「指と一緒に動く・勢いを受け継ぐ」考え方）。
+ 指の位置どおりに動かし、離した時の速さから行き先を予測して、閉じるか戻るかを決める。
+ 中身が上までスクロールされている時だけ下に引ける（中のスクロールと取り合わないため）。 */
+function enableSheetDrag(wrap){
+ const sheet=wrap.firstElementChild;
+ if(!sheet||!matchMedia('(max-width:760px)').matches)return;
+ let startY=0,lastY=0,lastT=0,vel=0,dy=0,active=false,decided=false,pid=null;
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ sheet.addEventListener('pointerdown',e=>{
+  if(e.button!==0||wrap.classList.contains('leaving'))return;
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(sheet.scrollTop>0)return;
+  active=true;decided=false;dy=0;vel=0;startY=lastY=e.clientY;lastT=e.timeStamp;pid=e.pointerId;
+ });
+ sheet.addEventListener('pointermove',e=>{
+  if(!active||e.pointerId!==pid)return;
+  const d=e.clientY-startY;
+  if(!decided){
+   /* 10px 動くまでは、押したのか引いたのか決めない（押し間違いを防ぐ） */
+   if(Math.abs(d)<10)return;
+   if(d<0){active=false;return}
+   decided=true;
+   try{sheet.setPointerCapture(pid)}catch(_){}
+   wrap.classList.add('dragging');
+   sheet.style.transition='none';
+  }
+  const dt=Math.max(1,e.timeStamp-lastT);
+  vel=(e.clientY-lastY)/dt*1000;
+  lastY=e.clientY;lastT=e.timeStamp;
+  dy=Math.max(0,d);
+  sheet.style.transform=`translateY(${dy}px)`;
+ });
+ const end=e=>{
+  if(!active||e.pointerId!==pid)return;
+  active=false;
+  if(!decided)return;
+  wrap.classList.remove('dragging');
+  /* 勢いの予測（Apple のサンプルと同じ式）。行き先が高さの1/3を超えたら閉じる */
+  const d=.998,projected=dy+(vel/1000)*d/(1-d);
+  const h=sheet.getBoundingClientRect().height;
+  if(projected>h/3||vel>900){
+   wrap.classList.add('dragged');
+   const ms=reduce()?120:Math.max(140,Math.min(320,(h-dy)/Math.max(vel,900)*1000));
+   sheet.style.transition=`transform ${ms}ms cubic-bezier(.2,.8,.4,1)`;
+   sheet.style.transform='translateY(100%)';
+   setTimeout(()=>wrap.remove(),ms);
+  }else{
+   sheet.style.transition=reduce()?'none':'transform .42s cubic-bezier(.22,1,.36,1)';
+   sheet.style.transform='';
+  }
+ };
+ sheet.addEventListener('pointerup',end);
+ sheet.addEventListener('pointercancel',end);
+}
 function presentSheet(el){
+ if(el.id==='modal'||el.classList.contains('medicationDoseEditOverlay'))enableSheetDrag(el);
  const removeNow=el.remove.bind(el);
  el.remove=()=>{
   if(el.classList.contains('leaving'))return;
   if(el.id==='modal')el.removeAttribute('id');
+  if(el.classList.contains('dragged')){removeNow();return}
   el.classList.add('leaving','sheetLeaving');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(removeNow,reduce?150:200);
@@ -14674,7 +15727,7 @@ function openSwitchDetails(id,target='',source='',pendingCallId=''){
      maxlength="60"
      value="${esc(draftName)}">
     <button type="button" id="swAddMethod">
-     ${editingMethodId?'変更':'＋ 追加'}
+     ${editingMethodId?'変更':`${lu('plus','14px')} 追加`}
     </button>
    </div>
    <div class="tiny muted">
@@ -15170,7 +16223,7 @@ async function openMember(id){
   <label>性別</label>
   <div class="profileChoices" id="memGenderChoices"></div>
   <button class="ghost small profileOptionAdd"
-   id="memGenderAdd">＋ 選択肢を追加</button>
+   id="memGenderAdd">${lu('plus','14px')} 選択肢を追加</button>
   <button type="button"
    class="ghost small profileOptionAdd"
    id="memGenderManage">選択肢を管理</button>
@@ -15179,7 +16232,7 @@ async function openMember(id){
   <label>役割（複数選択可）</label>
   <div class="profileChoices" id="memRoleChoices"></div>
   <button class="ghost small profileOptionAdd"
-   id="memRoleAdd">＋ 選択肢を追加</button>
+   id="memRoleAdd">${lu('plus','14px')} 選択肢を追加</button>
   <button type="button"
    class="ghost small profileOptionAdd"
    id="memRoleManage">選択肢を管理</button>
@@ -15206,7 +16259,7 @@ async function openMember(id){
    <div class="profileMbtiHead">
     <label>MBTI</label>
     <button type="button" class="ghost small"
-     id="memMbtiAdd">＋ 追加</button>
+     id="memMbtiAdd">${lu('plus','14px')} 追加</button>
    </div>
 
    <div id="memMbtiLatest"></div>
@@ -15337,7 +16390,7 @@ async function openMember(id){
         data-merge-target="${esc(member.id)}"
         aria-pressed="${mergedIntoIds.includes(member.id)}">
         <span>${esc(member.name)}</span>
-        <span class="memberMergeCheck">✓</span>
+        <span class="memberMergeCheck">${lu('check','16px')}</span>
        </button>
       `).join('')||'<p class="tiny muted">選択できる人格がいません。</p>'}
    </div>
@@ -15433,7 +16486,7 @@ async function openMember(id){
        aria-label="MBTIを編集" title="編集">${lu('pencil')}</button>
       <button type="button" class="ghost small"
        data-mbti-delete="${esc(r.id)}"
-       aria-label="MBTIを削除" title="削除">×</button>
+       aria-label="MBTIを削除" title="削除">${lu('x','16px')}</button>
      </div>
     </div>
    </div>
@@ -16380,6 +17433,8 @@ function openMed(id){
  let departmentId=old.departmentId||'';
  let scheduleType=old.scheduleType||'';
  const timings=new Set(old.timings||[]);
+ // 区分ごとの通知の時刻（例：{朝:'08:00'}）。空の区分は通知しない。
+ const noticeTimes=new Map(Object.entries(old.noticeTimes&&typeof old.noticeTimes==='object'?old.noticeTimes:{}).filter(([t,v])=>/^\d{2}:\d{2}$/.test(v)));
 
  const ratings={
   purpose:new Map(
@@ -16402,7 +17457,7 @@ function openMed(id){
    <header class="medicationEditorHeader">
     <h2>${id?'薬を編集':'薬を追加'}</h2>
     <button type="button" id="medEditorClose"
-     aria-label="閉じる">×</button>
+     aria-label="閉じる">${lu('x','20px')}</button>
    </header>
 
    <div class="medicationEditorBody">
@@ -16419,7 +17474,7 @@ function openMed(id){
 
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       id="medAddDepartment">＋ 診療科を追加</button>
+       id="medAddDepartment">${lu('plus','14px')} 診療科を追加</button>
       <button type="button" class="medOutline"
        id="medEditDepartments">診療科の選択肢を編集</button>
      </div>
@@ -16447,6 +17502,7 @@ function openMed(id){
       <label>飲むタイミング（複数選択可）</label>
       <div id="medTimingChips"
        class="medEditorChips"></div>
+      <div id="medNoticeTimes" class="medNoticeTimes"></div>
      </div>
 
      <div class="medEditorSection"
@@ -16484,7 +17540,7 @@ function openMed(id){
      <div id="medPurposeRows"></div>
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       data-add-rating="purpose">＋ 目的を追加</button>
+       data-add-rating="purpose">${lu('plus','14px')} 目的を追加</button>
       <button type="button" class="medOutline"
        data-edit-rating="purpose">目的の選択肢を編集</button>
      </div>
@@ -16495,7 +17551,7 @@ function openMed(id){
      <div id="medSideEffectRows"></div>
      <div class="medEditorChips">
       <button type="button" class="medOutline"
-       data-add-rating="sideEffects">＋ 副作用を追加</button>
+       data-add-rating="sideEffects">${lu('plus','14px')} 副作用を追加</button>
       <button type="button" class="medOutline"
        data-edit-rating="sideEffects">副作用の選択肢を編集</button>
      </div>
@@ -16693,6 +17749,25 @@ function openMed(id){
     renderTimings();
    };
   });
+  renderNoticeTimes();
+ }
+
+ // 選んだ区分ごとに「通知の時刻」を入れる欄（入れなければ、その区分は通知しない）
+ function renderNoticeTimes(){
+  const root=get('medNoticeTimes');
+  const list=MEDICATION_TIMINGS.filter(t=>timings.has(t));
+  root.innerHTML=list.length?`<label>通知の時刻（入れた区分だけ、その時刻に通知する）</label>
+   ${list.map(t=>`<div class="medNoticeRow">
+    <span>${esc(t)}</span>
+    <input type="time" data-notice-timing="${esc(t)}" value="${esc(noticeTimes.get(t)||'')}" aria-label="${esc(t)}の通知の時刻">
+    <button type="button" class="ghost small" data-notice-clear="${esc(t)}" ${noticeTimes.get(t)?'':'hidden'}>通知しない</button>
+   </div>`).join('')}`:'';
+  root.querySelectorAll('[data-notice-timing]').forEach(input=>input.onchange=()=>{
+   const t=input.dataset.noticeTiming;
+   if(/^\d{2}:\d{2}$/.test(input.value))noticeTimes.set(t,input.value);else noticeTimes.delete(t);
+   renderNoticeTimes();
+  });
+  root.querySelectorAll('[data-notice-clear]').forEach(b=>b.onclick=()=>{noticeTimes.delete(b.dataset.noticeClear);renderNoticeTimes()});
  }
 
  function renderRatings(type){
@@ -17017,6 +18092,9 @@ function openMed(id){
     timings:scheduleType==='scheduled'
      ?MEDICATION_TIMINGS.filter(t=>timings.has(t))
      :[],
+    noticeTimes:scheduleType==='scheduled'
+     ?Object.fromEntries(MEDICATION_TIMINGS.filter(t=>timings.has(t)&&noticeTimes.has(t)).map(t=>[t,noticeTimes.get(t)]))
+     :{},
     dose,
     amount,
     unit,
@@ -17181,11 +18259,11 @@ function openHospitalList(){
       <b>${esc(h.name||'名称未設定')}</b>
       <small>${esc(h.department||'')}</small>
      </span>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">病院はまだ登録されていません</div>'}
   </div>
- `,'＋ 病院を追加');
+ `,`${lu('plus','16px')} 病院を追加`);
  m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-hospital-index]').forEach(b=>{
@@ -17212,7 +18290,7 @@ function openHospitalDetail(index){
 
  const supplies=Array.isArray(h.supplies)?h.supplies:[];
  const m=modal('病院の詳細',`
-  <button class="hospitalBack" id="hospitalBack">‹ 病院の一覧</button>
+  <button class="hospitalBack" id="hospitalBack">${lu('chevronLeft','18px')} 病院の一覧</button>
   <div class="hospitalHeading">
    <span class="hospitalIcon">${lu('cross','1em',true)}</span>
    <div>
@@ -17393,11 +18471,11 @@ function openContactList(){
       <b>${esc(c.name||'名前未設定')}</b>
       <small>${esc(c.relation||'')}</small>
      </span>
-     <span>›</span>
+     <span class="rowChevron">${lu('chevronRight','16px')}</span>
     </button>
    `).join('')||'<div class="empty">連絡先はまだ登録されていません</div>'}
   </div>
- `,'＋ 連絡先を追加');
+ `,`${lu('plus','16px')} 連絡先を追加`);
  m.querySelector(".actions [data-close]")?.remove();
 
  m.querySelectorAll('[data-contact-index]').forEach(b=>{
@@ -17423,7 +18501,7 @@ function openContactDetail(index){
  </div>`;
 
  const m=modal('連絡先の詳細',`
-  <button class="hospitalBack" id="contactBack">‹ 連絡先の一覧</button>
+  <button class="hospitalBack" id="contactBack">${lu('chevronLeft','18px')} 連絡先の一覧</button>
   <div class="hospitalHeading">
    <span class="hospitalIcon contactLineIcon"><svg viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="1.6"
@@ -17988,10 +19066,10 @@ function openFindMember(){
  const stepper=(key,value,label)=>`
   <div class="findStepper">
    <button type="button" data-step="${key}"
-    data-delta="-1" aria-label="${label}を減らす">−</button>
+    data-delta="-1" aria-label="${label}を減らす">${lu('minus','16px')}</button>
    <span id="findValue_${key}">${value}</span>
    <button type="button" data-step="${key}"
-    data-delta="1" aria-label="${label}を増やす">＋</button>
+    data-delta="1" aria-label="${label}を増やす">${lu('plus','16px')}</button>
   </div>
  `;
 
@@ -18254,136 +19332,12 @@ function openFindMember(){
 }
 
 function bind(){
+ document.querySelector('[data-settings-back]')?.addEventListener('click',()=>go(settingsFrom||'master'));
+ markTalkRead();
  bindMedicationScreen();
  bindTalkPage();
  bindMemoPage();
- const memberSearch=document.getElementById('memberSearch');
- if(memberSearch){
-  const roleFilter=document.getElementById('memberRoleFilter');
-  const statusFilter=document.getElementById('memberStatusFilter');
-  const genderFilter=document.getElementById('memberGenderFilter');
-
-  const abilityFilters=new Map();
-
-  const applyMemberFilters=()=>{
-   const q=memberSearch.value.trim().normalize('NFKC').toLowerCase();
-   const role=roleFilter.value;
-   const status=statusFilter.value;
-   const gender=genderFilter.value;
-   const members=new Map(data.members.map(m=>[String(m.id),m]));
-   let count=0;
-   // 何も絞り込んでいないときは「絞り込みを解除」を出さない（押しても何も起きないボタンを見せない）
-   document.querySelector('.memberFilterReset')?.toggleAttribute('hidden',!(q||role||status||gender||abilityFilters.size));
-
-   document.querySelectorAll('[data-member-search]').forEach(tile=>{
-    const m=members.get(tile.dataset.memberId);
-    const matches=Boolean(m)&&
-     tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q)&&
-     (!role||memberRoles(m).includes(role))&&
-     (!status||(status==='__unset__'
-      ?!m.availability:m.availability===status))&&
-     (!gender||m.gender===gender)&&
-     [...abilityFilters].every(([id,status])=>
-      Array.isArray(m.abilities)&&
-      m.abilities.some(a=>a.id===id&&a.status===status)
-     );
-
-    const archived=tile.dataset.memberArchived==='true';
-    const inTab=memberListTab==='archived'?archived:!archived;
-    tile.hidden=!(matches&&inTab);
-    if(matches&&inTab)count++;
-   });
-
-   document.getElementById('memberListCount').textContent=
-    (memberListTab==='active'?'人格一覧　':'いなくなった人　')+
-    count+'人';
-
-   const activeEmpty=document.getElementById('memberListEmpty');
-   const archivedEmpty=document.getElementById('archivedMemberEmpty');
-
-   activeEmpty.hidden=memberListTab!=='active'||count!==0;
-   archivedEmpty.hidden=memberListTab!=='archived'||count!==0;
-
-   if(count===0){
-    const message=q||role||status||gender||abilityFilters.size
-     ?'条件に一致する人はいません。'
-     :memberListTab==='active'
-      ?'人格プロフィールはありません。'
-      :'いなくなった人はいません。';
-    activeEmpty.textContent=message;
-    archivedEmpty.textContent=message;
-   }
-  };
-
-  document.querySelectorAll('[data-member-list-tab]')
-   .forEach(button=>{
-    button.onclick=()=>{
-     memberListTab=button.dataset.memberListTab;
-
-     document.querySelectorAll('[data-member-list-tab]')
-      .forEach(item=>{
-       const selected=item===button;
-       item.classList.toggle('active',selected);
-       item.setAttribute('aria-pressed',String(selected));
-      });
-
-     document.getElementById('activeMemberGrid').hidden=
-      memberListTab!=='active';
-     document.getElementById('archivedMemberGrid').hidden=
-      memberListTab!=='archived';
-
-     applyMemberFilters();
-    };
-   });
-
-  memberSearch.oninput=applyMemberFilters;
-  roleFilter.onchange=applyMemberFilters;
-  statusFilter.onchange=applyMemberFilters;
-  genderFilter.onchange=applyMemberFilters;
-
-  const abilityRows=document.querySelectorAll('[data-filter-ability]');
-
-  abilityRows.forEach(row=>{
-   row.querySelectorAll('[data-filter-status]').forEach(button=>{
-    button.onclick=()=>{
-     const id=row.dataset.filterAbility;
-     const status=button.dataset.filterStatus;
-
-     if(abilityFilters.get(id)===status){
-      abilityFilters.delete(id);
-     }else{
-      abilityFilters.set(id,status);
-     }
-
-     row.querySelectorAll('[data-filter-status]').forEach(b=>{
-      const selected=abilityFilters.get(id)===b.dataset.filterStatus;
-      b.classList.toggle('selected',selected);
-      b.setAttribute('aria-pressed',String(selected));
-     });
-
-     applyMemberFilters();
-    };
-   });
-  });
-
-  document.getElementById('memberFilterReset').onclick=()=>{
-   memberSearch.value='';
-   roleFilter.value='';
-   statusFilter.value='';
-   genderFilter.value='';
-   abilityFilters.clear();
-
-   abilityRows.forEach(row=>{
-    row.querySelectorAll('[data-filter-status]').forEach(b=>{
-     b.classList.remove('selected');
-     b.setAttribute('aria-pressed','false');
-    });
-   });
-
-   applyMemberFilters();
-  };
-  applyMemberFilters();
- }
+ bindMasterProfile();
 
  document.querySelector('[data-med-screen-register]')?.addEventListener('click',()=>{masterTab='meds';go('master')});
  document.querySelectorAll('[data-master-tab]').forEach(b=>{
@@ -18391,7 +19345,7 @@ function bind(){
    const previousTab=masterTab;
    masterTab=b.dataset.masterTab;
    render();
-   if(previousTab!==masterTab)slideIn(document.querySelector('.masterContent'),'tabIn',previousTab,masterTab,['members','abilities','connections','meds','settings']);
+   if(previousTab!==masterTab)slideIn(document.querySelector('.masterContent'),'tabIn',previousTab,masterTab,['members','abilities','connections','meds']);
   };
  });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-roulette-select]').forEach(input=>{
  input.onchange=()=>{
@@ -18748,7 +19702,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='navStyle'){openNavStyle();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();

@@ -57,16 +57,21 @@ export async function deleteAllCloudRecords(uid) {
 
   // 昔の形式
   for (const name of LEGACY_LISTS) refs.push(...await refsIn([...base, name]));
-  for (const name of ["snapshots", "syncStaging"]) {
-    const parents = await refsIn([...base, name]);
-    if (name === "snapshots") {
-      for (const parent of parents) {
-        for (const child of SNAPSHOT_LISTS) refs.push(...await refsIn([...parent.path.split("/"), child]));
-      }
-    }
-    refs.push(...parents);
+  // snapshots/{番号} は、中身だけが書かれて親の文書そのものは無いことが多い。
+  // 親を一覧しても見つからないので、番号は syncStaging の文書名と sync の uploadId からも集める。
+  const snapshotParents = await refsIn([...base, "snapshots"]);
+  const stagingRefs = await refsIn([...base, "syncStaging"]);
+  const syncSnapshot = await getDocs(collection(db, ...base, "sync"));
+  const uploadIds = new Set([
+    ...snapshotParents.map(ref => ref.id),
+    ...stagingRefs.map(ref => ref.id),
+    ...syncSnapshot.docs.map(item => item.data()?.uploadId).filter(id => typeof id === "string" && id)
+  ]);
+  for (const id of uploadIds) {
+    for (const child of SNAPSHOT_LISTS) refs.push(...await refsIn([...base, "snapshots", id, child]));
   }
-  refs.push(...await refsIn([...base, "sync"]));
+  refs.push(...snapshotParents, ...stagingRefs);
+  refs.push(...syncSnapshot.docs.map(item => item.ref));
   refs.push(...await refsIn([...base, "profile"]));
   refs.push(doc(db, ...base));
 

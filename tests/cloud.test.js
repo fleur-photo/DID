@@ -249,13 +249,22 @@ test("アカウント削除：今の形式と昔の形式の記録が、ひと�
   await open(deviceA, now);
   await waitFor(async () => (await listIds(items("members"))).includes("m1"), "v5 に保存された");
   deviceA.closeSession();
-  assert.ok((await listIds(`users/${uid}/snapshots`)).length > 0, "昔の形式の記録が入っている");
+  // 昔の形式は snapshots/{番号} の親の文書が無く、中身だけがある（本物の古いアプリと同じ）
+  const { uploadId } = await readDoc(`users/${uid}/sync/main`);
+  const oldMembers = `users/${uid}/snapshots/${uploadId}/members`;
+  const oldNotes = `users/${uid}/snapshots/${uploadId}/notes`;
+  const oldProfile = `users/${uid}/snapshots/${uploadId}/profile`;
+  assert.ok((await listIds(oldMembers)).length > 0, "昔の形式の記録が入っている");
 
   const removed = await deleteAllCloudRecords(uid);
   assert.ok(removed > 0, "消した件数がある");
   assert.deepEqual(await listIds(items("members")), []);
   assert.deepEqual(await listIds(`users/${uid}/v5/settings/fields`), []);
   assert.deepEqual(await listIds(`users/${uid}/snapshots`), []);
+  assert.deepEqual(await listIds(oldMembers), [], "昔の形式の人格が消えた");
+  assert.deepEqual(await listIds(oldNotes), [], "昔の形式のメモが消えた");
+  assert.deepEqual(await listIds(oldProfile), [], "昔の形式の設定が消えた");
+  assert.deepEqual(await listIds(`users/${uid}/syncStaging`), []);
   assert.deepEqual(await listIds(`users/${uid}/sync`), []);
   assert.equal(await readDoc(`users/${uid}`), null);
 });
