@@ -5237,8 +5237,9 @@ body:has(.talkRoomLayout){
 .popupChoiceBtn{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:white;min-height:64px}
 .popupChoiceBtn b{font-size:16px;color:#247996}
 .popupChoiceBtn span{font-size:12px;color:#60727d;font-weight:400}
-#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55;display:grid;align-items:end;justify-items:center}
-.popupRecSheet{width:min(560px,100%);height:min(100dvh,100%);background:var(--bg,#f4f8fb);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top)}
+/* iPhone の Safari は、割合で書いた高さを 0 として扱うことがあり、中身が画面の下に消えた。上下を 0 に留めて高さを決める */
+#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55}
+.popupRecSheet{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;width:min(560px,100%);background:var(--bg,#f4f8fb);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top)}
 .popupRecHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
 .popupRecHead h2{margin:0;font-size:18px}
 .popupRecClose{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--line)}
@@ -8230,19 +8231,7 @@ function popupRecentMembers(){
  return seen.slice(0,6);
 }
 
-function drawPopupRecorder(){
- const p=activePopup();
- let el=document.getElementById('popupRec');
- if(!popupRecOpen||!p){el?.remove();popupRecOpen=false;return}
- const focused=document.activeElement?.id==='popupSearch';
- if(!el){
-  el=document.createElement('div');
-  el.id='popupRec';
-  el.setAttribute('role','dialog');
-  el.setAttribute('aria-modal','true');
-  el.setAttribute('aria-label','ポップアップ記録中');
-  document.body.append(el);
- }
+function popupRecorderHtml(p){
  const taps=popupTaps(p.id);
  const last=taps[taps.length-1];
  const q=popupRecSearch.trim().toLowerCase();
@@ -8251,7 +8240,7 @@ function drawPopupRecorder(){
  const recent=popupRecentMembers().map(id=>data.members.find(m=>m.id===id));
  const tile=m=>`<button type="button" class="popupMember ${last?.member===m.id?'last':''}" data-popup-tap="${esc(m.id)}">
   <span class="popupMemberAvatar">${memberAvatar(m)}</span><span>${esc(m.name)}</span></button>`;
- el.innerHTML=`<div class="popupRecSheet">
+ return `<div class="popupRecSheet">
   <header class="popupRecHead">
    <h2>ポップアップ記録中</h2>
    <button type="button" class="popupRecClose" data-popup-close aria-label="閉じる（記録は続きます）">${lu('x','20px')}</button>
@@ -8274,6 +8263,30 @@ function drawPopupRecorder(){
    <button type="button" class="primary" data-popup-end>記録を終了する</button>
   </footer>
  </div>`;
+}
+
+function drawPopupRecorder(){
+ const p=activePopup();
+ let el=document.getElementById('popupRec');
+ if(!popupRecOpen||!p){el?.remove();popupRecOpen=false;return}
+ const focused=document.activeElement?.id==='popupSearch';
+ let html;
+ try{html=popupRecorderHtml(p)}
+ catch(e){
+  // 画面を作れないときに、暗い幕だけが残って何も押せなくなるのを防ぐ
+  console.error(e);el?.remove();popupRecOpen=false;
+  appAlert('記録の画面を開けませんでした。ホームの「ポップアップ記録に戻る」からもう一度開いてください。');
+  return;
+ }
+ if(!el){
+  el=document.createElement('div');
+  el.id='popupRec';
+  el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label','ポップアップ記録中');
+  document.body.append(el);
+ }
+ el.innerHTML=html;
  const search=el.querySelector('#popupSearch');
  search.oninput=()=>{popupRecSearch=search.value;drawPopupRecorder()};
  if(focused){search.focus();search.setSelectionRange(search.value.length,search.value.length)}
