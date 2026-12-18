@@ -4,6 +4,7 @@
 
 - 本番: https://did-taupe.vercel.app （`main` ブランチを Vercel が自動で公開する）
 - 中身: HTML / CSS / JavaScript（Vite でまとめる）＋ Firebase（ログインとデータ保存）
+- やることと進み具合: [`TODO.md`](TODO.md)（誰が何をやったか、何が終わっていないか）
 
 ## いちばん大事なこと（保存のしくみ）
 
