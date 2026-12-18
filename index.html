@@ -11310,11 +11310,38 @@ function scheduleTalkRoomLayout(){
  });
 }
 
+// iPhoneでキーボード表示範囲の変化を取りこぼさないようにする
+let composerViewportSignature='';
+
+function watchComposerViewport(){
+ const focused=document.activeElement?.id;
+ const active=focused==='memoDraft'||focused==='talkText'||
+  document.body.classList.contains('memoKeyboardOpen')||
+  document.body.classList.contains('talkKeyboardOpen');
+
+ if(document.hidden||!active){
+  composerViewportSignature='';
+  return;
+ }
+
+ const v=window.visualViewport;
+ const signature=[
+  v?.height,v?.offsetTop,window.innerHeight,window.scrollY
+ ].join(':');
+
+ if(signature!==composerViewportSignature){
+  composerViewportSignature=signature;
+  scheduleTalkRoomLayout();
+ }
+}
+
+setInterval(watchComposerViewport,150);
+
 function settleTalkRoomLayout(){
  talkLayoutTimers.forEach(clearTimeout);
  scheduleTalkRoomLayout();
 
- talkLayoutTimers=[60,120,240,400,650,1000].map(
+ talkLayoutTimers=[60,120,240,400,650,1000,1500,2000,3000].map(
   delay=>setTimeout(scheduleTalkRoomLayout,delay)
  );
 }
