@@ -7656,10 +7656,7 @@ function prepareFixedScreen(){
   return true;
  }
 
- if(page==='home'){
-  const top=app.querySelector('.homeTop');
-  if(top)split(app,top.nextElementSibling);
- }
+ // ホームは分けない：カードごとに別々にスクロールさせず、画面全体を1本でスクロールする（Coffiest の指示）
 
  if(page==='switches'){
   const section=app.querySelector('.switchCompactSection');
