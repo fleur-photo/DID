@@ -6442,7 +6442,7 @@ button.active .navHouse:has(img){box-shadow:0 0 0 1.5px var(--lg-bg,#fff),0 0 0 
 .profileBtn:active{transform:scale(.97);background:var(--lg-lens)!important}
 @media(pointer:coarse){.profileBtn{min-height:44px!important;height:44px}}
 /* タブ（アイコン＋小さい文字）と、下を滑る線 */
-.profileTabsWrap{position:relative;display:flex;align-items:stretch;margin:16px -16px 0;border-bottom:1px solid var(--lg-surface-edge)}
+.profileTabsWrap{position:relative;display:flex;align-items:stretch;margin:16px -14px 0;border-bottom:1px solid var(--lg-surface-edge)}
 .profileTabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr)}
 .profileTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px!important;padding:6px 2px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:11px;font-weight:600}
 .profileTab span{white-space:nowrap}
@@ -6455,7 +6455,7 @@ button.active .navHouse:has(img){box-shadow:0 0 0 1.5px var(--lg-bg,#fff),0 0 0 
 @media(prefers-reduced-motion:reduce){.profileTabLine{transition:none}}
 /* マス目（3列） */
 .masterContent{padding-top:2px}
-.profileGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -16px 0}
+.profileGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -14px 0}
 .gridTile{position:relative;aspect-ratio:1/1;min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px!important;border-radius:0!important;background:var(--lg-surface)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;overflow:hidden}
 .gridTile:active{filter:brightness(.94)}
 .gridAvatar{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;background:var(--lg-chip);color:var(--lg-accent);font-size:28px;line-height:1;box-shadow:inset 0 0 0 1px var(--lg-surface-edge)}
@@ -6564,6 +6564,43 @@ html body #modal .filterSearch input{flex:1;border:0!important;background:transp
 .medNoticeRow input{flex:1;max-width:160px}
 </style>
 <script src="./theme.js"></script>
+<style id="fit-screen">
+/* どの端末・どのブラウザでも同じに見せるための土台。
+   ・文字の大きさを端末が勝手に変えない
+   ・横にはみ出して画面が左右にずれない（clip はスクロールの入れ物を作らないので、上の帯の sticky を壊さない）
+   ・ピンチでの拡大・縮小と、2回たたいての拡大をしない */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+html,body{max-width:100%;overflow-x:hidden}
+@supports(overflow-x:clip){html,body{overflow-x:clip}}
+img,video,canvas,svg{max-width:100%}
+/* iPhone は 16px より小さい入力欄を押すと画面を拡大するので、指で使う端末では 16px にそろえる */
+@media(pointer:coarse){input,textarea,select{font-size:16px!important}}
+</style>
+<script>
+/* 画面の大きさに合わせる仕組みと、拡大・縮小の禁止（どの画面より先に動かす）。
+   ・--app-vh：実際に見えている高さ（ツールバーやキーボードを除く）。dvh が使えない古いブラウザ向け
+   ・iPhone の Safari は拡大禁止の設定を無視するので、ピンチの動き自体を止める
+   ・パソコンのトラックパッドでのピンチ（Ctrl+ホイール）も止める
+   ・向きを変えたとき、拡大されたまま残ったら元に戻す */
+(function(){
+ const root=document.documentElement;
+ const fit=()=>{
+  const v=window.visualViewport;
+  root.style.setProperty('--app-vh',((v?v.height:innerHeight)/100)+'px');
+  root.style.setProperty('--app-vw',((v?v.width:innerWidth)/100)+'px');
+  if(v&&v.scale>1.01){const m=document.querySelector('meta[name=viewport]');if(m){const c=m.content;m.content=c+',minimum-scale=1';setTimeout(()=>{m.content=c},50)}}
+ };
+ fit();
+ addEventListener('resize',fit,{passive:true});
+ addEventListener('orientationchange',()=>setTimeout(fit,250),{passive:true});
+ window.visualViewport?.addEventListener('resize',fit,{passive:true});
+ const stop=e=>e.preventDefault();
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',';','0'].includes(e.key))e.preventDefault()});
+})();
+</script>
 </head>
 <body>
 
