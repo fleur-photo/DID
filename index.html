@@ -8193,7 +8193,7 @@ function openPopupMenu(){
     <b>後から記録する</b><span>終わったポップアップを、分かる範囲で記録します。</span>
    </button>
   </div>`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  m.querySelector('[data-popup-start]').onclick=async()=>{m.remove();await startPopup()};
  m.querySelector('[data-popup-later]').onclick=()=>{m.remove();openPopupForm(null)};
 }
@@ -8856,7 +8856,7 @@ async function openProfileShare(){
    <button type="button" class="ghost" id="shareScan">${lu('scanLine','16px')} QRコードを読み込む</button>
    <button type="button" class="ghost" id="shareCopyLink">${lu('link','16px')} リンクをコピー</button>
   </div>`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  m.querySelector('#shareCopyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);appToast('リンクをコピーしました')}catch{appAlert(url)}};
  m.querySelector('#shareScan').onclick=()=>{m.remove();openQrScanner()};
  m.querySelector('[data-copy-friend-id]').onclick=async()=>{try{await navigator.clipboard.writeText('@'+id);appToast('コピーしました')}catch{}};
@@ -8870,7 +8870,7 @@ async function openQrScanner(){
  const video=m.querySelector('#qrVideo');
  let stream=null,stopped=false;
  const stop=()=>{stopped=true;stream?.getTracks().forEach(t=>t.stop())};
- m.querySelector('#modalSave').onclick=()=>{stop();m.remove()};
+ m.querySelector('#modalSave').parentElement.remove();
  m.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',stop));
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
@@ -8915,7 +8915,7 @@ async function openFriendFind(prefill=''){
   <div id="friendResult"></div>
   <p class="tiny muted">メールアドレスでは探せません。相手にフレンドIDかQRコードを教えてもらってください。</p>
   ${st.outgoing.length?`<h3 class="friendHead">申請中</h3>${st.outgoing.map(r=>friendRowHtml(r.to,`<button type="button" class="ghost small" data-cancel-req="${esc(r.to)}">取り消す</button>`)).join('')}`:''}`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  const act=async(fn,done)=>{try{await fn();appToast(done);m.remove();render()}catch(e){appAlert('うまくいきませんでした。通信を確かめてください。')}};
  m.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>act(()=>social().acceptRequest(b.dataset.accept),'フレンドになりました'));
  m.querySelectorAll('[data-decline]').forEach(b=>b.onclick=()=>act(()=>social().declineRequest(b.dataset.decline),'申請を断りました'));
@@ -8951,7 +8951,7 @@ function openSocialList(kind){
   const m=modal(title,`
    ${links.map(l=>friendRowHtml(isPartnerAccount()?l.did:l.partner,`<span class="tiny muted">${l.canMeds||l.canSwitches?'記録できる':'見守り'}</span>`)).join('')||
     `<div class="empty">${isPartnerAccount()?'まだ支えている家はありません。DIDの家とフレンドになり、相手にパートナーにしてもらいます。':'まだパートナーはいません。パートナーのアカウントとフレンドになり、相手のページの「フレンド中」から「パートナーにする」を選びます。'}</div>`}`,'閉じる');
-  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelector('#modalSave').parentElement.remove();
   m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
   return;
  }
@@ -8959,7 +8959,7 @@ function openSocialList(kind){
  const m=modal('フレンド',`
   ${st.incoming.length?`<button type="button" class="friendRequestsBtn" id="openRequests">${lu('userPlus','18px')} 届いている申請 ${st.incoming.length}件</button>`:''}
   ${socialFriendUids().map(u=>friendRowHtml(u)).join('')||'<div class="empty">まだフレンドはいません。右上の人型＋のボタンから、フレンドIDで探して申請できます。</div>'}`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  m.querySelector('#openRequests')?.addEventListener('click',()=>{m.remove();openFriendFind()});
  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
 }
@@ -9064,7 +9064,7 @@ function openFriendMenu(uid){
    <button type="button" data-fm="unfriend">${lu('userX','18px')} フレンドを解除</button>
    <button type="button" class="danger" data-fm="block">${lu('x','18px')} ブロック</button>
   </div>`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  const on=(k,fn)=>m.querySelector(`[data-fm="${k}"]`)?.addEventListener('click',fn);
  on('share',()=>{m.remove();openShareSettings(uid)});
  on('partner',()=>{m.remove();openPartnerSettings(uid)});
@@ -9165,7 +9165,7 @@ function openNewSocialChat(){
   <div class="popupChips" id="groupPick">${friends.map(u=>`<button type="button" data-gp="${esc(u)}" aria-pressed="false">${esc(socialName(u))}</button>`).join('')}</div>
   <p class="tiny muted">自分を入れて10家まで。入れられるのはフレンドだけです。</p>
   <button type="button" class="primary" id="groupCreate">グループを作る</button>`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
  m.querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{
   try{const id=await social().openDm(b.dataset.dm);m.remove();openSocialChat(id)}catch{appAlert('開けませんでした。通信を確かめてください。')}
@@ -9286,7 +9286,7 @@ function bindSocialRoom(onlyTimeline=false){
  room.querySelectorAll('[data-social-react-open]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.socialReactOpen;
   const m=modal('リアクション',`<div class="reactPick">${REACTIONS.map(([k,l])=>`<button type="button" data-k="${k}">${lu(k,'24px')}<span>${l}</span></button>`).join('')}</div>`,'閉じる');
-  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelector('#modalSave').parentElement.remove();
   m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{api.react(chatId,id,x.dataset.k).catch(()=>{});m.remove()});
  });
  room.querySelectorAll('[data-social-react]').forEach(b=>b.onclick=()=>api.react(chatId,b.dataset.socialReact,b.dataset.kind).catch(()=>{}));
@@ -9317,7 +9317,7 @@ function bindSocialRoom(onlyTimeline=false){
  document.getElementById('socialSender').onclick=()=>{
   const list=data.members.filter(m=>!isDepartedMember(m));
   const m=modal('送り主',`<p class="tiny muted">「${esc(houseName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
-  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelector('#modalSave').parentElement.remove();
   m.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{socialSender=b.dataset.as;m.remove();render()});
  };
  document.getElementById('socialChatMenu').onclick=()=>openChatMenu(chatId);
@@ -9336,7 +9336,7 @@ function openChatMenu(chatId){
   ${admin&&others.length&&chat.members.length<10?`<h3 class="friendHead">フレンドを招待</h3>${others.map(u=>friendRowHtml(u,`<button type="button" class="primary small" data-invite="${esc(u)}">招待</button>`)).join('')}`:''}
   ${admin?`<label for="groupRename">グループの名前</label><div class="friendIdField"><input id="groupRename" maxlength="40" value="${esc(chat.name||'')}"><button type="button" class="primary small" id="groupRenameGo">変える</button></div>`:''}
   <div class="actions" style="margin-top:14px">${admin?'<button type="button" class="ghost danger" id="groupDelete">グループを削除</button>':'<button type="button" class="ghost danger" id="groupLeave">グループを抜ける</button>'}</div>`,'閉じる');
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
  const api=social();
  const run=async(fn,msg)=>{try{await fn();appToast(msg);m.remove();render()}catch{appAlert('うまくいきませんでした。招待できるのはフレンドだけです。')}};
  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
@@ -12530,7 +12530,7 @@ function openMemoIncomingThreads(){
   </div>
  `,'閉じる');
 
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
 
  m.querySelectorAll('[data-memo-jump]').forEach(b=>{
   b.onclick=()=>{
@@ -13456,7 +13456,7 @@ function openMemoSearch(){
  const results=m.querySelector('#memoKeywordResults');
  const save=m.querySelector('#modalSave');
 
- if(save)save.onclick=()=>m.remove();
+ save?.parentElement.remove();
 
  input.oninput=()=>{
   const q=input.value.trim().toLowerCase();
@@ -15578,7 +15578,7 @@ function openMedicationScreenInfo(id){
  m.querySelectorAll('[data-close]')
   .forEach(button=>button.remove());
 
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
 }
 
 function medicationScreenIndividual(m,timing,missed=''){
@@ -15972,7 +15972,7 @@ function bindMedicationScreen(){
    <p>薬と処方指示を確認してください。</p>
   `,'閉じる');
 
-  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelector('#modalSave').parentElement.remove();
  });
 }
 
@@ -16346,7 +16346,7 @@ function openNavStyle(){
   m.remove();
   render();
  });
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
 }
 function appearanceLabel(){
  const v=window.memoriaTheme?.get?.()||'auto';
@@ -16364,7 +16364,7 @@ function openAppearance(){
   m.remove();
   render();
  });
- m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#modalSave').parentElement.remove();
 }
 function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=false}){
  const tag=action?'button':'div';
@@ -21042,7 +21042,7 @@ function openFindMember(){
   openRouletteResult(rouletteCandidates.slice());
  };
 
- get('modalSave').onclick=()=>m.remove();
+ get('modalSave').parentElement.remove();
  draw();
 }
 
