@@ -11158,8 +11158,10 @@ function updateMemoComposerLayout(){
  body.classList.toggle('memoKeyboardOpen',keyboard);
 
  const nav=document.getElementById('mobileNav');
- const navHeight=mobile&&!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ // タブバーの実際の位置を基準に入力欄を配置する
+ const bottom=mobile&&!keyboard&&nav
+  ?Math.min(offset+height,nav.getBoundingClientRect().top)
+  :offset+height;
 
  const rect=screen.getBoundingClientRect();
  const composerHeight=composer.getBoundingClientRect().height;
@@ -11167,7 +11169,7 @@ function updateMemoComposerLayout(){
  screen.style.setProperty('--memo-composer-left',rect.left+'px');
  screen.style.setProperty('--memo-composer-width',rect.width+'px');
  screen.style.setProperty('--memo-composer-top',
-  Math.max(offset,offset+height-navHeight-composerHeight-8)+'px');
+  Math.max(offset,bottom-composerHeight-8)+'px');
  screen.style.setProperty('--memo-composer-space',
   (composerHeight+16)+'px');
 }
@@ -11218,8 +11220,9 @@ function updateTalkRoomLayout(){
  const nav=document.getElementById('mobileNav');
  const header=document.querySelector('.top');
 
- const navHeight=!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ const bottom=!keyboard&&nav
+  ?Math.min(offset+height,nav.getBoundingClientRect().top)
+  :offset+height;
 
  const headerHeight=!keyboard&&header
   ?header.getBoundingClientRect().height:0;
@@ -11232,7 +11235,7 @@ function updateTalkRoomLayout(){
 
  room.style.setProperty(
   '--talk-room-height',
-  Math.max(0,Math.floor(height-headerHeight-navHeight-8))+'px'
+  Math.max(0,Math.floor(bottom-top-8))+'px'
  );
 }
 
