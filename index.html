@@ -5147,6 +5147,68 @@ body:has(.talkRoomLayout){
 </style>
 
 
+<style id="medication-missed">
+.medScreenCard.missed{
+ background:#fff8e1;
+ border-color:#f0a040;
+}
+.medScreenCard.missed.skipped{
+ background:#f1f3f5;
+ border-color:#dce1e5;
+}
+.medScreenCard.missed:not(:has(.medScreenBadge)){
+ padding-top:23px;
+}
+.medScreenMissedTag{
+ position:absolute;
+ right:0;
+ top:-7px;
+ display:flex;
+ align-items:center;
+ border-radius:20px;
+ background:white;
+ border:1px solid #f0a040;
+ font-size:11px;
+ overflow:hidden;
+}
+.medScreenMissedTag span{
+ padding:3px 8px 3px 10px;
+ color:#c46a00;
+ font-weight:650;
+}
+.medScreenMissedTag button{
+ border:0;
+ border-left:1px solid #f0c890;
+ background:transparent;
+ color:#5f737e;
+ padding:3px 10px 3px 8px;
+ font-size:11px;
+ min-height:0;
+}
+.medScreenMissedTag.skipped{
+ border-color:#d6e2e8;
+}
+.medScreenMissedTag.skipped span{
+ color:#677279;
+}
+.medScreenMissedTag.skipped button{
+ border-left-color:#d6e2e8;
+}
+.medScreenMissedTimeline{
+ margin-bottom:8px;
+}
+html body .medScreenMissedTag button,
+html body .medScreenMissedTag span{
+ min-height:0!important;
+ height:22px;
+ line-height:16px;
+ box-shadow:none;
+ border-radius:0;
+ display:inline-flex;
+ align-items:center;
+}
+</style>
+
 <style id="medication-final-ui">
 .medScreenTiming.allTaken::before,
 .medScreenTiming.allTaken>h3::before{
@@ -12878,6 +12940,10 @@ function medicationDoseDay(record){
   return record.day||'';
  }
 
+ if(typeof record.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(record.day)){
+  return record.day;
+ }
+
  return medicationDay(record.when);
 }
 
@@ -12939,11 +13005,13 @@ async function medicationDoseCommit(change){
 }
 
 async function medicationAddDose(
- id,timing,isPack=false,skip=false
+ id,timing,isPack=false,skip=false,targetDay=''
 ){
  const counter=timing==='いつでも'||timing==='頓服';
+ const past=Boolean(targetDay)&&targetDay!==medicationDay();
 
- if(skip&&counter)return false;
+ if(past&&timing==='頓服')return false;
+ if(skip&&counter&&!past)return false;
 
  const saved=await medicationDoseCommit(async ()=>{
   const target=medicationDoseTarget(
@@ -12957,13 +13025,24 @@ async function medicationAddDose(
 
   const {pack,members}=target;
   const now=new Date().toISOString();
-  const day=medicationDay(now);
+  const day=past?targetDay:medicationDay(now);
 
   if(!counter&&members.some(m=>
    medicationSlotRecords(m.id,timing,day).length
   )){
    appAlert('このタイミングには既に記録があります。');
    return false;
+  }
+
+  if(past&&counter){
+   const med=members[0];
+   const count=medicationScreenRecords(med.id,day).length;
+   const skipped=medicationMissedAnytimeSkip(med.id,day);
+
+   if(skipped||count>=Number(med.dailyCount||0)){
+    appAlert('この日の分は既に記録があります。');
+    return false;
+   }
   }
 
   if(!skip){
@@ -12995,7 +13074,8 @@ async function medicationAddDose(
      packId:pack.id,
      packName:pack.name
     }:{}),
-    ...(skip?{day}:{when:now})
+    ...(skip?{day}:{when:now}),
+    ...(past&&!skip?{day}:{})
    }));
   }
 
@@ -13438,12 +13518,31 @@ function medicationScreenToday(){
   '（'+'日月火水木金土'[d.getDay()]+'）';
 }
 
-function medicationScreenRecords(id){
+function medicationScreenRecords(id,day=medicationDay()){
  return data.doses.filter(r=>
   r.med===id&&
   r.status==='服用した'&&
-  medicationDay(r.when)===medicationDay()
+  medicationDoseDay(r)===day
  );
+}
+
+function medicationMissedAnytimeSkip(id,day){
+ return data.doses.find(r=>
+  r.med===id&&
+  r.timing==='いつでも'&&
+  r.status==='スキップ'&&
+  r.day===day
+ )||null;
+}
+
+function medicationMissedDay(){
+ return memoShift(medicationDay(),-1);
+}
+
+function medicationExistedOn(record,day){
+ const created=record?.syncMeta?.createdAt;
+ if(!created||!Number.isFinite(Date.parse(created)))return true;
+ return medicationDay(created)<=day;
 }
 
 
@@ -13499,9 +13598,7 @@ function medicationScreenInterval(m,timing){
  </div>`;
 }
 
-function medicationScreenSlot(members,timing){
- const day=medicationDay();
-
+function medicationScreenSlot(members,timing,day=medicationDay()){
  const groups=members.map(m=>
   medicationSlotRecords(m.id,timing,day)
  );
@@ -13541,9 +13638,10 @@ function medicationScreenSlot(members,timing){
 }
 
 function medicationScreenAction(
- action,id,timing,isPack=false,groupId=''
+ action,id,timing,isPack=false,groupId='',targetDay=''
 ){
  return `
+  data-med-screen-target="${esc(targetDay)}"
   data-med-screen-action="${esc(action)}"
   data-med-screen-id="${esc(id)}"
   data-med-screen-timing="${esc(timing)}"
@@ -13553,7 +13651,27 @@ function medicationScreenAction(
  `;
 }
 
-function medicationScreenSkip(id,timing,isPack,slot){
+function medicationScreenSkip(id,timing,isPack,slot,missed=''){
+ if(missed){
+  if(slot.state==='skipped'){
+   return `<div class="medScreenMissedTag skipped">
+    <span>スキップ</span>
+    <button ${medicationScreenAction(
+     'remove',id,timing,isPack,slot.record.groupId,missed
+    )}>取り消す</button>
+   </div>`;
+  }
+
+  if(slot.state!=='empty')return '';
+
+  return `<div class="medScreenMissedTag">
+   <span>飲み忘れ</span>
+   <button ${medicationScreenAction(
+    'skip',id,timing,isPack,'',missed
+   )}>スキップ</button>
+  </div>`;
+ }
+
  if(slot.state!=='empty')return '';
 
  return `<button class="medScreenSkip"
@@ -13563,8 +13681,14 @@ function medicationScreenSkip(id,timing,isPack,slot){
 }
 
 function medicationScreenSlotControls(
- id,timing,isPack,slot
+ id,timing,isPack,slot,missed=''
 ){
+ if(missed&&slot.state==='skipped'){
+  return `<div class="medScreenControls medScreenSkippedControls">
+   <span>飲まなかった（スキップ）</span>
+  </div>`;
+ }
+
  if(slot.state==='mixed'){
   return `<div class="medScreenControls">
    <span class="medScreenMixed">
@@ -13596,23 +13720,31 @@ function medicationScreenSlotControls(
     ${medicationScreenAction(
      taken?'remove':'add',
      id,timing,isPack,
-     taken?slot.record.groupId:''
+     taken?slot.record.groupId:'',
+     missed
     )}>${lu('check','18px')}</button>
   </div>`;
 }
 
-function medicationScreenControls(m,timing){
+function medicationScreenControls(m,timing,missed=''){
  const counter=timing==='いつでも'||timing==='頓服';
 
  if(!counter){
   return medicationScreenSlotControls(
    m.id,timing,false,
-   medicationScreenSlot([m],timing)
+   medicationScreenSlot([m],timing,missed||medicationDay()),
+   missed
   );
  }
 
+ if(missed&&medicationMissedAnytimeSkip(m.id,missed)){
+  return `<div class="medScreenControls medScreenSkippedControls">
+   <span>飲まなかった（スキップ）</span>
+  </div>`;
+ }
+
  const last=medicationLastDose(m.id);
- const records=medicationScreenRecords(m.id);
+ const records=medicationScreenRecords(m.id,missed||medicationDay());
 
  const removable=records
   .filter(r=>
@@ -13639,7 +13771,7 @@ function medicationScreenControls(m,timing){
      aria-label="服薬記録を1回取り消す"
      ${latest
       ?medicationScreenAction(
-       'remove',m.id,timing,false,latest.groupId
+       'remove',m.id,timing,false,latest.groupId,missed
       )
       :'disabled'}>−</button>
 
@@ -13647,7 +13779,7 @@ function medicationScreenControls(m,timing){
 
     <button
      aria-label="服薬記録を1回追加する"
-     ${medicationScreenAction('add',m.id,timing)}>
+     ${medicationScreenAction('add',m.id,timing,false,'',missed)}>
      ${lu('plus','18px')}
     </button>
    </div>
@@ -13725,23 +13857,25 @@ function openMedicationScreenInfo(id){
  m.querySelector('#modalSave').onclick=()=>m.remove();
 }
 
-function medicationScreenIndividual(m,timing){
+function medicationScreenIndividual(m,timing,missed=''){
  const counter=timing==='いつでも'||timing==='頓服';
  const purpose=medicationRatingSummary(m,'purpose');
+ const anytimeSkip=missed&&timing==='いつでも'
+  ?medicationMissedAnytimeSkip(m.id,missed):null;
  const slot=counter
-  ?{state:'empty'}
-  :medicationScreenSlot([m],timing);
+  ?(anytimeSkip?{state:'skipped',record:anytimeSkip}:{state:'empty'})
+  :medicationScreenSlot([m],timing,missed||medicationDay());
 
  return `
-  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''} ${missed?'missed':''}">
    ${!counter?`
     <span class="medScreenBadge individual">個別</span>
-    ${medicationScreenSkip(m.id,timing,false,slot)}
-   `:''}
+    ${medicationScreenSkip(m.id,timing,false,slot,missed)}
+   `:missed?medicationScreenSkip(m.id,timing,false,slot,missed):''}
 
    <div class="medScreenCardBody">
     <div class="medScreenDescription">
-     ${medicationScreenInterval(m,timing)}
+     ${missed?'':medicationScreenInterval(m,timing)}
 
      <div class="medScreenName">
       <b>${esc(m.name)}</b>
@@ -13766,22 +13900,22 @@ function medicationScreenIndividual(m,timing){
      `:''}
     </div>
 
-    ${medicationScreenControls(m,timing)}
+    ${medicationScreenControls(m,timing,missed)}
    </div>
   </article>
  `;
 }
 
-function medicationScreenPack(pack,members){
- const slot=medicationScreenSlot(members,pack.timing);
+function medicationScreenPack(pack,members,missed=''){
+ const slot=medicationScreenSlot(members,pack.timing,missed||medicationDay());
  return `
-  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''}">
+  <article class="medScreenCard ${slot.state==='skipped'?'skipped':''} ${missed?'missed':''}">
    <span class="medScreenBadge">一包化</span>
-   ${medicationScreenSkip(pack.id,pack.timing,true,slot)}
+   ${medicationScreenSkip(pack.id,pack.timing,true,slot,missed)}
 
    <div class="medScreenCardBody">
     <div class="medScreenDescription">
-     ${slot.state==='empty'?members.map(m=>{
+     ${slot.state==='empty'&&!missed?members.map(m=>{
       const label=medicationScreenInterval(m,pack.timing);
       return label?`<div class="medScreenPackInterval">
        <span>${esc(m.name)}</span>${label}
@@ -13798,7 +13932,7 @@ function medicationScreenPack(pack,members){
 
 
      ${medicationScreenSlotControls(
-      pack.id,pack.timing,true,slot
+      pack.id,pack.timing,true,slot,missed
      )}
     </div>
 
@@ -13873,6 +14007,84 @@ function medicationScreenTiming(timing,records,packs){
  `;
 }
 
+function medicationMissedSection(records,packs){
+ const day=medicationMissedDay();
+ const existing=records.filter(m=>medicationExistedOn(m,day));
+ const existingPacks=packs.filter(p=>medicationExistedOn(p,day));
+ const sections=[];
+
+ for(const timing of MEDICATION_TIMINGS){
+  const candidates=existing.filter(m=>
+   m.scheduleType==='scheduled'&&
+   Array.isArray(m.timings)&&
+   m.timings.includes(timing)
+  );
+  const used=new Set();
+  const cards=[];
+
+  for(const pack of existingPacks.filter(p=>p.timing===timing)){
+   const ids=Array.isArray(pack.medIds)?pack.medIds:[];
+   const members=candidates.filter(m=>ids.includes(m.id));
+
+   if(!ids.length||
+      members.length!==ids.length||
+      ids.some(id=>used.has(id))||
+      new Set(ids).size!==ids.length){
+    continue;
+   }
+
+   members.forEach(m=>used.add(m.id));
+   const state=medicationScreenSlot(members,timing,day).state;
+   if(state==='empty'||state==='skipped'){
+    cards.push(medicationScreenPack(pack,members,day));
+   }
+  }
+
+  for(const m of candidates){
+   if(used.has(m.id))continue;
+   const state=medicationScreenSlot([m],timing,day).state;
+   if(state==='empty'||state==='skipped'){
+    cards.push(medicationScreenIndividual(m,timing,day));
+   }
+  }
+
+  if(cards.length)sections.push({timing,cards});
+ }
+
+ const anytime=existing.filter(m=>{
+  if(m.scheduleType!=='anytime')return false;
+  const need=Number(m.dailyCount||0);
+  if(!Number.isFinite(need)||need<=0)return false;
+  if(medicationMissedAnytimeSkip(m.id,day))return true;
+  return medicationScreenRecords(m.id,day).length<need;
+ });
+
+ if(anytime.length){
+  sections.push({
+   timing:'いつでも',
+   cards:anytime.map(m=>medicationScreenIndividual(m,'いつでも',day))
+  });
+ }
+
+ if(!sections.length)return '';
+
+ const d=new Date(day+'T12:00:00');
+ const label=(d.getMonth()+1)+'/'+d.getDate()+
+  '（'+'日月火水木金土'[d.getDay()]+'）';
+
+ return `
+  <h2 class="medScreenMissedTitle">昨日 ${esc(label)} の分</h2>
+  <div class="medScreenTimeline medScreenMissedTimeline">
+   ${sections.map(x=>`
+    <section class="medScreenTiming">
+     <h3>${esc(x.timing)}</h3>
+     <div class="medScreenTimingCards">${x.cards.join('')}</div>
+    </section>
+   `).join('')}
+  </div>
+ `;
+}
+
 function medsPage(){
  const records=medicationSortedRecords()
   .filter(medicationIsActive);
@@ -13920,6 +14132,7 @@ function medsPage(){
    </div>
 
    ${medicationScreenTab==='daily'?`
+    ${medicationMissedSection(records,packs)}
     <h2>今日 ${esc(medicationScreenToday())} の分</h2>
 
     ${!records.length&&!packs.length?`
@@ -13992,7 +14205,8 @@ function bindMedicationScreen(){
     );
    }else if(action==='add'||action==='skip'){
     await medicationAddDose(
-     id,timing,isPack,action==='skip'
+     id,timing,isPack,action==='skip',
+     b.dataset.medScreenTarget||''
     );
    }
   }finally{
