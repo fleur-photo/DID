@@ -4865,6 +4865,17 @@ body:has(.talkRoomLayout){
 .memoScreen .memoCalendarNav{
  margin:4px 0;
 }
+.memoScreen .memoNewButton{
+ display:grid;
+ place-items:center;
+ width:34px;
+ height:34px;
+ padding:0;
+ flex-shrink:0;
+ color:#fff;
+ background:var(--accent-ink);
+ border-radius:11px;
+}
 .memoScreen .memoCalendarNav button{
  min-width:36px;
  min-height:32px;
@@ -6021,6 +6032,7 @@ button:active:not(:disabled){filter:brightness(1.04)}
 .masterContent.tabIn{animation:mPageIn .3s var(--spring) both}
 .masterContent.tabIn.fromRight{animation-name:mPageFromRight}
 .masterContent.tabIn.fromLeft{animation-name:mPageFromLeft}
+#app.pageIn.fadeOnly,.masterContent.tabIn.fadeOnly{animation-name:mScrimIn}
 @keyframes mPageIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
 @keyframes mPageFromRight{from{opacity:0;translate:14px 0}to{opacity:1;translate:none}}
 @keyframes mPageFromLeft{from{opacity:0;translate:-14px 0}to{opacity:1;translate:none}}
@@ -9756,6 +9768,8 @@ function memoCalendar(){
      <path d="m15.5 15.5 5 5"/>
     </svg>
    </button>
+   <button type="button" class="memoNewButton"
+    data-memo-new aria-label="新しいメモを書く">${lu('plus','20px')}</button>
   </div>
   <div class="memoCalendarNav">
    <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">‹</button>
@@ -11029,10 +11043,10 @@ function notesPage(){
      <button type="button" id="memoRecipient"
       class="memoRecipientButton">${esc(memoRecipientLabel())} ▾</button>
      <textarea id="memoDraft" rows="1"
-      placeholder="${esc(member?.name||'現在の人が未設定')} として送る"
+      placeholder="${member?esc(member.name)+' として送る':'書いた人を決めずに送る'}"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
      <button class="primary" id="memoSend"
-      ${!member||memoSaving?'disabled':''}>送信</button>
+      ${memoSaving?'disabled':''}>送信</button>
     </div>
    </section>
 
@@ -11077,10 +11091,6 @@ async function sendMemo(){
  const author=data.currentMember;
 
  if(!body)return;
- if(!data.members.some(m=>m.id===author)){
-  appAlert('現在の人を設定してください。');
-  return;
- }
 
  const now=new Date().toISOString();
  const record=stampSyncRecord({
@@ -11364,9 +11374,69 @@ function openMemoSearch(){
  };
 }
 
+/* メモタブ右上の「＋」から開く、新しいメモのシート。
+ * 下の入力欄と同じ形のメモ（memo-v2）を作る。こちらは「書いた人」「宛先」「日時」を選べるので、
+ * あとから思い出して書く場合や、現在の人格が決まっていない場合にも使える。 */
+function openNewMemo(){
+ const pad=n=>String(n).padStart(2,'0');
+ const now=new Date();
+ const nowValue=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
+ const members=data.members.filter(member=>!['いない','統合'].includes(member.presence));
+ const m=modal('新しいメモ',`
+  <label for="newMemoAuthor">書いた人</label>
+  <select id="newMemoAuthor">
+   <option value="">決めない（不明）</option>
+   ${members.map(member=>`<option value="${esc(member.id)}" ${member.id===data.currentMember?'selected':''}>${esc(member.name)}</option>`).join('')}
+  </select>
+  <label for="newMemoTo">宛先</label>
+  <select id="newMemoTo">
+   <option value="">宛先なし</option>
+   <option value="__all__">全員</option>
+   ${members.map(member=>`<option value="${esc(member.id)}">${esc(member.name)} へ</option>`).join('')}
+  </select>
+  <label for="newMemoWhen">日時</label>
+  <input id="newMemoWhen" type="datetime-local" value="${nowValue}" style="font-size:16px">
+  <label for="newMemoBody">本文</label>
+  <textarea id="newMemoBody" style="min-height:150px" placeholder="メモを書く">${esc(memoDraft)}</textarea>
+ `,'追加');
+ setTimeout(()=>m.querySelector('#newMemoBody')?.focus(),250);
+ m.querySelector('#modalSave').onclick=async()=>{
+  const body=m.querySelector('#newMemoBody').value.trim();
+  if(!body){appAlert('本文を入れてください。');return}
+  const whenValue=m.querySelector('#newMemoWhen').value;
+  const when=whenValue?new Date(whenValue):new Date();
+  if(!Number.isFinite(when.getTime())){appAlert('日時を確かめてください。');return}
+  const to=m.querySelector('#newMemoTo').value;
+  const stamp=new Date().toISOString();
+  const record=stampSyncRecord({
+   id:uid(),
+   kind:'memo-v2',
+   author:m.querySelector('#newMemoAuthor').value,
+   body,
+   when:when.toISOString(),
+   updated:stamp,
+   recipientMode:to==='__all__'?'all':to?'individual':'none',
+   recipients:to&&to!=='__all__'?[to]:[]
+  });
+  const saveButton=m.querySelector('#modalSave');
+  saveButton.disabled=true;
+  const saved=await memoCommit(records=>[...records,record]);
+  saveButton.disabled=false;
+  if(!saved)return;
+  if(memoDraft.trim()===body)memoDraft='';
+  memoDate=memoDay(record.when);
+  memoView='calendar';
+  m.remove();
+  render();
+  appToast('メモを追加しました');
+ };
+}
+
 function bindMemoPage(){
  const searchButton=document.querySelector('[data-memo-search]');
  if(searchButton)searchButton.onclick=openMemoSearch;
+ const newButton=document.querySelector('[data-memo-new]');
+ if(newButton)newButton.onclick=openNewMemo;
  bindMemoMedication();
  bindReactionControls();
  const draft=document.getElementById('memoDraft');
@@ -14239,13 +14309,24 @@ new MutationObserver(scheduleGliders).observe(document.documentElement,{subtree:
 addEventListener('resize',scheduleGliders);
 
 /* 切り替えた先が、並びの右か左かで入ってくる向きを決める。 */
+// 動きが終わったら印（クラス）を外す。外さないと、動きの最後の状態が残り続け、
+// 中の position:fixed（メモ欄など）の基準が画面ではなくこの要素にすり替わってしまう。
+// 中に固定の欄がある画面では、ずらさずに薄く出すだけにする（動いている間もずれないように）。
 function slideIn(el,cls,from,to,order){
  if(!el)return;
  const a=order.indexOf(from),b=order.indexOf(to);
- el.classList.remove(cls,'fromRight','fromLeft');
+ el.classList.remove(cls,'fromRight','fromLeft','fadeOnly');
  void el.offsetWidth;
- if(a>-1&&b>-1&&a!==b)el.classList.add(b>a?'fromRight':'fromLeft');
+ const fixedInside=el.classList.contains('fixedScreenActive')||!!el.querySelector('.memoScreen,.talkRoomScreen,.screenFixedLayout');
+ if(fixedInside)el.classList.add('fadeOnly');
+ else if(a>-1&&b>-1&&a!==b)el.classList.add(b>a?'fromRight':'fromLeft');
  el.classList.add(cls);
+ const done=event=>{
+  if(event.target!==el)return;
+  el.classList.remove(cls,'fromRight','fromLeft','fadeOnly');
+  el.removeEventListener('animationend',done);
+ };
+ el.addEventListener('animationend',done);
 }
 
 /* ポップアップ（#modal）を開いたときに呼ぶ。閉じるとき（.remove()）も、同じ道を戻る動きを付ける。
