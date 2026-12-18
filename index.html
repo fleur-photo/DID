@@ -6676,6 +6676,19 @@ img,video,canvas,svg{max-width:100%}
 /* 人格の名前は途中で折り返さず、長いときは「…」で省く */
 .candidateName{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 </style>
+<style id="chat-bubble">
+/* トークとメモの吹き出し：LINE のように、角の丸い吹き出しに小さな尻尾を付ける。
+   吹き出しは押せる（リアクション）ので role=button だが、押しやすさの 44px の決まりで縦に伸びて四角く見えていた。
+   吹き出しは横に広く押しやすいので、この決まりから外す */
+html body .memoMessageBubble{position:relative;min-height:0!important;min-width:0!important;border:0;border-radius:18px;padding:8px 13px;line-height:1.55;box-shadow:0 1px 1px rgba(41,68,90,.06)}
+html body .memoMessage.mine .memoMessageBubble{border-radius:18px;background:#d3e6f3}
+html body .memoMessageBubble::before{content:"";position:absolute;top:9px;left:-7px;width:13px;height:15px;background:inherit;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 15'%3E%3Cpath d='M13 1C8 3 3 2 0 0c3 4 6 9 13 15z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 15'%3E%3Cpath d='M13 1C8 3 3 2 0 0c3 4 6 9 13 15z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;transform:scaleX(-1)}
+/* 画像だけの吹き出しは尻尾を付けない */
+html body .memoMessageBubble:has(> img:only-child)::before{display:none}
+</style>
 </head>
 <body>
 
