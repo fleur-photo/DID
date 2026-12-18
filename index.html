@@ -5147,6 +5147,61 @@ body:has(.talkRoomLayout){
 </style>
 
 
+<style id="popup-switch">
+.currentActions{flex-wrap:wrap}
+.currentActions .currentPopup{display:inline-flex;align-items:center;gap:6px}
+.popupMini,.popupAvatar{display:inline-grid;place-items:center;border-radius:50%;background:#dff0f8;color:#247996;font-weight:700}
+.popupMini{width:20px;height:20px;font-size:13px}
+.popupAvatar{width:100%;height:100%;min-width:32px;min-height:32px;font-size:1.4em;aspect-ratio:1}
+.popupChoice{display:grid;gap:10px;margin-top:10px}
+.popupChoiceBtn{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:white;min-height:64px}
+.popupChoiceBtn b{font-size:16px;color:#247996}
+.popupChoiceBtn span{font-size:12px;color:#60727d;font-weight:400}
+#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55;display:grid;align-items:end;justify-items:center}
+.popupRecSheet{width:min(560px,100%);height:min(100dvh,100%);background:var(--bg,#f4f8fb);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top)}
+.popupRecHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+.popupRecHead h2{margin:0;font-size:18px}
+.popupRecClose{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--line)}
+.popupRecStats{display:grid;grid-template-columns:1fr .7fr 1.3fr;gap:8px;padding:8px 16px}
+.popupRecStats div{background:white;border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.popupRecStats span{font-size:11px;color:#60727d}
+.popupRecStats b{font-size:18px;color:#247996;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popupRecStats small{font-size:11px;color:#60727d;font-weight:500}
+.popupRecFlash{height:0;overflow:visible;position:relative;z-index:1;text-align:center;font-size:12px;color:#247996;opacity:0;transition:opacity .2s;pointer-events:none}
+.popupRecFlash.show{opacity:1}
+.popupRecFlash::after{content:none}
+.popupRecFlash.show{opacity:1}
+.popupRecBody{overflow:auto;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.popupRecBody h3{font-size:13px;color:#60727d;margin:14px 0 8px}
+.popupSearch{display:flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
+.popupSearch input{border:0;background:transparent;flex:1;min-height:42px;font-size:16px;padding:0}
+.popupUnknown{width:100%;margin-top:10px;min-height:48px;border-radius:14px;border:1px dashed #9fb7c4;background:white;color:#3f5966;font-weight:650}
+.popupGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.popupMember{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:white;border:1px solid var(--line);min-height:84px;font-size:12px}
+.popupMember.last{border-color:var(--med-blue,#45a9c4);box-shadow:0 0 0 2px #45a9c433}
+.popupMemberAvatar{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.popupMemberAvatar img{width:100%;height:100%;object-fit:cover}
+.popupRecFoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:white}
+.popupRecFoot button{min-height:48px}
+.popupForm label{display:block}
+.popupChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.popupChips button{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:white;font-size:13px}
+.popupChips button.selected{background:#247996;border-color:#247996;color:white}
+.popupEndInfo,.popupDetail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 12px;font-size:13px}
+.popupEndInfo dt,.popupDetail dt{color:#60727d}
+.popupEndInfo dd,.popupDetail dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.popupTapsList{margin:4px 0 12px;padding-left:22px;font-size:13px;display:grid;gap:3px;max-height:180px;overflow:auto}
+.popupTapsList li span{color:#60727d;margin-right:8px;font-variant-numeric:tabular-nums}
+.popupTapsTitle{font-size:12px;color:#60727d;margin-top:6px}
+.popupElapsedLine{font-size:13px;color:#60727d;margin:2px 0 10px}
+.popupRowEdit{display:grid;grid-template-columns:1fr .8fr 1fr 44px;gap:6px;margin-bottom:6px;align-items:center}
+.popupRowEdit input,.popupRowEdit select{min-width:0;font-size:14px}
+.popupRowEdit button{width:44px;height:44px;display:grid;place-items:center}
+.popupDetail{padding:4px 14px 14px;border-top:1px dashed var(--line)}
+.popupDetail .actions{display:flex;gap:8px;justify-content:flex-end}
+.popupCurrent .currentAvatar .popupAvatar{font-size:32px}
+</style>
+
 <style id="medication-dark-line" data-no-dark>
 /* ダークモードで時間帯の丸をつなぐ縦線が薄すぎたのを見えるようにする */
 html.dark .medScreenTimeline:before{
@@ -6663,12 +6718,14 @@ function appPrompt(message,value=''){return queueDialog({kind:'prompt',message,v
  *   modal()               … 編集用のポップアップ
  *   bind()                … 画面のボタンに処理をつなぐ
  *   actions()             … data-action="..." のボタンが押されたときの処理
+ *   medicationMissedSection() … 服薬画面の「昨日の分（飲み忘れ）」
+ *   activePopup() / openPopupRecorder() / openPopupForm() … ポップアップ交代（data.popups と data.popupTaps）
  *
  * ■ 旧方式の名残（呼ばれない・消してよい候補）
  *   scheduleAutoSync / runAutoSync / syncNow / openConflictReview / openInitialMergeReview
  *   などの「同期」「競合」関連の関数は、即時保存方式では使っていない。
  * ========================================================================== */
-const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'',systemIcon:'',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
+const defaults={members:[],switches:[],popups:[],popupTaps:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'',systemIcon:'',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
 let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncPaused=false,autoSyncVersion=0;
@@ -7553,7 +7610,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -7833,7 +7890,588 @@ function pendingCallHome(){
  `;
 }
 
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
+
+/*
+ * ポップアップ交代（TODO 14）
+ * - ポップアップ＝超高頻度で何度も交代が起きる現象。1回のポップアップを data.popups の1件にまとめる。
+ * - 個々の交代は data.popupTaps に1件ずつ入れる。1件ずつ分けるのは、2台の端末で同時にタップしても
+ *   「あとから保存した方が残る」仕組みで片方のタップが消えないようにするため。
+ * - 通常の交代記録（data.switches）には重ねて入れない。終了時に「最後の人格」への交代を1件だけ作る。
+ * - 「ポップアップ」「誰か分からない」は人格として登録しない（誰か分からない＝member が空文字）。
+ */
+const POPUP_CONDITIONS=['○','△','×','不明'];
+let popupRecOpen=false;
+let popupRecSearch='';
+let popupExpanded=new Set();
+
+function popupList(){return Array.isArray(data.popups)?data.popups:[]}
+function popupTapList(){return Array.isArray(data.popupTaps)?data.popupTaps:[]}
+
+function popupTaps(id){
+ return popupTapList().filter(t=>t.popupId===id)
+  .slice().sort((a,b)=>(Date.parse(a.when)||0)-(Date.parse(b.when)||0)||String(a.id).localeCompare(String(b.id)));
+}
+
+// 記録中は1つだけ。別の端末で同時に始めてしまった場合は、早く始めた方に合流させる。
+function activePopup(){
+ const list=popupList().filter(p=>p.status==='recording')
+  .sort((a,b)=>(Date.parse(a.start)||0)-(Date.parse(b.start)||0)||String(a.id).localeCompare(String(b.id)));
+ return list[0]||null;
+}
+
+async function mergeDuplicatePopups(){
+ const list=popupList().filter(p=>p.status==='recording')
+  .sort((a,b)=>(Date.parse(a.start)||0)-(Date.parse(b.start)||0)||String(a.id).localeCompare(String(b.id)));
+ if(list.length<2)return;
+ const keep=list[0];
+ const drop=new Set(list.slice(1).map(p=>p.id));
+ data.popupTaps=popupTapList().map(t=>drop.has(t.popupId)?stampSyncRecord({...t,popupId:keep.id},t):t);
+ for(const id of drop)recordDeletion('popups',id);
+ data.popups=popupList().filter(p=>!drop.has(p.id));
+ await save();
+}
+
+function popupMs(value){const n=Date.parse(value);return Number.isFinite(n)?n:null}
+function popupClock(value){const n=popupMs(value);if(n===null)return '不明';const d=new Date(n);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function popupDayTime(value){const n=popupMs(value);if(n===null)return '不明';const d=new Date(n);return (d.getMonth()+1)+'/'+d.getDate()+' '+popupClock(value)}
+function popupLocal(ms){const d=new Date(ms);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+
+function popupDurationText(ms){
+ if(!Number.isFinite(ms)||ms<0)return '時間不明';
+ const minutes=Math.floor(ms/60000);
+ const h=Math.floor(minutes/60);
+ return minutes===0?'1分未満':(h?h+'時間':'')+(minutes%60)+'分間';
+}
+
+function popupStopwatch(ms){
+ if(!Number.isFinite(ms)||ms<0)return '--:--';
+ const s=Math.floor(ms/1000);
+ const h=Math.floor(s/3600),m=Math.floor(s/60)%60,sec=s%60;
+ return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(sec).padStart(2,'0');
+}
+
+// 交代の回数。リアルタイムはタップの数、後から記録は入力した数（空なら不明）。
+function popupCount(p){
+ if(p.mode==='realtime')return popupTaps(p.id).length;
+ return Number.isFinite(p.count)?p.count:null;
+}
+
+function popupElapsed(p){
+ const s=popupMs(p.start);
+ const e=p.status==='recording'?Date.now():popupMs(p.end);
+ return s===null||e===null?null:e-s;
+}
+
+function popupSummary(p){
+ const range=popupClock(p.start)+'〜'+(p.status==='recording'?'記録中':popupClock(p.end));
+ const el=popupElapsed(p);
+ const count=popupCount(p);
+ return {range,detail:(el===null?'時間不明':popupDurationText(el))+'・'+(count===null?'回数不明':count+'回の交代')};
+}
+
+function popupSortMs(p){return popupMs(p.start)??popupMs(p.end)??popupMs(p.syncMeta?.createdAt)??0}
+function popupDay(p){const ms=popupSortMs(p);return ms?switchDay({when:new Date(ms)}):''}
+
+// 通常の交代の「滞在時間」はポップアップの開始で区切る（ポップアップの間は誰の滞在にも入れない）。
+function popupCutBetween(begin,end){
+ let cut=null;
+ for(const p of popupList()){
+  const s=popupMs(p.start);
+  if(s===null||s<=begin||s>=end)continue;
+  if(cut===null||s<cut)cut=s;
+ }
+ return cut;
+}
+
+function popupAvatar(){return '<span class="popupAvatar" aria-hidden="true">?</span>'}
+
+function popupMemberName(id){return id?memberName(id):'誰か分からない'}
+
+function popupActiveMembers(){
+ return data.members.filter(m=>!isDepartedMember(m));
+}
+
+/* ---------- ホーム ---------- */
+
+function popupHomeCard(p){
+ const count=popupCount(p);
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ return `<section class="hero currentCard popupCurrent">
+  <div class="currentLabel">CURRENT STATE</div>
+  <div class="currentProfile">
+   <div class="currentAvatar">${popupAvatar()}</div>
+   <div class="currentDetails">
+    <div class="currentName">ポップアップ中</div>
+    <div class="currentSince">${esc(popupClock(p.start))} から</div>
+    <div class="currentElapsed" data-popup-elapsed="${esc(p.start)}">${esc(popupDurationText(popupElapsed(p)))}</div>
+    <div class="currentCondition"><span>交代 ${count}回</span>${last?`<span>最後 ${esc(popupMemberName(last.member))}</span>`:''}</div>
+   </div>
+  </div>
+  <div class="currentActions">
+   <button class="primary" data-popup="open">ポップアップ記録に戻る</button>
+  </div>
+ </section>`;
+}
+
+function popupTodayItems(){
+ const today=switchDay({when:new Date()});
+ return popupList().filter(p=>popupDay(p)===today).map(p=>{
+  const s=popupSummary(p);
+  return {ms:popupSortMs(p),html:`<div class="todayHistoryItem popupTodayItem">
+   <div class="todayHistoryTop">
+    <div class="todayHistoryAvatar">${popupAvatar()}</div>
+    <div class="todayHistoryPerson">
+     <div class="todayHistoryName"><span>ポップアップ</span><span class="todayHistoryStart">${esc(s.range)}</span></div>
+     <div class="todayHistoryCondition">${esc(s.detail)}</div>
+    </div>
+   </div>
+  </div>`};
+ });
+}
+
+/* ---------- 履歴 ---------- */
+
+function popupHistoryRow(p){
+ const s=popupSummary(p);
+ const open=popupExpanded.has(p.id);
+ const taps=popupTaps(p.id);
+ const members=(Array.isArray(p.members)?p.members:[]).map(memberName);
+ return `<div class="popupHistory ${open?'open':''}">
+  <button type="button" class="switchCompactRow popupRow" data-popup-toggle="${esc(p.id)}" aria-expanded="${open}">
+   <span class="rouletteHistoryIcon">${popupAvatar()}</span>
+   <span class="switchCompactInfo">
+    <span class="switchCompactTop">
+     <span class="switchCompactName">ポップアップ</span>
+     <span class="switchCompactTime">${esc(s.range)}</span>
+     ${p.mode==='later'?'<span class="switchStateUpdateBadge">後から記録</span>':''}
+    </span>
+    <span class="switchCompactMeta">${esc(s.detail)}</span>
+   </span>
+   <span class="switchCompactDuration">${lu(open?'chevronUp':'chevronDown','16px')}</span>
+  </button>
+  ${open?`<div class="popupDetail">
+   <dl>
+    <dt>開始</dt><dd>${esc(popupDayTime(p.start))}</dd>
+    <dt>終了</dt><dd>${esc(p.status==='recording'?'記録中':popupDayTime(p.end))}</dd>
+    <dt>確定した人格</dt><dd>${members.length?esc(members.join('、')):'なし'}</dd>
+    <dt>心身</dt><dd>心 ${esc(p.mind||'—')}　体 ${esc(p.body||'—')}</dd>
+    <dt>きっかけ</dt><dd>${esc(p.trigger||'—')}</dd>
+    <dt>メモ</dt><dd>${esc(p.memo||'—')}</dd>
+   </dl>
+   <div class="popupTapsTitle">個別の交代（${taps.length}件）</div>
+   ${taps.length?`<ol class="popupTapsList">${taps.map(t=>`<li><span>${esc(popupDayTime(t.when))}</span><b>${esc(popupMemberName(t.member))}</b></li>`).join('')}</ol>`:'<div class="tiny muted">記録なし</div>'}
+   <div class="actions">
+    ${p.status==='recording'
+     ?'<button class="primary small" data-popup="open">記録中の画面へ</button>'
+     :`<button class="ghost small" data-popup-edit="${esc(p.id)}">編集</button>`}
+    <button class="ghost small danger" data-popup-delete="${esc(p.id)}">削除</button>
+   </div>
+  </div>`:''}
+ </div>`;
+}
+
+function popupMatchesMember(p,id){
+ return !id||(Array.isArray(p.members)&&p.members.includes(id))||
+  popupTaps(p.id).some(t=>t.member===id);
+}
+
+/* ---------- 始め方の選択 ---------- */
+
+function openPopupMenu(){
+ const active=activePopup();
+ if(active){openPopupRecorder();return}
+ const m=modal('ポップアップ記録',`
+  <p class="tiny muted">短い時間に何度も交代が起きたときの記録です。</p>
+  <div class="popupChoice">
+   <button type="button" class="popupChoiceBtn" data-popup-start>
+    <b>ポップアップ開始</b><span>今から記録します。人格をタップするだけで、時刻つきで記録されます。</span>
+   </button>
+   <button type="button" class="popupChoiceBtn" data-popup-later>
+    <b>後から記録する</b><span>終わったポップアップを、分かる範囲で記録します。</span>
+   </button>
+  </div>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('[data-popup-start]').onclick=async()=>{m.remove();await startPopup()};
+ m.querySelector('[data-popup-later]').onclick=()=>{m.remove();openPopupForm(null)};
+}
+
+async function startPopup(){
+ if(activePopup()){openPopupRecorder();return}
+ const now=new Date().toISOString();
+ const p=stampSyncRecord({id:uid(),status:'recording',mode:'realtime',start:now,end:'',
+  before:data.currentMember||'',count:null,members:[],mind:'',body:'',trigger:'',memo:''});
+ data.popups=[...popupList(),p];
+ if(!await save()){data.popups=popupList().filter(x=>x.id!==p.id);return}
+ render();
+ openPopupRecorder();
+}
+
+/* ---------- 記録中の画面 ---------- */
+
+function openPopupRecorder(){
+ popupRecOpen=true;
+ popupRecSearch='';
+ drawPopupRecorder();
+}
+
+function closePopupRecorder(){
+ popupRecOpen=false;
+ document.getElementById('popupRec')?.remove();
+}
+
+function popupRecentMembers(){
+ const seen=[];
+ const push=id=>{if(id&&!seen.includes(id)&&data.members.some(m=>m.id===id))seen.push(id)};
+ popupTapList().slice().sort((a,b)=>(Date.parse(b.when)||0)-(Date.parse(a.when)||0)).forEach(t=>push(t.member));
+ data.switches.slice().sort(compareSwitchHistory).forEach(r=>push(r.to));
+ return seen.slice(0,6);
+}
+
+function drawPopupRecorder(){
+ const p=activePopup();
+ let el=document.getElementById('popupRec');
+ if(!popupRecOpen||!p){el?.remove();popupRecOpen=false;return}
+ const focused=document.activeElement?.id==='popupSearch';
+ if(!el){
+  el=document.createElement('div');
+  el.id='popupRec';
+  el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label','ポップアップ記録中');
+  document.body.append(el);
+ }
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ const q=popupRecSearch.trim().toLowerCase();
+ const members=popupActiveMembers().filter(m=>!q||
+  String(m.name||'').toLowerCase().includes(q)||String(m.kana||m.reading||'').toLowerCase().includes(q));
+ const recent=popupRecentMembers().map(id=>data.members.find(m=>m.id===id));
+ const tile=m=>`<button type="button" class="popupMember ${last?.member===m.id?'last':''}" data-popup-tap="${esc(m.id)}">
+  <span class="popupMemberAvatar">${memberAvatar(m)}</span><span>${esc(m.name)}</span></button>`;
+ el.innerHTML=`<div class="popupRecSheet">
+  <header class="popupRecHead">
+   <h2>ポップアップ記録中</h2>
+   <button type="button" class="popupRecClose" data-popup-close aria-label="閉じる（記録は続きます）">${lu('x','20px')}</button>
+  </header>
+  <div class="popupRecStats">
+   <div><span>経過時間</span><b data-popup-stopwatch="${esc(p.start)}">${esc(popupStopwatch(popupElapsed(p)))}</b></div>
+   <div><span>交代</span><b>${taps.length}回</b></div>
+   <div><span>最後</span><b>${last?esc(popupMemberName(last.member))+' <small>'+esc(popupClock(last.when))+'</small>':'—'}</b></div>
+  </div>
+  <div class="popupRecFlash" aria-live="polite"></div>
+  <div class="popupRecBody">
+   <label class="popupSearch">${lu('search','16px')}<input id="popupSearch" type="search" placeholder="名前で探す" value="${esc(popupRecSearch)}" autocomplete="off"></label>
+   <button type="button" class="popupUnknown" data-popup-tap="">誰か分からない</button>
+   ${!q&&recent.length?`<h3>最近の人格</h3><div class="popupGrid">${recent.map(tile).join('')}</div>`:''}
+   <h3>${q?'見つかった人格':'すべての人格'}</h3>
+   <div class="popupGrid">${members.map(tile).join('')||'<div class="tiny muted">見つかりません</div>'}</div>
+  </div>
+  <footer class="popupRecFoot">
+   <button type="button" class="ghost" data-popup-undo ${taps.length?'':'disabled'}>直前の記録を取り消す</button>
+   <button type="button" class="primary" data-popup-end>記録を終了する</button>
+  </footer>
+ </div>`;
+ const search=el.querySelector('#popupSearch');
+ search.oninput=()=>{popupRecSearch=search.value;drawPopupRecorder()};
+ if(focused){search.focus();search.setSelectionRange(search.value.length,search.value.length)}
+ el.querySelector('[data-popup-close]').onclick=closePopupRecorder;
+ el.querySelectorAll('[data-popup-tap]').forEach(b=>b.onclick=()=>popupTap(b.dataset.popupTap));
+ el.querySelector('[data-popup-undo]').onclick=popupUndo;
+ el.querySelector('[data-popup-end]').onclick=()=>openPopupEnd();
+}
+
+function popupFlash(text){
+ const f=document.querySelector('#popupRec .popupRecFlash');
+ if(!f)return;
+ f.textContent=text;
+ f.classList.add('show');
+ clearTimeout(popupFlash.timer);
+ popupFlash.timer=setTimeout(()=>f.classList.remove('show'),1600);
+}
+
+async function popupTap(member){
+ await mergeDuplicatePopups();
+ const p=activePopup();
+ if(!p)return;
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ // 同じ人格を続けてタップしても数えない。「誰か分からない」の連続は別の人の可能性があるので数える。
+ if(member&&last&&last.member===member){
+  popupFlash(memberName(member)+' が続いているので数えません');
+  return;
+ }
+ const tap=stampSyncRecord({id:uid(),popupId:p.id,when:new Date().toISOString(),member:member||''});
+ data.popupTaps=[...popupTapList(),tap];
+ if(!await save()){data.popupTaps=popupTapList().filter(t=>t.id!==tap.id);return}
+ drawPopupRecorder();
+ popupFlash(popupMemberName(member)+' を記録しました');
+ if(page==='home')render();
+}
+
+async function popupUndo(){
+ const p=activePopup();
+ if(!p)return;
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ if(!last)return;
+ const before=data.popupTaps;
+ recordDeletion('popupTaps',last.id);
+ data.popupTaps=popupTapList().filter(t=>t.id!==last.id);
+ if(!await save()){data.popupTaps=before;return}
+ drawPopupRecorder();
+ popupFlash(popupMemberName(last.member)+' の記録を取り消しました');
+ if(page==='home')render();
+}
+
+/* ---------- 入力の部品 ---------- */
+
+function popupConditionButtons(key,value){
+ return `<div class="switchCondition popupCondition">${POPUP_CONDITIONS.map(v=>`<button type="button" data-pc="${key}" data-value="${v}" aria-pressed="${value===v}" class="${value===v?'selected':''}">${v}</button>`).join('')}</div>`;
+}
+
+function popupMemberChips(selected){
+ return `<div class="popupChips">${popupActiveMembers().map(m=>`<button type="button" data-pm="${esc(m.id)}" aria-pressed="${selected.includes(m.id)}" class="${selected.includes(m.id)?'selected':''}">${esc(m.name)}</button>`).join('')||'<span class="tiny muted">人格が登録されていません</span>'}</div>`;
+}
+
+function bindPopupInputs(m,state){
+ m.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.pc;
+  state[key]=state[key]===b.dataset.value?'':b.dataset.value;
+  m.querySelectorAll(`[data-pc="${key}"]`).forEach(x=>{const on=x.dataset.value===state[key];x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+ });
+ m.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.pm;
+  state.members=state.members.includes(id)?state.members.filter(x=>x!==id):[...state.members,id];
+  const on=state.members.includes(id);
+  b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));
+ });
+}
+
+/* ---------- 終了の確認 ---------- */
+
+function openPopupEnd(){
+ const p=activePopup();
+ if(!p)return;
+ const end=new Date().toISOString();
+ const taps=popupTaps(p.id);
+ const state={
+  mind:p.mind||'',body:p.body||'',
+  members:[...new Set(taps.map(t=>t.member).filter(id=>id&&data.members.some(m=>m.id===id)))]
+ };
+ const last=taps[taps.length-1];
+ const m=modal('ポップアップ記録を終了',`
+  <div class="popupForm">
+   <dl class="popupEndInfo">
+    <dt>開始</dt><dd>${esc(popupDayTime(p.start))}</dd>
+    <dt>終了</dt><dd>${esc(popupDayTime(end))}</dd>
+    <dt>経過時間</dt><dd>${esc(popupDurationText(Date.parse(end)-Date.parse(p.start)))}</dd>
+    <dt>交代の回数</dt><dd>${taps.length}回</dd>
+    <dt>終了後の人格</dt><dd>${last?esc(popupMemberName(last.member)):'不明'}</dd>
+   </dl>
+   <label>確定した人格</label>
+   ${popupMemberChips(state.members)}
+   <label>個別の交代</label>
+   ${taps.length?`<ol class="popupTapsList">${taps.map(t=>`<li><span>${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b></li>`).join('')}</ol>`:'<div class="tiny muted">記録なし</div>'}
+   <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
+   <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
+   <label>きっかけ</label>
+   <input id="popupTrigger" maxlength="200" value="${esc(p.trigger||'')}" placeholder="分かれば">
+   <label>メモ</label>
+   <textarea id="popupMemo" rows="3">${esc(p.memo||'')}</textarea>
+  </div>`,'保存して終了');
+ m.classList.add('popupFormModal');
+ bindPopupInputs(m,state);
+ // 保存せずに閉じたら、記録中に戻る（記録はそのまま続く）。
+ m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{m.remove();drawPopupRecorder()});
+ const saveBtn=m.querySelector('#modalSave');
+ saveBtn.onclick=async()=>{
+  const current=activePopup();
+  if(!current||current.id!==p.id){m.remove();closePopupRecorder();render();return}
+  saveBtn.disabled=true;
+  const finalTaps=popupTaps(p.id);
+  const lastTap=finalTaps[finalTaps.length-1];
+  const before={popups:data.popups,switches:data.switches,member:data.currentMember,state:data.settings.currentMemberState};
+  const ended=stampSyncRecord({...current,status:'ended',end,members:state.members,mind:state.mind,body:state.body,
+   trigger:m.querySelector('#popupTrigger').value.trim(),memo:m.querySelector('#popupMemo').value},current);
+  data.popups=popupList().map(x=>x.id===p.id?ended:x);
+  // 終了時刻に、最後に記録した人格への通常の交代記録を1件だけ作る。最後が「誰か分からない」なら今の人格は不明。
+  if(lastTap?.member&&data.members.some(x=>x.id===lastTap.member)){
+   const sw=stampSyncRecord({id:uid(),when:popupLocal(Date.parse(end)),timeUnknown:false,
+    from:current.before||'',to:lastTap.member,mind:'',body:'',method:'',memo:'',popupId:p.id});
+   data.switches=[...data.switches,sw];
+   setCurrentMemberState(lastTap.member,sw.id);
+  }else{
+   setCurrentMemberState('');
+  }
+  if(!await save()){
+   data.popups=before.popups;data.switches=before.switches;data.currentMember=before.member;
+   data.settings.currentMemberState=before.state;saveBtn.disabled=false;return;
+  }
+  m.remove();
+  closePopupRecorder();
+  render();
+ };
+}
+
+/* ---------- 後から記録・編集 ---------- */
+
+function popupDateFields(prefix,value,unknown){
+ const local=popupMs(value)!==null?popupLocal(popupMs(value)):nowLocal();
+ return `<div class="switchDetailHeading"><label>${prefix==='ps'?'開始':'終了'}</label>
+  <label class="connectionToggle"><input type="checkbox" id="${prefix}Unknown" ${unknown?'checked':''}><span class="connectionTrack"></span><span>不明</span></label></div>
+  <div class="switchDateRow" id="${prefix}Row"><input type="date" id="${prefix}Date" value="${esc(local.slice(0,10))}"><input type="time" id="${prefix}Time" value="${esc(local.slice(11,16))}"></div>`;
+}
+
+function openPopupForm(id){
+ const old=popupList().find(p=>p.id===id)||null;
+ const realtime=old?.mode==='realtime';
+ const state={mind:old?.mind||'',body:old?.body||'',members:Array.isArray(old?.members)?[...old.members]:[]};
+ let rows=old?popupTaps(old.id).map(t=>({id:t.id,when:t.when,member:t.member})):[];
+ const memberOptions=sel=>`<option value="" ${!sel?'selected':''}>誰か分からない</option>`+
+  popupActiveMembers().map(m=>`<option value="${esc(m.id)}" ${sel===m.id?'selected':''}>${esc(m.name)}</option>`).join('');
+ const m=modal(old?'ポップアップを編集':'ポップアップを後から記録',`
+  <div class="popupForm">
+   ${popupDateFields('ps',old?.start,old?!old.start:false)}
+   ${popupDateFields('pe',old?.end,old?!old.end:false)}
+   <div class="popupElapsedLine">経過時間：<b id="popupElapsedOut">—</b></div>
+   ${realtime?'':`<div class="switchDetailHeading"><label>交代の回数</label>
+    <label class="connectionToggle"><input type="checkbox" id="pcUnknown" ${old&&!Number.isFinite(old.count)?'checked':''}><span class="connectionTrack"></span><span>不明</span></label></div>
+    <input type="number" id="pcCount" min="0" max="9999" inputmode="numeric" value="${Number.isFinite(old?.count)?old.count:''}">`}
+   <label>確定した人格</label>
+   ${popupMemberChips(state.members)}
+   <div class="switchMethodHeading"><label>個別の交代（任意）</label><button type="button" id="popupAddRow">${lu('plus','14px')} 追加</button></div>
+   <div id="popupRows"></div>
+   <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
+   <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
+   <label>きっかけ</label>
+   <input id="popupTrigger" maxlength="200" value="${esc(old?.trigger||'')}" placeholder="分かれば">
+   <label>メモ</label>
+   <textarea id="popupMemo" rows="3">${esc(old?.memo||'')}</textarea>
+  </div>`);
+ m.classList.add('popupFormModal');
+ bindPopupInputs(m,state);
+ const q=s=>m.querySelector(s);
+ const read=prefix=>{
+  if(q('#'+prefix+'Unknown').checked)return '';
+  const d=q('#'+prefix+'Date').value,t=q('#'+prefix+'Time').value;
+  if(!d||!t)return null;
+  const ms=Date.parse(d+'T'+t);
+  return Number.isFinite(ms)?new Date(ms).toISOString():null;
+ };
+ const drawDates=()=>{
+  for(const prefix of ['ps','pe'])q('#'+prefix+'Row').hidden=q('#'+prefix+'Unknown').checked;
+  const s=read('ps'),e=read('pe');
+  q('#popupElapsedOut').textContent=s&&e?popupDurationText(Date.parse(e)-Date.parse(s)):'不明';
+  if(q('#pcCount'))q('#pcCount').hidden=q('#pcUnknown').checked;
+ };
+ m.querySelectorAll('#psUnknown,#peUnknown,#psDate,#psTime,#peDate,#peTime,#pcUnknown').forEach(x=>x.onchange=x.oninput=drawDates);
+ drawDates();
+ const drawRows=()=>{
+  q('#popupRows').innerHTML=rows.map((r,i)=>{
+   const local=popupMs(r.when)!==null?popupLocal(popupMs(r.when)):nowLocal();
+   return `<div class="popupRowEdit"><input type="date" data-rd="${i}" value="${esc(local.slice(0,10))}"><input type="time" data-rt="${i}" value="${esc(local.slice(11,16))}">
+    <select data-rm="${i}">${memberOptions(r.member)}</select><button type="button" data-rx="${i}" aria-label="この交代を消す">${lu('x','16px')}</button></div>`;
+  }).join('')||'<div class="tiny muted">なし</div>';
+  const sync=i=>{const d=q(`[data-rd="${i}"]`).value,t=q(`[data-rt="${i}"]`).value;const ms=Date.parse(d+'T'+t);if(Number.isFinite(ms))rows[i].when=new Date(ms).toISOString()};
+  m.querySelectorAll('[data-rd],[data-rt]').forEach(x=>x.onchange=()=>sync(Number(x.dataset.rd??x.dataset.rt)));
+  m.querySelectorAll('[data-rm]').forEach(x=>x.onchange=()=>{rows[Number(x.dataset.rm)].member=x.value});
+  m.querySelectorAll('[data-rx]').forEach(x=>x.onclick=()=>{rows.splice(Number(x.dataset.rx),1);drawRows()});
+ };
+ drawRows();
+ q('#popupAddRow').onclick=()=>{
+  const base=rows.length?popupMs(rows[rows.length-1].when):(popupMs(read('ps'))??Date.now());
+  rows.push({id:'',when:new Date(base+60000).toISOString(),member:''});
+  drawRows();
+ };
+ const saveBtn=q('#modalSave');
+ saveBtn.onclick=async()=>{
+  const start=read('ps'),end=read('pe');
+  if(start===null||end===null){appAlert('日付と時刻を入れるか、「不明」にしてください。');return}
+  if(start&&end&&Date.parse(end)<Date.parse(start)){appAlert('終了が開始より前になっています。');return}
+  let count=old?.count??null;
+  if(!realtime){
+   const raw=q('#pcCount').value.trim();
+   if(q('#pcUnknown').checked||raw==='')count=null;
+   else{count=Number(raw);if(!Number.isInteger(count)||count<0){appAlert('交代の回数は0以上の整数で入れてください。');return}}
+  }
+  // 後から記録した時間帯に通常の交代記録があれば知らせる。既存の記録は消さない。
+  if(start&&end){
+   const s=Date.parse(start),e=Date.parse(end);
+   const overlap=data.switches.filter(r=>!r.timeUnknown&&r.popupId!==old?.id&&Date.parse(r.when)>=s&&Date.parse(r.when)<=e).length;
+   if(overlap&&!(await appConfirm(`この時間帯には通常の交代記録が${overlap}件あります。\n\n既存の記録は消さずに、このまま保存しますか？`)))return;
+  }
+  saveBtn.disabled=true;
+  const before={popups:data.popups,taps:data.popupTaps,sync:JSON.parse(JSON.stringify(data.sync))};
+  const record=stampSyncRecord({...(old||{}),id:old?.id||uid(),status:old?.status==='recording'?'recording':'ended',
+   mode:old?.mode||'later',start:start||'',end:end||'',before:old?.before||'',count,
+   members:state.members,mind:state.mind,body:state.body,trigger:q('#popupTrigger').value.trim(),memo:q('#popupMemo').value},old||undefined);
+  data.popups=old?popupList().map(p=>p.id===old.id?record:p):[...popupList(),record];
+  const oldTaps=old?popupTaps(old.id):[];
+  const keep=new Set(rows.filter(r=>r.id).map(r=>r.id));
+  for(const t of oldTaps)if(!keep.has(t.id))recordDeletion('popupTaps',t.id);
+  data.popupTaps=popupTapList().filter(t=>t.popupId!==record.id||keep.has(t.id)).map(t=>{
+   const r=rows.find(x=>x.id===t.id);
+   return r&&(r.when!==t.when||r.member!==t.member)?stampSyncRecord({...t,when:r.when,member:r.member},t):t;
+  });
+  for(const r of rows.filter(r=>!r.id))data.popupTaps.push(stampSyncRecord({id:uid(),popupId:record.id,when:r.when,member:r.member}));
+  if(!await save()){data.popups=before.popups;data.popupTaps=before.taps;data.sync=before.sync;saveBtn.disabled=false;return}
+  m.remove();
+  render();
+ };
+}
+
+async function deletePopup(id){
+ const p=popupList().find(x=>x.id===id);
+ if(!p)return;
+ if(!(await appConfirm('このポップアップの記録を削除しますか？\n個別の交代もいっしょに消えます。通常の交代記録は消えません。')))return;
+ const before={popups:data.popups,taps:data.popupTaps,sync:JSON.parse(JSON.stringify(data.sync))};
+ recordDeletion('popups',id);
+ for(const t of popupTaps(id))recordDeletion('popupTaps',t.id);
+ data.popups=popupList().filter(x=>x.id!==id);
+ data.popupTaps=popupTapList().filter(t=>t.popupId!==id);
+ if(!await save()){data.popups=before.popups;data.popupTaps=before.taps;data.sync=before.sync;return}
+ if(p.status==='recording')closePopupRecorder();
+ render();
+}
+
+// 画面のどこにあっても効くように、ボタンの押下は document でまとめて受ける。
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-popup],[data-popup-toggle],[data-popup-edit],[data-popup-delete]');
+ if(!t||t.closest('#popupRec'))return;
+ if(t.dataset.popup==='menu')openPopupMenu();
+ else if(t.dataset.popup==='open'){mergeDuplicatePopups().then(()=>activePopup()?openPopupRecorder():render())}
+ else if(t.dataset.popupToggle){const id=t.dataset.popupToggle;popupExpanded.has(id)?popupExpanded.delete(id):popupExpanded.add(id);render()}
+ else if(t.dataset.popupEdit)openPopupForm(t.dataset.popupEdit);
+ else if(t.dataset.popupDelete)deletePopup(t.dataset.popupDelete);
+});
+
+// 経過時間は開始日時から毎秒計算し直す（アプリを閉じても開始日時から正しく出る）。
+setInterval(()=>{
+ if(document.hidden)return;
+ document.querySelectorAll('[data-popup-stopwatch]').forEach(el=>{el.textContent=popupStopwatch(Date.now()-Date.parse(el.dataset.popupStopwatch))});
+ document.querySelectorAll('[data-popup-elapsed]').forEach(el=>{el.textContent=popupDurationText(Date.now()-Date.parse(el.dataset.popupElapsed))});
+},1000);
+
+// ホームの「今日の交代履歴」に、ポップアップを1件ずつ時刻順に差し込む。
+function popupMergeToday(itemsHtml){
+ const extra=popupTodayItems();
+ if(!extra.length)return itemsHtml;
+ const box=document.createElement('div');
+ box.innerHTML=itemsHtml;
+ const nodes=[...box.children];
+ for(const item of extra.sort((a,b)=>b.ms-a.ms)){
+  const holder=document.createElement('div');
+  holder.innerHTML=item.html;
+  const node=holder.firstElementChild;
+  node.dataset.ms=item.ms;
+  const at=nodes.findIndex(n=>Number(n.dataset.ms||0)<item.ms);
+  if(at<0)nodes.push(node);else nodes.splice(at,0,node);
+ }
+ return nodes.map(n=>n.outerHTML).join('');
+}
+
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab,popupNow=activePopup();return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop">${popupNow?popupHomeCard(popupNow):`<section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
   <div class="currentAvatar">${memberAvatar(current)}</div>
@@ -7849,9 +8487,10 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
  </div>
  <div class="currentActions">
   <button class="primary" data-action="newSwitch">${lu('plus','16px')} 交代を記録</button>
+  <button class="currentPopup" data-popup="menu"><span class="popupMini" aria-hidden="true">?</span> ポップアップ記録</button>
   <button class="currentSearch" data-action="findMember">${lu('search')} 呼び出す人を探す</button>
  </div>
-</section><div class="homeInfoCards">
+</section>`}<div class="homeInfoCards">
  ${[
   ['life',lu('house','1em'),'暮らしのこと'],
   ['hospital',lu('cross','1em',true),'病院'],
@@ -7903,7 +8542,7 @@ function homeTodayHistory(){
   const durationLabel=duration==='0分'?'1分未満':duration;
 
   return `
-   <div class="todayHistoryItem">
+   <div class="todayHistoryItem" data-ms="${record.timeUnknown?0:new Date(record.when).getTime()}">
     <div class="todayHistoryTop">
      <div class="todayHistoryAvatar">
       ${memberAvatar(member)}
@@ -7946,7 +8585,7 @@ function homeTodayHistory(){
     })}
    </div>
    <div class="todayHistoryList">
-    ${items||'<div class="empty">今日の交代記録はありません</div>'}
+    ${popupMergeToday(items)||'<div class="empty">今日の交代記録はありません</div>'}
    </div>
   </section>
  `;
@@ -7966,6 +8605,8 @@ function elapsedText(v){
 
 setInterval(()=>{
  if(page!=='home'||document.hidden)return;
+ // ポップアップ中のカードは、別のタイマー（開始日時から計算）が更新する。
+ if(activePopup())return;
 
  const el=document.querySelector('.currentElapsed');
  if(!el)return;
@@ -8175,6 +8816,15 @@ function switchHistoryDurations(){
   const end=next?new Date(next.when).getTime():now;
   const endDay=next?switchDay(next):today;
 
+  // ポップアップが始まったら、その前の人格の滞在はそこで区切る。
+  const cut=r.timeUnknown?null:popupCutBetween(begin,next?end:now+1);
+  if(cut!==null&&Number.isFinite(begin)){
+   const minutes=Math.floor((cut-begin)/60000);
+   const hours=Math.floor(minutes/60);
+   result.set(r.id,minutes===0?'1分未満':(hours?hours+'時間':'')+(minutes%60)+'分');
+   return;
+  }
+
   if(r.timeUnknown||next?.timeUnknown||
    unknownDays.some(d=>d>=switchDay(r)&&d<=endDay)||
    end<begin||end>now||
@@ -8223,6 +8873,28 @@ function switchHistoryContent(){
   groups.get(day).push(r);
  });
 
+ popupList().filter(p=>popupMatchesMember(p,switchHistoryMemberFilter)).forEach(p=>{
+  const day=popupDay(p);
+  if(!groups.has(day))groups.set(day,[]);
+  groups.get(day).push({__popup:p});
+ });
+ for(const [day,list] of groups){
+  const popups=list.filter(x=>x.__popup);
+  if(!popups.length)continue;
+  const plain=list.filter(x=>!x.__popup);
+  for(const item of popups.sort((a,b)=>popupSortMs(b.__popup)-popupSortMs(a.__popup))){
+   const ms=popupSortMs(item.__popup);
+   const at=plain.findIndex(r=>!r.timeUnknown&&new Date(r.when).getTime()<ms);
+   plain.splice(at<0?plain.length:at,0,item);
+  }
+  groups.set(day,plain);
+ }
+ {
+  const sorted=[...groups].sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+  groups.clear();
+  for(const [k,v] of sorted)groups.set(k,v);
+ }
+
  const rows=[...groups].map(([day,list])=>{
   const label=day
    ?new Date(day+'T12:00:00').toLocaleDateString(
@@ -8233,6 +8905,7 @@ function switchHistoryContent(){
    <div class="switchHistoryDay">${esc(label)}</div>
    <div class="switchDayCard">
     ${list.map(r=>{
+     if(r.__popup)return popupHistoryRow(r.__popup);
      const time=r.timeUnknown||!day?'時刻不明':
       new Date(r.when).toLocaleTimeString('ja-JP',{
        hour:'2-digit',minute:'2-digit',hour12:false
@@ -18796,7 +19469,10 @@ function recentSwitchStats(days=7){
   }
 
   const next=records[index+1];
-  const end=next?new Date(next.when).getTime():now;
+  // ポップアップが始まったら、その前の人格の滞在はそこで区切る。
+  const rawEnd=next?new Date(next.when).getTime():now;
+  const cutAt=record.timeUnknown?null:popupCutBetween(time,next?rawEnd:now+1);
+  const end=cutAt??rawEnd;
   const endDay=next?switchDay(next):today;
 
   if(end<start)return;
@@ -18805,8 +19481,8 @@ function recentSwitchStats(days=7){
    record.timeUnknown||
    Boolean(next?.timeUnknown)||
    [...unknownDays].some(d=>d>=day&&d<=endDay)||
-   Boolean(next&&end===time)||
-   Boolean(!next&&record.to!==data.currentMember);
+   Boolean(next&&end===time&&cutAt===null)||
+   Boolean(!next&&cutAt===null&&record.to!==data.currentMember);
 
   if(ambiguous){
    stat.uncertain=true;

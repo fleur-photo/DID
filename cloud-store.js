@@ -46,7 +46,10 @@ export const RECORD_LISTS = [
   { path: ["settings", "genderItems"], name: "genderItems", optional: true },
   { path: ["settings", "roleItems"], name: "roleItems", optional: true },
   // 通知（30日分）。アプリが自分で作る記録。
-  { path: ["notices"], name: "notices", optional: true }
+  { path: ["notices"], name: "notices", optional: true },
+  // ポップアップ交代（1回分のまとめと、個々の交代）。個々の交代を別にするのは、2台で同時に記録しても消えないようにするため。
+  { path: ["popups"], name: "popups", optional: true },
+  { path: ["popupTaps"], name: "popupTaps", optional: true }
 ];
 
 // クラウドに送らない、この端末だけの項目。

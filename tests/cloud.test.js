@@ -64,6 +64,18 @@ test("保存用の形に変えて戻しても、内容は変わらない", () =>
   assert.equal(back.currentMember, "m1");
 });
 
+test("ポップアップ交代（まとめと個々の交代）も保存用の形に変えて戻せる", () => {
+  const data = emptyData();
+  data.popups = [{ id: "p1", status: "ended", mode: "realtime", start: "2026-12-18T10:00:00.000Z", end: "2026-12-18T10:15:00.000Z", members: ["m1"], count: null }];
+  data.popupTaps = [
+    { id: "t1", popupId: "p1", when: "2026-12-18T10:01:00.000Z", member: "m1" },
+    { id: "t2", popupId: "p1", when: "2026-12-18T10:02:00.000Z", member: "" }
+  ];
+  const back = fromEntries(toEntries(data));
+  assert.deepEqual(back.popups, data.popups);
+  assert.deepEqual(back.popupTaps, data.popupTaps);
+});
+
 test("差分: 1件変えたら1件だけ書く", () => {
   const before = emptyData();
   before.notes = [note("n1", "a"), note("n2", "b")];
