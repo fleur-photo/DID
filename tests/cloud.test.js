@@ -10,6 +10,7 @@ import {
 import * as legacy from "./fixtures/legacy-firebase-sync.js";
 import { downloadCloudData as loadLegacy } from "../firebase-sync.js";
 import { toEntries, fromEntries, diffEntries, mergeNewest } from "../cloud-store.js";
+import { deleteAllCloudRecords, confirmPassword } from "../account-delete.js";
 
 // 2台の端末を再現するため、別々に読み込む（受信内容が端末ごとに分かれる）。
 const deviceA = await import("../cloud-session.js?device=A");
@@ -232,6 +233,37 @@ test("2台目の端末の古い形式のプロフィールも、固定IDに直�
   assert.equal(genders.get(m2.genderId), "男性");
   assert.deepEqual(m2.roleIds.map(id => roles.get(id)).sort(), ["保護", "記録"]);
   assert.equal(data.settings.roleItems.filter(r => r.name === "保護").length, 1, "同じ名前は重ねない");
+});
+
+test("アカウント削除：今の形式と昔の形式の記録が、ひとつ残らず消える", async () => {
+  await fresh();
+  // 昔の形式（snapshots）で保存した記録
+  const old = emptyData();
+  old.members = [member("old1", "むかし")];
+  old.notes = [note("n-old", "むかしのメモ")];
+  await legacy.uploadInitialData(old);
+  // 今の形式（v5）で保存した記録
+  const now = emptyData();
+  now.members = [member("m1", "いま")];
+  now.settings.systemName = "テスト家";
+  await open(deviceA, now);
+  await waitFor(async () => (await listIds(items("members"))).includes("m1"), "v5 に保存された");
+  deviceA.closeSession();
+  assert.ok((await listIds(`users/${uid}/snapshots`)).length > 0, "昔の形式の記録が入っている");
+
+  const removed = await deleteAllCloudRecords(uid);
+  assert.ok(removed > 0, "消した件数がある");
+  assert.deepEqual(await listIds(items("members")), []);
+  assert.deepEqual(await listIds(`users/${uid}/v5/settings/fields`), []);
+  assert.deepEqual(await listIds(`users/${uid}/snapshots`), []);
+  assert.deepEqual(await listIds(`users/${uid}/sync`), []);
+  assert.equal(await readDoc(`users/${uid}`), null);
+});
+
+test("アカウント削除：パスワードが違うと、何も消さずに止まる", async () => {
+  await fresh();
+  await assert.rejects(confirmPassword("wrong-password"), error => /wrong-password|invalid-credential/.test(error.code));
+  await confirmPassword("password123");
 });
 
 test("終わったら受信を止める", async () => {

@@ -34,6 +34,8 @@ AIに作業を頼むときは「AGENTS.md と README.md を読んでから作業
 - 動きや手触りは `.claude/skills/apple-design/`、使いやすさの点検は `.claude/skills/ui-ux-pro-max/references/quick-reference.md` を見る。
 - `.claude/skills/` には、RRPoker と Poker ART から持ってきたデザイン系のスキルが入っている（design, design-system, ui-styling, brand, banner-design, slides も）。ChatGPT などで作業する場合も、これらの `SKILL.md` を読ませるとよい。
 - 作り直しはしない。今の色（`index.html` 冒頭の `:root`）と雰囲気を保ったまま整える。
+- タブや切り替えボタンで「選んでいる印」を付けるときは、`GLIDER_GROUPS`（`index.html`）に入れ物と選ばれた印のクラスを足す。印が前の項目から次の項目へ滑って移る（PokerART のタブバーと同じ考え方）。
+- 画面の入れ物（`#app` など）に translate / transform の動きを付けたら、終わったあとに必ずクラスを外す（`slideIn()` を使う）。値が残ると、中の `position:fixed`（メモ欄など）の位置がずれる。
 - 新しく書く部分に絵文字を使わない。アイコンは `lu('名前')`（Lucide の形）を使う。足りない形は `LUCIDE` に https://lucide.dev/icons から写して足す。
 
 ## 作業の流れ
