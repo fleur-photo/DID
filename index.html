@@ -5725,6 +5725,38 @@ body:has(#app.fixedScreenActive) .shell{
 }
 </style>
 
+
+<style>
+/* キーボード表示中も履歴と入力欄を同じ表示範囲に収める */
+@media(max-width:760px){
+ body.memoKeyboardOpen .memoScreen.screenFixedLayout{
+  position:fixed;
+  top:var(--memo-visible-top,0px);
+  left:14px;
+  right:14px;
+  width:auto;
+  height:var(--memo-visible-height,100dvh);
+  padding:8px 0;
+  box-sizing:border-box;
+  z-index:6;
+  background:var(--bg);
+ }
+ body.memoKeyboardOpen .memoScreen .memoComposer{
+  position:relative;
+  top:auto;
+  bottom:auto;
+  left:auto;
+  width:100%;
+  flex-shrink:0;
+  margin:0;
+ }
+ body.talkKeyboardOpen .talkRoomLayout{
+  display:flex;
+  flex-direction:column;
+ }
+}
+</style>
+
 </head>
 <body>
 
@@ -11164,6 +11196,10 @@ function updateMemoComposerLayout(){
   :offset+height;
 
  const rect=screen.getBoundingClientRect();
+ screen.style.setProperty('--memo-visible-height',
+  Math.max(0,height)+'px');
+ screen.style.setProperty('--memo-visible-top',offset+'px');
+
  const composerHeight=composer.getBoundingClientRect().height;
 
  screen.style.setProperty('--memo-composer-left',rect.left+'px');
