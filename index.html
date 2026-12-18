@@ -12316,6 +12316,21 @@ let talkViewportBase=0;
 
 let memoViewportBase=0;
 
+/* 入力欄の下に空ける量（見えている画面の下端から測る）。
+ * キーボードが出ているときは 0（キーボードのすぐ上に付ける）。
+ * 出ていないときは、下のメニューの上端までの距離。メニューの「高さ」ではなく上端の位置で測るので、
+ * 画面の下から浮いたメニュー（リキッドグラス）でも、下に広がるメニュー（元のデザイン）でも、すぐ上に来る。 */
+function composerBottomInset(keyboard){
+ if(keyboard)return 0;
+ const nav=document.getElementById('mobileNav');
+ if(!nav||getComputedStyle(nav).display==='none')return 0;
+ const viewport=window.visualViewport;
+ const bottom=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight);
+ return Math.max(0,bottom-nav.getBoundingClientRect().top);
+}
+// キーボードやメニューと入力欄のあいだのすき間（キーボードのときは詰める）
+const composerGap=keyboard=>keyboard?4:8;
+
 function updateMemoComposerLayout(){
  const screen=document.querySelector('.memoScreen');
  const composer=screen?.querySelector('.memoComposer');
@@ -12342,9 +12357,7 @@ function updateMemoComposerLayout(){
 
  body.classList.toggle('memoKeyboardOpen',keyboard);
 
- const nav=document.getElementById('mobileNav');
- const navHeight=mobile&&!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ const navSpace=mobile?composerBottomInset(keyboard):0;
 
  const rect=screen.getBoundingClientRect();
  const composerHeight=composer.getBoundingClientRect().height;
@@ -12352,7 +12365,7 @@ function updateMemoComposerLayout(){
  screen.style.setProperty('--memo-composer-left',rect.left+'px');
  screen.style.setProperty('--memo-composer-width',rect.width+'px');
  screen.style.setProperty('--memo-composer-top',
-  Math.max(offset,offset+height-navHeight-composerHeight-8)+'px');
+  Math.max(offset,offset+height-navSpace-composerHeight-composerGap(keyboard))+'px');
  screen.style.setProperty('--memo-composer-space',
   (composerHeight+16)+'px');
 }
@@ -12400,11 +12413,9 @@ function updateTalkRoomLayout(){
   window.scrollTo(0,0);
  }
 
- const nav=document.getElementById('mobileNav');
  const header=document.querySelector('.top');
 
- const navHeight=!keyboard&&nav
-  ?nav.getBoundingClientRect().height:0;
+ const navSpace=composerBottomInset(keyboard);
 
  const headerHeight=!keyboard&&header
   ?header.getBoundingClientRect().height:0;
@@ -12417,7 +12428,7 @@ function updateTalkRoomLayout(){
 
  room.style.setProperty(
   '--talk-room-height',
-  Math.max(0,Math.floor(height-headerHeight-navHeight-8))+'px'
+  Math.max(0,Math.floor(height-headerHeight-navSpace-composerGap(keyboard)))+'px'
  );
 }
 
