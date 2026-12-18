@@ -5977,6 +5977,34 @@ body.scrolled .top{box-shadow:0 6px 20px rgba(78,112,137,.07)}
 @media(prefers-reduced-motion:reduce){.headerMenu,.headerMenu.leaving{animation:mScrimIn .12s ease both!important}}
 @media(prefers-reduced-transparency:reduce){.headerMenu{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
+<style id="memoria-motion">
+/* ============================================================
+ * 動き（PokerART のタブバーと切り替えの考え方を MEMORIA の色で取り入れる）
+ * - 選んでいる印（面）は、点いて消えるのではなく、前の項目から次の項目へ滑って移る。
+ *   どこからどこへ移ったかが目で追える。面は JS（placeGliders）が置く .segGlider。
+ * - 画面の切り替えは、下のタブの並び順に合わせて左右から少しだけずれて入る。
+ * - 動きが終わったら translate を none に戻す。値が残ると、中の position:fixed の基準がずれる。
+ * ============================================================ */
+.gliderOn>:not(.segGlider){position:relative;z-index:1}
+html body .gliderOn>.active,html body .gliderOn>.selected,html body .gliderOn>.sel,html body #mobileNav.gliderOn>.active .ni{background:transparent!important;box-shadow:none!important}
+.gliderOn>button{transition:color .25s var(--spring),scale .11s cubic-bezier(.16,1,.3,1),filter .11s cubic-bezier(.16,1,.3,1)}
+.segGlider{position:absolute;left:0;top:0;z-index:0;pointer-events:none;will-change:transform;transition:transform .42s var(--spring),width .42s var(--spring),height .42s var(--spring),opacity .2s}
+.segGlider.still{transition:none}
+button:active:not(:disabled){filter:brightness(1.04)}
+#app.pageIn{animation:mPageIn .32s var(--spring) both}
+#app.pageIn.fromRight{animation-name:mPageFromRight}
+#app.pageIn.fromLeft{animation-name:mPageFromLeft}
+.masterContent.tabIn{animation:mPageIn .3s var(--spring) both}
+.masterContent.tabIn.fromRight{animation-name:mPageFromRight}
+.masterContent.tabIn.fromLeft{animation-name:mPageFromLeft}
+@keyframes mPageIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
+@keyframes mPageFromRight{from{opacity:0;translate:14px 0}to{opacity:1;translate:none}}
+@keyframes mPageFromLeft{from{opacity:0;translate:-14px 0}to{opacity:1;translate:none}}
+@media(prefers-reduced-motion:reduce){
+ .segGlider{transition:opacity .15s}
+ #app.pageIn.fromRight,#app.pageIn.fromLeft,.masterContent.tabIn{animation:mScrimIn .15s ease both!important}
+}
+</style>
 </head>
 <body>
 
@@ -6889,12 +6917,14 @@ function go(p){
   p='master';
  }
  const changed=p!==page;
+ const previousPage=page;
  page=p;
  render();
- // タブを切り替えたときだけ、中身をふわっと出す（保存のたびの描き直しでは動かさない）
+ // タブを切り替えたときだけ、中身を入れる（保存のたびの描き直しでは動かさない）。
+ // 並びの右のタブへ行くときは右から、左へ行くときは左から入る。
  if(changed){
   const app=document.getElementById('app');
-  app.classList.remove('pageIn');void app.offsetWidth;app.classList.add('pageIn');
+  slideIn(app,'pageIn',previousPage,p,navItems.map(item=>item[0]));
   document.body.classList.remove('scrolled');
  }
 }
@@ -13806,6 +13836,89 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#4b7491;padding:
 
 function settingsPage(){return head('設定','アプリ・検索・バックアップの管理')+authArea()+`<section class="card" style="margin-top:15px"><h2>バックアップと復元</h2><p class="muted tiny">全記録をJSONファイルに保存します。iPhoneでは共有メニューから「ファイルに保存」を選び、保存先にiCloud Driveを指定できます。</p><div class="actions"><button class="primary" data-action="export">バックアップを保存</button><button class="ghost" data-action="exportPreLiveBackup">切り替え前の控えを保存</button><button class="ghost" data-action="import">バックアップから復元</button></div><div class="notice" style="margin-top:12px">機種変更時は、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がバックアップの内容に置き換わり、ほかの端末にも反映されます。</div><div class="foot">最後にバックアップした日時：<b>${data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだバックアップされていません'}</b><br>最後に復元した日時：<b>${data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだ復元していません'}</b><br>バックアップファイルには個人的な記録が含まれます。iCloud Driveの自分専用の場所に保管し、共有リンクを作らないでください。</div></section><section class="card" style="margin-top:15px"><h2>保存について</h2><p>記録は入れた瞬間にクラウド（Firebase）へ保存されます。電波がないときは端末にためておき、つながったときに自動で送ります。同じアカウントでログインしているほかの端末には、すぐに反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p><div class="notice">ブラウザの閲覧データ削除、プライベートブラウズ、端末故障などでデータが失われる可能性があります。定期的にこの設定画面からバックアップし、iCloud Driveなど別の場所にも保管してください。</div><p class="tiny muted">ロック機能：なし（ご希望どおり）</p></section><section class="card" style="margin-top:15px"><h2>すべてのデータを削除</h2><p class="muted tiny">クラウドからも削除され、ほかの端末からも消えます。取り消せません。必要な場合は先にバックアップしてください。</p><button class="danger" data-action="clearAll">全データを削除</button></section>`}
 
+
+/* 選んでいる印を滑らせる。描き直しで印が作り直されても、前の位置から次の位置へ動かす。
+ * 色・角丸・影は、選ばれている項目の元の見た目を最初に1回だけ読んでそのまま使う（デザインは変えない）。 */
+const GLIDER_GROUPS=[
+ ['#mobileNav','button.active','.ni'],
+ ['#sideNav','button.active'],
+ ['.masterTabs','.masterTab.active'],
+ ['.settingsSegment','button.selected'],
+ ['.memberListTabs','.memberListTab.active'],
+ ['.memoFilterSegments','button.selected'],
+ ['.memoCalendarModes','button.selected'],
+ ['.medScreenTabs','button.selected'],
+ ['.medicationMasterTabs','button.sel'],
+ ['.findRecentModes','button.selected']
+];
+const gliderLast=new Map(),gliderLook=new Map();
+function placeGliders(){
+ for(const [selector,activeSelector,partSelector] of GLIDER_GROUPS){
+  document.querySelectorAll(selector).forEach((box,index)=>{
+   const key=selector+'#'+index;
+   const chosen=[...box.children].find(child=>child.matches(activeSelector));
+   const active=partSelector?chosen?.querySelector(partSelector):chosen;
+   let glider=[...box.children].find(child=>child.classList.contains('segGlider'));
+   if(!active||!box.offsetParent&&getComputedStyle(box).position!=='fixed'){
+    if(glider)glider.style.opacity='0';
+    return;
+   }
+   // 印を作る前（=元の見た目が残っているうち）に、選ばれている項目の色を読む
+   if(!glider&&!box.classList.contains('gliderOn')){
+    const look=getComputedStyle(active);
+    gliderLook.set(key,{background:look.backgroundColor,radius:look.borderRadius,shadow:look.boxShadow});
+   }
+   const boxRect=box.getBoundingClientRect(),own=active.getBoundingClientRect();
+   const rect={
+    x:Math.round(own.left-boxRect.left-box.clientLeft+box.scrollLeft),
+    y:Math.round(own.top-boxRect.top-box.clientTop+box.scrollTop),
+    w:Math.round(own.width),h:Math.round(own.height)
+   };
+   const set=(target,r)=>{
+    target.style.transform=`translate(${r.x}px,${r.y}px)`;
+    target.style.width=r.w+'px';
+    target.style.height=r.h+'px';
+   };
+   if(!glider){
+    const look=gliderLook.get(key)||{};
+    glider=document.createElement('span');
+    glider.className='segGlider still';
+    glider.setAttribute('aria-hidden','true');
+    glider.style.background=look.background||'#e8f2f9';
+    glider.style.borderRadius=look.radius||'11px';
+    if(look.shadow&&look.shadow!=='none')glider.style.boxShadow=look.shadow;
+    if(getComputedStyle(box).position==='static')box.style.position='relative';
+    box.prepend(glider);
+    box.classList.add('gliderOn');
+    const previous=gliderLast.get(key);
+    set(glider,previous||rect);
+    glider.getBoundingClientRect();
+    glider.classList.remove('still');
+   }
+   glider.style.opacity='1';
+   if(glider.style.transform!==`translate(${rect.x}px, ${rect.y}px)`&&glider.style.transform!==`translate(${rect.x}px,${rect.y}px)`||glider.style.width!==rect.w+'px'||glider.style.height!==rect.h+'px')set(glider,rect);
+   gliderLast.set(key,rect);
+  });
+ }
+}
+let gliderFrame=0;
+function scheduleGliders(){
+ if(gliderFrame)return;
+ gliderFrame=requestAnimationFrame(()=>{gliderFrame=0;placeGliders()});
+}
+new MutationObserver(scheduleGliders).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+addEventListener('resize',scheduleGliders);
+
+/* 切り替えた先が、並びの右か左かで入ってくる向きを決める。 */
+function slideIn(el,cls,from,to,order){
+ if(!el)return;
+ const a=order.indexOf(from),b=order.indexOf(to);
+ el.classList.remove(cls,'fromRight','fromLeft');
+ void el.offsetWidth;
+ if(a>-1&&b>-1&&a!==b)el.classList.add(b>a?'fromRight':'fromLeft');
+ el.classList.add(cls);
+}
+
 /* ポップアップ（#modal）を開いたときに呼ぶ。閉じるとき（.remove()）も、同じ道を戻る動きを付ける。
  * 閉じる動きの間に次のポップアップが開いても取り違えないよう、すぐに id を外してから消す。 */
 function presentSheet(el){
@@ -17849,8 +17962,10 @@ function bind(){
  document.querySelector('[data-med-screen-register]')?.addEventListener('click',()=>{masterTab='meds';go('master')});
  document.querySelectorAll('[data-master-tab]').forEach(b=>{
   b.onclick=()=>{
+   const previousTab=masterTab;
    masterTab=b.dataset.masterTab;
    render();
+   if(previousTab!==masterTab)slideIn(document.querySelector('.masterContent'),'tabIn',previousTab,masterTab,['members','abilities','connections','meds','settings']);
   };
  });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-roulette-select]').forEach(input=>{
  input.onchange=()=>{
