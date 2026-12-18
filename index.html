@@ -6186,6 +6186,112 @@ h1{letter-spacing:-.02em}
  .masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.findRecentModes{background:var(--lg-glass-strong)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  body::before{display:none}
 }
+/* 下のメニュー：マスタは家のアイコン（丸）。選ぶと輪で囲む（インスタのプロフィールのタブと同じ） */
+.ni{position:relative}
+.navHouse{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;overflow:hidden}
+.navHouse .houseIcon{width:26px!important;height:26px!important;border-radius:50%!important;box-shadow:none!important}
+.navHouse .houseIconEmpty{background:transparent!important;color:currentColor!important}
+.navHouse .houseIconEmpty svg{width:22px!important;height:22px!important}
+button.active .navHouse:has(img){box-shadow:0 0 0 1.5px var(--lg-bg,#fff),0 0 0 3px currentColor}
+/* トークの未読の数（赤い丸） */
+.navBadge{position:absolute;top:-6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--lg-glass-strong,#fff);font-variant-numeric:tabular-nums;letter-spacing:0}
+/* 右上のメニューの「設定」 */
+.hmItem{width:100%;min-height:48px;margin-top:6px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:transparent;color:var(--ink);font-weight:650;text-align:left}
+.hmItem:active{background:var(--lg-chip)}
+@media(hover:hover) and (pointer:fine){.hmItem:hover{background:var(--lg-chip)}}
+.hmItem+.hmLogout{margin-top:0}
+/* 重ねて開く画面（設定）の上の帯：戻る・見出し */
+.pushBar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:-4px 0 10px}
+.pushBack{width:44px;height:44px;min-height:44px;display:grid;place-items:center;border-radius:999px;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;padding:0}
+.pushBack:active{background:var(--lg-chip)!important}
+.pushTitle{margin:0;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.01em}
+/* ===== マスタ（インスタのマイページ風） ===== */
+.profileScreen{max-width:640px;margin:0 auto}
+.profileHead{padding:4px 2px 0}
+.profileTop{display:flex;align-items:center;gap:18px}
+.profileAvatar{flex:none;width:90px;height:90px;min-height:90px;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent!important;box-shadow:none!important}
+.profileAvatar .houseIcon{width:86px!important;height:86px!important;border-radius:50%!important;box-shadow:0 0 0 1px var(--lg-surface-edge),0 6px 18px rgba(44,71,91,.12)!important}
+.profileAvatar .houseIconEmpty svg{width:40px;height:40px}
+.profileStats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.profileStat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:4px 0;border-radius:14px;background:transparent!important;box-shadow:none!important;color:var(--ink)!important}
+.profileStat b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2}
+.profileStat span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.profileStat:active{background:var(--lg-chip)!important}
+.profileText{margin-top:12px}
+.profileName{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.profileId{min-height:28px!important;padding:0!important;margin-top:1px;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--muted)!important;font-size:13.5px;font-weight:500;text-align:left}
+.profileIdEmpty{color:var(--lg-accent)!important;font-weight:650}
+.profileBio{margin:4px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.profileActions{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:14px}
+.profileBtn{min-height:36px!important;height:36px;padding:0 6px!important;letter-spacing:-.01em;border-radius:10px!important;background:var(--lg-chip)!important;border:1px solid var(--lg-surface-edge)!important;box-shadow:none!important;color:var(--ink)!important;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profileBtnIcon{display:grid;place-items:center;padding:0!important}
+.profileBtn:active{transform:scale(.97);background:var(--lg-lens)!important}
+@media(pointer:coarse){.profileBtn{min-height:44px!important;height:44px}}
+/* タブ（アイコン＋小さい文字）と、下を滑る線 */
+.profileTabsWrap{position:relative;display:flex;align-items:stretch;margin:16px -16px 0;border-bottom:1px solid var(--lg-surface-edge)}
+.profileTabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr)}
+.profileTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px!important;padding:6px 2px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:11px;font-weight:600}
+.profileTab span{white-space:nowrap}
+.profileTab.active{color:var(--ink)!important}
+.profileTab:active{opacity:.6}
+.profileTabLine{position:absolute;left:0;bottom:-1px;height:2px;width:0;border-radius:2px;background:var(--ink);transition:transform .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1);will-change:transform}
+.profileFilter{position:relative;flex:none;width:48px;min-height:54px!important;display:grid;place-items:center;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;border-left:1px solid var(--lg-surface-edge)!important}
+.profileFilter.on{color:var(--lg-accent)!important}
+.profileFilterCount{position:absolute;top:8px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--lg-accent-fill);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+@media(prefers-reduced-motion:reduce){.profileTabLine{transition:none}}
+/* マス目（3列） */
+.masterContent{padding-top:2px}
+.profileGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -16px 0}
+.gridTile{position:relative;aspect-ratio:1/1;min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px!important;border-radius:0!important;background:var(--lg-surface)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;overflow:hidden}
+.gridTile:active{filter:brightness(.94)}
+.gridAvatar{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;background:var(--lg-chip);color:var(--lg-accent);font-size:28px;line-height:1;box-shadow:inset 0 0 0 1px var(--lg-surface-edge)}
+.gridAvatar>img{width:100%!important;height:100%!important;border-radius:50%!important}
+.gridAvatar img{object-fit:cover}
+.gridAvatar.small{width:40px;height:40px}
+.gridAvatar.small{font-size:18px}
+.gridPair{display:flex}
+.gridPair .gridAvatar+.gridAvatar{margin-left:-10px;box-shadow:0 0 0 2px var(--lg-surface)}
+.gridTileName{max-width:100%;font-size:13px;font-weight:650;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.gridArrow{display:inline-block;margin:0 3px;vertical-align:-1px;color:var(--muted)}
+.gridTileSub{font-size:11.5px;color:var(--muted);line-height:1.2;text-align:center}
+.gridGlyph{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--lg-chip);color:var(--lg-accent)}
+.gridAdd{color:var(--lg-accent)!important;background:var(--lg-chip)!important}
+.gridAddMark{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:1.5px dashed currentColor;opacity:.85}
+.gridAdd .gridTileName{font-size:12px}
+.gridDeparted .gridAvatar{filter:grayscale(1);opacity:.55}
+.gridDeparted .gridTileName{color:var(--muted)}
+.gridSection{margin:22px 0 6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.gridSection span{font-variant-numeric:tabular-nums;margin-left:4px}
+.gridFilterNote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 6px;font-size:13px;color:var(--muted)}
+.gridFilterClear{min-height:36px!important;padding:0 12px!important;border-radius:999px!important;background:var(--lg-chip)!important;box-shadow:none!important;color:var(--lg-accent)!important;font-size:13px;font-weight:650}
+@media(min-width:761px){.profileTabsWrap,.profileGrid{margin-left:0;margin-right:0}.profileGrid{gap:4px}.gridTile{border-radius:10px!important}}
+/* 絞り込みのシート */
+.filterSheet>section{max-height:88vh;overflow:auto}
+.filterHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.filterHead h2{margin:0;font-size:18px}
+.filterReset{min-height:36px!important;padding:0 10px!important;background:transparent!important;box-shadow:none!important;color:var(--lg-accent)!important;font-weight:650}
+.filterReset:disabled{opacity:.35}
+.filterSearch{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;border-radius:12px;background:var(--lg-field);border:1px solid var(--lg-surface-edge);color:var(--muted)}
+html body #modal .filterSearch input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:42px;font-size:16px}
+.filterLabel{margin:16px 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.filterChips{display:flex;flex-wrap:wrap;gap:6px}
+.filterChip{min-height:36px!important;padding:0 14px!important;border-radius:999px!important;background:var(--lg-chip)!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--ink)!important;font-size:13.5px;font-weight:600}
+.filterChip.on{background:var(--lg-accent-fill)!important;color:#fff!important}
+@media(pointer:coarse){.filterChip{min-height:44px!important}}
+.filterAbilities{display:flex;flex-direction:column;gap:6px}
+.filterAbility{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--lg-surface-edge)}
+.filterAbility>span{font-size:14px;font-weight:600}
+.filterTri{display:flex;gap:4px}
+.filterTri button{min-width:52px;min-height:44px!important;padding:2px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:12px!important;background:var(--lg-chip)!important;box-shadow:none!important;color:var(--ink)!important;font-size:15px;font-weight:700;line-height:1.1}
+.filterTri button small{font-size:9.5px;font-weight:600;color:var(--muted)}
+.filterTri button.on{background:var(--lg-accent-fill)!important;color:#fff!important}
+.filterTri button.on small{color:rgba(255,255,255,.85)}
+.filterFoot{position:sticky;bottom:-16px;margin:18px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--lg-glass-strong) 30%)}
+.filterDone{width:100%;min-height:48px!important}
+/* プロフィール編集の自己紹介・項目の削除 */
+#houseBioInput{width:100%;resize:vertical;min-height:84px}
+.houseBioCount{text-align:right;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.modalDelete{width:100%;margin-top:18px}
 </style>
 <script src="./theme.js"></script>
 </head>
@@ -6220,6 +6326,7 @@ h1{letter-spacing:-.02em}
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
  <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
  <div class="hmStatus"><span class="hmStatusDot" id="headerMenuStatusDot"></span><span id="storageStatus"></span></div>
+ <button type="button" class="hmItem" id="headerMenuSettings" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></button>
  <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
 </div>
 <div class="shell">
@@ -6249,6 +6356,18 @@ const LUCIDE={
  chevronDown:'<path d="m6 9 6 6 6-6"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',
  minus:'<path d="M5 12h14"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ listChecks:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+ slidersHorizontal:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+ userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+ userCheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ qrCode:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+ scanLine:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ messageCircle:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
  chevronUp:'<path d="m18 15-6-6-6 6"/>',
  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -6427,6 +6546,7 @@ const navItems=[
  ['master','▦','マスタ']
 ];
 let masterTab='members';
+let settingsFrom='master';
 let historyTab='switches';
 let switchHistoryMemberFilter='';
 let rouletteHistoryEditing=false;
@@ -6699,7 +6819,7 @@ function openHeaderMenu(){
  menu.style.top=Math.round(document.querySelector('header.top').getBoundingClientRect().bottom+6)+'px';
  menu.hidden=false;menu.classList.remove('leaving');
  btn.setAttribute('aria-expanded','true');
- document.getElementById('headerMenuLogout').focus({preventScroll:true});
+ document.getElementById('headerMenuSettings').focus({preventScroll:true});
 }
 function closeHeaderMenu(){
  const menu=document.getElementById('headerMenu'),btn=document.getElementById('headerMenuBtn');
@@ -6719,6 +6839,7 @@ async function confirmLogout(){
  catch(error){appAlert('ログアウトできませんでした\n'+(error?.message||error))}
 }
 document.getElementById('headerMenuLogout').addEventListener('click',()=>{closeHeaderMenu();confirmLogout()});
+document.getElementById('headerMenuSettings').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')go('settings')});
 
 function normalizeData(raw){
  const loadedSettings={...defaults.settings,...(raw?.settings||{})};
@@ -7152,14 +7273,23 @@ function go(p){
   rouletteHistorySelected.clear();
  }
 
- if(p==='members'||p==='settings'){
+ if(p==='members'){
   masterTab=p;
   p='master';
  }
+ // 設定は、右上のメニューから「重ねて開く」画面。開いた元の画面を覚えておき、戻るでそこへ帰る。
+ if(p==='settings'&&page!=='settings')settingsFrom=page;
  const changed=p!==page;
  const previousPage=page;
  page=p;
  render();
+ if(changed&&(p==='settings'||previousPage==='settings')){
+  // 開くときは右から入り、戻るときは左から入る
+  slideIn(document.getElementById('app'),'pageIn',previousPage,p,p==='settings'?[previousPage,'settings']:[p,'settings']);
+  document.body.classList.remove('scrolled');
+  window.scrollTo(0,0);
+  return;
+ }
  // タブを切り替えたときだけ、中身を入れる（保存のたびの描き直しでは動かさない）。
  // 並びの右のタブへ行くときは右から、左へ行くときは左から入る。
  if(changed){
@@ -7188,7 +7318,18 @@ function navIcon(id){
   aria-hidden="true">${icons[id]||''}</svg>`;
 }
 
-function nav(){const html=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=navItems.map(([id,ic,t])=>`<button class="${page===id?'active':''}" data-go="${id}"><span class="ni">${navIcon(id)}</span><span class="navText">${t}</span></button>`).join('')}
+// 下のメニュー。マスタは家のアイコン（丸）、トークは未読の数を赤で出す（インスタと同じ）。
+function navButton([id,ic,t]){
+ const current=(page==='settings'?settingsFrom:page)===id;
+ const unread=id==='chat'?talkUnreadCount():0;
+ const icon=id==='master'
+  ?`<span class="navHouse">${houseIcon(26)}</span>`
+  :navIcon(id);
+ const badge=unread?`<span class="navBadge" aria-hidden="true">${unread>99?'99+':unread}</span>`:'';
+ const label=unread?`${t}（未読 ${unread}件）`:t;
+ return `<button class="${current?'active':''}" data-go="${id}" aria-label="${label}"><span class="ni">${icon}${badge}</span><span class="navText">${t}</span></button>`;
+}
+function nav(){const html=navItems.map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html}
 
 function prepareFixedScreen(){
  const app=document.getElementById('app');
@@ -7275,7 +7416,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsPage,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -8176,30 +8317,6 @@ function abilityItems(){
   ?data.settings.abilityItems.filter(x=>x&&!x.archived):[];
 }
 
-function abilitiesPage(){
- return `
-  <button class="memberAdd" data-action="newAbility">
-   ${lu('plus','16px')} 項目を追加
-  </button>
-  <div class="memberListCount">
-   登録項目　${abilityItems().length}件
-  </div>
-  <div class="abilityList">
-   ${abilityItems().map(item=>`
-    <div class="abilityMasterItem">
-     <span>${esc(item.name)}</span>
-     <div class="actions">
-      <button class="small ghost"
-       data-action="editAbility:${esc(item.id)}">編集</button>
-      <button class="small danger"
-       data-action="deleteAbility:${esc(item.id)}">削除</button>
-     </div>
-    </div>
-   `).join('')}
-  </div>
-  ${abilityItems().length?'':'<div class="empty">項目はまだ登録されていません。</div>'}
- `;
-}
 
 function openAbility(id){
  const old=abilityItems().find(x=>x.id===id);
@@ -8209,7 +8326,12 @@ function openAbility(id){
   <label>項目名</label>
   <input id="abilityName"
    value="${esc(old?.name||'')}">
+  ${old?'<button type="button" class="danger modalDelete" id="abilityDelete">この項目を削除</button>':''}
  `);
+ m.querySelector('#abilityDelete')?.addEventListener('click',async()=>{
+  m.remove();
+  await archiveAbility(id);
+ });
 
  const b=m.querySelector('#modalSave');
  b.onclick=async()=>{
@@ -8330,57 +8452,6 @@ function connectionDirection(from,to){
  )||{};
 }
 
-function connectionsPage(){
- const pairs=connectionPairs();
-
- return `
-  <button class="memberAdd" data-action="newConnection">
-   ${lu('plus','16px')} つながりを追加
-  </button>
-  <div class="memberListCount">
-   登録済み ${pairs.length}組
-  </div>
-  <div class="connectionVisualList">
-   ${pairs.map(([a,b],i)=>{
-    const forward=connectionDirection(a,b);
-    const reverse=connectionDirection(b,a);
-    const both=(forward.easy||forward.instant)&&
-               (reverse.easy||reverse.instant);
-    const left=both||forward.easy||forward.instant;
-    const right=both||reverse.easy||reverse.instant;
-    const first=data.members.find(x=>x.id===a);
-    const second=data.members.find(x=>x.id===b);
-
-    return `
-     <section class="connectionVisualCard">
-      <button type="button"
-       class="connectionVisualEdit"
-       data-action="editConnection:${i}"
-       aria-label="${esc(memberName(a))}と${esc(memberName(b))}を編集">
-       <span class="connectionVisualPerson">
-        <span class="connectionVisualAvatar">${memberAvatar(first)}</span>
-        <span>${esc(memberName(a))}</span>
-       </span>
-       <span class="connectionVisualMiddle">
-        <span class="connectionVisualArrow">
-         ${left&&right?lu('arrowLeftRight'):left?lu('arrowRight'):lu('arrowLeft')}
-        </span>
-        ${(forward.instant||reverse.instant)
-         ?'<span class="connectionVisualInstant">'+lu('zap','1em',true)+'</span>':''}
-       </span>
-       <span class="connectionVisualPerson">
-        <span class="connectionVisualAvatar">${memberAvatar(second)}</span>
-        <span>${esc(memberName(b))}</span>
-       </span>
-       <span class="connectionVisualEditMark">${lu('chevronRight','16px')}</span>
-      </button>
-     </section>
-    `;
-   }).join('')}
-  </div>
-  ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}
- `;
-}
 
 function openConnection(pair){
  if(data.members.length<2){
@@ -8555,35 +8626,321 @@ function openConnection(pair){
  }
 }
 
+/* ============================================================================
+ * マスタ（インスタのマイページ風）
+ * 上：家のアイコン・数字（人格 / パートナー / フレンド）・名前・@フレンドID・自己紹介・ボタン
+ * 下：タブ（人格 / できるできない / つながり / 薬）と、3列のマス目。左上のマスは「＋（追加）」。
+ * できること（追加・編集・削除・絞り込み）は今までと同じ。見た目と置き場所だけを変えている。
+ * ========================================================================== */
+const MASTER_TABS=[
+ ['members','人格','users'],
+ ['abilities','できるできない','listChecks'],
+ ['connections','つながり','link'],
+ ['meds','薬','pill']
+];
+
+// 人格の絞り込み（タブの右端のボタンから開くシートで決める）。画面を描き直しても残す。
+const memberFilter={q:'',role:'',status:'',gender:'',abilities:new Map()};
+function memberFilterCount(){
+ return (memberFilter.q?1:0)+(memberFilter.role?1:0)+(memberFilter.status?1:0)+
+  (memberFilter.gender?1:0)+memberFilter.abilities.size;
+}
+function memberMatchesFilter(m,f=memberFilter){
+ const q=f.q.trim().normalize('NFKC').toLowerCase();
+ const text=((m.name||'')+' '+(m.reading||'')).normalize('NFKC').toLowerCase();
+ return (!q||text.includes(q))&&
+  (!f.role||memberRoles(m).includes(f.role))&&
+  (!f.status||(f.status==='__unset__'?!m.availability:m.availability===f.status))&&
+  (!f.gender||m.gender===f.gender)&&
+  [...f.abilities].every(([id,status])=>
+   Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status===status));
+}
+function sortedMembersByReading(){
+ return [...data.members].sort((a,b)=>
+  String(a.reading||a.name||'').normalize('NFKC')
+   .localeCompare(String(b.reading||b.name||'').normalize('NFKC'),'ja'));
+}
+const isDepartedMember=m=>['いない','統合'].includes(m.presence);
+
+function houseBio(){
+ return typeof data.settings.houseBio==='string'?data.settings.houseBio:'';
+}
+
+// パートナーとフレンドの数（フレンド・パートナーの機能ができるまでは 0）
+function profilePartnerCount(){return typeof socialPartners==='function'?socialPartners().length:0}
+function profileFriendCount(){return typeof socialFriends==='function'?socialFriends().length:0}
+function profileFriendId(){return typeof myFriendId==='function'?myFriendId():''}
+
+function profileHeadHtml(){
+ const name=houseName();
+ const id=profileFriendId();
+ const bio=houseBio();
+ const active=data.members.filter(m=>!isDepartedMember(m)).length;
+ return `<section class="profileHead">
+  <div class="profileTop">
+   <button type="button" class="profileAvatar" data-profile-edit aria-label="プロフィールを編集">${houseIcon(86)}</button>
+   <div class="profileStats">
+    <button type="button" class="profileStat" data-master-tab-jump="members"><b>${active}</b><span>人格</span></button>
+    <button type="button" class="profileStat" data-profile-list="partners"><b>${profilePartnerCount()}</b><span>パートナー</span></button>
+    <button type="button" class="profileStat" data-profile-list="friends"><b>${profileFriendCount()}</b><span>フレンド</span></button>
+   </div>
+  </div>
+  <div class="profileText">
+   <h1 class="profileName">${name?esc(name):'家の名前を決める'}</h1>
+   ${id
+    ?`<button type="button" class="profileId" data-copy-friend-id="${esc(id)}" aria-label="フレンドID @${esc(id)} をコピー">@${esc(id)}</button>`
+    :`<button type="button" class="profileId profileIdEmpty" data-profile-edit>フレンドIDを決める</button>`}
+   ${bio?`<p class="profileBio">${esc(bio)}</p>`:''}
+  </div>
+  <div class="profileActions">
+   <button type="button" class="profileBtn" data-profile-edit>プロフィールを編集</button>
+   <button type="button" class="profileBtn" data-profile-share>プロフィールをシェア</button>
+   <button type="button" class="profileBtn profileBtnIcon" data-profile-find aria-label="フレンドIDで探して申請">${lu('userPlus','18px')}</button>
+  </div>
+ </section>`;
+}
+
+function profileTabsHtml(){
+ const count=memberFilterCount();
+ return `<div class="profileTabsWrap">
+  <div class="profileTabs" role="tablist" aria-label="マスタの中身">
+   ${MASTER_TABS.map(([id,label,icon])=>`
+    <button type="button" role="tab" class="profileTab ${masterTab===id?'active':''}"
+     aria-selected="${masterTab===id}" data-master-tab="${id}">
+     ${lu(icon,'22px')}<span>${label}</span>
+    </button>`).join('')}
+   <span class="profileTabLine" aria-hidden="true"></span>
+  </div>
+  ${masterTab==='members'?`
+   <button type="button" class="profileFilter ${count?'on':''}" data-member-filter
+    aria-label="絞り込み${count?`（${count}件で絞り込み中）`:''}">
+    ${lu('slidersHorizontal','20px')}${count?`<span class="profileFilterCount">${count}</span>`:''}
+   </button>`:''}
+ </div>`;
+}
+
 function masterPage(){
- const tabs=[
-  ['members','人格'],
-  ['abilities','できるできない'],
-  ['connections','つながり'],
-  ['meds','薬'],
-  ['settings','設定']
- ];
-
- const contents={
-  members:membersPage,
-  meds:masterMedsPage,
-  settings:settingsPage,
-  abilities:abilitiesPage,
-  connections:connectionsPage
- };
-
- return head('マスタ','登録情報・アプリの管理')+`
-  <div class="masterTabs">
-   ${tabs.map(([id,label])=>`
-    <button class="masterTab ${masterTab===id?'active':''}"
-     data-master-tab="${id}">${label}</button>
-   `).join('')}
-  </div>
+ return `<div class="profileScreen">
+  ${profileHeadHtml()}
+  ${profileTabsHtml()}
   <div class="masterContent">
-   ${(contents[masterTab]||membersPage)()}
+   ${({members:membersPage,abilities:abilitiesPage,connections:connectionsPage,meds:masterMedsPage}[masterTab]||membersPage)()}
   </div>
+ </div>`;
+}
+
+function gridAddTile(action,label){
+ return `<button type="button" class="gridTile gridAdd" data-action="${action}" aria-label="${label}">
+  <span class="gridAddMark">${lu('plus','30px')}</span>
+  <span class="gridTileName">${label}</span>
+ </button>`;
+}
+
+function memberGridTile(m,departed=false){
+ return `<button type="button" class="gridTile ${departed?'gridDeparted':''}" data-edit-member="${esc(m.id)}">
+  <span class="gridAvatar">${memberAvatar(m)}</span>
+  <span class="gridTileName">${esc(m.name||'名前なし')}</span>
+ </button>`;
+}
+
+function membersPage(){
+ const all=sortedMembersByReading();
+ const filtering=memberFilterCount()>0;
+ const shown=all.filter(m=>memberMatchesFilter(m));
+ const active=shown.filter(m=>!isDepartedMember(m));
+ const departed=shown.filter(isDepartedMember);
+ return `
+  ${filtering?`<div class="gridFilterNote">
+   <span>${shown.length}人が当てはまる</span>
+   <button type="button" class="gridFilterClear" data-member-filter-clear>絞り込みを解除</button>
+  </div>`:''}
+  <div class="profileGrid">
+   ${filtering?'':gridAddTile('newMember','人格を追加')}
+   ${active.map(m=>memberGridTile(m)).join('')}
+  </div>
+  ${!all.length?'<div class="empty">人格プロフィールはありません。左上の「＋」から追加できます。</div>':''}
+  ${filtering&&!shown.length?'<div class="empty">条件に一致する人はいません。</div>':''}
+  ${departed.length?`
+   <h2 class="gridSection">いなくなった人 <span>${departed.length}</span></h2>
+   <div class="profileGrid">${departed.map(m=>memberGridTile(m,true)).join('')}</div>`:''}
  `;
 }
+
+function abilitiesPage(){
+ const items=abilityItems();
+ const canCount=id=>data.members.filter(m=>!isDepartedMember(m)&&
+  Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status==='できる')).length;
+ return `<div class="profileGrid">
+  ${gridAddTile('newAbility','項目を追加')}
+  ${items.map(item=>`
+   <button type="button" class="gridTile gridTextTile" data-action="editAbility:${esc(item.id)}">
+    <span class="gridGlyph">${lu('listChecks','24px')}</span>
+    <span class="gridTileName">${esc(item.name)}</span>
+    <span class="gridTileSub">できる ${canCount(item.id)}人</span>
+   </button>`).join('')}
+ </div>
+ ${items.length?'':'<div class="empty">項目はまだ登録されていません。</div>'}`;
+}
+
+function connectionsPage(){
+ const pairs=connectionPairs();
+ return `<div class="profileGrid">
+  ${gridAddTile('newConnection','つながりを追加')}
+  ${pairs.map(([a,b],i)=>{
+   const forward=connectionDirection(a,b);
+   const reverse=connectionDirection(b,a);
+   const fw=forward.easy||forward.instant,rv=reverse.easy||reverse.instant;
+   const both=fw&&rv;
+   const instant=forward.instant||reverse.instant;
+   // 片方向のときは、矢印の元の人を左に出す
+   const [left,right]=(!fw&&rv)?[b,a]:[a,b];
+   const first=data.members.find(x=>x.id===left);
+   const second=data.members.find(x=>x.id===right);
+   return `<button type="button" class="gridTile gridTextTile" data-action="editConnection:${i}"
+     aria-label="${esc(memberName(left))}と${esc(memberName(right))}のつながりを編集">
+    <span class="gridPair"><span class="gridAvatar small">${memberAvatar(first)}</span><span class="gridAvatar small">${memberAvatar(second)}</span></span>
+    <span class="gridTileName">${esc(memberName(left))}<span class="gridArrow">${lu(both?'arrowLeftRight':'arrowRight','13px')}</span>${esc(memberName(right))}</span>
+    <span class="gridTileSub">${both?'両方向':'片方向'}${instant?'・瞬時交代':''}</span>
+   </button>`;
+  }).join('')}
+ </div>
+ ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}`;
+}
+
+// 人格の絞り込みシート。名前・よみがな、役割、状態、性別、できるできない を1つにまとめる。
+// 押したそばから後ろのマス目に効き、下のボタンに「○人を表示」と当てはまる人数を出す。
+function openMemberFilter(){
+ const roles=[...new Set([...(data.settings.profileOptions?.roles||[]),...data.members.flatMap(memberRoles)]
+  .filter(v=>typeof v==='string'&&v.trim()))];
+ const genders=[...new Set([...(data.settings.profileOptions?.genders||['女性','男性','無性','中性','未登録']),
+  ...data.members.map(m=>m.gender||'')].filter(v=>typeof v==='string'&&v.trim()))];
+ const statuses=[['呼び出せる','呼び出せる'],['今は休み','今は休み'],['基本出ない','基本出ない'],['__unset__','未設定']];
+ const chips=(key,list)=>`<div class="filterChips" data-filter-key="${key}">
+  <button type="button" class="filterChip" data-value="" aria-pressed="false">すべて</button>
+  ${list.map(([value,label])=>`<button type="button" class="filterChip" data-value="${esc(value)}" aria-pressed="false">${esc(label)}</button>`).join('')}
+ </div>`;
+ const wrap=document.createElement('div');
+ wrap.id='modal';
+ wrap.className='filterSheet';
+ wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';
+ wrap.innerHTML=`<section class="card" role="dialog" aria-label="人格の絞り込み">
+  <div class="filterHead">
+   <h2>絞り込み</h2>
+   <button type="button" class="filterReset" data-filter-reset>リセット</button>
+  </div>
+  <div class="filterSearch">
+   ${lu('search','18px')}
+   <input id="filterSearchInput" type="search" placeholder="名前・よみがなで探す" aria-label="名前・よみがなで探す" autocomplete="off">
+  </div>
+  <h3 class="filterLabel">役割</h3>
+  ${roles.length?chips('role',roles.map(v=>[v,v])):'<p class="tiny muted">役割はまだありません。</p>'}
+  <h3 class="filterLabel">状態</h3>
+  ${chips('status',statuses)}
+  <h3 class="filterLabel">性別</h3>
+  ${chips('gender',genders.map(v=>[v,v]))}
+  <h3 class="filterLabel">できるできない</h3>
+  <div class="filterAbilities">
+   ${abilityItems().map(item=>`<div class="filterAbility" data-filter-ability="${esc(item.id)}">
+    <span>${esc(item.name)}</span>
+    <div class="filterTri">
+     ${[['できる','○'],['できない','×'],['条件付き','△']].map(([status,symbol])=>`
+      <button type="button" data-filter-status="${status}" aria-label="${esc(item.name)}：${status}" aria-pressed="false">${symbol}<small>${status}</small></button>`).join('')}
+    </div>
+   </div>`).join('')||'<p class="tiny muted">登録された項目はありません。</p>'}
+  </div>
+  <div class="filterFoot">
+   <button type="button" class="primary filterDone" data-close></button>
+  </div>
+ </section>`;
+ document.body.append(wrap);
+ presentSheet(wrap);
+ const input=wrap.querySelector('#filterSearchInput');
+ input.value=memberFilter.q;
+ const sync=()=>{
+  wrap.querySelectorAll('[data-filter-key]').forEach(group=>{
+   const current=memberFilter[group.dataset.filterKey];
+   group.querySelectorAll('.filterChip').forEach(b=>{
+    const on=b.dataset.value===current;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+   });
+  });
+  wrap.querySelectorAll('[data-filter-ability]').forEach(row=>{
+   row.querySelectorAll('[data-filter-status]').forEach(b=>{
+    const on=memberFilter.abilities.get(row.dataset.filterAbility)===b.dataset.filterStatus;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+   });
+  });
+  const n=data.members.filter(m=>memberMatchesFilter(m)).length;
+  wrap.querySelector('.filterDone').textContent=memberFilterCount()?`${n}人を表示`:'閉じる';
+  wrap.querySelector('[data-filter-reset]').disabled=!memberFilterCount();
+  render();
+ };
+ input.oninput=()=>{memberFilter.q=input.value;sync()};
+ wrap.querySelectorAll('[data-filter-key]').forEach(group=>group.querySelectorAll('.filterChip').forEach(b=>b.onclick=()=>{
+  memberFilter[group.dataset.filterKey]=b.dataset.value;sync();
+ }));
+ wrap.querySelectorAll('[data-filter-ability]').forEach(row=>row.querySelectorAll('[data-filter-status]').forEach(b=>b.onclick=()=>{
+  const id=row.dataset.filterAbility,status=b.dataset.filterStatus;
+  if(memberFilter.abilities.get(id)===status)memberFilter.abilities.delete(id);
+  else memberFilter.abilities.set(id,status);
+  sync();
+ }));
+ wrap.querySelector('[data-filter-reset]').onclick=()=>{clearMemberFilter();input.value='';sync()};
+ wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());
+ wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});
+ sync();
+}
+function clearMemberFilter(){
+ memberFilter.q='';memberFilter.role='';memberFilter.status='';memberFilter.gender='';
+ memberFilter.abilities.clear();
+}
+
+// タブの下の線。前の位置から、選んだタブの位置へ滑らせる。
+let profileTabLineFrom=null;
+function placeProfileTabLine(){
+ const bar=document.querySelector('.profileTabs');
+ const line=bar?.querySelector('.profileTabLine');
+ const active=bar?.querySelector('.profileTab.active');
+ if(!line||!active)return;
+ const to={x:active.offsetLeft,w:active.offsetWidth};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(profileTabLineFrom&&!reduce&&(profileTabLineFrom.x!==to.x||profileTabLineFrom.w!==to.w)){
+  line.style.transition='none';
+  line.style.transform=`translateX(${profileTabLineFrom.x}px)`;
+  line.style.width=profileTabLineFrom.w+'px';
+  void line.offsetWidth;
+  line.style.transition='';
+ }
+ line.style.transform=`translateX(${to.x}px)`;
+ line.style.width=to.w+'px';
+ profileTabLineFrom=to;
+}
+
+function bindMasterProfile(){
+ if(page!=='master')return;
+ placeProfileTabLine();
+ document.querySelectorAll('[data-profile-edit]').forEach(b=>b.onclick=()=>openHouseEditor());
+ document.querySelectorAll('[data-master-tab-jump]').forEach(b=>b.onclick=()=>{
+  document.querySelector(`[data-master-tab="${b.dataset.masterTabJump}"]`)?.click();
+  document.querySelector('.profileTabsWrap')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
+ document.querySelectorAll('[data-profile-list]').forEach(b=>b.onclick=()=>{
+  if(typeof openSocialList==='function')openSocialList(b.dataset.profileList);
+ });
+ document.querySelector('[data-profile-share]')?.addEventListener('click',()=>{
+  if(typeof openProfileShare==='function')openProfileShare();
+ });
+ document.querySelector('[data-profile-find]')?.addEventListener('click',()=>{
+  if(typeof openFriendFind==='function')openFriendFind();
+ });
+ document.querySelectorAll('[data-copy-friend-id]').forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText('@'+b.dataset.copyFriendId);appToast('フレンドIDをコピーしました')}
+  catch{appAlert('コピーできませんでした。\n@'+b.dataset.copyFriendId)}
+ });
+ document.querySelector('[data-member-filter]')?.addEventListener('click',openMemberFilter);
+ document.querySelector('[data-member-filter-clear]')?.addEventListener('click',()=>{clearMemberFilter();render()});
+}
+
 
 
 // Medication management foundation
@@ -9424,169 +9781,7 @@ function memberFilterOptions(values){
   .join('');
 }
 
-let memberListTab='active';
 
-function membersPage(){
- const roleOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.roles||[]),
-  ...data.members.flatMap(memberRoles)
- ]);
- const genderOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.genders||
-   ['女性','男性','無性','中性','未登録']),
-  ...data.members.map(m=>m.gender||'')
- ]);
- const sortedMembers=[...data.members].sort((a,b)=>
-  String(a.reading||a.name||'').normalize('NFKC')
-   .localeCompare(
-    String(b.reading||b.name||'').normalize('NFKC'),
-    'ja'
-   )
- );
- const archivedMembers=sortedMembers.filter(m=>
-  ['いない','統合'].includes(m.presence)
- );
- const activeMembers=sortedMembers.filter(m=>
-  !['いない','統合'].includes(m.presence)
- );
- const memberById=new Map(data.members.map(m=>[m.id,m]));
- return `
-
-
-  <div class="memberSearch">
-   <svg viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="1.7"
-    stroke-linecap="round" aria-hidden="true">
-    <circle cx="10.5" cy="10.5" r="6.5"/>
-    <path d="m16 16 5 5"/>
-   </svg>
-   <input id="memberSearch"
-    placeholder="名前・よみがなから探す"
-    aria-label="人格を検索">
-  </div>
-
-  <div class="memberFilters">
-   <select id="memberRoleFilter" aria-label="役割">
-    <option value="">役割：すべて</option>
-    ${roleOptions}
-   </select>
-   <select id="memberStatusFilter" aria-label="状態">
-    <option value="">状態：すべて</option>
-    <option value="呼び出せる">呼び出せる</option>
-    <option value="今は休み">今は休み</option>
-    <option value="基本出ない">基本出ない</option>
-    <option value="__unset__">未設定</option>
-   </select>
-   <select id="memberGenderFilter" aria-label="性別">
-    <option value="">性別：すべて</option>
-    ${genderOptions}
-   </select>
-  </div>
-
-  <details class="memberAbilityFilters">
-   <summary>できるできない</summary>
-   ${abilityItems().map(item=>`
-    <div class="memberAbilityFilterRow"
-     data-filter-ability="${esc(item.id)}">
-     <span>${esc(item.name)}</span>
-     ${[
-      ['○','できる'],
-      ['×','できない'],
-      ['△','条件付き']
-     ].map(([symbol,status])=>`
-      <button type="button"
-       data-filter-status="${status}"
-       aria-label="${esc(item.name)}：${status}"
-       aria-pressed="false">${symbol}</button>
-     `).join('')}
-    </div>
-   `).join('')||'<p class="tiny muted">登録された項目はありません。</p>'}
-  </details>
-
-  <div class="memberFilterReset">
-   <button type="button" id="memberFilterReset">
-    絞り込みを解除
-   </button>
-  </div>
-
-  <button class="memberAdd" data-action="newMember">
-   ${lu('plus','16px')} 人格を追加
-  </button>
-
-  <div class="memberListTabs">
-   <button type="button"
-    class="memberListTab ${memberListTab==='active'?'active':''}"
-    data-member-list-tab="active">
-    人格一覧 <span>${activeMembers.length}</span>
-   </button>
-   <button type="button"
-    class="memberListTab ${memberListTab==='archived'?'active':''}"
-    data-member-list-tab="archived">
-    いなくなった人 <span>${archivedMembers.length}</span>
-   </button>
-  </div>
-
-  <div class="memberListCount" id="memberListCount"></div>
-
-  <div class="memberGrid" id="activeMemberGrid">
-   ${activeMembers.map(m=>`
-    <div class="memberTile"
-     data-member-id="${esc(m.id)}"
-     data-member-search="${esc((m.name||'')+' '+(m.reading||''))}">
-     <button class="memberTileOpen"
-      data-edit-member="${esc(m.id)}">
-      <span class="memberTileAvatar">
-       ${memberAvatar(m)}
-      </span>
-      <span class="memberTileName">
-       ${esc(m.name)}
-      </span>
-
-       ${m.availability==='今は休み'
-        ?'<span class="memberRestBadge">今は休み</span>':''}
-      </button>
-
-    </div>
-   `).join('')}
-  </div>
-
-  <div id="memberListEmpty" class="empty"
-   ${activeMembers.length?'hidden':''}>
-   人格プロフィールはありません。
-  </div>
-
-  <div class="memberGrid" id="archivedMemberGrid"
-   ${memberListTab==='archived'?'':'hidden'}>
-   ${archivedMembers.map(m=>{
-    const targets=(m.mergedIntoIds||[])
-     .map(id=>memberById.get(id))
-     .filter(Boolean);
-    return `
-     <div class="memberTile"
-      data-member-id="${esc(m.id)}"
-      data-member-search="${esc((m.name||'')+' '+(m.reading||''))}"
-      data-member-archived="true">
-      <button class="memberTileOpen"
-       data-edit-member="${esc(m.id)}">
-       <span class="memberTileAvatar memberArchivedAvatar">
-        ${memberAvatar(m)}
-       </span>
-       <span class="memberTileName">${esc(m.name)}</span>
-       ${m.presence==='統合'
-        ?`<span class="tiny muted">統合 → ${targets.map(x=>esc(x.name)).join('・')||'未登録'}</span>`
-        :'<span class="tiny muted">消滅</span>'}
-      </button>
-     </div>
-    `;
-   }).join('')}
-  </div>
-
-  <div id="archivedMemberEmpty" class="empty"
-   ${archivedMembers.length?'hidden':''}>
-   いなくなった人はいません。
-  </div>
- `;
-}
 
 let memoDate='';
 
@@ -14145,6 +14340,41 @@ function settingsRow({action,icon,tone='',label,value='',chevron=true,danger=fal
   ${action&&chevron?`<span class="setRowChevron">${lu('chevronRight','16px')}</span>`:''}
  </${tag}>`;
 }
+// 設定の画面（右上のメニューから開く）。上に「戻る」と見出しを置き、中身は今までの設定のまま。
+function settingsScreen(){
+ return `<div class="pushBar">
+  <button type="button" class="pushBack" data-settings-back aria-label="戻る">${lu('chevronLeft','24px')}</button>
+  <h1 class="pushTitle">設定</h1>
+  <span class="pushBarSide" aria-hidden="true"></span>
+ </div>`+settingsPage();
+}
+
+/* トークの未読。最後にトークを開いていた時刻（data.settings.talkLastReadAt）より後に届いた
+ * メッセージを数える。アカウントで1つなので、ほかの端末で読めば、この端末でも消える。
+ * まだ一度も開いていない（時刻がない）間は 0 とする（今までのメッセージを全部未読にしない）。 */
+function talkMessageTime(m){
+ const t=Date.parse(m?.when||'');
+ return Number.isFinite(t)?t:0;
+}
+function talkUnreadCount(){
+ if(cloudPhase!=='ready')return 0;
+ const last=Date.parse(data.settings.talkLastReadAt||'');
+ if(!Number.isFinite(last))return 0;
+ return data.messages.filter(m=>m.kind==='talk-message'&&talkMessageTime(m)>last).length;
+}
+let talkReadSaving=false;
+function markTalkRead(){
+ if(page!=='chat'||cloudPhase!=='ready'||talkReadSaving)return;
+ const latest=Math.max(0,...data.messages.filter(m=>m.kind==='talk-message').map(talkMessageTime));
+ const last=Date.parse(data.settings.talkLastReadAt||'');
+ // 時刻がまだなければ今の時刻、あれば一番新しいメッセージの時刻まで進める（戻しはしない）
+ const next=Number.isFinite(last)?Math.max(last,latest):Math.max(Date.now(),latest);
+ if(Number.isFinite(last)&&next<=last)return;
+ talkReadSaving=true;
+ data.settings.talkLastReadAt=new Date(next).toISOString();
+ Promise.resolve(save()).finally(()=>{talkReadSaving=false;nav()});
+}
+
 function settingsPage(){
  const email=window.firebaseCurrentUser?.email||'';
  const name=houseName();
@@ -14207,7 +14437,7 @@ function setHouseSetupPending(on){
  try{on?sessionStorage.setItem(HOUSE_SETUP_KEY,'1'):sessionStorage.removeItem(HOUSE_SETUP_KEY)}catch{}
 }
 // 家の名前とアイコンを入れる部品。設定のシートと、登録直後の画面の両方で使う。
-function houseFormHtml(){
+function houseFormHtml({profile=false}={}){
  return `<div class="houseForm">
   <button type="button" class="housePick" data-house-pick aria-label="家のアイコンを選ぶ">
    <span class="housePickImage" data-house-preview>${houseIcon(104)}</span>
@@ -14218,6 +14448,9 @@ function houseFormHtml(){
   <label for="houseNameInput">家の名前</label>
   <input id="houseNameInput" maxlength="30" placeholder="例：雫月家" autocomplete="off" value="${esc(houseName())}">
   <p class="tiny muted houseHint">ホームやメニューに出る名前です。あとから設定でいつでも変えられます。</p>
+  ${profile?`<label for="houseBioInput">自己紹介</label>
+  <textarea id="houseBioInput" maxlength="150" rows="3" placeholder="この家のことを短く紹介する（150文字まで）">${esc(houseBio())}</textarea>
+  <p class="tiny muted houseBioCount" data-house-bio-count></p>`:''}
   <p class="houseError" data-house-error role="alert" hidden></p>
  </div>`;
 }
@@ -14245,22 +14478,34 @@ function bindHouseForm(root){
   catch(e){error.textContent=e?.message||'画像を読み込めませんでした。';error.hidden=false}
   finally{state.busy=false}
  };
- state.read=()=>({name:root.querySelector('#houseNameInput').value.trim(),icon:state.icon});
+ const bio=root.querySelector('#houseBioInput');
+ if(bio){
+  const counter=root.querySelector('[data-house-bio-count]');
+  const count=()=>{counter.textContent=`${[...bio.value].length} / 150`};
+  bio.addEventListener('input',count);count();
+ }
+ state.read=()=>({
+  name:root.querySelector('#houseNameInput').value.trim(),
+  icon:state.icon,
+  ...(bio?{bio:[...bio.value.trim()].slice(0,150).join('')}:{})
+ });
  return state;
 }
-async function saveHouse({name,icon}){
- const before={name:data.settings.systemName,icon:data.settings.systemIcon};
+async function saveHouse({name,icon,bio}){
+ const before={name:data.settings.systemName,icon:data.settings.systemIcon,bio:data.settings.houseBio};
  data.settings.systemName=name;
  data.settings.systemIcon=icon;
+ if(bio!==undefined)data.settings.houseBio=bio;
  if(!await save()){
   data.settings.systemName=before.name;
   data.settings.systemIcon=before.icon;
+  if(bio!==undefined)data.settings.houseBio=before.bio;
   return false;
  }
  return true;
 }
 function openHouseEditor(){
- const m=modal('家',houseFormHtml(),'保存');
+ const m=modal('プロフィールを編集',houseFormHtml({profile:true}),'保存');
  m.classList.add('houseModal');
  const form=bindHouseForm(m);
  m.querySelector('#modalSave').onclick=async()=>{
@@ -18446,136 +18691,12 @@ function openFindMember(){
 }
 
 function bind(){
+ document.querySelector('[data-settings-back]')?.addEventListener('click',()=>go(settingsFrom||'master'));
+ markTalkRead();
  bindMedicationScreen();
  bindTalkPage();
  bindMemoPage();
- const memberSearch=document.getElementById('memberSearch');
- if(memberSearch){
-  const roleFilter=document.getElementById('memberRoleFilter');
-  const statusFilter=document.getElementById('memberStatusFilter');
-  const genderFilter=document.getElementById('memberGenderFilter');
-
-  const abilityFilters=new Map();
-
-  const applyMemberFilters=()=>{
-   const q=memberSearch.value.trim().normalize('NFKC').toLowerCase();
-   const role=roleFilter.value;
-   const status=statusFilter.value;
-   const gender=genderFilter.value;
-   const members=new Map(data.members.map(m=>[String(m.id),m]));
-   let count=0;
-   // 何も絞り込んでいないときは「絞り込みを解除」を出さない（押しても何も起きないボタンを見せない）
-   document.querySelector('.memberFilterReset')?.toggleAttribute('hidden',!(q||role||status||gender||abilityFilters.size));
-
-   document.querySelectorAll('[data-member-search]').forEach(tile=>{
-    const m=members.get(tile.dataset.memberId);
-    const matches=Boolean(m)&&
-     tile.dataset.memberSearch.normalize('NFKC').toLowerCase().includes(q)&&
-     (!role||memberRoles(m).includes(role))&&
-     (!status||(status==='__unset__'
-      ?!m.availability:m.availability===status))&&
-     (!gender||m.gender===gender)&&
-     [...abilityFilters].every(([id,status])=>
-      Array.isArray(m.abilities)&&
-      m.abilities.some(a=>a.id===id&&a.status===status)
-     );
-
-    const archived=tile.dataset.memberArchived==='true';
-    const inTab=memberListTab==='archived'?archived:!archived;
-    tile.hidden=!(matches&&inTab);
-    if(matches&&inTab)count++;
-   });
-
-   document.getElementById('memberListCount').textContent=
-    (memberListTab==='active'?'人格一覧　':'いなくなった人　')+
-    count+'人';
-
-   const activeEmpty=document.getElementById('memberListEmpty');
-   const archivedEmpty=document.getElementById('archivedMemberEmpty');
-
-   activeEmpty.hidden=memberListTab!=='active'||count!==0;
-   archivedEmpty.hidden=memberListTab!=='archived'||count!==0;
-
-   if(count===0){
-    const message=q||role||status||gender||abilityFilters.size
-     ?'条件に一致する人はいません。'
-     :memberListTab==='active'
-      ?'人格プロフィールはありません。'
-      :'いなくなった人はいません。';
-    activeEmpty.textContent=message;
-    archivedEmpty.textContent=message;
-   }
-  };
-
-  document.querySelectorAll('[data-member-list-tab]')
-   .forEach(button=>{
-    button.onclick=()=>{
-     memberListTab=button.dataset.memberListTab;
-
-     document.querySelectorAll('[data-member-list-tab]')
-      .forEach(item=>{
-       const selected=item===button;
-       item.classList.toggle('active',selected);
-       item.setAttribute('aria-pressed',String(selected));
-      });
-
-     document.getElementById('activeMemberGrid').hidden=
-      memberListTab!=='active';
-     document.getElementById('archivedMemberGrid').hidden=
-      memberListTab!=='archived';
-
-     applyMemberFilters();
-    };
-   });
-
-  memberSearch.oninput=applyMemberFilters;
-  roleFilter.onchange=applyMemberFilters;
-  statusFilter.onchange=applyMemberFilters;
-  genderFilter.onchange=applyMemberFilters;
-
-  const abilityRows=document.querySelectorAll('[data-filter-ability]');
-
-  abilityRows.forEach(row=>{
-   row.querySelectorAll('[data-filter-status]').forEach(button=>{
-    button.onclick=()=>{
-     const id=row.dataset.filterAbility;
-     const status=button.dataset.filterStatus;
-
-     if(abilityFilters.get(id)===status){
-      abilityFilters.delete(id);
-     }else{
-      abilityFilters.set(id,status);
-     }
-
-     row.querySelectorAll('[data-filter-status]').forEach(b=>{
-      const selected=abilityFilters.get(id)===b.dataset.filterStatus;
-      b.classList.toggle('selected',selected);
-      b.setAttribute('aria-pressed',String(selected));
-     });
-
-     applyMemberFilters();
-    };
-   });
-  });
-
-  document.getElementById('memberFilterReset').onclick=()=>{
-   memberSearch.value='';
-   roleFilter.value='';
-   statusFilter.value='';
-   genderFilter.value='';
-   abilityFilters.clear();
-
-   abilityRows.forEach(row=>{
-    row.querySelectorAll('[data-filter-status]').forEach(b=>{
-     b.classList.remove('selected');
-     b.setAttribute('aria-pressed','false');
-    });
-   });
-
-   applyMemberFilters();
-  };
-  applyMemberFilters();
- }
+ bindMasterProfile();
 
  document.querySelector('[data-med-screen-register]')?.addEventListener('click',()=>{masterTab='meds';go('master')});
  document.querySelectorAll('[data-master-tab]').forEach(b=>{
@@ -18583,7 +18704,7 @@ function bind(){
    const previousTab=masterTab;
    masterTab=b.dataset.masterTab;
    render();
-   if(previousTab!==masterTab)slideIn(document.querySelector('.masterContent'),'tabIn',previousTab,masterTab,['members','abilities','connections','meds','settings']);
+   if(previousTab!==masterTab)slideIn(document.querySelector('.masterContent'),'tabIn',previousTab,masterTab,['members','abilities','connections','meds']);
   };
  });document.querySelectorAll('[data-view-info]').forEach(b=>b.onclick=()=>openHomeInfoView(b.dataset.viewInfo));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-roulette-select]').forEach(input=>{
  input.onchange=()=>{
