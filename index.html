@@ -11282,7 +11282,7 @@ function showViewportDebug(){
  if(!el){
   el=document.createElement('div');
   el.id='layoutDebug';
-  el.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#234;font:11px monospace;padding:5px;white-space:pre;pointer-events:none';
+  el.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#234;font:11px monospace;padding:5px;white-space:pre-wrap;max-width:100%;pointer-events:none';
   document.body.appendChild(el);
  }
  const v=window.visualViewport;
@@ -11295,9 +11295,11 @@ function showViewportDebug(){
   'viewport: '+v?.height,
   'offset: '+v?.offsetTop,
   'scroll: '+window.scrollY,
+  'client: '+document.documentElement.clientHeight,
+  'keyboard: '+document.body.classList.contains('talkKeyboardOpen'),
   'room: '+r?.top+' / '+r?.bottom,
   'input: '+c?.top+' / '+c?.bottom
- ].join('\u005cn');
+ ].join(String.fromCharCode(10));
 }
 
 function scheduleTalkRoomLayout(){
