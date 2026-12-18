@@ -93,6 +93,9 @@ export async function deleteAccount(password, { onStep = () => {}, beforeDelete 
   onStep("records");
   // 画面側の自動保存や受信を止めてから消す（消している途中に書き戻されないように）
   await beforeDelete();
+  // フレンド・チャットなど、users の外に置いた自分の分も消す（相手の記録は消さない）
+  const { removeSocialData } = await import("./social.js");
+  await removeSocialData(user.uid);
   await deleteAllCloudRecords(user.uid);
   onStep("account");
   await deleteUser(user);

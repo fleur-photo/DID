@@ -48,14 +48,15 @@ npx firebase emulators:start --only firestore,auth
 | --- | --- |
 | `index.html` | 画面とほとんどの処理。記録を変えたら `save()` を呼ぶ（これだけでクラウドに保存される） |
 | `firebase.js` | Firebase への接続設定。端末内に控えを持つ設定（persistentLocalCache）もここ |
-| `firebase-init.js` | ログイン状態の監視。`window.memoriaCloud` と `window.memoriaAccount` を画面に渡す |
+| `firebase-init.js` | ログイン状態の監視。`window.memoriaCloud`・`window.memoriaAccount`・`window.memoriaSocial` を画面に渡す |
+| `social.js` | 他の家とのつながり（フレンドID、申請と承認、ブロック、見せる範囲、DM とグループ、パートナー、QR コードの作成と読み取り）。QR は `qrcode` と `jsqr` を使う |
 | `account-delete.js` | アカウント削除（本人の確かめ直し → クラウドの記録を全部消す → ログイン情報を消す） |
 | `cloud-store.js` | クラウドの保存形式、差分の計算、受信、書き込み |
 | `cloud-session.js` | ログイン後の流れ（旧形式からの移行・端末の記録の取り込み・保存） |
 | `profile-option-ids.js` | 性別・役割マスタの固定ID化 |
 | `firebase-sync.js` / `sync-merge.js` | **旧形式**の読み込み専用（移行のためだけに残している） |
 | `public/` | そのまま公開するファイル（`sw.js`、`manifest.json`、アイコン） |
-| `firestore.rules` | Firestore のセキュリティルール（本人だけが自分のデータを読み書きできる） |
+| `firestore.rules` | Firestore のセキュリティルール。自分の記録は本人だけ。フレンド・共有・トーク・パートナーは、相手との関係（フレンドか、ブロックしていないか、パートナーの許可）を確かめてから読み書きを許す |
 | `tests/` | 自動テスト |
 | `AGENTS.md` / `CLAUDE.md` | AI と開発者への指示書（作業の決まり） |
 | `.github/pull_request_template.md` | Pull Request のひな形 |
@@ -109,6 +110,22 @@ users/{uid}/v5/deleted/items/{種類/ID}        削除した記録の一覧（�
 `{種類}`: `members` `switches` `notes` `messages` `meds` `doses` `sharedTasksMust` `sharedTasksPlease` `sharedTasksCare` `connections` `abilityItems` `switchMethodItems` `rouletteHistory` `genderItems` `roleItems`
 
 値を JSON 文字列で入れているのは、Firestore が保存できない形（配列の中の配列など）を避けるため。
+
+### 他の家とのつながり（social.js）
+
+```
+profiles/{uid}                    家の名前・アイコン・自己紹介・種類（did / partner。作成後は変えられない）
+friendIds/{ID}                    フレンドID の持ち主（小文字英数字と _ の 4〜20 文字）
+friendRequests/{申請者_相手}        フレンド申請
+friendships/{小さいuid_大きいuid}   フレンド
+blocks/{ブロックした人_された人}
+shares/{見せる人_見る人}            見せる範囲で選んだ内容の写し（60秒ごとと保存時に更新）
+partnerLinks/{DID_パートナー}       パートナーの許可（服薬の記録・交代の記録）
+partnerInbox/{ID}                 パートナーが付けた記録。DID 側の端末が開いたときに記録に入り、消える
+chats/{ID}/messages/{ID}          DM（dm_ + 二人の uid）とグループ（10人まで）
+```
+
+アカウントを削除すると、これらも本人の分は消える。
 
 ### 旧形式（消さずに残している）
 

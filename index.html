@@ -5147,6 +5147,141 @@ body:has(.talkRoomLayout){
 </style>
 
 
+<style id="social-ui">
+.authKind{display:grid;gap:8px;margin:14px 0 6px}
+.authKindLabel{font-size:12px;color:#5d7282;font-weight:650}
+.authKindBtn{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;min-height:56px}
+.authKindBtn b{font-size:15px}
+.authKindBtn small{font-size:12px;color:#60727d;font-weight:400}
+.authKindBtn.selected{border-color:#247996;background:#eef7fb;box-shadow:0 0 0 2px #24799622}
+.storyRow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px;scrollbar-width:none}
+.storyRow::-webkit-scrollbar{display:none}
+.storyItem{flex:0 0 auto;width:74px;display:grid;justify-items:center;gap:3px;background:transparent;padding:0;min-height:44px}
+.storyRing{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(#45a9c4,#7ec8a8,#f0a040,#45a9c4)}
+.storyFace{width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;display:grid;place-items:center;overflow:hidden;font-size:24px}
+.storyFace img{width:100%;height:100%;object-fit:cover}
+.storyItem b{font-size:12px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storyItem small{font-size:10px;color:#60727d;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friendRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.friendRow:last-child{border-bottom:0}
+.friendRowMain{flex:1;display:flex;align-items:center;gap:10px;background:transparent;padding:4px 0;text-align:left;min-width:0;min-height:52px}
+.friendRowMain span{display:grid;min-width:0}
+.friendRowMain b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friendRowMain small{font-size:11px;color:#60727d;font-weight:400}
+.friendRowBtns{display:flex;gap:6px}
+.friendType{display:inline-block;font-size:11px;color:#247996;background:#e2f2f8;border-radius:10px;padding:2px 8px;margin-top:2px;width:max-content}
+.friendHead{font-size:13px;color:#60727d;margin:14px 0 4px}
+.friendIdField{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 12px;background:#fbfdfe}
+.friendIdField span{color:#60727d;font-weight:650}
+.friendIdField input{border:0;background:transparent;padding:10px 0;min-height:44px;font-size:16px}
+.friendFound{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}
+.friendFound>div{flex:1;display:grid;gap:2px;min-width:0}
+.friendFound small{font-size:12px;color:#60727d}
+.friendFound p{margin:4px 0 0;font-size:12px}
+.friendRequestsBtn{width:100%;display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:8px;background:#fff7e6;color:#9a5b00}
+.shareCard{display:grid;justify-items:center;gap:8px;text-align:center}
+.shareQr{width:220px;height:220px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line)}
+.shareQr svg{width:100%;height:100%;display:block}
+.shareActions{justify-content:center;margin-top:10px}
+.qrScan{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1}
+.qrScan video{width:100%;height:100%;object-fit:cover}
+.qrFrame{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px #0006}
+.shareToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.shareToggle>span:first-child{display:grid;gap:2px}
+.shareToggle b{font-size:14px;color:var(--ink)}
+.shareToggle small{font-size:11px;color:#60727d;font-weight:400}
+.friendMenu{display:grid;gap:8px}
+.friendMenu button{display:flex;align-items:center;gap:10px;justify-content:flex-start;min-height:48px;background:#f2f6f9}
+.friendMenu button.danger{background:#fff0f0}
+.pushBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 8px}
+.pushBar b{font-size:16px}
+.pushBack{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.friendCurrent{outline:2px solid #45a9c4;border-radius:16px}
+.friendDetails{margin-top:12px}
+.friendSwitch{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.friendSwitch small{grid-column:1/-1;font-size:11px;color:#60727d}
+.friendMed{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.friendMed>span:first-child{display:grid}
+.friendMed small{font-size:11px;color:#60727d}
+.friendLinkNote{margin:8px 0 0}
+.talkOtherHouses{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;min-height:44px;background:#eef7fb;color:#247996}
+.talkSectionTitle{font-size:12px;color:#60727d;font-weight:650;margin:8px 4px 6px}
+.socialChatRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;padding:10px 4px;min-height:56px}
+.socialChatInfo{flex:1;display:grid;min-width:0}
+.socialChatInfo small{font-size:12px;color:#60727d;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socialUnread{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:0 0 auto}
+.socialComposer{display:grid;gap:6px}
+.socialSender{justify-self:start;font-size:12px;padding:4px 10px;min-height:32px;background:#eef7fb;color:#247996;display:inline-flex;align-items:center;gap:4px}
+.socialComposeRow{display:grid;grid-template-columns:44px 1fr auto;gap:6px;align-items:end}
+.socialImageBtn{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.socialImage{display:block;max-width:220px;max-height:260px;border-radius:12px;margin-bottom:4px}
+.socialReactions{display:flex;gap:4px;margin-top:4px}
+.socialReactions button{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;min-height:28px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:11px}
+.socialReactions button.mine{border-color:#45a9c4;background:#eef7fb}
+.socialRead{color:#247996}
+.reactPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reactPick button{display:grid;justify-items:center;gap:4px;min-height:64px;background:#f2f6f9;font-size:11px}
+.partnerHouses{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.partnerHouse{display:flex;align-items:center;gap:6px;flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:6px 12px 6px 6px;min-height:44px}
+.partnerHouse.active{border-color:#247996;background:#eef7fb;color:#247996}
+.partnerCurrent{margin-bottom:12px}
+</style>
+
+<style id="popup-switch">
+.currentActions{flex-wrap:wrap}
+.currentActions .currentPopup{display:inline-flex;align-items:center;gap:6px}
+.popupMini,.popupAvatar{display:inline-grid;place-items:center;border-radius:50%;background:#dff0f8;color:#247996;font-weight:700}
+.popupMini{width:20px;height:20px;font-size:13px}
+.popupAvatar{width:100%;height:100%;min-width:32px;min-height:32px;font-size:1.4em;aspect-ratio:1}
+.popupChoice{display:grid;gap:10px;margin-top:10px}
+.popupChoiceBtn{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:white;min-height:64px}
+.popupChoiceBtn b{font-size:16px;color:#247996}
+.popupChoiceBtn span{font-size:12px;color:#60727d;font-weight:400}
+#popupRec{position:fixed;inset:0;z-index:9;background:#29445a55;display:grid;align-items:end;justify-items:center}
+.popupRecSheet{width:min(560px,100%);height:min(100dvh,100%);background:var(--bg,#f4f8fb);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top)}
+.popupRecHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+.popupRecHead h2{margin:0;font-size:18px}
+.popupRecClose{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--line)}
+.popupRecStats{display:grid;grid-template-columns:1fr .7fr 1.3fr;gap:8px;padding:8px 16px}
+.popupRecStats div{background:white;border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.popupRecStats span{font-size:11px;color:#60727d}
+.popupRecStats b{font-size:18px;color:#247996;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popupRecStats small{font-size:11px;color:#60727d;font-weight:500}
+.popupRecFlash{height:0;overflow:visible;position:relative;z-index:1;text-align:center;font-size:12px;color:#247996;opacity:0;transition:opacity .2s;pointer-events:none}
+.popupRecFlash.show{opacity:1}
+.popupRecFlash::after{content:none}
+.popupRecFlash.show{opacity:1}
+.popupRecBody{overflow:auto;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.popupRecBody h3{font-size:13px;color:#60727d;margin:14px 0 8px}
+.popupSearch{display:flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
+.popupSearch input{border:0;background:transparent;flex:1;min-height:42px;font-size:16px;padding:0}
+.popupUnknown{width:100%;margin-top:10px;min-height:48px;border-radius:14px;border:1px dashed #9fb7c4;background:white;color:#3f5966;font-weight:650}
+.popupGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.popupMember{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:white;border:1px solid var(--line);min-height:84px;font-size:12px}
+.popupMember.last{border-color:var(--med-blue,#45a9c4);box-shadow:0 0 0 2px #45a9c433}
+.popupMemberAvatar{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.popupMemberAvatar img{width:100%;height:100%;object-fit:cover}
+.popupRecFoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:white}
+.popupRecFoot button{min-height:48px}
+.popupForm label{display:block}
+.popupChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.popupChips button{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:white;font-size:13px}
+.popupChips button.selected{background:#247996;border-color:#247996;color:white}
+.popupEndInfo,.popupDetail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 12px;font-size:13px}
+.popupEndInfo dt,.popupDetail dt{color:#60727d}
+.popupEndInfo dd,.popupDetail dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.popupTapsList{margin:4px 0 12px;padding-left:22px;font-size:13px;display:grid;gap:3px;max-height:180px;overflow:auto}
+.popupTapsList li span{color:#60727d;margin-right:8px;font-variant-numeric:tabular-nums}
+.popupTapsTitle{font-size:12px;color:#60727d;margin-top:6px}
+.popupElapsedLine{font-size:13px;color:#60727d;margin:2px 0 10px}
+.popupRowEdit{display:grid;grid-template-columns:1fr .8fr 1fr 44px;gap:6px;margin-bottom:6px;align-items:center}
+.popupRowEdit input,.popupRowEdit select{min-width:0;font-size:14px}
+.popupRowEdit button{width:44px;height:44px;display:grid;place-items:center}
+.popupDetail{padding:4px 14px 14px;border-top:1px dashed var(--line)}
+.popupDetail .actions{display:flex;gap:8px;justify-content:flex-end}
+.popupCurrent .currentAvatar .popupAvatar{font-size:32px}
+</style>
+
 <style id="medication-dark-line" data-no-dark>
 /* ダークモードで時間帯の丸をつなぐ縦線が薄すぎたのを見えるようにする */
 html.dark .medScreenTimeline:before{
@@ -6476,6 +6611,9 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * 絵文字や記号の代わりに lu('名前') で使う。オフラインでも出るよう外部から読み込まない。
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ thumbsUp:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+ smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
  mapPin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
@@ -6663,12 +6801,14 @@ function appPrompt(message,value=''){return queueDialog({kind:'prompt',message,v
  *   modal()               … 編集用のポップアップ
  *   bind()                … 画面のボタンに処理をつなぐ
  *   actions()             … data-action="..." のボタンが押されたときの処理
+ *   medicationMissedSection() … 服薬画面の「昨日の分（飲み忘れ）」
+ *   activePopup() / openPopupRecorder() / openPopupForm() … ポップアップ交代（data.popups と data.popupTaps）
  *
  * ■ 旧方式の名残（呼ばれない・消してよい候補）
  *   scheduleAutoSync / runAutoSync / syncNow / openConflictReview / openInitialMergeReview
  *   などの「同期」「競合」関連の関数は、即時保存方式では使っていない。
  * ========================================================================== */
-const defaults={members:[],switches:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'',systemIcon:'',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
+const defaults={members:[],switches:[],popups:[],popupTaps:[],notes:[],messages:[],meds:[],doses:[],currentMember:'',sync:{tombstones:[],conflicts:[]},settings:{systemName:'',systemIcon:'',lastBackupAt:'',lastRestoreAt:'',sharedTasks:{must:[],please:[],care:[]},autoSyncEnabled:false,autoSyncPending:false}};
 let pendingInitialMerge=null;
 let data={...defaults},page='home',noteFilter='all',chatFilter='all',editing=null,homeInfoTab='life';
 let lastSyncFingerprint=null,autoSyncTimer=null,autoSyncInterval=null,autoSyncRunning=false,autoSyncPaused=false,autoSyncVersion=0;
@@ -6680,6 +6820,13 @@ const navItems=[
  ['meds','＋','服薬'],
  ['master','▦','マスタ']
 ];
+// パートナーのアカウントは人格を持たないので、メモはなく、マスタは「マイページ」になる。
+function navList(){
+ return accountTypeForNav()==='partner'
+  ?[['home','⌂','ホーム'],['switches','◷','履歴'],['meds','＋','服薬'],['chat','☷','トーク'],['master','▦','マイページ']]
+  :navItems;
+}
+function accountTypeForNav(){return cloudPhase==='ready'&&data.settings.accountType==='partner'?'partner':'did'}
 let masterTab='members';
 let settingsFrom='master';
 let historyTab='switches';
@@ -7050,9 +7197,11 @@ async function connectCloud(user){
   data=normalizeData(result.data);
   await saveLocalCopy();
   cloudPhase='ready';
+  ensureAccountType();
   render();
   showSyncStatus();
   startNoticeWatch();
+  startSocial().then(handleAddLink).catch(error=>console.warn('フレンド機能を始められませんでした',error));
  }catch(error){
   console.error('クラウドの読み込みに失敗しました:',error);
   cloudPhase='error';
@@ -7113,7 +7262,7 @@ function authIcon(name,size=20){
 }
 const AUTH_VIEWS=['login','register','reset'];
 // 入力途中の値やメッセージは、画面を描き直しても消えないようにここに持つ。
-const authState={email:'',busy:false,done:false,error:'',info:'',invalid:''};
+const authState={email:'',busy:false,done:false,error:'',info:'',invalid:'',accountType:'did'};
 let authDoneTimer=null;
 function authView(){
  const v=location.hash.replace('#','');
@@ -7182,6 +7331,11 @@ function renderAuthPage(el){
      after:isReg?`<div class="authMeter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><span class="authMeterText"></span></div>`:''})}
     ${isReg?field({id:'authPassword2',label:'パスワード（確認）',icon:'lock',type:'password',ph:'もう一度入れてください',ac:'new-password',extra:'enterkeyhint="go"',
      after:'<p class="authMatch" aria-live="polite"></p>'}):''}
+    ${isReg?`<div class="authKind" role="radiogroup" aria-label="アカウントの種類">
+     <span class="authKindLabel">アカウントの種類（あとから変えられません）</span>
+     <button type="button" role="radio" class="authKindBtn ${authState.accountType!=='partner'?'selected':''}" aria-checked="${authState.accountType!=='partner'}" data-account-kind="did"><b>DID</b><small>自分の家（人格）の記録をつける</small></button>
+     <button type="button" role="radio" class="authKindBtn ${authState.accountType==='partner'?'selected':''}" aria-checked="${authState.accountType==='partner'}" data-account-kind="partner"><b>パートナー</b><small>DIDの家を見守り、記録を手伝う</small></button>
+    </div>`:''}
     ${v==='login'?`<div class="authForgot"><button type="button" class="authLink" data-auth-view="reset">パスワードを忘れた方</button></div>`:''}
     ${msg}
     <button type="submit" class="authSubmit ${authState.done?'done':''}" ${authState.busy||authState.done?'disabled':''}>${submitInner}</button>
@@ -7224,6 +7378,10 @@ function renderAuthPage(el){
  email.value=authState.email;
  email.addEventListener('input',()=>{authState.email=email.value});
  el.querySelectorAll('[data-auth-view]').forEach(b=>b.addEventListener('click',()=>setAuthView(b.dataset.authView)));
+ el.querySelectorAll('[data-account-kind]').forEach(b=>b.addEventListener('click',()=>{
+  authState.accountType=b.dataset.accountKind;
+  el.querySelectorAll('[data-account-kind]').forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-checked',String(on))});
+ }));
  el.querySelectorAll('[data-auth-eye]').forEach(b=>b.addEventListener('click',()=>{
   const ids=['authPassword','authPassword2'].filter(id=>document.getElementById(id));
   const show=document.getElementById(b.dataset.authEye).type==='password';
@@ -7270,7 +7428,7 @@ async function submitAuth(v){
    render();
    return;
   }
-  if(v==='register'){setHouseSetupPending(true);await api.createUserWithEmailAndPassword(auth,email,password)}
+  if(v==='register'){setHouseSetupPending(true);localStorage.setItem('memoria-account-type-pending',authState.accountType==='partner'?'partner':'did');await api.createUserWithEmailAndPassword(auth,email,password)}
   else await api.signInWithEmailAndPassword(auth,email,password);
   // 成功：チェックの動きを一瞬見せてから、ホーム画面へ進む。
   authState.busy=false;authState.done=true;page='home';
@@ -7323,6 +7481,7 @@ async function savePreLiveBackupOnce(){
 }
 async function save(){
  writeCloud();
+ if(typeof scheduleShareSync==='function'&&cloudPhase==='ready')scheduleShareSync();
  try{
   const fingerprint=syncFingerprint();
   const changed=lastSyncFingerprint!==null&&fingerprint!==lastSyncFingerprint;
@@ -7431,7 +7590,7 @@ function go(p){
  // 並びの右のタブへ行くときは右から、左へ行くときは左から入る。
  if(changed){
   const app=document.getElementById('app');
-  slideIn(app,'pageIn',previousPage,p,navItems.map(item=>item[0]));
+  slideIn(app,'pageIn',previousPage,p,navList().map(item=>item[0]));
   document.body.classList.remove('scrolled');
  }
 }
@@ -7466,7 +7625,7 @@ function navButton([id,ic,t]){
  const label=unread?`${t}（未読 ${unread}件）`:t;
  return `<button class="${current?'active':''}" data-go="${id}" aria-label="${label}"><span class="ni">${icon}${badge}</span><span class="navText">${t}</span></button>`;
 }
-function nav(){const html=navItems.map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html;updateNoticeBell()}
+function nav(){const html=navList().map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html;updateNoticeBell()}
 
 function prepareFixedScreen(){
  const app=document.getElementById('app');
@@ -7553,7 +7712,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const pages={home:homePage,switches:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:medsPage,settings:settingsScreen,master:masterPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();updateTalkRoomLayout()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -7833,7 +7992,1511 @@ function pendingCallHome(){
  `;
 }
 
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab;return head('ホーム','今日の状態と最近の記録')+sharedMemoHome()+pendingCallHome()+`<div class="homeTop"><section class="hero currentCard">
+
+/*
+ * ポップアップ交代（TODO 14）
+ * - ポップアップ＝超高頻度で何度も交代が起きる現象。1回のポップアップを data.popups の1件にまとめる。
+ * - 個々の交代は data.popupTaps に1件ずつ入れる。1件ずつ分けるのは、2台の端末で同時にタップしても
+ *   「あとから保存した方が残る」仕組みで片方のタップが消えないようにするため。
+ * - 通常の交代記録（data.switches）には重ねて入れない。終了時に「最後の人格」への交代を1件だけ作る。
+ * - 「ポップアップ」「誰か分からない」は人格として登録しない（誰か分からない＝member が空文字）。
+ */
+const POPUP_CONDITIONS=['○','△','×','不明'];
+let popupRecOpen=false;
+let popupRecSearch='';
+let popupExpanded=new Set();
+
+function popupList(){return Array.isArray(data.popups)?data.popups:[]}
+function popupTapList(){return Array.isArray(data.popupTaps)?data.popupTaps:[]}
+
+function popupTaps(id){
+ return popupTapList().filter(t=>t.popupId===id)
+  .slice().sort((a,b)=>(Date.parse(a.when)||0)-(Date.parse(b.when)||0)||String(a.id).localeCompare(String(b.id)));
+}
+
+// 記録中は1つだけ。別の端末で同時に始めてしまった場合は、早く始めた方に合流させる。
+function activePopup(){
+ const list=popupList().filter(p=>p.status==='recording')
+  .sort((a,b)=>(Date.parse(a.start)||0)-(Date.parse(b.start)||0)||String(a.id).localeCompare(String(b.id)));
+ return list[0]||null;
+}
+
+async function mergeDuplicatePopups(){
+ const list=popupList().filter(p=>p.status==='recording')
+  .sort((a,b)=>(Date.parse(a.start)||0)-(Date.parse(b.start)||0)||String(a.id).localeCompare(String(b.id)));
+ if(list.length<2)return;
+ const keep=list[0];
+ const drop=new Set(list.slice(1).map(p=>p.id));
+ data.popupTaps=popupTapList().map(t=>drop.has(t.popupId)?stampSyncRecord({...t,popupId:keep.id},t):t);
+ for(const id of drop)recordDeletion('popups',id);
+ data.popups=popupList().filter(p=>!drop.has(p.id));
+ await save();
+}
+
+function popupMs(value){const n=Date.parse(value);return Number.isFinite(n)?n:null}
+function popupClock(value){const n=popupMs(value);if(n===null)return '不明';const d=new Date(n);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function popupDayTime(value){const n=popupMs(value);if(n===null)return '不明';const d=new Date(n);return (d.getMonth()+1)+'/'+d.getDate()+' '+popupClock(value)}
+function popupLocal(ms){const d=new Date(ms);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+
+function popupDurationText(ms){
+ if(!Number.isFinite(ms)||ms<0)return '時間不明';
+ const minutes=Math.floor(ms/60000);
+ const h=Math.floor(minutes/60);
+ return minutes===0?'1分未満':(h?h+'時間':'')+(minutes%60)+'分間';
+}
+
+function popupStopwatch(ms){
+ if(!Number.isFinite(ms)||ms<0)return '--:--';
+ const s=Math.floor(ms/1000);
+ const h=Math.floor(s/3600),m=Math.floor(s/60)%60,sec=s%60;
+ return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(sec).padStart(2,'0');
+}
+
+// 交代の回数。リアルタイムはタップの数、後から記録は入力した数（空なら不明）。
+function popupCount(p){
+ if(p.mode==='realtime')return popupTaps(p.id).length;
+ return Number.isFinite(p.count)?p.count:null;
+}
+
+function popupElapsed(p){
+ const s=popupMs(p.start);
+ const e=p.status==='recording'?Date.now():popupMs(p.end);
+ return s===null||e===null?null:e-s;
+}
+
+function popupSummary(p){
+ const range=popupClock(p.start)+'〜'+(p.status==='recording'?'記録中':popupClock(p.end));
+ const el=popupElapsed(p);
+ const count=popupCount(p);
+ return {range,detail:(el===null?'時間不明':popupDurationText(el))+'・'+(count===null?'回数不明':count+'回の交代')};
+}
+
+function popupSortMs(p){return popupMs(p.start)??popupMs(p.end)??popupMs(p.syncMeta?.createdAt)??0}
+function popupDay(p){const ms=popupSortMs(p);return ms?switchDay({when:new Date(ms)}):''}
+
+// 通常の交代の「滞在時間」はポップアップの開始で区切る（ポップアップの間は誰の滞在にも入れない）。
+function popupCutBetween(begin,end){
+ let cut=null;
+ for(const p of popupList()){
+  const s=popupMs(p.start);
+  if(s===null||s<=begin||s>=end)continue;
+  if(cut===null||s<cut)cut=s;
+ }
+ return cut;
+}
+
+function popupAvatar(){return '<span class="popupAvatar" aria-hidden="true">?</span>'}
+
+function popupMemberName(id){return id?memberName(id):'誰か分からない'}
+
+function popupActiveMembers(){
+ return data.members.filter(m=>!isDepartedMember(m));
+}
+
+/* ---------- ホーム ---------- */
+
+function popupHomeCard(p){
+ const count=popupCount(p);
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ return `<section class="hero currentCard popupCurrent">
+  <div class="currentLabel">CURRENT STATE</div>
+  <div class="currentProfile">
+   <div class="currentAvatar">${popupAvatar()}</div>
+   <div class="currentDetails">
+    <div class="currentName">ポップアップ中</div>
+    <div class="currentSince">${esc(popupClock(p.start))} から</div>
+    <div class="currentElapsed" data-popup-elapsed="${esc(p.start)}">${esc(popupDurationText(popupElapsed(p)))}</div>
+    <div class="currentCondition"><span>交代 ${count}回</span>${last?`<span>最後 ${esc(popupMemberName(last.member))}</span>`:''}</div>
+   </div>
+  </div>
+  <div class="currentActions">
+   <button class="primary" data-popup="open">ポップアップ記録に戻る</button>
+  </div>
+ </section>`;
+}
+
+function popupTodayItems(){
+ const today=switchDay({when:new Date()});
+ return popupList().filter(p=>popupDay(p)===today).map(p=>{
+  const s=popupSummary(p);
+  return {ms:popupSortMs(p),html:`<div class="todayHistoryItem popupTodayItem">
+   <div class="todayHistoryTop">
+    <div class="todayHistoryAvatar">${popupAvatar()}</div>
+    <div class="todayHistoryPerson">
+     <div class="todayHistoryName"><span>ポップアップ</span><span class="todayHistoryStart">${esc(s.range)}</span></div>
+     <div class="todayHistoryCondition">${esc(s.detail)}</div>
+    </div>
+   </div>
+  </div>`};
+ });
+}
+
+/* ---------- 履歴 ---------- */
+
+function popupHistoryRow(p){
+ const s=popupSummary(p);
+ const open=popupExpanded.has(p.id);
+ const taps=popupTaps(p.id);
+ const members=(Array.isArray(p.members)?p.members:[]).map(memberName);
+ return `<div class="popupHistory ${open?'open':''}">
+  <button type="button" class="switchCompactRow popupRow" data-popup-toggle="${esc(p.id)}" aria-expanded="${open}">
+   <span class="rouletteHistoryIcon">${popupAvatar()}</span>
+   <span class="switchCompactInfo">
+    <span class="switchCompactTop">
+     <span class="switchCompactName">ポップアップ</span>
+     <span class="switchCompactTime">${esc(s.range)}</span>
+     ${p.mode==='later'?'<span class="switchStateUpdateBadge">後から記録</span>':''}
+    </span>
+    <span class="switchCompactMeta">${esc(s.detail)}</span>
+   </span>
+   <span class="switchCompactDuration">${lu(open?'chevronUp':'chevronDown','16px')}</span>
+  </button>
+  ${open?`<div class="popupDetail">
+   <dl>
+    <dt>開始</dt><dd>${esc(popupDayTime(p.start))}</dd>
+    <dt>終了</dt><dd>${esc(p.status==='recording'?'記録中':popupDayTime(p.end))}</dd>
+    <dt>確定した人格</dt><dd>${members.length?esc(members.join('、')):'なし'}</dd>
+    <dt>心身</dt><dd>心 ${esc(p.mind||'—')}　体 ${esc(p.body||'—')}</dd>
+    <dt>きっかけ</dt><dd>${esc(p.trigger||'—')}</dd>
+    <dt>メモ</dt><dd>${esc(p.memo||'—')}</dd>
+   </dl>
+   <div class="popupTapsTitle">個別の交代（${taps.length}件）</div>
+   ${taps.length?`<ol class="popupTapsList">${taps.map(t=>`<li><span>${esc(popupDayTime(t.when))}</span><b>${esc(popupMemberName(t.member))}</b></li>`).join('')}</ol>`:'<div class="tiny muted">記録なし</div>'}
+   <div class="actions">
+    ${p.status==='recording'
+     ?'<button class="primary small" data-popup="open">記録中の画面へ</button>'
+     :`<button class="ghost small" data-popup-edit="${esc(p.id)}">編集</button>`}
+    <button class="ghost small danger" data-popup-delete="${esc(p.id)}">削除</button>
+   </div>
+  </div>`:''}
+ </div>`;
+}
+
+function popupMatchesMember(p,id){
+ return !id||(Array.isArray(p.members)&&p.members.includes(id))||
+  popupTaps(p.id).some(t=>t.member===id);
+}
+
+/* ---------- 始め方の選択 ---------- */
+
+function openPopupMenu(){
+ const active=activePopup();
+ if(active){openPopupRecorder();return}
+ const m=modal('ポップアップ記録',`
+  <p class="tiny muted">短い時間に何度も交代が起きたときの記録です。</p>
+  <div class="popupChoice">
+   <button type="button" class="popupChoiceBtn" data-popup-start>
+    <b>ポップアップ開始</b><span>今から記録します。人格をタップするだけで、時刻つきで記録されます。</span>
+   </button>
+   <button type="button" class="popupChoiceBtn" data-popup-later>
+    <b>後から記録する</b><span>終わったポップアップを、分かる範囲で記録します。</span>
+   </button>
+  </div>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('[data-popup-start]').onclick=async()=>{m.remove();await startPopup()};
+ m.querySelector('[data-popup-later]').onclick=()=>{m.remove();openPopupForm(null)};
+}
+
+async function startPopup(){
+ if(activePopup()){openPopupRecorder();return}
+ const now=new Date().toISOString();
+ const p=stampSyncRecord({id:uid(),status:'recording',mode:'realtime',start:now,end:'',
+  before:data.currentMember||'',count:null,members:[],mind:'',body:'',trigger:'',memo:''});
+ data.popups=[...popupList(),p];
+ if(!await save()){data.popups=popupList().filter(x=>x.id!==p.id);return}
+ render();
+ openPopupRecorder();
+}
+
+/* ---------- 記録中の画面 ---------- */
+
+function openPopupRecorder(){
+ popupRecOpen=true;
+ popupRecSearch='';
+ drawPopupRecorder();
+}
+
+function closePopupRecorder(){
+ popupRecOpen=false;
+ document.getElementById('popupRec')?.remove();
+}
+
+function popupRecentMembers(){
+ const seen=[];
+ const push=id=>{if(id&&!seen.includes(id)&&data.members.some(m=>m.id===id))seen.push(id)};
+ popupTapList().slice().sort((a,b)=>(Date.parse(b.when)||0)-(Date.parse(a.when)||0)).forEach(t=>push(t.member));
+ data.switches.slice().sort(compareSwitchHistory).forEach(r=>push(r.to));
+ return seen.slice(0,6);
+}
+
+function drawPopupRecorder(){
+ const p=activePopup();
+ let el=document.getElementById('popupRec');
+ if(!popupRecOpen||!p){el?.remove();popupRecOpen=false;return}
+ const focused=document.activeElement?.id==='popupSearch';
+ if(!el){
+  el=document.createElement('div');
+  el.id='popupRec';
+  el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label','ポップアップ記録中');
+  document.body.append(el);
+ }
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ const q=popupRecSearch.trim().toLowerCase();
+ const members=popupActiveMembers().filter(m=>!q||
+  String(m.name||'').toLowerCase().includes(q)||String(m.kana||m.reading||'').toLowerCase().includes(q));
+ const recent=popupRecentMembers().map(id=>data.members.find(m=>m.id===id));
+ const tile=m=>`<button type="button" class="popupMember ${last?.member===m.id?'last':''}" data-popup-tap="${esc(m.id)}">
+  <span class="popupMemberAvatar">${memberAvatar(m)}</span><span>${esc(m.name)}</span></button>`;
+ el.innerHTML=`<div class="popupRecSheet">
+  <header class="popupRecHead">
+   <h2>ポップアップ記録中</h2>
+   <button type="button" class="popupRecClose" data-popup-close aria-label="閉じる（記録は続きます）">${lu('x','20px')}</button>
+  </header>
+  <div class="popupRecStats">
+   <div><span>経過時間</span><b data-popup-stopwatch="${esc(p.start)}">${esc(popupStopwatch(popupElapsed(p)))}</b></div>
+   <div><span>交代</span><b>${taps.length}回</b></div>
+   <div><span>最後</span><b>${last?esc(popupMemberName(last.member))+' <small>'+esc(popupClock(last.when))+'</small>':'—'}</b></div>
+  </div>
+  <div class="popupRecFlash" aria-live="polite"></div>
+  <div class="popupRecBody">
+   <label class="popupSearch">${lu('search','16px')}<input id="popupSearch" type="search" placeholder="名前で探す" value="${esc(popupRecSearch)}" autocomplete="off"></label>
+   <button type="button" class="popupUnknown" data-popup-tap="">誰か分からない</button>
+   ${!q&&recent.length?`<h3>最近の人格</h3><div class="popupGrid">${recent.map(tile).join('')}</div>`:''}
+   <h3>${q?'見つかった人格':'すべての人格'}</h3>
+   <div class="popupGrid">${members.map(tile).join('')||'<div class="tiny muted">見つかりません</div>'}</div>
+  </div>
+  <footer class="popupRecFoot">
+   <button type="button" class="ghost" data-popup-undo ${taps.length?'':'disabled'}>直前の記録を取り消す</button>
+   <button type="button" class="primary" data-popup-end>記録を終了する</button>
+  </footer>
+ </div>`;
+ const search=el.querySelector('#popupSearch');
+ search.oninput=()=>{popupRecSearch=search.value;drawPopupRecorder()};
+ if(focused){search.focus();search.setSelectionRange(search.value.length,search.value.length)}
+ el.querySelector('[data-popup-close]').onclick=closePopupRecorder;
+ el.querySelectorAll('[data-popup-tap]').forEach(b=>b.onclick=()=>popupTap(b.dataset.popupTap));
+ el.querySelector('[data-popup-undo]').onclick=popupUndo;
+ el.querySelector('[data-popup-end]').onclick=()=>openPopupEnd();
+}
+
+function popupFlash(text){
+ const f=document.querySelector('#popupRec .popupRecFlash');
+ if(!f)return;
+ f.textContent=text;
+ f.classList.add('show');
+ clearTimeout(popupFlash.timer);
+ popupFlash.timer=setTimeout(()=>f.classList.remove('show'),1600);
+}
+
+async function popupTap(member){
+ await mergeDuplicatePopups();
+ const p=activePopup();
+ if(!p)return;
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ // 同じ人格を続けてタップしても数えない。「誰か分からない」の連続は別の人の可能性があるので数える。
+ if(member&&last&&last.member===member){
+  popupFlash(memberName(member)+' が続いているので数えません');
+  return;
+ }
+ const tap=stampSyncRecord({id:uid(),popupId:p.id,when:new Date().toISOString(),member:member||''});
+ data.popupTaps=[...popupTapList(),tap];
+ if(!await save()){data.popupTaps=popupTapList().filter(t=>t.id!==tap.id);return}
+ drawPopupRecorder();
+ popupFlash(popupMemberName(member)+' を記録しました');
+ if(page==='home')render();
+}
+
+async function popupUndo(){
+ const p=activePopup();
+ if(!p)return;
+ const taps=popupTaps(p.id);
+ const last=taps[taps.length-1];
+ if(!last)return;
+ const before=data.popupTaps;
+ recordDeletion('popupTaps',last.id);
+ data.popupTaps=popupTapList().filter(t=>t.id!==last.id);
+ if(!await save()){data.popupTaps=before;return}
+ drawPopupRecorder();
+ popupFlash(popupMemberName(last.member)+' の記録を取り消しました');
+ if(page==='home')render();
+}
+
+/* ---------- 入力の部品 ---------- */
+
+function popupConditionButtons(key,value){
+ return `<div class="switchCondition popupCondition">${POPUP_CONDITIONS.map(v=>`<button type="button" data-pc="${key}" data-value="${v}" aria-pressed="${value===v}" class="${value===v?'selected':''}">${v}</button>`).join('')}</div>`;
+}
+
+function popupMemberChips(selected){
+ return `<div class="popupChips">${popupActiveMembers().map(m=>`<button type="button" data-pm="${esc(m.id)}" aria-pressed="${selected.includes(m.id)}" class="${selected.includes(m.id)?'selected':''}">${esc(m.name)}</button>`).join('')||'<span class="tiny muted">人格が登録されていません</span>'}</div>`;
+}
+
+function bindPopupInputs(m,state){
+ m.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.pc;
+  state[key]=state[key]===b.dataset.value?'':b.dataset.value;
+  m.querySelectorAll(`[data-pc="${key}"]`).forEach(x=>{const on=x.dataset.value===state[key];x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+ });
+ m.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.pm;
+  state.members=state.members.includes(id)?state.members.filter(x=>x!==id):[...state.members,id];
+  const on=state.members.includes(id);
+  b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));
+ });
+}
+
+/* ---------- 終了の確認 ---------- */
+
+function openPopupEnd(){
+ const p=activePopup();
+ if(!p)return;
+ const end=new Date().toISOString();
+ const taps=popupTaps(p.id);
+ const state={
+  mind:p.mind||'',body:p.body||'',
+  members:[...new Set(taps.map(t=>t.member).filter(id=>id&&data.members.some(m=>m.id===id)))]
+ };
+ const last=taps[taps.length-1];
+ const m=modal('ポップアップ記録を終了',`
+  <div class="popupForm">
+   <dl class="popupEndInfo">
+    <dt>開始</dt><dd>${esc(popupDayTime(p.start))}</dd>
+    <dt>終了</dt><dd>${esc(popupDayTime(end))}</dd>
+    <dt>経過時間</dt><dd>${esc(popupDurationText(Date.parse(end)-Date.parse(p.start)))}</dd>
+    <dt>交代の回数</dt><dd>${taps.length}回</dd>
+    <dt>終了後の人格</dt><dd>${last?esc(popupMemberName(last.member)):'不明'}</dd>
+   </dl>
+   <label>確定した人格</label>
+   ${popupMemberChips(state.members)}
+   <label>個別の交代</label>
+   ${taps.length?`<ol class="popupTapsList">${taps.map(t=>`<li><span>${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b></li>`).join('')}</ol>`:'<div class="tiny muted">記録なし</div>'}
+   <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
+   <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
+   <label>きっかけ</label>
+   <input id="popupTrigger" maxlength="200" value="${esc(p.trigger||'')}" placeholder="分かれば">
+   <label>メモ</label>
+   <textarea id="popupMemo" rows="3">${esc(p.memo||'')}</textarea>
+  </div>`,'保存して終了');
+ m.classList.add('popupFormModal');
+ bindPopupInputs(m,state);
+ // 保存せずに閉じたら、記録中に戻る（記録はそのまま続く）。
+ m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{m.remove();drawPopupRecorder()});
+ const saveBtn=m.querySelector('#modalSave');
+ saveBtn.onclick=async()=>{
+  const current=activePopup();
+  if(!current||current.id!==p.id){m.remove();closePopupRecorder();render();return}
+  saveBtn.disabled=true;
+  const finalTaps=popupTaps(p.id);
+  const lastTap=finalTaps[finalTaps.length-1];
+  const before={popups:data.popups,switches:data.switches,member:data.currentMember,state:data.settings.currentMemberState};
+  const ended=stampSyncRecord({...current,status:'ended',end,members:state.members,mind:state.mind,body:state.body,
+   trigger:m.querySelector('#popupTrigger').value.trim(),memo:m.querySelector('#popupMemo').value},current);
+  data.popups=popupList().map(x=>x.id===p.id?ended:x);
+  // 終了時刻に、最後に記録した人格への通常の交代記録を1件だけ作る。最後が「誰か分からない」なら今の人格は不明。
+  if(lastTap?.member&&data.members.some(x=>x.id===lastTap.member)){
+   const sw=stampSyncRecord({id:uid(),when:popupLocal(Date.parse(end)),timeUnknown:false,
+    from:current.before||'',to:lastTap.member,mind:'',body:'',method:'',memo:'',popupId:p.id});
+   data.switches=[...data.switches,sw];
+   setCurrentMemberState(lastTap.member,sw.id);
+  }else{
+   setCurrentMemberState('');
+  }
+  if(!await save()){
+   data.popups=before.popups;data.switches=before.switches;data.currentMember=before.member;
+   data.settings.currentMemberState=before.state;saveBtn.disabled=false;return;
+  }
+  m.remove();
+  closePopupRecorder();
+  render();
+ };
+}
+
+/* ---------- 後から記録・編集 ---------- */
+
+function popupDateFields(prefix,value,unknown){
+ const local=popupMs(value)!==null?popupLocal(popupMs(value)):nowLocal();
+ return `<div class="switchDetailHeading"><label>${prefix==='ps'?'開始':'終了'}</label>
+  <label class="connectionToggle"><input type="checkbox" id="${prefix}Unknown" ${unknown?'checked':''}><span class="connectionTrack"></span><span>不明</span></label></div>
+  <div class="switchDateRow" id="${prefix}Row"><input type="date" id="${prefix}Date" value="${esc(local.slice(0,10))}"><input type="time" id="${prefix}Time" value="${esc(local.slice(11,16))}"></div>`;
+}
+
+function openPopupForm(id){
+ const old=popupList().find(p=>p.id===id)||null;
+ const realtime=old?.mode==='realtime';
+ const state={mind:old?.mind||'',body:old?.body||'',members:Array.isArray(old?.members)?[...old.members]:[]};
+ let rows=old?popupTaps(old.id).map(t=>({id:t.id,when:t.when,member:t.member})):[];
+ const memberOptions=sel=>`<option value="" ${!sel?'selected':''}>誰か分からない</option>`+
+  popupActiveMembers().map(m=>`<option value="${esc(m.id)}" ${sel===m.id?'selected':''}>${esc(m.name)}</option>`).join('');
+ const m=modal(old?'ポップアップを編集':'ポップアップを後から記録',`
+  <div class="popupForm">
+   ${popupDateFields('ps',old?.start,old?!old.start:false)}
+   ${popupDateFields('pe',old?.end,old?!old.end:false)}
+   <div class="popupElapsedLine">経過時間：<b id="popupElapsedOut">—</b></div>
+   ${realtime?'':`<div class="switchDetailHeading"><label>交代の回数</label>
+    <label class="connectionToggle"><input type="checkbox" id="pcUnknown" ${old&&!Number.isFinite(old.count)?'checked':''}><span class="connectionTrack"></span><span>不明</span></label></div>
+    <input type="number" id="pcCount" min="0" max="9999" inputmode="numeric" value="${Number.isFinite(old?.count)?old.count:''}">`}
+   <label>確定した人格</label>
+   ${popupMemberChips(state.members)}
+   <div class="switchMethodHeading"><label>個別の交代（任意）</label><button type="button" id="popupAddRow">${lu('plus','14px')} 追加</button></div>
+   <div id="popupRows"></div>
+   <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
+   <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
+   <label>きっかけ</label>
+   <input id="popupTrigger" maxlength="200" value="${esc(old?.trigger||'')}" placeholder="分かれば">
+   <label>メモ</label>
+   <textarea id="popupMemo" rows="3">${esc(old?.memo||'')}</textarea>
+  </div>`);
+ m.classList.add('popupFormModal');
+ bindPopupInputs(m,state);
+ const q=s=>m.querySelector(s);
+ const read=prefix=>{
+  if(q('#'+prefix+'Unknown').checked)return '';
+  const d=q('#'+prefix+'Date').value,t=q('#'+prefix+'Time').value;
+  if(!d||!t)return null;
+  const ms=Date.parse(d+'T'+t);
+  return Number.isFinite(ms)?new Date(ms).toISOString():null;
+ };
+ const drawDates=()=>{
+  for(const prefix of ['ps','pe'])q('#'+prefix+'Row').hidden=q('#'+prefix+'Unknown').checked;
+  const s=read('ps'),e=read('pe');
+  q('#popupElapsedOut').textContent=s&&e?popupDurationText(Date.parse(e)-Date.parse(s)):'不明';
+  if(q('#pcCount'))q('#pcCount').hidden=q('#pcUnknown').checked;
+ };
+ m.querySelectorAll('#psUnknown,#peUnknown,#psDate,#psTime,#peDate,#peTime,#pcUnknown').forEach(x=>x.onchange=x.oninput=drawDates);
+ drawDates();
+ const drawRows=()=>{
+  q('#popupRows').innerHTML=rows.map((r,i)=>{
+   const local=popupMs(r.when)!==null?popupLocal(popupMs(r.when)):nowLocal();
+   return `<div class="popupRowEdit"><input type="date" data-rd="${i}" value="${esc(local.slice(0,10))}"><input type="time" data-rt="${i}" value="${esc(local.slice(11,16))}">
+    <select data-rm="${i}">${memberOptions(r.member)}</select><button type="button" data-rx="${i}" aria-label="この交代を消す">${lu('x','16px')}</button></div>`;
+  }).join('')||'<div class="tiny muted">なし</div>';
+  const sync=i=>{const d=q(`[data-rd="${i}"]`).value,t=q(`[data-rt="${i}"]`).value;const ms=Date.parse(d+'T'+t);if(Number.isFinite(ms))rows[i].when=new Date(ms).toISOString()};
+  m.querySelectorAll('[data-rd],[data-rt]').forEach(x=>x.onchange=()=>sync(Number(x.dataset.rd??x.dataset.rt)));
+  m.querySelectorAll('[data-rm]').forEach(x=>x.onchange=()=>{rows[Number(x.dataset.rm)].member=x.value});
+  m.querySelectorAll('[data-rx]').forEach(x=>x.onclick=()=>{rows.splice(Number(x.dataset.rx),1);drawRows()});
+ };
+ drawRows();
+ q('#popupAddRow').onclick=()=>{
+  const base=rows.length?popupMs(rows[rows.length-1].when):(popupMs(read('ps'))??Date.now());
+  rows.push({id:'',when:new Date(base+60000).toISOString(),member:''});
+  drawRows();
+ };
+ const saveBtn=q('#modalSave');
+ saveBtn.onclick=async()=>{
+  const start=read('ps'),end=read('pe');
+  if(start===null||end===null){appAlert('日付と時刻を入れるか、「不明」にしてください。');return}
+  if(start&&end&&Date.parse(end)<Date.parse(start)){appAlert('終了が開始より前になっています。');return}
+  let count=old?.count??null;
+  if(!realtime){
+   const raw=q('#pcCount').value.trim();
+   if(q('#pcUnknown').checked||raw==='')count=null;
+   else{count=Number(raw);if(!Number.isInteger(count)||count<0){appAlert('交代の回数は0以上の整数で入れてください。');return}}
+  }
+  // 後から記録した時間帯に通常の交代記録があれば知らせる。既存の記録は消さない。
+  if(start&&end){
+   const s=Date.parse(start),e=Date.parse(end);
+   const overlap=data.switches.filter(r=>!r.timeUnknown&&r.popupId!==old?.id&&Date.parse(r.when)>=s&&Date.parse(r.when)<=e).length;
+   if(overlap&&!(await appConfirm(`この時間帯には通常の交代記録が${overlap}件あります。\n\n既存の記録は消さずに、このまま保存しますか？`)))return;
+  }
+  saveBtn.disabled=true;
+  const before={popups:data.popups,taps:data.popupTaps,sync:JSON.parse(JSON.stringify(data.sync))};
+  const record=stampSyncRecord({...(old||{}),id:old?.id||uid(),status:old?.status==='recording'?'recording':'ended',
+   mode:old?.mode||'later',start:start||'',end:end||'',before:old?.before||'',count,
+   members:state.members,mind:state.mind,body:state.body,trigger:q('#popupTrigger').value.trim(),memo:q('#popupMemo').value},old||undefined);
+  data.popups=old?popupList().map(p=>p.id===old.id?record:p):[...popupList(),record];
+  const oldTaps=old?popupTaps(old.id):[];
+  const keep=new Set(rows.filter(r=>r.id).map(r=>r.id));
+  for(const t of oldTaps)if(!keep.has(t.id))recordDeletion('popupTaps',t.id);
+  data.popupTaps=popupTapList().filter(t=>t.popupId!==record.id||keep.has(t.id)).map(t=>{
+   const r=rows.find(x=>x.id===t.id);
+   return r&&(r.when!==t.when||r.member!==t.member)?stampSyncRecord({...t,when:r.when,member:r.member},t):t;
+  });
+  for(const r of rows.filter(r=>!r.id))data.popupTaps.push(stampSyncRecord({id:uid(),popupId:record.id,when:r.when,member:r.member}));
+  if(!await save()){data.popups=before.popups;data.popupTaps=before.taps;data.sync=before.sync;saveBtn.disabled=false;return}
+  m.remove();
+  render();
+ };
+}
+
+async function deletePopup(id){
+ const p=popupList().find(x=>x.id===id);
+ if(!p)return;
+ if(!(await appConfirm('このポップアップの記録を削除しますか？\n個別の交代もいっしょに消えます。通常の交代記録は消えません。')))return;
+ const before={popups:data.popups,taps:data.popupTaps,sync:JSON.parse(JSON.stringify(data.sync))};
+ recordDeletion('popups',id);
+ for(const t of popupTaps(id))recordDeletion('popupTaps',t.id);
+ data.popups=popupList().filter(x=>x.id!==id);
+ data.popupTaps=popupTapList().filter(t=>t.popupId!==id);
+ if(!await save()){data.popups=before.popups;data.popupTaps=before.taps;data.sync=before.sync;return}
+ if(p.status==='recording')closePopupRecorder();
+ render();
+}
+
+// 画面のどこにあっても効くように、ボタンの押下は document でまとめて受ける。
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-popup],[data-popup-toggle],[data-popup-edit],[data-popup-delete]');
+ if(!t||t.closest('#popupRec'))return;
+ if(t.dataset.popup==='menu')openPopupMenu();
+ else if(t.dataset.popup==='open'){mergeDuplicatePopups().then(()=>activePopup()?openPopupRecorder():render())}
+ else if(t.dataset.popupToggle){const id=t.dataset.popupToggle;popupExpanded.has(id)?popupExpanded.delete(id):popupExpanded.add(id);render()}
+ else if(t.dataset.popupEdit)openPopupForm(t.dataset.popupEdit);
+ else if(t.dataset.popupDelete)deletePopup(t.dataset.popupDelete);
+});
+
+// 経過時間は開始日時から毎秒計算し直す（アプリを閉じても開始日時から正しく出る）。
+setInterval(()=>{
+ if(document.hidden)return;
+ document.querySelectorAll('[data-popup-stopwatch]').forEach(el=>{el.textContent=popupStopwatch(Date.now()-Date.parse(el.dataset.popupStopwatch))});
+ document.querySelectorAll('[data-popup-elapsed]').forEach(el=>{el.textContent=popupDurationText(Date.now()-Date.parse(el.dataset.popupElapsed))});
+},1000);
+
+// ホームの「今日の交代履歴」に、ポップアップを1件ずつ時刻順に差し込む。
+function popupMergeToday(itemsHtml){
+ const extra=popupTodayItems();
+ if(!extra.length)return itemsHtml;
+ const box=document.createElement('div');
+ box.innerHTML=itemsHtml;
+ const nodes=[...box.children];
+ for(const item of extra.sort((a,b)=>b.ms-a.ms)){
+  const holder=document.createElement('div');
+  holder.innerHTML=item.html;
+  const node=holder.firstElementChild;
+  node.dataset.ms=item.ms;
+  const at=nodes.findIndex(n=>Number(n.dataset.ms||0)<item.ms);
+  if(at<0)nodes.push(node);else nodes.splice(at,0,node);
+ }
+ return nodes.map(n=>n.outerHTML).join('');
+}
+
+
+/*
+ * フレンド・DM・グループ・パートナー（TODO 5〜8）の画面。
+ * - クラウドとのやり取りは social.js（window.memoriaSocial）。ここは画面と、自分の記録との橋渡しだけ。
+ * - 相手に見せるのは「見せる範囲の写し（shares）」だけ。相手ごとの設定は data.settings.shareSettings[相手uid]。
+ *   はじめはすべて「見せない」。
+ * - アカウントの種類は data.settings.accountType（'did' / 'partner'）。登録のときに1回だけ決まり、変えられない。
+ */
+const SHARE_ITEMS=[
+ ['current','今出ている人格','名前とアイコン、いつから出ているか'],
+ ['members','人格の一覧・プロフィール','人格の名前とアイコンの一覧'],
+ ['details','人格の状態と詳しい情報','体調（心・体）、どうやって表に出たか、できること、好き嫌いなど'],
+ ['switches','交代の履歴','最近の交代とポップアップ'],
+ ['meds','服薬の状況','薬の一覧と、今日・昨日の記録']
+];
+const REACTIONS=[['heart','好き'],['thumbsUp','いいね'],['smile','うれしい'],['check','了解']];
+let socialRenderTimer=0;
+let socialSeen={requests:null,chats:null};
+let friendView='';
+let friendFrom='master';
+let friendTab='members';
+let socialSender='';
+let socialDraft='';
+
+function social(){return window.memoriaSocial||null}
+function socialState(){return social()?.getState()||{incoming:[],outgoing:[],friendships:[],profiles:{},shares:{},myShares:{},partnerLinks:[],inbox:[],chats:[],messages:{},profile:null,uid:null}}
+function myUid(){return socialState().uid||window.firebaseCurrentUser?.uid||''}
+function accountType(){return data.settings.accountType==='partner'?'partner':'did'}
+function isPartnerAccount(){return accountType()==='partner'}
+function socialProfile(uid){return socialState().profiles[uid]||null}
+function socialName(uid){const p=socialProfile(uid);return p?.name||(p?.type==='partner'?'パートナー':'名前のない家')}
+function socialIcon(uid,size=44){
+ const icon=socialProfile(uid)?.icon;
+ if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
+ return `<span class="houseIcon houseIconEmpty" style="width:${size}px;height:${size}px">${lu('house',Math.round(size*.46)+'px')}</span>`;
+}
+function socialFriendUids(){const me=myUid();return socialState().friendships.map(f=>f.users.find(u=>u!==me)).filter(Boolean)}
+function socialFriends(){return socialFriendUids()}
+// パートナーの数：DIDなら「自分を支えているパートナー」、パートナーなら「支えている家」
+function socialPartners(){
+ const me=myUid();
+ return socialState().partnerLinks.filter(l=>isPartnerAccount()?l.partner===me:l.did===me);
+}
+function myFriendId(){return socialState().profile?.friendId||''}
+function partnerLinkFor(did,partner){return socialState().partnerLinks.find(l=>l.did===did&&l.partner===partner)||null}
+function shareSettingsFor(uid){const all=data.settings.shareSettings||{};return {current:false,members:false,details:false,switches:false,meds:false,...(all[uid]||{})}}
+
+/* ---------- 起動と更新 ---------- */
+
+// 今あるアカウントはすべて DID。新しく作ったときだけ、登録画面で選んだ種類にする（後から変えない）。
+function ensureAccountType(){
+ if(data.settings.accountType)return;
+ const pending=localStorage.getItem('memoria-account-type-pending');
+ data.settings.accountType=pending==='partner'?'partner':'did';
+ localStorage.removeItem('memoria-account-type-pending');
+ save();
+}
+
+async function startSocial(){
+ const api=social();
+ const uid=window.firebaseCurrentUser?.uid;
+ if(!api||!uid)return;
+ if(!data.settings.accountType){
+  const pending=localStorage.getItem('memoria-account-type-pending');
+  // 今あるアカウントはすべて DID。新しく作ったときだけ、登録画面で選んだ種類にする。
+  data.settings.accountType=pending==='partner'?'partner':'did';
+  localStorage.removeItem('memoria-account-type-pending');
+  await save();
+ }
+ api.start(uid);
+ publishMyProfile();
+}
+
+let lastPublished='';
+async function publishMyProfile(){
+ const api=social();
+ if(!api||!myUid())return;
+ const icon=typeof data.settings.systemIcon==='string'&&data.settings.systemIcon.length<300000?data.settings.systemIcon:'';
+ const fields={type:accountType(),name:houseName(),icon,bio:houseBio()};
+ const text=JSON.stringify(fields);
+ if(text===lastPublished)return;
+ try{await api.publishProfile(fields);lastPublished=text}catch(e){console.warn('プロフィールを公開できませんでした',e)}
+}
+
+window.addEventListener('social-changed',e=>{
+ const kind=e.detail?.kind||'';
+ if(kind==='inbox')ingestPartnerInbox();
+ if(kind==='requests'||kind==='chats')socialNotify();
+ if(kind==='friends'||kind==='partners')scheduleShareSync(300);
+ clearTimeout(socialRenderTimer);
+ socialRenderTimer=setTimeout(()=>{
+  if(cloudPhase!=='ready')return;
+  if(userIsTyping()&&!(kind.startsWith('messages:')&&page==='chat')){nav();return}
+  if(kind.startsWith('messages:')&&page==='chat'&&document.activeElement?.id==='talkText'){refreshSocialTimeline();return}
+  render();
+ },120);
+});
+
+// 新しいフレンド申請・DMを通知する。最初の1回（起動直後）は「既に届いていたもの」なので通知しない。
+function socialNotify(){
+ const st=socialState();
+ const me=myUid();
+ const reqIds=st.incoming.map(r=>r.from);
+ if(socialSeen.requests){
+  for(const from of reqIds){
+   if(!socialSeen.requests.includes(from)){
+    // 相手のプロフィールがまだ届いていないことがあるので、名前を読んでから通知する
+    const id='friend-'+from+'-'+Date.now().toString(36).slice(0,-3);
+    const notify=name=>addNotice({id,type:'social',title:name,body:'フレンド申請が届きました',target:'friends'});
+    if(socialProfile(from))notify(socialName(from));
+    else social().getProfile(from).then(p=>notify(p?.name||'名前のない家')).catch(()=>notify('名前のない家'));
+   }
+  }
+ }
+ socialSeen.requests=reqIds;
+ const latest=Object.fromEntries(st.chats.map(c=>[c.id,c.lastMessageAt||'']));
+ if(socialSeen.chats){
+  for(const c of st.chats){
+   const prev=socialSeen.chats[c.id]||'';
+   const mine=(c.lastReadAt||{})[me]||'';
+   const viewing=page==='chat'&&talkRoom==='x:'+c.id&&!document.hidden;
+   if(c.lastMessageAt&&c.lastMessageAt>prev&&c.lastMessageAt>mine&&!viewing){
+    addNotice({id:'dm-'+c.id+'-'+c.lastMessageAt,type:'dm',title:chatTitle(c),body:c.lastText||'新しいメッセージ',target:'chat:'+c.id});
+   }
+  }
+ }
+ socialSeen.chats=latest;
+}
+
+function socialUnreadCount(){
+ const me=myUid();
+ return socialState().chats.filter(c=>c.lastMessageAt&&c.lastMessageAt>((c.lastReadAt||{})[me]||'')).length;
+}
+
+/* ---------- 見せる範囲の写し（shares）を書く ---------- */
+
+let shareTimer=0;
+function scheduleShareSync(delay=1500){
+ clearTimeout(shareTimer);
+ shareTimer=setTimeout(syncShares,delay);
+}
+
+function shareMember(m,withPhoto){
+ const photo=withPhoto&&validMemberPhoto(m?.photo)&&m.photo.length<120000?m.photo:'';
+ return {id:m.id,name:m.name||'',icon:String(m.icon||'').slice(0,4),photo};
+}
+
+function sharePayload(viewer){
+ const allow=shareSettingsFor(viewer);
+ const me=myUid();
+ const link=partnerLinkFor(me,viewer);
+ const out={house:{name:houseName(),bio:houseBio()},allow};
+ const current=data.members.find(m=>m.id===data.currentMember);
+ const state=currentSwitchState();
+ const popup=activePopup();
+ if(allow.current){
+  out.current=popup?{popup:true,since:popup.start}:
+   current?{...shareMember(current,true),since:state.uncertain?'':(state.since?.when||'')}:null;
+ }
+ const members=data.members.filter(m=>!isDepartedMember(m));
+ if(allow.members||link?.canSwitches){
+  out.members=members.map(m=>shareMember(m,allow.members&&members.length<=40));
+ }
+ if(allow.details&&current){
+  const pick={};
+  for(const [k,v] of Object.entries(current)){
+   if(['id','photo','syncMeta','icon','name'].includes(k))continue;
+   if(typeof v==='string'&&v.trim()&&v.length<=1500)pick[k]=v;
+   else if(Array.isArray(v)&&v.every(x=>typeof x==='string')&&v.join('').length<=1500)pick[k]=v;
+  }
+  out.details={memberId:current.id,mind:state.uncertain?'':state.last?.mind||'',body:state.uncertain?'':state.last?.body||'',method:state.last?.method||'',fields:pick};
+ }
+ if(allow.switches){
+  out.switches=data.switches.slice().sort(compareSwitchHistory).slice(0,60).map(r=>({
+   when:r.when,timeUnknown:!!r.timeUnknown,to:r.to,name:memberName(r.to),mind:r.mind||'',body:r.body||'',method:r.method||'',by:r.recordedByName||''}));
+  out.popups=popupList().slice().sort((a,b)=>popupSortMs(b)-popupSortMs(a)).slice(0,20).map(p=>({start:p.start,end:p.end,status:p.status,count:popupCount(p)}));
+ }
+ if(allow.meds||link?.canMeds){
+  const meds=medicationRecords().filter(medicationIsActive);
+  out.meds={
+   day:medicationDay(),
+   cutoff:medicationCutoff(),
+   list:meds.map(m=>({id:m.id,name:m.name||'',dose:m.dose||'',scheduleType:m.scheduleType||'',timings:Array.isArray(m.timings)?m.timings:[],dailyCount:m.dailyCount||''})),
+   doses:allow.meds?data.doses.filter(r=>{const d=medicationDoseDay(r);return d===medicationDay()||d===memoShift(medicationDay(),-1)})
+    .slice(-200).map(r=>({med:r.med,timing:r.timing,status:r.status,day:medicationDoseDay(r),when:r.when||'',by:r.recordedByName||''})):[]
+  };
+ }
+ return out;
+}
+
+async function syncShares(){
+ const api=social();
+ if(!api||cloudPhase!=='ready'||!myUid()||isPartnerAccount())return;
+ publishMyProfile();
+ for(const viewer of socialFriendUids()){
+  try{await api.writeShare(viewer,sharePayload(viewer))}catch(e){console.warn('見せる範囲を書けませんでした',e?.code||e)}
+ }
+}
+setInterval(()=>{if(!document.hidden)scheduleShareSync(10)},60000);
+
+/* ---------- パートナーが記録したものを受け取る（DID側） ---------- */
+
+let ingesting=false;
+async function ingestPartnerInbox(){
+ const api=social();
+ if(!api||ingesting||cloudPhase!=='ready'||isPartnerAccount())return;
+ const me=myUid();
+ const items=socialState().inbox.filter(i=>i.did===me);
+ if(!items.length)return;
+ ingesting=true;
+ try{
+  for(const item of items){
+   const link=partnerLinkFor(me,item.partner);
+   const by={recordedBy:item.partner,recordedByName:item.partnerName||socialName(item.partner)};
+   const r=item.record||{};
+   let ok=false;
+   if(item.kind==='dose'&&link?.canMeds){
+    const med=medicationRecords().find(m=>m.id===r.med);
+    if(med&&['朝','昼','夜','寝る前','いつでも','頓服'].includes(r.timing)){
+     const when=Number.isFinite(Date.parse(r.when))?r.when:new Date().toISOString();
+     data.doses.push(stampSyncRecord({id:uid(),med:med.id,medName:med.name,dose:med.dose||'',timing:r.timing,status:'服用した',groupId:uid(),when,...by}));
+     ok=true;
+    }
+   }else if(item.kind==='switch'&&link?.canSwitches){
+    if(data.members.some(m=>m.id===r.to)){
+     const when=typeof r.when==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.when)?r.when:nowLocal();
+     const sw=stampSyncRecord({id:uid(),when,timeUnknown:false,from:data.currentMember||'',to:r.to,
+      mind:String(r.mind||'').slice(0,2),body:String(r.body||'').slice(0,2),method:String(r.method||'').slice(0,60),memo:String(r.memo||'').slice(0,2000),...by});
+     data.switches.push(sw);
+     setCurrentMemberState(r.to,sw.id);
+     ok=true;
+    }
+   }
+   if(ok&&!(await save()))break;
+   await api.consumeInbox(item.id).catch(()=>{});
+  }
+ }finally{ingesting=false}
+ render();
+}
+
+/* ---------- フレンドID・シェア・探す ---------- */
+
+function openFriendIdEditor(){
+ const m=modal('フレンドID',`
+  <p class="tiny muted">英数字と _（アンダーバー）で4〜20文字。ほかの人と同じIDは使えません。あとから変えられます。</p>
+  <div class="friendIdField"><span>@</span><input id="friendIdInput" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(myFriendId())}" placeholder="shizuku_house"></div>
+  <p class="houseError" id="friendIdError" role="alert" hidden></p>`,'決める');
+ const input=m.querySelector('#friendIdInput');
+ const error=m.querySelector('#friendIdError');
+ const btn=m.querySelector('#modalSave');
+ btn.onclick=async()=>{
+  const v=input.value.trim().replace(/^@/,'');
+  const show=t=>{error.textContent=t;error.hidden=false};
+  if(!/^[A-Za-z0-9_]{4,20}$/.test(v))return show('英数字と _ で4〜20文字にしてください。');
+  btn.disabled=true;
+  try{
+   await publishMyProfile();
+   await social().claimFriendId(v);
+   m.remove();appToast('フレンドIDを決めました');render();
+  }catch(e){
+   show(e?.message==='taken'?'このIDはほかの人が使っています。':'決められませんでした。通信を確かめてください。');
+   btn.disabled=false;
+  }
+ };
+}
+
+function appLink(){return location.origin+location.pathname}
+
+async function openProfileShare(){
+ const id=myFriendId();
+ if(!id){openFriendIdEditor();return}
+ const url=appLink()+'#add='+encodeURIComponent(id);
+ const m=modal('プロフィールをシェア',`
+  <div class="shareCard">
+   <div class="shareQr" id="shareQr" aria-label="QRコード"></div>
+   <b>${esc(houseName()||'わたしの家')}</b>
+   <button type="button" class="profileId" data-copy-friend-id="${esc(id)}">@${esc(id)}</button>
+   <p class="tiny muted">相手にこのQRコードを読んでもらうと、フレンド申請の画面が開きます。</p>
+  </div>
+  <div class="actions shareActions">
+   <button type="button" class="ghost" id="shareScan">${lu('scanLine','16px')} QRコードを読み込む</button>
+   <button type="button" class="ghost" id="shareCopyLink">${lu('link','16px')} リンクをコピー</button>
+  </div>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#shareCopyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);appToast('リンクをコピーしました')}catch{appAlert(url)}};
+ m.querySelector('#shareScan').onclick=()=>{m.remove();openQrScanner()};
+ m.querySelector('[data-copy-friend-id]').onclick=async()=>{try{await navigator.clipboard.writeText('@'+id);appToast('コピーしました')}catch{}};
+ try{m.querySelector('#shareQr').innerHTML=await social().qrSvg(url)}catch{m.querySelector('#shareQr').textContent='QRコードを作れませんでした'}
+}
+
+async function openQrScanner(){
+ const m=modal('QRコードを読み込む',`
+  <div class="qrScan"><video id="qrVideo" playsinline muted></video><div class="qrFrame" aria-hidden="true"></div></div>
+  <p class="tiny muted" id="qrHint">相手のプロフィールのQRコードを、枠の中に入れてください。</p>`,'やめる');
+ const video=m.querySelector('#qrVideo');
+ let stream=null,stopped=false;
+ const stop=()=>{stopped=true;stream?.getTracks().forEach(t=>t.stop())};
+ m.querySelector('#modalSave').onclick=()=>{stop();m.remove()};
+ m.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',stop));
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  video.srcObject=stream;await video.play();
+ }catch{
+  m.querySelector('#qrHint').textContent='カメラを使えませんでした。iPhoneの「カメラ」アプリでQRコードを読んでも、申請の画面が開きます。';
+  return;
+ }
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const tick=async()=>{
+  if(stopped||!document.body.contains(m))return stop();
+  if(video.videoWidth){
+   canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+   ctx.drawImage(video,0,0);
+   const text=await social().readQr(ctx.getImageData(0,0,canvas.width,canvas.height));
+   const id=(text.match(/#add=([A-Za-z0-9_]{4,20})/)||text.match(/^@?([A-Za-z0-9_]{4,20})$/)||[])[1];
+   if(id){stop();m.remove();openFriendFind(id);return}
+  }
+  setTimeout(tick,250);
+ };
+ tick();
+}
+
+function friendRowHtml(uid,extra=''){
+ const p=socialProfile(uid);
+ return `<div class="friendRow">
+  <button type="button" class="friendRowMain" data-friend-open="${esc(uid)}">
+   ${socialIcon(uid,44)}
+   <span><b>${esc(socialName(uid))}</b>${p?.friendId?`<small>@${esc(p.friendId)}</small>`:''}${p?.type==='partner'?'<small class="friendType">パートナー</small>':''}</span>
+  </button>${extra}
+ </div>`;
+}
+
+async function openFriendFind(prefill=''){
+ const st=socialState();
+ const m=modal('フレンドを探す',`
+  ${st.incoming.length?`<h3 class="friendHead">届いている申請</h3>${st.incoming.map(r=>friendRowHtml(r.from,`
+   <span class="friendRowBtns"><button type="button" class="primary small" data-accept="${esc(r.from)}">承認</button><button type="button" class="ghost small" data-decline="${esc(r.from)}">断る</button></span>`)).join('')}`:''}
+  <label for="friendSearch">フレンドIDで探す</label>
+  <div class="friendIdField"><span>@</span><input id="friendSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="相手のフレンドID" value="${esc(prefill)}"><button type="button" class="primary small" id="friendSearchGo">探す</button></div>
+  <div id="friendResult"></div>
+  <p class="tiny muted">メールアドレスでは探せません。相手にフレンドIDかQRコードを教えてもらってください。</p>
+  ${st.outgoing.length?`<h3 class="friendHead">申請中</h3>${st.outgoing.map(r=>friendRowHtml(r.to,`<button type="button" class="ghost small" data-cancel-req="${esc(r.to)}">取り消す</button>`)).join('')}`:''}`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ const act=async(fn,done)=>{try{await fn();appToast(done);m.remove();render()}catch(e){appAlert('うまくいきませんでした。通信を確かめてください。')}};
+ m.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>act(()=>social().acceptRequest(b.dataset.accept),'フレンドになりました'));
+ m.querySelectorAll('[data-decline]').forEach(b=>b.onclick=()=>act(()=>social().declineRequest(b.dataset.decline),'申請を断りました'));
+ m.querySelectorAll('[data-cancel-req]').forEach(b=>b.onclick=()=>act(()=>social().cancelRequest(b.dataset.cancelReq),'申請を取り消しました'));
+ m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
+ const out=m.querySelector('#friendResult');
+ const search=async()=>{
+  const v=m.querySelector('#friendSearch').value.trim();
+  out.innerHTML='<div class="tiny muted">探しています…</div>';
+  let p=null;
+  try{p=await social().findByFriendId(v)}catch{}
+  if(!p){out.innerHTML='<div class="empty">見つかりませんでした。IDを確かめてください。</div>';return}
+  const me=myUid();
+  const friend=socialFriendUids().includes(p.uid);
+  const sent=st.outgoing.some(r=>r.to===p.uid);
+  out.innerHTML=`<div class="friendFound">
+   ${p.icon?`<img class="houseIcon" src="${esc(p.icon)}" alt="" style="width:56px;height:56px">`:`<span class="houseIcon houseIconEmpty" style="width:56px;height:56px">${lu('house','26px')}</span>`}
+   <div><b>${esc(p.name||'名前のない家')}</b><small>@${esc(p.friendId||'')}${p.type==='partner'?'・パートナー':''}</small>${p.bio?`<p>${esc(p.bio)}</p>`:''}</div>
+   ${p.uid===me?'<span class="tiny muted">あなたです</span>':friend?'<span class="tiny muted">フレンドです</span>':sent?'<span class="tiny muted">申請中</span>':`<button type="button" class="primary" id="friendSend">申請する</button>`}
+  </div>`;
+  out.querySelector('#friendSend')?.addEventListener('click',()=>act(()=>social().sendRequest(p.uid),'フレンド申請を送りました'));
+ };
+ m.querySelector('#friendSearchGo').onclick=search;
+ m.querySelector('#friendSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
+ if(prefill)search();
+}
+
+function openSocialList(kind){
+ const me=myUid();
+ if(kind==='partners'){
+  const links=socialPartners();
+  const title=isPartnerAccount()?'支えている家':'パートナー';
+  const m=modal(title,`
+   ${links.map(l=>friendRowHtml(isPartnerAccount()?l.did:l.partner,`<span class="tiny muted">${l.canMeds||l.canSwitches?'記録できる':'見守り'}</span>`)).join('')||
+    `<div class="empty">${isPartnerAccount()?'まだ支えている家はありません。DIDの家とフレンドになり、相手にパートナーにしてもらいます。':'まだパートナーはいません。パートナーのアカウントとフレンドになり、相手のページの「フレンド中」から「パートナーにする」を選びます。'}</div>`}`,'閉じる');
+  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
+  return;
+ }
+ const st=socialState();
+ const m=modal('フレンド',`
+  ${st.incoming.length?`<button type="button" class="friendRequestsBtn" id="openRequests">${lu('userPlus','18px')} 届いている申請 ${st.incoming.length}件</button>`:''}
+  ${socialFriendUids().map(u=>friendRowHtml(u)).join('')||'<div class="empty">まだフレンドはいません。右上の人型＋のボタンから、フレンドIDで探して申請できます。</div>'}`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelector('#openRequests')?.addEventListener('click',()=>{m.remove();openFriendFind()});
+ m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
+}
+
+/* ---------- 相手のページ ---------- */
+
+function openFriendPage(uid){
+ if(!uid)return;
+ friendView=uid;
+ friendTab='members';
+ if(page!=='friend')friendFrom=page;
+ page='friend';
+ render();
+ window.scrollTo(0,0);
+}
+
+function friendPage(){
+ const uid=friendView;
+ const p=socialProfile(uid);
+ const share=socialState().shares[uid]||null;
+ const friend=socialFriendUids().includes(uid);
+ const me=myUid();
+ const link=partnerLinkFor(uid,me)||partnerLinkFor(me,uid);
+ const members=Array.isArray(share?.members)?share.members:[];
+ const currentId=share?.current&&!share.current.popup?share.current.id:'';
+ const tabs=[['members','人格','users'],['switches','履歴','arrowLeftRight'],['meds','服薬','pill']];
+ if(!tabs.some(t=>t[0]===friendTab))friendTab='members';
+ const avatar=m=>validMemberPhoto(m.photo)?`<img class="memberPhoto" src="${esc(m.photo)}" alt="">`:esc(m.icon||'☾');
+ let body='';
+ if(!share){
+  body=`<div class="empty">${friend?'この家は、まだ何も見せていません。':'フレンドになると、相手が見せている記録がここに出ます。'}</div>`;
+ }else if(friendTab==='members'){
+  body=members.length?`<div class="profileGrid">${members.map(m=>`<div class="gridTile ${m.id===currentId?'friendCurrent':''}"><span class="gridAvatar">${avatar(m)}</span><span class="gridName">${esc(m.name)}</span>${m.id===currentId?'<span class="gridSub">今出ている</span>':''}</div>`).join('')}</div>`
+   :share.current?.name?`<div class="profileGrid"><div class="gridTile friendCurrent"><span class="gridAvatar">${avatar(share.current)}</span><span class="gridName">${esc(share.current.name)}</span><span class="gridSub">今出ている</span></div></div>`
+   :'<div class="empty">人格の一覧は見せていません。</div>';
+  if(share.details){
+   const d=share.details;
+   body+=`<section class="card friendDetails"><h3>今の状態</h3><p>心 ${esc(d.mind||'—')}　体 ${esc(d.body||'—')}${d.method?'　'+esc(d.method):''}</p>
+    ${Object.entries(d.fields||{}).slice(0,12).map(([k,v])=>`<div class="tiny"><b>${esc(k)}</b> ${esc(Array.isArray(v)?v.join('、'):v)}</div>`).join('')}</section>`;
+  }
+ }else if(friendTab==='switches'){
+  const list=Array.isArray(share.switches)?share.switches:null;
+  body=list?`<section class="card">${list.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span><small>心 ${esc(r.mind||'—')} 体 ${esc(r.body||'—')}${r.by?'　'+esc(r.by)+'が記録':''}</small></div>`).join('')||'<div class="empty">記録はありません</div>'}</section>`
+   :'<div class="empty">交代の履歴は見せていません。</div>';
+ }else{
+  body=share.meds?.doses&&share.allow?.meds?friendMedsHtml(share):'<div class="empty">服薬の状況は見せていません。</div>';
+ }
+ return `<div class="pushBar"><button type="button" class="ghost pushBack" data-friend-back aria-label="戻る">${lu('chevronLeft','22px')}</button><b>${esc(socialName(uid))}</b><span></span></div>
+ <section class="profileHead">
+  <div class="profileTop">
+   <span class="profileAvatar">${socialIcon(uid,86)}</span>
+   <div class="profileStats">
+    <span class="profileStat"><b>${share?.current?(share.current.popup?'?':esc(share.current.name||'—')):'—'}</b><span>今出ている人格</span></span>
+   </div>
+  </div>
+  <div class="profileText">
+   <h1 class="profileName">${esc(socialName(uid))}</h1>
+   ${p?.friendId?`<span class="profileId">@${esc(p.friendId)}</span>`:''}
+   ${p?.type==='partner'?'<span class="friendType">パートナー</span>':''}
+   ${p?.bio?`<p class="profileBio">${esc(p.bio)}</p>`:''}
+  </div>
+  <div class="profileActions">
+   ${friend?`<button type="button" class="profileBtn" data-friend-dm="${esc(uid)}">${lu('messageCircle','16px')} メッセージ</button>
+    <button type="button" class="profileBtn" data-friend-menu="${esc(uid)}">${lu('userCheck','16px')} フレンド中</button>`
+   :`<button type="button" class="profileBtn" data-friend-request="${esc(uid)}">${lu('userPlus','16px')} フレンド申請</button>`}
+  </div>
+  ${link?`<p class="tiny muted friendLinkNote">${link.did===me?'あなたの家のパートナーです':'あなたが支えている家です'}</p>`:''}
+ </section>
+ <div class="profileTabsWrap"><div class="profileTabs" role="tablist">
+  ${tabs.map(([id,label,icon])=>`<button type="button" role="tab" class="profileTab ${friendTab===id?'active':''}" aria-selected="${friendTab===id}" data-friend-tab="${id}">${lu(icon,'22px')}<span>${label}</span></button>`).join('')}
+ </div></div>
+ <div class="friendBody">${body}</div>`;
+}
+
+function friendMedsHtml(share){
+ const meds=share.meds;
+ const byTiming={};
+ for(const m of meds.list){
+  const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:m.timings;
+  for(const t of ts)(byTiming[t]=byTiming[t]||[]).push(m);
+ }
+ const order=['朝','昼','夜','寝る前','いつでも','頓服'];
+ return `<section class="card">${order.filter(t=>byTiming[t]).map(t=>`<h3>${esc(t)}</h3>${byTiming[t].map(m=>{
+  const recs=meds.doses.filter(r=>r.med===m.id&&r.timing===t&&r.day===meds.day);
+  const taken=recs.filter(r=>r.status==='服用した');
+  const skipped=recs.some(r=>r.status==='スキップ');
+  return `<div class="friendMed"><b>${esc(m.name)}</b><span>${taken.length?'飲んだ '+taken.map(r=>esc(popupClock(r.when))+(r.by?'（'+esc(r.by)+'が記録）':'')).join('・'):skipped?'スキップ':'まだ'}</span></div>`;
+ }).join('')}`).join('')||'<div class="empty">薬は登録されていません</div>'}</section>`;
+}
+
+function openFriendMenu(uid){
+ const me=myUid();
+ const p=socialProfile(uid);
+ const canPartner=!isPartnerAccount()&&p?.type==='partner';
+ const link=partnerLinkFor(me,uid);
+ const supported=partnerLinkFor(uid,me);
+ const m=modal(socialName(uid),`
+  <div class="friendMenu">
+   ${!isPartnerAccount()?`<button type="button" data-fm="share">${lu('slidersHorizontal','18px')} 見せる範囲</button>`:''}
+   ${canPartner?`<button type="button" data-fm="partner">${lu('users','18px')} ${link?'パートナーの設定':'パートナーにする'}</button>`:''}
+   ${supported?`<button type="button" data-fm="stopSupport">${lu('userX','18px')} この家を支えるのをやめる</button>`:''}
+   <button type="button" data-fm="unfriend">${lu('userX','18px')} フレンドを解除</button>
+   <button type="button" class="danger" data-fm="block">${lu('x','18px')} ブロック</button>
+  </div>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ const on=(k,fn)=>m.querySelector(`[data-fm="${k}"]`)?.addEventListener('click',fn);
+ on('share',()=>{m.remove();openShareSettings(uid)});
+ on('partner',()=>{m.remove();openPartnerSettings(uid)});
+ on('stopSupport',async()=>{if(!(await appConfirm(socialName(uid)+'を支えるのをやめますか？')))return;await social().removePartner(uid,me).catch(()=>{});m.remove();render()});
+ on('unfriend',async()=>{
+  if(!(await appConfirm(socialName(uid)+'とのフレンドを解除しますか？\n見せていた記録は見えなくなり、DMも送れなくなります。')))return;
+  try{await social().unfriend(uid);m.remove();appToast('フレンドを解除しました');page=friendFrom;render()}catch{appAlert('解除できませんでした。通信を確かめてください。')}
+ });
+ on('block',async()=>{
+  if(!(await appConfirm(socialName(uid)+'をブロックしますか？\nフレンドが解除され、相手はもう申請できなくなります。')))return;
+  try{await social().block(uid);m.remove();appToast('ブロックしました');page=friendFrom;render()}catch{appAlert('ブロックできませんでした。通信を確かめてください。')}
+ });
+}
+
+function toggleRow(key,label,note,on){
+ return `<label class="shareToggle"><span><b>${esc(label)}</b><small>${esc(note)}</small></span>
+  <span class="connectionToggle"><input type="checkbox" data-share-key="${key}" ${on?'checked':''}><span class="connectionTrack"></span></span></label>`;
+}
+
+function openShareSettings(uid){
+ const now=shareSettingsFor(uid);
+ const m=modal('見せる範囲',`
+  <p class="tiny muted">${esc(socialName(uid))}に見せる項目を選びます。はじめはすべて見せません。いつでも変えられます。</p>
+  ${SHARE_ITEMS.map(([k,l,n])=>toggleRow(k,l,n,now[k])).join('')}`);
+ m.querySelector('#modalSave').onclick=async()=>{
+  const next={};
+  m.querySelectorAll('[data-share-key]').forEach(i=>next[i.dataset.shareKey]=i.checked);
+  const before=data.settings.shareSettings;
+  data.settings.shareSettings={...(before||{}),[uid]:next};
+  if(!await save()){data.settings.shareSettings=before;return}
+  m.remove();appToast('保存しました');scheduleShareSync(10);render();
+ };
+}
+
+function openPartnerSettings(uid){
+ const me=myUid();
+ const link=partnerLinkFor(me,uid);
+ const m=modal('パートナーの設定',`
+  <p class="tiny muted">${esc(socialName(uid))}をこの家のパートナーにします。見守れる範囲は「見せる範囲」で決めます。</p>
+  ${toggleRow('canMeds','服薬の記録を許可する','この人が、この家の服薬を記録できます',!!link?.canMeds)}
+  ${toggleRow('canSwitches','交代の記録を許可する','この人が、この家の交代を記録できます',!!link?.canSwitches)}
+  ${link?'<button type="button" class="ghost danger" id="partnerRemove">パートナーをやめてもらう</button>':''}`,link?'保存':'パートナーにする');
+ m.querySelector('#modalSave').onclick=async()=>{
+  const v=k=>m.querySelector(`[data-share-key="${k}"]`).checked;
+  try{await social().setPartner(uid,{canMeds:v('canMeds'),canSwitches:v('canSwitches')});m.remove();appToast('保存しました');scheduleShareSync(10);render()}
+  catch{appAlert('保存できませんでした。相手がパートナーのアカウントで、フレンドであることを確かめてください。')}
+ };
+ m.querySelector('#partnerRemove')?.addEventListener('click',async()=>{
+  if(!(await appConfirm('パートナーをやめてもらいますか？')))return;
+  await social().removePartner(me,uid).catch(()=>{});m.remove();render();
+ });
+}
+
+/* ---------- ホームのストーリー列 ---------- */
+
+function friendStoryRow(){
+ const st=socialState();
+ const items=socialFriendUids().map(uid=>({uid,share:st.shares[uid]})).filter(x=>x.share?.current);
+ if(!items.length)return '';
+ return `<div class="storyRow" role="list" aria-label="フレンドの今出ている人格">${items.map(({uid,share})=>{
+  const c=share.current;
+  const face=c.popup?'<span class="popupAvatar">?</span>':validMemberPhoto(c.photo)?`<img class="memberPhoto" src="${esc(c.photo)}" alt="">`:esc(c.icon||'☾');
+  return `<button type="button" class="storyItem" role="listitem" data-friend-open="${esc(uid)}"><span class="storyRing"><span class="storyFace">${face}</span></span><b>${esc(c.popup?'ポップアップ中':c.name||'—')}</b><small>${esc(socialName(uid))}</small></button>`;
+ }).join('')}</div>`;
+}
+
+/* ---------- DM とグループ ---------- */
+
+function chatTitle(c){
+ const me=myUid();
+ if(c.type==='dm')return socialName(c.members.find(u=>u!==me));
+ return c.name||'グループ';
+}
+
+function socialChatRows(){
+ const me=myUid();
+ const chats=socialState().chats.slice().sort((a,b)=>String(b.lastMessageAt||'').localeCompare(String(a.lastMessageAt||'')));
+ if(!chats.length)return '';
+ return `<div class="talkSectionTitle">ほかの家</div>${chats.map(c=>{
+  const unread=c.lastMessageAt&&c.lastMessageAt>((c.lastReadAt||{})[me]||'');
+  const other=c.members.find(u=>u!==me);
+  return `<button type="button" class="talkRoomRow socialChatRow" data-social-chat="${esc(c.id)}">
+   <span class="rouletteHistoryIcon">${c.type==='dm'?socialIcon(other,40):`<span class="houseIcon houseIconEmpty" style="width:40px;height:40px">${lu('users','18px')}</span>`}</span>
+   <span class="socialChatInfo"><b>${esc(chatTitle(c))}${c.type==='group'?` <small>${c.members.length}家</small>`:''}</b><small>${esc(c.lastText||'まだメッセージはありません')}</small></span>
+   ${unread?'<span class="socialUnread" aria-label="未読"></span>':''}
+  </button>`;
+ }).join('')}`;
+}
+
+function openNewSocialChat(){
+ const friends=socialFriendUids();
+ if(!friends.length){appAlert('ほかの家と話すには、先にフレンドになってください。マスタの人型＋のボタンから探せます。');return}
+ const m=modal('ほかの家と話す',`
+  <h3 class="friendHead">DM</h3>
+  ${friends.map(u=>friendRowHtml(u,`<button type="button" class="primary small" data-dm="${esc(u)}">話す</button>`)).join('')}
+  <h3 class="friendHead">グループを作る</h3>
+  <input id="groupName" maxlength="40" placeholder="グループの名前">
+  <div class="popupChips" id="groupPick">${friends.map(u=>`<button type="button" data-gp="${esc(u)}" aria-pressed="false">${esc(socialName(u))}</button>`).join('')}</div>
+  <p class="tiny muted">自分を入れて10家まで。入れられるのはフレンドだけです。</p>
+  <button type="button" class="primary" id="groupCreate">グループを作る</button>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
+ m.querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{
+  try{const id=await social().openDm(b.dataset.dm);m.remove();openSocialChat(id)}catch{appAlert('開けませんでした。通信を確かめてください。')}
+ });
+ const picked=new Set();
+ m.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.gp;
+  if(picked.has(u))picked.delete(u);else if(picked.size<9)picked.add(u);else appToast('10家までです');
+  b.classList.toggle('selected',picked.has(u));b.setAttribute('aria-pressed',String(picked.has(u)));
+ });
+ m.querySelector('#groupCreate').onclick=async()=>{
+  const name=m.querySelector('#groupName').value.trim();
+  if(!name){appAlert('グループの名前を入れてください。');return}
+  if(!picked.size){appAlert('入れるフレンドを選んでください。');return}
+  try{const id=await social().createGroup(name,[...picked]);m.remove();openSocialChat(id)}catch{appAlert('作れませんでした。通信を確かめてください。')}
+ };
+}
+
+function openSocialChat(chatId){
+ if(page!=='chat'){page='chat';}
+ talkRoom='x:'+chatId;
+ socialDraft='';
+ social()?.watchChat(chatId);
+ render();
+ requestAnimationFrame(()=>{const t=document.getElementById('talkTimeline');if(t)t.scrollTop=t.scrollHeight});
+}
+
+function senderLabel(){
+ const house=houseName()||(isPartnerAccount()?'':'名前のない家');
+ if(isPartnerAccount())return house||'わたし';
+ const id=socialSender||data.currentMember;
+ const name=data.members.find(m=>m.id===id)?.name;
+ return name?`${house}・${name}`:house;
+}
+
+function socialBubble(chat,msg){
+ const me=myUid();
+ const mine=msg.from===me;
+ const reacts=Object.entries(msg.reactions||{});
+ const counts=REACTIONS.map(([k])=>[k,reacts.filter(([,v])=>v===k).length,reacts.some(([u,v])=>u===me&&v===k)]).filter(x=>x[1]);
+ const readers=Object.entries(chat.lastReadAt||{}).filter(([u,t])=>u!==me&&t>=msg.when).length;
+ return `<div class="memoMessage socialMessage ${mine?'mine':''}" data-social-msg="${esc(msg.id)}">
+  <span class="rouletteHistoryIcon">${socialIcon(msg.from,36)}</span>
+  <div class="memoMessageContent">
+   <div class="memoMessageName">${esc(msg.sender||socialName(msg.from))}</div>
+   <div class="memoMessageBubble" role="button" tabindex="0" data-social-react-open="${esc(msg.id)}">${msg.image&&/^data:image\/(jpeg|png|webp);base64,/.test(msg.image)?`<img class="socialImage" src="${esc(msg.image)}" alt="送られた画像">`:''}${msg.text?esc(msg.text):''}</div>
+   ${counts.length?`<div class="socialReactions">${counts.map(([k,n,minez])=>`<button type="button" class="${minez?'mine':''}" data-social-react="${esc(msg.id)}" data-kind="${k}" aria-label="${esc((REACTIONS.find(r=>r[0]===k)||[])[1]||'')}">${lu(k,'14px')}<span>${n}</span></button>`).join('')}</div>`:''}
+   <div class="memoMessageMeta"><span>${esc(talkTime(msg.when))}</span>${mine&&readers?`<span class="socialRead">${chat.type==='dm'?'既読':'既読 '+readers}</span>`:''}${mine?`<button type="button" data-social-del="${esc(msg.id)}">取り消す</button>`:''}</div>
+  </div>
+ </div>`;
+}
+
+function socialRoomPage(){
+ const chatId=talkRoom.slice(2);
+ const chat=socialState().chats.find(c=>c.id===chatId);
+ if(!chat){talkRoom=null;return talkListPage()}
+ social()?.watchChat(chatId);
+ const msgs=socialState().messages[chatId]||[];
+ let prev='';
+ const timeline=msgs.map(m=>{const day=memoDay(m.when);const sep=day!==prev?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';prev=day;return sep+socialBubble(chat,m)}).join('');
+ const canSendAs=!isPartnerAccount()&&data.members.length;
+ return `<div class="talkRoomLayout socialRoom" data-chat="${esc(chatId)}">
+  <div class="talkRoomHeader">
+   <button class="ghost" id="talkBack" aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
+   <strong>${esc(chatTitle(chat))}${chat.type==='group'?` <small>${chat.members.length}家</small>`:''}</strong>
+   <button class="ghost talkSearchButton" id="socialChatMenu">${chat.type==='group'?'メンバー':'相手'}</button>
+  </div>
+  <div class="talkTimeline" id="talkTimeline">${timeline||'<div class="talkEmpty">メッセージはまだありません。</div>'}</div>
+  <section class="talkComposer socialComposer">
+   <button type="button" class="socialSender" id="socialSender" ${canSendAs?'':'disabled'} aria-label="送り主を変える">${esc(senderLabel())}${canSendAs?' '+lu('chevronDown','14px'):''}</button>
+   <div class="socialComposeRow">
+    <button type="button" class="ghost socialImageBtn" id="socialImageBtn" aria-label="画像を送る">${lu('image','20px')}</button>
+    <input type="file" id="socialImageFile" accept="image/*" hidden>
+    <textarea id="talkText" rows="1" placeholder="メッセージを入力…">${esc(socialDraft)}</textarea>
+    <button class="primary" id="socialSend">送信</button>
+   </div>
+  </section>
+ </div>`;
+}
+
+function refreshSocialTimeline(){
+ const room=document.querySelector('.socialRoom');
+ if(!room)return;
+ const chatId=room.dataset.chat;
+ const chat=socialState().chats.find(c=>c.id===chatId);
+ const t=document.getElementById('talkTimeline');
+ if(!chat||!t)return;
+ const atBottom=t.scrollHeight-t.scrollTop-t.clientHeight<80;
+ let prev='';
+ t.innerHTML=(socialState().messages[chatId]||[]).map(m=>{const day=memoDay(m.when);const sep=day!==prev?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';prev=day;return sep+socialBubble(chat,m)}).join('')||'<div class="talkEmpty">メッセージはまだありません。</div>';
+ if(atBottom)t.scrollTop=t.scrollHeight;
+ bindSocialRoom(true);
+}
+
+async function compressChatImage(file){
+ if(!file?.type?.startsWith('image/'))throw new Error('画像ファイルを選んでください。');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  for(const q of [.8,.65,.5,.4]){
+   const out=c.toDataURL('image/jpeg',q);
+   if(out.length<700000)return out;
+  }
+  throw new Error('画像が大きすぎます。');
+ }finally{URL.revokeObjectURL(url)}
+}
+
+function bindSocialRoom(onlyTimeline=false){
+ const room=document.querySelector('.socialRoom');
+ if(!room)return;
+ const chatId=room.dataset.chat;
+ const api=social();
+ if(!document.hidden)api?.markRead(chatId).catch(()=>{});
+ room.querySelectorAll('[data-social-react-open]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.socialReactOpen;
+  const m=modal('リアクション',`<div class="reactPick">${REACTIONS.map(([k,l])=>`<button type="button" data-k="${k}">${lu(k,'24px')}<span>${l}</span></button>`).join('')}</div>`,'閉じる');
+  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{api.react(chatId,id,x.dataset.k).catch(()=>{});m.remove()});
+ });
+ room.querySelectorAll('[data-social-react]').forEach(b=>b.onclick=()=>api.react(chatId,b.dataset.socialReact,b.dataset.kind).catch(()=>{}));
+ room.querySelectorAll('[data-social-del]').forEach(b=>b.onclick=async()=>{if(await appConfirm('このメッセージを取り消しますか？'))api.deleteMessage(chatId,b.dataset.socialDel).catch(()=>{})});
+ if(onlyTimeline)return;
+ const input=document.getElementById('talkText');
+ const resize=()=>{input.style.height='auto';input.style.height=Math.min(120,Math.max(40,input.scrollHeight))+'px'};
+ input.oninput=()=>{socialDraft=input.value;resize()};
+ resize();
+ const send=async(extra={})=>{
+  const text=input.value.trim();
+  if(!text&&!extra.image)return;
+  const btn=document.getElementById('socialSend');
+  btn.disabled=true;
+  try{
+   await api.sendMessage(chatId,{text,sender:senderLabel(),alterId:isPartnerAccount()?'':(socialSender||data.currentMember||''),...extra});
+   if(!extra.image){input.value='';socialDraft='';resize()}
+  }catch{appAlert('送れませんでした。フレンドでなくなったか、通信が切れています。')}
+  finally{btn.disabled=false}
+ };
+ document.getElementById('socialSend').onclick=()=>send();
+ document.getElementById('socialImageBtn').onclick=()=>document.getElementById('socialImageFile').click();
+ document.getElementById('socialImageFile').onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file)return;
+  try{const image=await compressChatImage(file);await send({image,text:''})}catch(err){appAlert(err?.message||'画像を送れませんでした。')}
+ };
+ document.getElementById('socialSender').onclick=()=>{
+  const list=data.members.filter(m=>!isDepartedMember(m));
+  const m=modal('送り主',`<p class="tiny muted">「${esc(houseName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
+  m.querySelector('#modalSave').onclick=()=>m.remove();
+  m.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{socialSender=b.dataset.as;m.remove();render()});
+ };
+ document.getElementById('socialChatMenu').onclick=()=>openChatMenu(chatId);
+}
+
+function openChatMenu(chatId){
+ const chat=socialState().chats.find(c=>c.id===chatId);
+ if(!chat)return;
+ const me=myUid();
+ if(chat.type==='dm'){openFriendPage(chat.members.find(u=>u!==me));return}
+ const admin=chat.admin===me;
+ const others=socialFriendUids().filter(u=>!chat.members.includes(u));
+ const m=modal(chat.name||'グループ',`
+  <h3 class="friendHead">メンバー（${chat.members.length}家）</h3>
+  ${chat.members.map(u=>friendRowHtml(u,u===chat.admin?'<span class="tiny muted">管理者</span>':admin&&u!==me?`<button type="button" class="ghost small" data-remove="${esc(u)}">外す</button>`:'')).join('')}
+  ${admin&&others.length&&chat.members.length<10?`<h3 class="friendHead">フレンドを招待</h3>${others.map(u=>friendRowHtml(u,`<button type="button" class="primary small" data-invite="${esc(u)}">招待</button>`)).join('')}`:''}
+  ${admin?`<label for="groupRename">グループの名前</label><div class="friendIdField"><input id="groupRename" maxlength="40" value="${esc(chat.name||'')}"><button type="button" class="primary small" id="groupRenameGo">変える</button></div>`:''}
+  <div class="actions" style="margin-top:14px">${admin?'<button type="button" class="ghost danger" id="groupDelete">グループを削除</button>':'<button type="button" class="ghost danger" id="groupLeave">グループを抜ける</button>'}</div>`,'閉じる');
+ m.querySelector('#modalSave').onclick=()=>m.remove();
+ const api=social();
+ const run=async(fn,msg)=>{try{await fn();appToast(msg);m.remove();render()}catch{appAlert('うまくいきませんでした。招待できるのはフレンドだけです。')}};
+ m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
+ m.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>run(()=>api.updateGroup(chatId,{members:chat.members.filter(u=>u!==b.dataset.remove)}),'外しました'));
+ m.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>run(()=>api.updateGroup(chatId,{members:[...chat.members,b.dataset.invite]}),'招待しました'));
+ m.querySelector('#groupRenameGo')?.addEventListener('click',()=>{const v=m.querySelector('#groupRename').value.trim();if(v)run(()=>api.updateGroup(chatId,{name:v}),'変えました')});
+ m.querySelector('#groupLeave')?.addEventListener('click',async()=>{if(await appConfirm('このグループを抜けますか？'))run(async()=>{await api.leaveGroup(chatId);talkRoom=null},'抜けました')});
+ m.querySelector('#groupDelete')?.addEventListener('click',async()=>{if(await appConfirm('このグループを削除しますか？ メッセージは誰からも見えなくなります。'))run(async()=>{await api.deleteChat(chatId);talkRoom=null},'削除しました')});
+}
+
+/* ---------- パートナーのアカウントの画面 ---------- */
+
+function supportedHouses(){const me=myUid();return socialState().partnerLinks.filter(l=>l.partner===me)}
+function partnerHouse(){
+ const list=supportedHouses();
+ const id=data.settings.partnerHouse;
+ return list.find(l=>l.did===id)||list[0]||null;
+}
+
+function partnerHouseSwitcher(){
+ const list=supportedHouses();
+ if(!list.length)return `<div class="empty">まだ支えている家はありません。<br>DIDの家とフレンドになり、相手に「パートナーにする」を選んでもらうと、ここに出ます。</div>`;
+ const cur=partnerHouse();
+ return `<div class="partnerHouses" role="tablist" aria-label="今見ている家">${list.map(l=>`<button type="button" role="tab" class="partnerHouse ${l.did===cur?.did?'active':''}" aria-selected="${l.did===cur?.did}" data-partner-house="${esc(l.did)}">${socialIcon(l.did,28)}<span>${esc(socialName(l.did))}</span></button>`).join('')}</div>`;
+}
+
+function partnerHomePage(){
+ const link=partnerHouse();
+ const share=link?socialState().shares[link.did]:null;
+ const c=share?.current;
+ const recent=(share?.switches||[]).slice(0,8);
+ return head('ホーム','支えている家の様子')+friendStoryRow()+partnerHouseSwitcher()+(link?`
+  <section class="hero currentCard partnerCurrent">
+   <div class="currentLabel">${esc(socialName(link.did))} の今</div>
+   <div class="currentProfile">
+    <div class="currentAvatar">${c?.popup?'<span class="popupAvatar">?</span>':c?(validMemberPhoto(c.photo)?`<img class="memberPhoto" src="${esc(c.photo)}" alt="">`:esc(c.icon||'☾')):'—'}</div>
+    <div class="currentDetails">
+     <div class="currentName">${c?(c.popup?'ポップアップ中':esc(c.name)):'見せていません'}</div>
+     ${c?.since?`<div class="currentSince">${esc(popupDayTime(new Date(c.since).toISOString()))} から</div>`:''}
+     ${share?.details?`<div class="currentCondition"><span>心 ${esc(share.details.mind||'—')}</span><span>体 ${esc(share.details.body||'—')}</span></div>`:''}
+    </div>
+   </div>
+   <div class="currentActions">
+    ${link.canSwitches?`<button class="primary" data-partner-switch>${lu('plus','16px')} 交代を記録</button>`:''}
+    ${link.canMeds?`<button class="currentSearch" data-go="meds">${lu('pill','16px')} 服薬を記録</button>`:''}
+    <button class="currentSearch" data-friend-open="${esc(link.did)}">家のページ</button>
+   </div>
+  </section>
+  <section class="card"><h2>最近の交代</h2>${recent.length?recent.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span>${r.by?`<small>${esc(r.by)}が記録</small>`:''}</div>`).join(''):'<div class="empty">交代の履歴は見せてもらっていません。</div>'}</section>`:'');
+}
+
+function partnerHistoryPage(){
+ const link=partnerHouse();
+ const share=link?socialState().shares[link.did]:null;
+ const list=share?.switches;
+ return head('履歴','支えている家の交代')+partnerHouseSwitcher()+(link?`<section class="card">${Array.isArray(list)?(list.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span><small>心 ${esc(r.mind||'—')} 体 ${esc(r.body||'—')}${r.method?'　'+esc(r.method):''}${r.by?'　'+esc(r.by)+'が記録':''}</small></div>`).join('')||'<div class="empty">記録はありません</div>'):'<div class="empty">交代の履歴は見せてもらっていません。</div>'}</section>`:'');
+}
+
+function partnerMedsPage(){
+ const link=partnerHouse();
+ const share=link?socialState().shares[link.did]:null;
+ const meds=share?.meds;
+ if(!link)return head('服薬','')+partnerHouseSwitcher();
+ if(!meds)return head('服薬','')+partnerHouseSwitcher()+'<div class="empty">服薬の状況は見せてもらっていません。</div>';
+ const order=['朝','昼','夜','寝る前','いつでも','頓服'];
+ const by={};
+ for(const m of meds.list){const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:m.timings;for(const t of ts)(by[t]=by[t]||[]).push(m)}
+ return head('服薬',esc(socialName(link.did))+' の今日の分')+partnerHouseSwitcher()+`<section class="card">${order.filter(t=>by[t]).map(t=>`<h3>${esc(t)}</h3>${by[t].map(m=>{
+  const recs=(meds.doses||[]).filter(r=>r.med===m.id&&r.timing===t&&r.day===meds.day&&r.status==='服用した');
+  return `<div class="friendMed"><span><b>${esc(m.name)}</b><small>${esc(m.dose||'')}</small></span><span>${recs.length?'飲んだ '+recs.map(r=>esc(popupClock(r.when))).join('・'):share.allow?.meds?'まだ':''}</span>
+   ${link.canMeds?`<button type="button" class="primary small" data-partner-dose="${esc(m.id)}" data-timing="${esc(t)}">飲んだ</button>`:''}</div>`;
+ }).join('')}`).join('')||'<div class="empty">薬は登録されていません</div>'}</section>
+ ${link.canMeds?'<p class="tiny muted">記録は相手の家の記録に「あなたが記録」として入ります。相手の端末が開いたときに反映されます。</p>':''}`;
+}
+
+function partnerMyPage(){
+ const id=myFriendId();
+ const houses=supportedHouses();
+ return `<section class="profileHead">
+  <div class="profileTop">
+   <button type="button" class="profileAvatar" data-profile-edit aria-label="プロフィールを編集">${houseIcon(86)}</button>
+   <div class="profileStats">
+    <button type="button" class="profileStat" data-profile-list="partners"><b>${houses.length}</b><span>支えている家</span></button>
+    <button type="button" class="profileStat" data-profile-list="friends"><b>${socialFriendUids().length}</b><span>フレンド</span></button>
+   </div>
+  </div>
+  <div class="profileText">
+   <h1 class="profileName">${houseName()?esc(houseName()):'名前を決める'}</h1>
+   ${id?`<button type="button" class="profileId" data-copy-friend-id="${esc(id)}">@${esc(id)}</button>`:'<button type="button" class="profileId profileIdEmpty" data-friend-id-edit>フレンドIDを決める</button>'}
+   ${houseBio()?`<p class="profileBio">${esc(houseBio())}</p>`:''}
+  </div>
+  <div class="profileActions">
+   <button type="button" class="profileBtn" data-profile-edit>プロフィールを編集</button>
+   <button type="button" class="profileBtn" data-profile-share>プロフィールをシェア</button>
+   <button type="button" class="profileBtn profileBtnIcon" data-profile-find aria-label="フレンドIDで探して申請">${lu('userPlus','18px')}</button>
+  </div>
+ </section>
+ <div class="profileGrid">${houses.map(l=>`<button type="button" class="gridTile" data-friend-open="${esc(l.did)}"><span class="gridAvatar">${socialIcon(l.did,64)}</span><span class="gridName">${esc(socialName(l.did))}</span></button>`).join('')}</div>
+ ${houses.length?'':'<div class="empty">まだ支えている家はありません。</div>'}`;
+}
+
+function openPartnerSwitch(){
+ const link=partnerHouse();
+ const share=link?socialState().shares[link.did]:null;
+ const members=share?.members||[];
+ if(!link?.canSwitches||!members.length){appAlert('この家の交代を記録する許可がないか、人格の一覧がまだ届いていません。');return}
+ const state={to:'',mind:'',body:''};
+ const m=modal('交代を記録（'+socialName(link.did)+'）',`
+  <label>人格</label><div class="popupChips">${members.map(x=>`<button type="button" data-to="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="switchDateRow"><input type="date" id="psDate" value="${nowLocal().slice(0,10)}"><input type="time" id="psTime" value="${nowLocal().slice(11,16)}"></div>
+  <div class="switchConditionRow"><label>体調</label><div class="switchCondition">${['×','△','○','◎'].map(v=>`<button type="button" data-c="body" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <div class="switchConditionRow"><label>メンタル</label><div class="switchCondition">${['×','△','○','◎'].map(v=>`<button type="button" data-c="mind" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <label>備考</label><textarea id="psMemo" rows="3"></textarea>`,'記録する');
+ m.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{state.to=b.dataset.to;m.querySelectorAll('[data-to]').forEach(x=>x.classList.toggle('selected',x===b))});
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;state[k]=state[k]===b.dataset.v?'':b.dataset.v;m.querySelectorAll(`[data-c="${k}"]`).forEach(x=>x.classList.toggle('selected',x.dataset.v===state[k]))});
+ m.querySelector('#modalSave').onclick=async()=>{
+  if(!state.to){appAlert('人格を選んでください。');return}
+  const when=m.querySelector('#psDate').value+'T'+m.querySelector('#psTime').value;
+  try{await social().sendPartnerRecord(link.did,'switch',{to:state.to,when,mind:state.mind,body:state.body,memo:m.querySelector('#psMemo').value});m.remove();appToast('記録しました')}
+  catch{appAlert('記録できませんでした。許可が取り消されたか、通信が切れています。')}
+ };
+}
+
+// パートナー用の画面とボタン。DIDの画面と同じ data-* を使い、document でまとめて受ける。
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-friend-open],[data-friend-back],[data-friend-tab],[data-friend-dm],[data-friend-menu],[data-friend-request],[data-social-chat],[data-social-new],[data-partner-house],[data-partner-switch],[data-partner-dose],[data-friend-id-edit],[data-story-requests]');
+ if(!t||t.closest('#modal'))return;
+ const d=t.dataset;
+ if(d.friendOpen)openFriendPage(d.friendOpen);
+ else if(t.hasAttribute('data-friend-back')){page=friendFrom||'master';render()}
+ else if(d.friendTab){friendTab=d.friendTab;render()}
+ else if(d.friendDm){try{const id=await social().openDm(d.friendDm);openSocialChat(id)}catch{appAlert('開けませんでした。通信を確かめてください。')}}
+ else if(d.friendMenu)openFriendMenu(d.friendMenu);
+ else if(d.friendRequest){try{await social().sendRequest(d.friendRequest);appToast('フレンド申請を送りました')}catch{appAlert('申請できませんでした。')}}
+ else if(d.socialChat)openSocialChat(d.socialChat);
+ else if(t.hasAttribute('data-social-new'))openNewSocialChat();
+ else if(d.partnerHouse){data.settings.partnerHouse=d.partnerHouse;await save();render()}
+ else if(t.hasAttribute('data-partner-switch'))openPartnerSwitch();
+ else if(t.hasAttribute('data-friend-id-edit'))openFriendIdEditor();
+ else if(t.hasAttribute('data-story-requests'))openFriendFind();
+ else if(d.partnerDose){
+  const link=partnerHouse();
+  if(!link?.canMeds)return;
+  t.disabled=true;
+  try{await social().sendPartnerRecord(link.did,'dose',{med:d.partnerDose,timing:d.timing,when:new Date().toISOString()});appToast('記録しました（相手の家に届きます）')}
+  catch{appAlert('記録できませんでした。許可が取り消されたか、通信が切れています。')}
+  finally{t.disabled=false}
+ }
+});
+
+// QRコード（URLの #add=ID）から開いたとき、フレンド申請の画面を出す。
+function handleAddLink(){
+ const m=location.hash.match(/^#add=([A-Za-z0-9_]{4,20})$/);
+ if(!m||cloudPhase!=='ready'||!social())return;
+ history.replaceState(null,'',location.pathname+location.search);
+ setTimeout(()=>openFriendFind(m[1]),400);
+}
+window.addEventListener('hashchange',handleAddLink);
+
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab,popupNow=activePopup();return head('ホーム','今日の状態と最近の記録')+friendStoryRow()+sharedMemoHome()+pendingCallHome()+`<div class="homeTop">${popupNow?popupHomeCard(popupNow):`<section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
   <div class="currentAvatar">${memberAvatar(current)}</div>
@@ -7849,9 +9512,10 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
  </div>
  <div class="currentActions">
   <button class="primary" data-action="newSwitch">${lu('plus','16px')} 交代を記録</button>
+  <button class="currentPopup" data-popup="menu"><span class="popupMini" aria-hidden="true">?</span> ポップアップ記録</button>
   <button class="currentSearch" data-action="findMember">${lu('search')} 呼び出す人を探す</button>
  </div>
-</section><div class="homeInfoCards">
+</section>`}<div class="homeInfoCards">
  ${[
   ['life',lu('house','1em'),'暮らしのこと'],
   ['hospital',lu('cross','1em',true),'病院'],
@@ -7903,7 +9567,7 @@ function homeTodayHistory(){
   const durationLabel=duration==='0分'?'1分未満':duration;
 
   return `
-   <div class="todayHistoryItem">
+   <div class="todayHistoryItem" data-ms="${record.timeUnknown?0:new Date(record.when).getTime()}">
     <div class="todayHistoryTop">
      <div class="todayHistoryAvatar">
       ${memberAvatar(member)}
@@ -7925,6 +9589,7 @@ function homeTodayHistory(){
      </div>
     </div>
     ${record.method?`<div class="tiny muted">${esc(record.method)}</div>`:''}
+    ${record.recordedByName?`<div class="tiny muted">${esc(record.recordedByName)}が記録</div>`:''}
     ${record.memo?.trim()?`
      <div class="todayHistoryMemo">${esc(record.memo)}</div>
     `:''}
@@ -7946,7 +9611,7 @@ function homeTodayHistory(){
     })}
    </div>
    <div class="todayHistoryList">
-    ${items||'<div class="empty">今日の交代記録はありません</div>'}
+    ${popupMergeToday(items)||'<div class="empty">今日の交代記録はありません</div>'}
    </div>
   </section>
  `;
@@ -7966,6 +9631,8 @@ function elapsedText(v){
 
 setInterval(()=>{
  if(page!=='home'||document.hidden)return;
+ // ポップアップ中のカードは、別のタイマー（開始日時から計算）が更新する。
+ if(activePopup())return;
 
  const el=document.querySelector('.currentElapsed');
  if(!el)return;
@@ -8175,6 +9842,15 @@ function switchHistoryDurations(){
   const end=next?new Date(next.when).getTime():now;
   const endDay=next?switchDay(next):today;
 
+  // ポップアップが始まったら、その前の人格の滞在はそこで区切る。
+  const cut=r.timeUnknown?null:popupCutBetween(begin,next?end:now+1);
+  if(cut!==null&&Number.isFinite(begin)){
+   const minutes=Math.floor((cut-begin)/60000);
+   const hours=Math.floor(minutes/60);
+   result.set(r.id,minutes===0?'1分未満':(hours?hours+'時間':'')+(minutes%60)+'分');
+   return;
+  }
+
   if(r.timeUnknown||next?.timeUnknown||
    unknownDays.some(d=>d>=switchDay(r)&&d<=endDay)||
    end<begin||end>now||
@@ -8223,6 +9899,28 @@ function switchHistoryContent(){
   groups.get(day).push(r);
  });
 
+ popupList().filter(p=>popupMatchesMember(p,switchHistoryMemberFilter)).forEach(p=>{
+  const day=popupDay(p);
+  if(!groups.has(day))groups.set(day,[]);
+  groups.get(day).push({__popup:p});
+ });
+ for(const [day,list] of groups){
+  const popups=list.filter(x=>x.__popup);
+  if(!popups.length)continue;
+  const plain=list.filter(x=>!x.__popup);
+  for(const item of popups.sort((a,b)=>popupSortMs(b.__popup)-popupSortMs(a.__popup))){
+   const ms=popupSortMs(item.__popup);
+   const at=plain.findIndex(r=>!r.timeUnknown&&new Date(r.when).getTime()<ms);
+   plain.splice(at<0?plain.length:at,0,item);
+  }
+  groups.set(day,plain);
+ }
+ {
+  const sorted=[...groups].sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+  groups.clear();
+  for(const [k,v] of sorted)groups.set(k,v);
+ }
+
  const rows=[...groups].map(([day,list])=>{
   const label=day
    ?new Date(day+'T12:00:00').toLocaleDateString(
@@ -8233,6 +9931,7 @@ function switchHistoryContent(){
    <div class="switchHistoryDay">${esc(label)}</div>
    <div class="switchDayCard">
     ${list.map(r=>{
+     if(r.__popup)return popupHistoryRow(r.__popup);
      const time=r.timeUnknown||!day?'時刻不明':
       new Date(r.when).toLocaleTimeString('ja-JP',{
        hour:'2-digit',minute:'2-digit',hour12:false
@@ -8259,6 +9958,7 @@ function switchHistoryContent(){
          体 ${esc(r.body||'—')}
          心 ${esc(r.mind||'—')}
          ${r.method?'　'+esc(r.method):''}
+         ${r.recordedByName?'　'+esc(r.recordedByName)+'が記録':''}
         </span>
         ${r.memo?.trim()?`
          <span class="switchCompactMemo">
@@ -8826,7 +10526,7 @@ function profileHeadHtml(){
    <h1 class="profileName">${name?esc(name):'家の名前を決める'}</h1>
    ${id
     ?`<button type="button" class="profileId" data-copy-friend-id="${esc(id)}" aria-label="フレンドID @${esc(id)} をコピー">@${esc(id)}</button>`
-    :`<button type="button" class="profileId profileIdEmpty" data-profile-edit>フレンドIDを決める</button>`}
+    :`<button type="button" class="profileId profileIdEmpty" data-friend-id-edit>フレンドIDを決める</button>`}
    ${bio?`<p class="profileBio">${esc(bio)}</p>`:''}
   </div>
   <div class="profileActions">
@@ -12328,6 +14028,10 @@ function talkRoomRow(room,member){
 }
 
 function talkListPage(){
+ if(isPartnerAccount()){
+  return head('トーク','',`<button class="talkNewButton" data-social-new aria-label="ほかの家と話す">${lu('plus','20px')}</button>`)+
+   `<section class="talkList">${socialChatRows()||'<div class="talkEmpty">まだトークはありません。右上の＋から、フレンドの家と話せます。</div>'}</section>`;
+ }
  const owner=data.currentMember;
  const members=data.members.filter(m=>
   m.id!==owner&&talkRoomMessages(m.id).length
@@ -12344,6 +14048,9 @@ function talkListPage(){
  <div class="talkCurrent">
   現在の人格：${esc(owner?memberName(owner):'未設定')}
  </div>
+ <button type="button" class="talkOtherHouses" data-social-new>${lu('messageCircle','18px')} ほかの家と話す</button>
+ ${socialChatRows()?`<section class="talkList socialTalkList">${socialChatRows()}</section>`:''}
+ <div class="talkSectionTitle">家の中</div>
  <section class="talkList">
   ${talkRoomRow('group')}
   ${owner?members.map(m=>talkRoomRow(m.id,m)).join(''):''}
@@ -12550,6 +14257,7 @@ document.addEventListener('focusout',event=>{
 
 
 function chatPage(){
+ if(typeof talkRoom==='string'&&talkRoom.startsWith('x:'))return socialRoomPage();
  const owner=data.currentMember;
 
  if(talkOwner!==owner){
@@ -14686,8 +16394,9 @@ function talkMessageTime(m){
 function talkUnreadCount(){
  if(cloudPhase!=='ready')return 0;
  const last=Date.parse(data.settings.talkLastReadAt||'');
- if(!Number.isFinite(last))return 0;
- return data.messages.filter(m=>m.kind==='talk-message'&&talkMessageTime(m)>last).length;
+ const social=typeof socialUnreadCount==='function'?socialUnreadCount():0;
+ if(!Number.isFinite(last))return social;
+ return data.messages.filter(m=>m.kind==='talk-message'&&talkMessageTime(m)>last).length+social;
 }
 let talkReadSaving=false;
 function markTalkRead(){
@@ -14770,7 +16479,10 @@ function noticeTimeLabel(at){
  return Math.floor(diff/1440)+'日前';
 }
 function openNoticeTarget(n){
- if(n?.target&&typeof n.target==='string')go(n.target);
+ if(!n?.target||typeof n.target!=='string')return;
+ if(n.target==='friends')return openFriendFind();
+ if(n.target.startsWith('chat:'))return openSocialChat(n.target.slice(5));
+ go(n.target);
 }
 
 /* 上から降りてくる帯。指で上に払うと消え、押すとその画面へ。4.5秒で自動で上へ戻る。
@@ -15140,8 +16852,8 @@ function renderHouseSetup(el){
   <div class="authInner">
    <div class="houseSetupHead appear d0">
     <span class="houseStep">はじめの設定</span>
-    <h1>あなたの家をつくりましょう</h1>
-    <p>人格はすべて、この家の中で管理します。名前とアイコンを決めてください。</p>
+    <h1>${isPartnerAccount()?'あなたのプロフィールをつくりましょう':'あなたの家をつくりましょう'}</h1>
+    <p>${isPartnerAccount()?'支える家の人に表示される、名前とアイコンを決めてください。':'人格はすべて、この家の中で管理します。名前とアイコンを決めてください。'}</p>
    </div>
    <form class="authCard appear d2" id="houseSetupForm" novalidate>
     ${houseFormHtml()}
@@ -18796,7 +20508,10 @@ function recentSwitchStats(days=7){
   }
 
   const next=records[index+1];
-  const end=next?new Date(next.when).getTime():now;
+  // ポップアップが始まったら、その前の人格の滞在はそこで区切る。
+  const rawEnd=next?new Date(next.when).getTime():now;
+  const cutAt=record.timeUnknown?null:popupCutBetween(time,next?rawEnd:now+1);
+  const end=cutAt??rawEnd;
   const endDay=next?switchDay(next):today;
 
   if(end<start)return;
@@ -18805,8 +20520,8 @@ function recentSwitchStats(days=7){
    record.timeUnknown||
    Boolean(next?.timeUnknown)||
    [...unknownDays].some(d=>d>=day&&d<=endDay)||
-   Boolean(next&&end===time)||
-   Boolean(!next&&record.to!==data.currentMember);
+   Boolean(next&&end===time&&cutAt===null)||
+   Boolean(!next&&cutAt===null&&record.to!==data.currentMember);
 
   if(ambiguous){
    stat.uncertain=true;
@@ -20200,6 +21915,9 @@ window.addEventListener('firebase-auth-changed',event=>{
   if(user)connectCloud(user);
   else{
    window.memoriaCloud?.closeSession();
+   window.memoriaSocial?.stop();
+   lastPublished='';
+   socialSeen={requests:null,chats:null};
    cloudUid=null;
    cloudPhase='login';
    clearTimeout(authDoneTimer);

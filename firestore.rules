@@ -1,14 +1,197 @@
 rules_version = '2';
 
 // MEMORIA の Firestore セキュリティルール
-// 方針: ログインした本人は、自分の users/{自分のuid} の下だけを読み書きできる。
-//       それ以外の場所は、誰も読めず書けない。
+// 方針:
+// - ログインした本人は、自分の users/{自分のuid} の下だけを読み書きできる（他人は一切読めない）。
+// - フレンド・DM・パートナーのために、users の外に「人に見せるための場所」を作る。
+//   相手に見せる中身は、本人が shares（見せる範囲の写し）に自分で書いたものだけ。
+//   他人が users/{uid} の本物の記録を読むことは、どの場合もできない。
+// - 上に書いていない場所は、誰も読めず書けない。
 // 本番への反映: npx firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return request.auth.uid;
+    }
+    // 2人のフレンド関係の文書ID（小さい方_大きい方）
+    function pairOf(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+    function friends(a, b) {
+      return exists(/databases/$(database)/documents/friendships/$(pairOf(a, b)));
+    }
+    function friendOrSelf(a, b) {
+      return a == b || friends(a, b);
+    }
+    function blocked(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)) ||
+        exists(/databases/$(database)/documents/blocks/$(b + '_' + a));
+    }
+
+    // 自分の記録（今までどおり）
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // 公開プロフィール：家の名前・アイコン・自己紹介・フレンドID・アカウントの種類。
+    // フレンドIDで探すために、ログインした人なら読める。アカウントの種類は後から変えられない。
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == uid &&
+        request.resource.data.type in ['did', 'partner'];
+      allow update: if signedIn() && me() == uid &&
+        request.resource.data.type == resource.data.type;
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // フレンドIDの予約（重複を防ぐ）。IDは小文字にして保存する。
+    match /friendIds/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me() &&
+        id.matches('^[a-z0-9_]{4,20}$');
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // フレンド申請。文書IDは「申請した人_申請された人」。ブロックしている・されている相手には送れない。
+    match /friendRequests/{rid} {
+      allow read, delete: if signedIn() &&
+        (resource.data.from == me() || resource.data.to == me());
+      allow create: if signedIn() &&
+        request.resource.data.from == me() &&
+        request.resource.data.to != me() &&
+        rid == me() + '_' + request.resource.data.to &&
+        !blocked(me(), request.resource.data.to);
+    }
+
+    // フレンド関係。相手から自分あての申請があるときだけ、承認として作れる。
+    match /friendships/{pair} {
+      allow read, delete: if signedIn() && me() in resource.data.users;
+      allow create: if signedIn() &&
+        request.resource.data.users.size() == 2 &&
+        me() in request.resource.data.users &&
+        pair == pairOf(request.resource.data.users[0], request.resource.data.users[1]) &&
+        exists(/databases/$(database)/documents/friendRequests/$(
+          (request.resource.data.users[0] == me() ? request.resource.data.users[1] : request.resource.data.users[0]) +
+          '_' + me()));
+    }
+
+    // ブロック。文書IDは「ブロックした人_された人」。した本人だけが見られる。
+    match /blocks/{bid} {
+      allow read, delete: if signedIn() && resource.data.blocker == me();
+      allow create: if signedIn() && request.resource.data.blocker == me() &&
+        bid == me() + '_' + request.resource.data.blocked;
+    }
+
+    // 見せる範囲の写し。文書IDは「見せる人_見る人」。見せる人だけが書け、フレンドの相手だけが読める。
+    match /shares/{sid} {
+      allow read: if signedIn() &&
+        (resource.data.owner == me() || resource.data.viewer == me());
+      allow delete: if signedIn() &&
+        (resource.data.owner == me() || resource.data.viewer == me());
+      allow create, update: if signedIn() &&
+        request.resource.data.owner == me() &&
+        sid == me() + '_' + request.resource.data.viewer &&
+        friends(me(), request.resource.data.viewer);
+    }
+
+    // パートナー（DIDの家を支える人）。DID側が作り、記録してよいかもDID側が決める。
+    // 文書IDは「DIDのuid_パートナーのuid」。パートナー側からは支えるのをやめる（削除）だけできる。
+    match /partnerLinks/{lid} {
+      allow read: if signedIn() &&
+        (resource.data.did == me() || resource.data.partner == me());
+      allow delete: if signedIn() &&
+        (resource.data.did == me() || resource.data.partner == me());
+      allow create, update: if signedIn() &&
+        request.resource.data.did == me() &&
+        lid == me() + '_' + request.resource.data.partner &&
+        friends(me(), request.resource.data.partner) &&
+        get(/databases/$(database)/documents/profiles/$(request.resource.data.partner)).data.type == 'partner' &&
+        request.resource.data.canMeds is bool &&
+        request.resource.data.canSwitches is bool;
+    }
+
+    // パートナーが記録した服薬・交代。DIDの端末が受け取って自分の記録に入れ、ここからは消す。
+    match /partnerInbox/{id} {
+      allow read, delete: if signedIn() &&
+        (resource.data.did == me() || resource.data.partner == me());
+      allow create: if signedIn() &&
+        request.resource.data.partner == me() &&
+        ((request.resource.data.kind == 'dose' &&
+          get(/databases/$(database)/documents/partnerLinks/$(request.resource.data.did + '_' + me())).data.canMeds == true) ||
+         (request.resource.data.kind == 'switch' &&
+          get(/databases/$(database)/documents/partnerLinks/$(request.resource.data.did + '_' + me())).data.canSwitches == true));
+    }
+
+    // DM とグループ。参加している人だけが読める。
+    // DM：フレンドの間でだけ作れて、フレンドでなくなったら送れない。
+    // グループ：作った人（管理者）のフレンドだけを入れられる。最大10家。
+    function groupMembersOk(admin, members) {
+      return members.size() <= 10 &&
+        (members.size() <= 0 || friendOrSelf(admin, members[0])) &&
+        (members.size() <= 1 || friendOrSelf(admin, members[1])) &&
+        (members.size() <= 2 || friendOrSelf(admin, members[2])) &&
+        (members.size() <= 3 || friendOrSelf(admin, members[3])) &&
+        (members.size() <= 4 || friendOrSelf(admin, members[4])) &&
+        (members.size() <= 5 || friendOrSelf(admin, members[5])) &&
+        (members.size() <= 6 || friendOrSelf(admin, members[6])) &&
+        (members.size() <= 7 || friendOrSelf(admin, members[7])) &&
+        (members.size() <= 8 || friendOrSelf(admin, members[8])) &&
+        (members.size() <= 9 || friendOrSelf(admin, members[9]));
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && me() in request.resource.data.members &&
+        ((request.resource.data.type == 'dm' &&
+          request.resource.data.members.size() == 2 &&
+          chatId == 'dm_' + request.resource.data.pair &&
+          request.resource.data.pair == pairOf(request.resource.data.members[0], request.resource.data.members[1]) &&
+          friends(request.resource.data.members[0], request.resource.data.members[1])) ||
+         (request.resource.data.type == 'group' &&
+          request.resource.data.admin == me() &&
+          groupMembersOk(me(), request.resource.data.members)));
+      allow update: if signedIn() && me() in resource.data.members && (
+        // 既読・最後のメッセージ（誰でも）
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastReadAt', 'lastMessageAt', 'lastText']) ||
+        // 管理者は名前と参加者を変えられる（入れられるのはフレンドだけ）
+        (resource.data.type == 'group' && resource.data.admin == me() &&
+          request.resource.data.admin == me() &&
+          request.resource.data.type == 'group' &&
+          me() in request.resource.data.members &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['members', 'name', 'lastReadAt', 'lastMessageAt', 'lastText']) &&
+          groupMembersOk(me(), request.resource.data.members)) ||
+        // グループから抜ける（自分だけを外す）
+        (resource.data.type == 'group' &&
+          request.resource.data.members == resource.data.members.removeAll([me()]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'lastReadAt']))
+      );
+      allow delete: if signedIn() && (
+        (resource.data.type == 'group' && resource.data.admin == me()) ||
+        (resource.data.type == 'dm' && me() in resource.data.members));
+
+      function chat() {
+        return get(/databases/$(database)/documents/chats/$(chatId)).data;
+      }
+      function canPost() {
+        return me() in chat().members &&
+          (chat().type == 'group' || friends(chat().members[0], chat().members[1]));
+      }
+
+      match /messages/{mid} {
+        allow read: if signedIn() && me() in chat().members;
+        allow create: if signedIn() && request.resource.data.from == me() && canPost() &&
+          request.resource.data.text.size() <= 4000;
+        // リアクションだけは参加者みんなが付け外しできる
+        allow update: if signedIn() && me() in chat().members &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
+        allow delete: if signedIn() && resource.data.from == me();
+      }
     }
 
     match /{document=**} {

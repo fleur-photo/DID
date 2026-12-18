@@ -18,7 +18,11 @@ import {
   syncStatus
 } from "./cloud-session.js";
 
+// フレンド・DM・グループ・パートナー（users の外の、人に見せるための場所）
+import * as social from "./social.js";
+
 window.firebaseAuth = auth;
+window.memoriaSocial = social;
 
 window.firebaseAuthApi = {
   createUserWithEmailAndPassword,
