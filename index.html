@@ -5147,6 +5147,13 @@ body:has(.talkRoomLayout){
 </style>
 
 
+<style id="medication-dark-line" data-no-dark>
+/* ダークモードで時間帯の丸をつなぐ縦線が薄すぎたのを見えるようにする */
+html.dark .medScreenTimeline:before{
+ background:#3d6577!important;
+}
+</style>
+
 <style id="medication-missed">
 .medScreenCard.missed{
  background:#fff8e1;
@@ -5196,6 +5203,15 @@ body:has(.talkRoomLayout){
 }
 .medScreenMissedTimeline{
  margin-bottom:8px;
+}
+/* 回数の「−」「＋」：ボタンの最小幅44pxの決まりで列からはみ出し、右端が切れていたのを直す */
+html body .medScreenCounter{
+ grid-template-columns:34px auto 34px;
+}
+html body .medScreenCounter button{
+ min-width:0!important;
+ min-height:0!important;
+ width:100%;
 }
 html body .medScreenMissedTag button,
 html body .medScreenMissedTag span{
