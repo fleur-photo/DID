@@ -6799,6 +6799,28 @@ html body .talkMemberGrid button{border-radius:var(--list-radius)}
 @media(prefers-reduced-motion:reduce){html body .gridTile:active,html body .talkMemberGrid button:active,html body .pr2Member:active{transform:none;background:var(--list-press)!important}}
 html body .medScreenTimingCards>.medScreenCard,html body .medScreenPrn>.medScreenCard{padding-top:34px}
 </style>
+<style id="sheet-close">
+/* ポップアップの閉じ方（Coffiest 指定：右上の「閉じる」の文字はやめ、iPhone と同じにする）
+   ・ふつうのポップアップ：左上に丸いバツ、題名はまん中
+   ・選ぶとすぐ閉じる短い一覧：上のバツはなく、いちばん下に大きなボタン（sheetBottomClose）
+   ・保存するポップアップ：下の「キャンセル」はなくし（左上のバツと同じ役目のため）、保存ボタンを横いっぱいにする */
+html body #modal .sheetHead,html body .medicationEditorHeader,html body .medicationDoseEditHeader,html body .pr2Head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;justify-content:stretch}
+html body #modal .sheetHead>h2,html body .medicationEditorHeader>h2,html body .medicationDoseEditHeader>h2,html body .pr2Head>h2{grid-column:2;grid-row:1;margin:0;text-align:center;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+html body #modal .sheetHead{margin-bottom:14px}
+html body #modal .sheetHead.sheetHeadNoX{grid-template-columns:minmax(0,1fr)}
+html body #modal .sheetHead.sheetHeadNoX>h2{grid-column:1}
+html body .sheetX,html body .medicationEditorHeader>button,html body .medicationDoseEditHeader>.medicationDoseEditClose{grid-column:1;grid-row:1;justify-self:start;position:relative;display:grid;place-items:center;width:30px;height:30px;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(118,118,128,.14)!important;color:#5b6f80!important;box-shadow:none!important;font-size:0}
+html body .sheetX::after,html body .medicationEditorHeader>button::after,html body .medicationDoseEditHeader>.medicationDoseEditClose::after{content:"";position:absolute;inset:-7px}
+html body .sheetX svg,html body .medicationEditorHeader>button svg,html body .medicationDoseEditClose svg{width:17px;height:17px;stroke-width:2.4}
+html body .sheetX:active,html body .medicationEditorHeader>button:active,html body .medicationDoseEditClose:active{background:rgba(118,118,128,.26)!important}
+html body #popupRec[data-view=done] .pr2Head .pr2Close{visibility:hidden}
+/* 下のボタン：横いっぱい・指で押しやすい高さ */
+html body #modal .sheetFoot{margin-top:18px;gap:10px}
+html body #modal .sheetFoot>button{flex:1 1 0;min-height:50px;border-radius:14px;font-size:16px}
+html body #modal .sheetBottom{margin-top:16px}
+html body #modal .sheetBottomBtn{width:100%;min-height:50px;border:0;border-radius:14px;background:rgba(118,118,128,.14);color:#33495a;font-size:16px;font-weight:650}
+html body #modal .sheetBottomBtn:active{background:rgba(118,118,128,.26)}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -8467,7 +8489,7 @@ function popupConfirmedMembers(taps){
 }
 
 function popupRecHead(){
- return `<header class="pr2Head"><h2>ポップアップ記録</h2><button type="button" class="pr2Close" data-popup-close>閉じる</button></header>`;
+ return `<header class="pr2Head"><button type="button" class="pr2Close sheetX" data-popup-close aria-label="閉じる">${lu('x','17px')}</button><h2>ポップアップ記録</h2></header>`;
 }
 
 function popupRecorderHtml(p){
@@ -9570,6 +9592,7 @@ function bindSocialRoom(onlyTimeline=false){
   const id=b.dataset.socialReactOpen;
   const m=modal('リアクション',`<div class="reactPick">${REACTIONS.map(([k,l])=>`<button type="button" data-k="${k}">${lu(k,'24px')}<span>${l}</span></button>`).join('')}</div>`,'閉じる');
   m.querySelector('#modalSave').parentElement.remove();
+  sheetBottomClose(m);
   m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{api.react(chatId,id,x.dataset.k).catch(()=>{});m.remove()});
  });
  room.querySelectorAll('[data-social-react]').forEach(b=>b.onclick=()=>api.react(chatId,b.dataset.socialReact,b.dataset.kind).catch(()=>{}));
@@ -9601,6 +9624,7 @@ function bindSocialRoom(onlyTimeline=false){
   const list=data.members.filter(m=>!isDepartedMember(m));
   const m=modal('送り主',`<p class="tiny muted">「${esc(houseName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
   m.querySelector('#modalSave').parentElement.remove();
+  sheetBottomClose(m);
   m.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{socialSender=b.dataset.as;m.remove();render()});
  };
  document.getElementById('socialChatMenu').onclick=()=>openChatMenu(chatId);
@@ -12473,8 +12497,7 @@ function openMemoCompletion(id){
  const button=m.querySelector('#modalSave');
 
  if(!allowed){
-  button.textContent='閉じる';
-  button.onclick=()=>m.remove();
+  button.parentElement.remove();
   return;
  }
 
@@ -15858,9 +15881,6 @@ function openMedicationScreenInfo(id){
   </div>
  `,'閉じる');
 
- m.querySelectorAll('[data-close]')
-  .forEach(button=>button.remove());
-
  m.querySelector('#modalSave').parentElement.remove();
 }
 
@@ -17406,7 +17426,20 @@ function presentSheet(el){
  };
  return el;
 }
-function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop"><h2>${title}</h2><button class="ghost small" data-close>閉じる</button></div>${body}<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-close>キャンセル</button><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);presentSheet(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
+function modal(title,body,saveLabel='保存'){const wrap=document.createElement('div');wrap.id='modal';wrap.style='position:fixed;inset:0;background:#29445a55;z-index:10;display:grid;place-items:center;padding:15px';wrap.innerHTML=`<section class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="itemtop sheetHead"><button type="button" class="sheetX" data-close aria-label="閉じる">${lu('x','17px')}</button><h2>${title}</h2></div>${body}<div class="actions sheetFoot"><button class="primary" id="modalSave">${saveLabel}</button></div></section>`;document.body.append(wrap);presentSheet(wrap);wrap.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>wrap.remove());return wrap}
+// 下にボタンを置く形のポップアップにする（iPhone の「アクションシート」と同じ）。上のバツは消し、いちばん下に大きな閉じるボタンを置く。
+// 選ぶとすぐ閉じる短い一覧（リアクション・送り主など）で使う。
+function sheetBottomClose(m,label='キャンセル'){
+ m.querySelector('.sheetX')?.remove();
+ m.querySelector('.sheetHead')?.classList.add('sheetHeadNoX');
+ const section=m.querySelector('section');
+ const foot=document.createElement('div');
+ foot.className='sheetBottom';
+ foot.innerHTML=`<button type="button" class="sheetBottomBtn" data-close>${esc(label)}</button>`;
+ foot.querySelector('button').onclick=()=>m.remove();
+ section.append(foot);
+ return m;
+}
 
 function openInitialMergeReview(){
  if(!pendingInitialMerge){
