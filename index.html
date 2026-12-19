@@ -6776,6 +6776,20 @@ html body .friendRow{background:#fff;padding:8px 16px;border-top:.5px solid var(
 html body :not(.friendRow)+.friendRow,html body .friendRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
 html body .friendRow:has(+:not(.friendRow)),html body .friendRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
 html body :not(.friendRow)+.friendRow:has(+:not(.friendRow)),html body :not(.friendRow)+.friendRow:last-child{border-radius:var(--list-radius)}
+/* 服薬：同じ時間（朝・夜など）の薬と、頓服の薬を、1つの箱にまとめて線で区切る。
+   飲み忘れ（黄）とスキップ（灰）の行は、背景の色で見分けられるように残す。飲み忘れは枠の代わりに左に印を付ける */
+html body .medScreenTimingCards,html body .medScreenPrn{gap:0;background:#fff;border-radius:var(--list-radius)}
+/* 「スキップ」が行の上の端にかかるので、箱で切り取らず、最初と最後の行の角だけを丸める */
+html body .medScreenTimingCards>:first-child,html body .medScreenPrn>:first-child{border-top-left-radius:var(--list-radius)!important;border-top-right-radius:var(--list-radius)!important}
+html body .medScreenTimingCards>:last-child,html body .medScreenPrn>:last-child{border-bottom-left-radius:var(--list-radius)!important;border-bottom-right-radius:var(--list-radius)!important}
+html body .medScreenTimingCards>.medScreenCard,html body .medScreenPrn>.medScreenCard{border:0;border-radius:0}
+html body .medScreenTimingCards>.medScreenCard:not(.skipped):not(.missed),html body .medScreenPrn>.medScreenCard:not(.skipped):not(.missed){background:transparent}
+html body .medScreenTimingCards>.medScreenCard+.medScreenCard,html body .medScreenPrn>.medScreenCard+.medScreenCard{border-top:.5px solid var(--list-sep)}
+html body .medScreenTimingCards>.medScreenCard.missed:not(.skipped),html body .medScreenPrn>.medScreenCard.missed:not(.skipped){box-shadow:inset 4px 0 0 #f0a040}
+/* 「スキップ」は行の上の線にはみ出さず、行の右上に収める。見た目は小さく、押せる範囲は見えない枠で広げる */
+html body .medScreenTimingCards .medScreenSkip,html body .medScreenPrn .medScreenSkip{top:6px;right:8px;min-height:0!important;height:24px;line-height:1;padding:0 10px}
+html body .medScreenTimingCards .medScreenSkip::after,html body .medScreenPrn .medScreenSkip::after{content:"";position:absolute;inset:-6px -4px -10px}
+html body .medScreenTimingCards>.medScreenCard,html body .medScreenPrn>.medScreenCard{padding-top:34px}
 </style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
