@@ -6690,6 +6690,10 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 /* 画像だけの吹き出しは尻尾を付けない */
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
+<style id="dark-fix" data-no-dark>
+/* 夜用の表示で、自動の置き換えでは背景と同じ色になってしまうものだけ、色を直接決める（このブロックは自動の置き換えをしない） */
+html.dark body .memoMessage.mine .memoMessageBubble{background:#24465c!important;color:#e8f1f7}
+</style>
 <style id="bubble-meta">
 /* 吹き出しの下の時刻と「返信」などを、吹き出しのすぐ下に寄せる。
    「返信」などのボタンは押しやすさのため高さ44px以上にしていたので、時刻の行まで高くなり、吹き出しから離れて見えていた。
