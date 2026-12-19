@@ -6562,7 +6562,6 @@ html body #modal .filterSearch input{flex:1;border:0!important;background:transp
 .medNoticeRow>span{width:52px;font-weight:650}
 .medNoticeRow input{flex:1;max-width:160px}
 </style>
-<script src="./theme.js"></script>
 <style id="fit-screen">
 /* どの端末・どのブラウザでも同じに見せるための土台。
    ・文字の大きさを端末が勝手に変えない
@@ -6691,6 +6690,31 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 /* 画像だけの吹き出しは尻尾を付けない */
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
+<style id="apple-list">
+/* Apple のリスト表示（iPhone の「設定」「メール」と同じ考え方）
+   ・行は1つの白い箱にまとめ、行と行のあいだは細い線で区切る（線は端から端まで：Coffiest 指定）
+   ・押した瞬間に色が変わる（指を離すのを待たない）
+   ・線の色は文字の色をうすくしたもの。ダーク表示では自動で暗い色に置き換わる */
+:root{--list-sep:rgba(41,68,90,.14);--list-press:#eef3f7;--list-radius:14px}
+/* 交代履歴（履歴タブ）：ポップアップの行は入れ物に包まれているので、行の種類によらず「前に行があれば上に線」 */
+html body .switchDayCard{border:0;border-radius:var(--list-radius);background:#fff;overflow:hidden}
+html body .switchDayCard>.switchCompactRow+.switchCompactRow{border-top:0}
+html body .switchDayCard>*+*{border-top:.5px solid var(--list-sep)}
+@supports not (border-width:.5px){html body .switchDayCard>*+*{border-top-width:1px}}
+html body .switchDayCard .switchCompactRow{min-height:60px;padding:10px 16px;background:transparent;transition:background-color .12s ease-out}
+html body .switchDayCard .switchCompactRow:active{background:var(--list-press);transition:none}
+html body .switchDayCard .popupHistory.open .popupDetail{border-top:.5px solid var(--list-sep)}
+/* ホームの「今日の交代履歴」：1行ずつのカードをやめ、1つの箱にまとめる */
+html body .todayHistoryList{display:block;gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body .todayHistoryList>.todayHistoryItem{border:0;border-radius:0;background:transparent;padding:12px 16px;box-shadow:none}
+html body .todayHistoryList>.todayHistoryItem+.todayHistoryItem{border-top:.5px solid var(--list-sep)}
+html body .todayHistoryList>.empty{padding:16px}
+/* 交代の方法・記録した人・メモは、アイコンの下ではなく名前の列にそろえる（アイコン40px＋すき間10px。スマホはアイコン36px＋すき間8px） */
+html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{margin-left:50px}
+@media(max-width:480px){html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{margin-left:44px}}
+</style>
+<!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
+<script src="./theme.js"></script>
 </head>
 <body>
 
