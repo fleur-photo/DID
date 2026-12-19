@@ -6747,6 +6747,35 @@ html body .lifeRow{background:#fff;padding:12px 16px;border-bottom:0;border-top:
 html body .lifeSection+.lifeRow,html body .lifeRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
 html body .lifeRow:has(+:not(.lifeRow)),html body .lifeRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
 html body .lifeSection+.lifeRow:has(+:not(.lifeRow)),html body .lifeSection+.lifeRow:last-child{border-radius:var(--list-radius)}
+/* トークの一覧 */
+html body .talkList{border:0;border-radius:var(--list-radius);background:#fff}
+html body .talkList>.talkRoomRow{border-bottom:0;padding:12px 16px;transition:background-color .12s ease-out}
+html body .talkList>.talkRoomRow+.talkRoomRow{border-top:.5px solid var(--list-sep)}
+html body .talkList>.talkRoomRow:active{background:var(--list-press);transition:none}
+/* 通知の一覧（ベル）：1つの箱にまとめる */
+html body .noticeList{background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body .noticeList>.noticeRow{border-radius:0!important;padding:10px 16px!important}
+html body .noticeList>.noticeRow+.noticeRow{border-top:.5px solid var(--list-sep)}
+html body .noticeList>.noticeEmpty{padding:16px}
+/* 通知の設定のスイッチ・設定画面の行：線は端から端まで */
+html body .noticeToggle+.noticeToggle{border-top:.5px solid var(--list-sep)}
+html body .setRow+.setRow::before{left:0;height:.5px;background:var(--list-sep)}
+/* 明るさ・下のメニューの選択：1つの箱にまとめ、選んだものはチェックだけで示す（Apple と同じ） */
+html body .appearanceList{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body .appearanceList>.appearanceOption{border-radius:0;padding:10px 16px;background:transparent;transition:background-color .12s ease-out}
+html body .appearanceList>.appearanceOption+.appearanceOption{border-top:.5px solid var(--list-sep)}
+html body .appearanceList>.appearanceOption.on{background:transparent}
+html body .appearanceList>.appearanceOption:active{background:var(--list-press);transition:none}
+/* 呼び出す人を探す：候補者の一覧を1つの箱にまとめる */
+html body #findResults{background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body #findResults>.findMemberItem{padding:12px 16px;border-bottom:0}
+html body #findResults>.findMemberItem+.findMemberItem{border-top:.5px solid var(--list-sep)}
+html body #findResults>.empty{padding:16px}
+/* フレンド・パートナーの一覧：行が並んでいるだけなので、白い箱の形に見せる */
+html body .friendRow{background:#fff;padding:8px 16px;border-top:.5px solid var(--list-sep)}
+html body :not(.friendRow)+.friendRow,html body .friendRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
+html body .friendRow:has(+:not(.friendRow)),html body .friendRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
+html body :not(.friendRow)+.friendRow:has(+:not(.friendRow)),html body :not(.friendRow)+.friendRow:last-child{border-radius:var(--list-radius)}
 </style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
