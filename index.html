@@ -6691,6 +6691,8 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
 <style id="dark-fix" data-no-dark>
+/* リストの区切り線：夜用の表示では明るい線にする（暗い線だと背景に溶けて見えない） */
+html.dark{--list-sep:rgba(214,232,245,.18)!important}
 /* 夜用の表示で、自動の置き換えでは背景と同じ色になってしまうものだけ、色を直接決める（このブロックは自動の置き換えをしない） */
 html.dark body .memoMessage.mine .memoMessageBubble{background:#24465c!important;color:#e8f1f7}
 </style>
@@ -6707,19 +6709,17 @@ html body .memoMessageMeta button::after{content:"";position:absolute;left:-6px;
    ・行は1つの白い箱にまとめ、行と行のあいだは細い線で区切る（線は端から端まで：Coffiest 指定）
    ・押した瞬間に色が変わる（指を離すのを待たない）
    ・線の色は文字の色をうすくしたもの。ダーク表示では自動で暗い色に置き換わる */
-:root{--list-sep:rgba(41,68,90,.14);--list-press:#eef3f7;--list-radius:14px}
+:root{--list-sep:rgba(41,68,90,.2);--list-press:#eef3f7;--list-radius:14px}
 /* 交代履歴（履歴タブ）：ポップアップの行は入れ物に包まれているので、行の種類によらず「前に行があれば上に線」 */
 html body .switchDayCard{border:0;border-radius:var(--list-radius);background:#fff;overflow:hidden}
-html body .switchDayCard>.switchCompactRow+.switchCompactRow{border-top:0}
-html body .switchDayCard>*+*{border-top:.5px solid var(--list-sep)}
-@supports not (border-width:.5px){html body .switchDayCard>*+*{border-top-width:1px}}
+html body .switchDayCard>*+*,html body .switchDayCard>.switchCompactRow+.switchCompactRow{border-top:1px solid var(--list-sep)}
 html body .switchDayCard .switchCompactRow{min-height:60px;padding:10px 16px;background:transparent;transition:background-color .12s ease-out}
 html body .switchDayCard .switchCompactRow:active{background:var(--list-press);transition:none}
-html body .switchDayCard .popupHistory.open .popupDetail{border-top:.5px solid var(--list-sep)}
+html body .switchDayCard .popupHistory.open .popupDetail{border-top:1px solid var(--list-sep)}
 /* ホームの「今日の交代履歴」：1行ずつのカードをやめ、1つの箱にまとめる */
 html body .todayHistoryList{display:block;gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body .todayHistoryList>.todayHistoryItem{border:0;border-radius:0;background:transparent;padding:12px 16px;box-shadow:none}
-html body .todayHistoryList>.todayHistoryItem+.todayHistoryItem{border-top:.5px solid var(--list-sep)}
+html body .todayHistoryList>.todayHistoryItem+.todayHistoryItem{border-top:1px solid var(--list-sep)}
 html body .todayHistoryList>.empty{padding:16px}
 /* 交代の方法・記録した人・メモは、アイコンの下ではなく名前の列にそろえる（アイコン40px＋すき間10px。スマホはアイコン36px＋すき間8px） */
 html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{margin-left:50px}
@@ -6727,52 +6727,52 @@ html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{
 /* ホームの「暮らしのこと・病院・連絡先」：3枚のカードを1つの箱にまとめ、線で区切る */
 html body .homeInfoCards{gap:0;background:#fff;border:0;border-radius:var(--list-radius);overflow:hidden;box-shadow:0 4px 15px rgba(78,112,137,.04)}
 html body .homeInfoCards>.homeInfoCard{border:0;border-radius:0;background:transparent;box-shadow:none;transition:background-color .12s ease-out}
-html body .homeInfoCards>.homeInfoCard+.homeInfoCard{border-top:.5px solid var(--list-sep)}
+html body .homeInfoCards>.homeInfoCard+.homeInfoCard{border-top:1px solid var(--list-sep)}
 html body .homeInfoCards>.homeInfoCard:active{background:var(--list-press);transition:none}
 /* 共有メモ：「必ずやること」などの区切りに線を入れる */
-html body .sharedBox .memoGroup+.memoGroup{border-top:.5px solid var(--list-sep);padding-top:10px;margin-top:10px}
+html body .sharedBox .memoGroup+.memoGroup{border-top:1px solid var(--list-sep);padding-top:10px;margin-top:10px}
 /* 病院・連絡先の一覧：1件ずつのカードをやめ、1つの箱にまとめる */
 html body .hospitalList{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body .hospitalList>.hospitalItem{border:0;border-radius:0;background:transparent;padding:12px 16px;min-height:60px;transition:background-color .12s ease-out}
-html body .hospitalList>.hospitalItem+.hospitalItem{border-top:.5px solid var(--list-sep)}
+html body .hospitalList>.hospitalItem+.hospitalItem{border-top:1px solid var(--list-sep)}
 html body .hospitalList>.hospitalItem:active{background:var(--list-press);transition:none}
 html body .hospitalList>.empty{padding:16px}
 /* ポップアップの「開始 / 後から記録」の選択：1つの箱にまとめる */
 html body .popupChoice{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body .popupChoice>.popupChoiceBtn{border:0;border-radius:0;background:transparent;padding:14px 16px;transition:background-color .12s ease-out}
-html body .popupChoice>.popupChoiceBtn+.popupChoiceBtn{border-top:.5px solid var(--list-sep)}
+html body .popupChoice>.popupChoiceBtn+.popupChoiceBtn{border-top:1px solid var(--list-sep)}
 html body .popupChoice>.popupChoiceBtn:active{background:var(--list-press);transition:none}
 /* 暮らしのこと：見出しごとに、項目を1つの白い箱にまとめる（行は並んでいるだけなので、最初と最後の行の角を丸める） */
-html body .lifeRow{background:#fff;padding:12px 16px;border-bottom:0;border-top:.5px solid var(--list-sep)}
+html body .lifeRow{background:#fff;padding:12px 16px;border-bottom:0;border-top:1px solid var(--list-sep)}
 html body .lifeSection+.lifeRow,html body .lifeRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
 html body .lifeRow:has(+:not(.lifeRow)),html body .lifeRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
 html body .lifeSection+.lifeRow:has(+:not(.lifeRow)),html body .lifeSection+.lifeRow:last-child{border-radius:var(--list-radius)}
 /* トークの一覧 */
 html body .talkList{border:0;border-radius:var(--list-radius);background:#fff}
 html body .talkList>.talkRoomRow{border-bottom:0;padding:12px 16px;transition:background-color .12s ease-out}
-html body .talkList>.talkRoomRow+.talkRoomRow{border-top:.5px solid var(--list-sep)}
+html body .talkList>.talkRoomRow+.talkRoomRow{border-top:1px solid var(--list-sep)}
 html body .talkList>.talkRoomRow:active{background:var(--list-press);transition:none}
 /* 通知の一覧（ベル）：1つの箱にまとめる */
 html body .noticeList{background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body .noticeList>.noticeRow{border-radius:0!important;padding:10px 16px!important}
-html body .noticeList>.noticeRow+.noticeRow{border-top:.5px solid var(--list-sep)}
+html body .noticeList>.noticeRow+.noticeRow{border-top:1px solid var(--list-sep)}
 html body .noticeList>.noticeEmpty{padding:16px}
 /* 通知の設定のスイッチ・設定画面の行：線は端から端まで */
-html body .noticeToggle+.noticeToggle{border-top:.5px solid var(--list-sep)}
-html body .setRow+.setRow::before{left:0;height:.5px;background:var(--list-sep)}
+html body .noticeToggle+.noticeToggle{border-top:1px solid var(--list-sep)}
+html body .setRow+.setRow::before{left:0;height:1px;background:var(--list-sep)}
 /* 明るさ・下のメニューの選択：1つの箱にまとめ、選んだものはチェックだけで示す（Apple と同じ） */
 html body .appearanceList{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body .appearanceList>.appearanceOption{border-radius:0;padding:10px 16px;background:transparent;transition:background-color .12s ease-out}
-html body .appearanceList>.appearanceOption+.appearanceOption{border-top:.5px solid var(--list-sep)}
+html body .appearanceList>.appearanceOption+.appearanceOption{border-top:1px solid var(--list-sep)}
 html body .appearanceList>.appearanceOption.on{background:transparent}
 html body .appearanceList>.appearanceOption:active{background:var(--list-press);transition:none}
 /* 呼び出す人を探す：候補者の一覧を1つの箱にまとめる */
 html body #findResults{background:#fff;border-radius:var(--list-radius);overflow:hidden}
 html body #findResults>.findMemberItem{padding:12px 16px;border-bottom:0}
-html body #findResults>.findMemberItem+.findMemberItem{border-top:.5px solid var(--list-sep)}
+html body #findResults>.findMemberItem+.findMemberItem{border-top:1px solid var(--list-sep)}
 html body #findResults>.empty{padding:16px}
 /* フレンド・パートナーの一覧：行が並んでいるだけなので、白い箱の形に見せる */
-html body .friendRow{background:#fff;padding:8px 16px;border-top:.5px solid var(--list-sep)}
+html body .friendRow{background:#fff;padding:8px 16px;border-top:1px solid var(--list-sep)}
 html body :not(.friendRow)+.friendRow,html body .friendRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
 html body .friendRow:has(+:not(.friendRow)),html body .friendRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
 html body :not(.friendRow)+.friendRow:has(+:not(.friendRow)),html body :not(.friendRow)+.friendRow:last-child{border-radius:var(--list-radius)}
@@ -6784,7 +6784,7 @@ html body .medScreenTimingCards>:first-child,html body .medScreenPrn>:first-chil
 html body .medScreenTimingCards>:last-child,html body .medScreenPrn>:last-child{border-bottom-left-radius:var(--list-radius)!important;border-bottom-right-radius:var(--list-radius)!important}
 html body .medScreenTimingCards>.medScreenCard,html body .medScreenPrn>.medScreenCard{border:0;border-radius:0}
 html body .medScreenTimingCards>.medScreenCard:not(.skipped):not(.missed),html body .medScreenPrn>.medScreenCard:not(.skipped):not(.missed){background:transparent}
-html body .medScreenTimingCards>.medScreenCard+.medScreenCard,html body .medScreenPrn>.medScreenCard+.medScreenCard{border-top:.5px solid var(--list-sep)}
+html body .medScreenTimingCards>.medScreenCard+.medScreenCard,html body .medScreenPrn>.medScreenCard+.medScreenCard{border-top:1px solid var(--list-sep)}
 html body .medScreenTimingCards>.medScreenCard.missed:not(.skipped),html body .medScreenPrn>.medScreenCard.missed:not(.skipped){box-shadow:inset 4px 0 0 #f0a040}
 /* 「スキップ」は行の上の線にはみ出さず、行の右上に収める。見た目は小さく、押せる範囲は見えない枠で広げる */
 html body .medScreenTimingCards .medScreenSkip,html body .medScreenPrn .medScreenSkip{top:6px;right:8px;min-height:0!important;height:24px;line-height:1;padding:0 10px}
