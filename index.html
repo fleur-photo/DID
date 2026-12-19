@@ -6789,6 +6789,14 @@ html body .medScreenTimingCards>.medScreenCard.missed:not(.skipped),html body .m
 /* 「スキップ」は行の上の線にはみ出さず、行の右上に収める。見た目は小さく、押せる範囲は見えない枠で広げる */
 html body .medScreenTimingCards .medScreenSkip,html body .medScreenPrn .medScreenSkip{top:6px;right:8px;min-height:0!important;height:24px;line-height:1;padding:0 10px}
 html body .medScreenTimingCards .medScreenSkip::after,html body .medScreenPrn .medScreenSkip::after{content:"";position:absolute;inset:-6px -4px -10px}
+/* グリッド（マスタの人格・できるできない・つながりのマス目）：グリッドのまま Apple 風にする。
+   端まで詰めた四角をやめ、角の丸いマスを少し離して並べる。押した瞬間に少し縮む（指を離すのを待たない） */
+html body .profileGrid{gap:8px;margin:8px 0 0}
+html body .profileGrid>.gridTile{border-radius:var(--list-radius)!important;background:#fff!important}
+html body .gridTile,html body .talkMemberGrid button,html body .pr2Member{transition:transform .1s ease-out,background-color .12s ease-out}
+html body .gridTile:active,html body .talkMemberGrid button:active,html body .pr2Member:active{transform:scale(.97);filter:none;transition:none}
+html body .talkMemberGrid button{border-radius:var(--list-radius)}
+@media(prefers-reduced-motion:reduce){html body .gridTile:active,html body .talkMemberGrid button:active,html body .pr2Member:active{transform:none;background:var(--list-press)!important}}
 html body .medScreenTimingCards>.medScreenCard,html body .medScreenPrn>.medScreenCard{padding-top:34px}
 </style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
