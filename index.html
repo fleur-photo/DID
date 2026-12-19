@@ -6690,6 +6690,14 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 /* 画像だけの吹き出しは尻尾を付けない */
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
+<style id="bubble-meta">
+/* 吹き出しの下の時刻と「返信」などを、吹き出しのすぐ下に寄せる。
+   「返信」などのボタンは押しやすさのため高さ44px以上にしていたので、時刻の行まで高くなり、吹き出しから離れて見えていた。
+   見た目の高さは文字の高さにし、押せる範囲は見えない枠で広げる。上に広げると吹き出し（押すとリアクション）とかぶるので、下にだけ広げる（約40px） */
+html body .memoMessageMeta{margin-top:3px;min-height:0;line-height:1.3}
+html body .memoMessageMeta button{position:relative;min-height:0!important;min-width:0!important;height:auto;padding:0 4px;line-height:1.3}
+html body .memoMessageMeta button::after{content:"";position:absolute;left:-6px;right:-6px;top:-3px;bottom:-20px}
+</style>
 <style id="apple-list">
 /* Apple のリスト表示（iPhone の「設定」「メール」と同じ考え方）
    ・行は1つの白い箱にまとめ、行と行のあいだは細い線で区切る（線は端から端まで：Coffiest 指定）
