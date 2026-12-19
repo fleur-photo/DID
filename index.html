@@ -6724,6 +6724,29 @@ html body .todayHistoryList>.empty{padding:16px}
 /* 交代の方法・記録した人・メモは、アイコンの下ではなく名前の列にそろえる（アイコン40px＋すき間10px。スマホはアイコン36px＋すき間8px） */
 html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{margin-left:50px}
 @media(max-width:480px){html body .todayHistoryItem>.tiny,html body .todayHistoryItem>.todayHistoryMemo{margin-left:44px}}
+/* ホームの「暮らしのこと・病院・連絡先」：3枚のカードを1つの箱にまとめ、線で区切る */
+html body .homeInfoCards{gap:0;background:#fff;border:0;border-radius:var(--list-radius);overflow:hidden;box-shadow:0 4px 15px rgba(78,112,137,.04)}
+html body .homeInfoCards>.homeInfoCard{border:0;border-radius:0;background:transparent;box-shadow:none;transition:background-color .12s ease-out}
+html body .homeInfoCards>.homeInfoCard+.homeInfoCard{border-top:.5px solid var(--list-sep)}
+html body .homeInfoCards>.homeInfoCard:active{background:var(--list-press);transition:none}
+/* 共有メモ：「必ずやること」などの区切りに線を入れる */
+html body .sharedBox .memoGroup+.memoGroup{border-top:.5px solid var(--list-sep);padding-top:10px;margin-top:10px}
+/* 病院・連絡先の一覧：1件ずつのカードをやめ、1つの箱にまとめる */
+html body .hospitalList{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body .hospitalList>.hospitalItem{border:0;border-radius:0;background:transparent;padding:12px 16px;min-height:60px;transition:background-color .12s ease-out}
+html body .hospitalList>.hospitalItem+.hospitalItem{border-top:.5px solid var(--list-sep)}
+html body .hospitalList>.hospitalItem:active{background:var(--list-press);transition:none}
+html body .hospitalList>.empty{padding:16px}
+/* ポップアップの「開始 / 後から記録」の選択：1つの箱にまとめる */
+html body .popupChoice{gap:0;background:#fff;border-radius:var(--list-radius);overflow:hidden}
+html body .popupChoice>.popupChoiceBtn{border:0;border-radius:0;background:transparent;padding:14px 16px;transition:background-color .12s ease-out}
+html body .popupChoice>.popupChoiceBtn+.popupChoiceBtn{border-top:.5px solid var(--list-sep)}
+html body .popupChoice>.popupChoiceBtn:active{background:var(--list-press);transition:none}
+/* 暮らしのこと：見出しごとに、項目を1つの白い箱にまとめる（行は並んでいるだけなので、最初と最後の行の角を丸める） */
+html body .lifeRow{background:#fff;padding:12px 16px;border-bottom:0;border-top:.5px solid var(--list-sep)}
+html body .lifeSection+.lifeRow,html body .lifeRow:first-child{border-top:0;border-radius:var(--list-radius) var(--list-radius) 0 0}
+html body .lifeRow:has(+:not(.lifeRow)),html body .lifeRow:last-child{border-radius:0 0 var(--list-radius) var(--list-radius)}
+html body .lifeSection+.lifeRow:has(+:not(.lifeRow)),html body .lifeSection+.lifeRow:last-child{border-radius:var(--list-radius)}
 </style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
