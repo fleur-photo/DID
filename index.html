@@ -6688,6 +6688,8 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
 <style id="dark-fix" data-no-dark>
+html.dark body .medScreen .medScreenCheck:not(.taken){background:transparent!important;border-color:rgba(214,232,245,.28)!important;color:rgba(214,232,245,.32)!important}
+html.dark body .medScreen .medScreenCheck.taken{background:#3f97b8!important;border-color:#3f97b8!important;color:#fff!important}
 html.dark body .mt2 .memoMedicationToggle,html.dark body .mt2 .memoTimeline>.empty{background:var(--lg-surface)!important;border-color:var(--lg-surface-edge)!important}
 html.dark body .sm2Dot{background:#a8935a}
 html.dark body .sm2Delete{background:#d9443a!important}
@@ -6820,6 +6822,51 @@ html body #modal .sheetFoot>button{flex:1 1 0;min-height:50px;border-radius:14px
 html body #modal .sheetBottom{margin-top:16px}
 html body #modal .sheetBottomBtn{width:100%;min-height:50px;border:0;border-radius:14px;background:rgba(118,118,128,.14);color:#33495a;font-size:16px;font-weight:650}
 html body #modal .sheetBottomBtn:active{background:rgba(118,118,128,.26)}
+</style>
+<style id="meds-tab">
+/* 服薬タブ（並べ直し）。ボタンは今までと同じ（飲んだ・スキップ・飲み忘れ・回数の −/＋・時刻）で、置き場所だけを変える。
+   1行目：種類（一包化／個別）
+   2行目：薬の名前・診療科・量（左いっぱい）｜ 飲んだ ✓ または 回数（右）
+   3行目：飲んだ時刻・前回（左）｜ スキップ・飲み忘れ・取り消す（右）
+   どの部品も行の中に収め、上の線にはみ出さない */
+html body .medScreen .medScreenCard{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center;padding:12px 16px!important;min-width:0}
+html body .medScreen .medScreenCardBody,html body .medScreen .medScreenControls{display:contents!important}
+html body .medScreen .medScreenBadge{position:static!important;grid-column:1;grid-row:1;justify-self:start;border-radius:6px!important;padding:2px 8px!important;font-size:12px!important;line-height:18px}
+html body .medScreen .medScreenDescription{grid-column:1;grid-row:2;padding:0!important;gap:6px;min-width:0}
+html body .medScreen .medScreenName{display:block!important;font-size:17px!important;line-height:1.4!important;overflow-wrap:anywhere}
+html body .medScreen .medScreenName>b{font-weight:700}
+html body .medScreen .medScreenInfo{display:inline-grid!important;place-items:center;vertical-align:-4px;width:28px!important;height:28px!important;min-height:0!important;min-width:0!important;margin-left:4px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;position:relative;font:inherit!important}
+html body .medScreen .medScreenInfo::after{content:"";position:absolute;inset:-8px}
+html body .medScreen .medScreenContents{display:inline-flex!important;align-items:center;gap:2px;vertical-align:1px;margin-left:6px;min-height:28px!important;padding:0 10px!important;font-size:13px!important}
+html body .medScreen .medScreenMeta{font-size:13px!important;gap:6px 8px}
+html body .medScreen .medScreenDepartment{padding:1px 8px!important}
+html body .medScreen .medScreenCheck,html body .medScreen .medScreenCounter{grid-column:2;grid-row:1/span 2;align-self:center;justify-self:end}
+html body .medScreen .medScreenCheck{display:grid;place-items:center;width:48px!important;height:48px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border-width:2px!important}
+html body .medScreen .medScreenCheck svg{width:24px;height:24px;stroke-width:2.6}
+html body .medScreen .medScreenCounter{height:44px!important;grid-template-columns:40px minmax(40px,auto) 40px!important}
+html body .medScreen .medScreenCounter b{font-size:15px!important;padding:0 6px!important}
+html body .medScreen .medScreenTimeArea,html body .medScreen .medScreenSkippedControls>span,html body .medScreen .medScreenMixed{grid-column:1/-1;grid-row:3;justify-self:start}
+html body .medScreen .medScreenTimeArea{display:flex!important;flex-direction:row!important;align-items:center;gap:6px}
+html body .medScreen .medScreenTimeArea>span{font-size:13px!important}
+html body .medScreen .medScreenTime{min-width:56px!important;min-height:32px!important;padding:0 10px!important;font-size:14px!important;border-radius:999px!important}
+html body .medScreen div.medScreenTime{border-style:dashed!important;color:#7a8b97!important}
+html body .medScreen .medScreenSkippedControls>span{font-size:13px;color:#677279}
+html body .medScreen .medScreenSkip,html body .medScreen .medScreenMissedTag,html body .medScreen .medScreenUndo{position:relative!important;top:auto!important;right:auto!important;grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}
+html body .medScreen .medScreenSkip,html body .medScreen .medScreenUndo{min-height:32px!important;height:32px!important;padding:0 14px!important;border-radius:999px!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
+html body .medScreen .medScreenSkip::after,html body .medScreen .medScreenUndo::after{content:"";position:absolute;inset:-6px -4px}
+html body .medScreen .medScreenMissedTag{border-radius:999px!important;font-size:13px!important}
+html body .medScreen .medScreenMissedTag span,html body .medScreen .medScreenMissedTag button{height:32px!important;line-height:30px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap}
+html body .medScreen .medScreenMissedTag button{position:relative}
+html body .medScreen .medScreenMissedTag button::after{content:"";position:absolute;inset:-6px -4px}
+html body .medScreen .medScreenPackContents{grid-column:1/-1;grid-row:4}
+html body .medScreen .medScreenPackInterval,html body .medScreen .medScreenInterval{font-size:13px}
+html body .medScreen .medScreenTimingCards>.medScreenCard,html body .medScreen .medScreenPrn>.medScreenCard{padding-top:12px!important}
+html body .medScreen .medScreenCard.missed:not(:has(.medScreenBadge)),html body .medScreen .medScreenCard:has(.medScreenBadge){padding-top:12px!important}
+/* 上のバー：日付が変わる時刻（左）と、これまでの記録へのリンク（右）。枠のある大きなボタンをやめ、文字のリンクにする */
+html body .medScreen .medScreenToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px}
+html body .medScreen .medScreenToolbar>span{font-size:13px!important;color:#6c7f8c;min-width:0}
+html body .medScreen .medScreenToolbar>button{display:inline-flex;align-items:center;gap:2px;min-height:36px!important;padding:0 4px 0 8px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-size:14px!important;font-weight:650;white-space:nowrap}
+html body .medScreen .medScreenToolbar>button:active{background:rgba(118,118,128,.14)!important}
 </style>
 <style id="memo-tab">
 /* メモタブ（作り直し）
@@ -6961,6 +7008,7 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * 絵文字や記号の代わりに lu('名前') で使う。オフラインでも出るよう外部から読み込まない。
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
  thumbsUp:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
@@ -16186,7 +16234,7 @@ function medicationScreenIndividual(m,timing,missed=''){
      <div class="medScreenName">
       <b>${esc(m.name)}</b>
       <button class="medScreenInfo"
-       data-med-screen-info="${esc(m.id)}" type="button" aria-label="薬の詳細情報">ⓘ</button>
+       data-med-screen-info="${esc(m.id)}" type="button" aria-label="${esc(m.name)}の詳しい情報">${lu('info','20px')}</button>
      </div>
 
      <div class="medScreenMeta">
@@ -16474,7 +16522,7 @@ function medsPage(){
    `}
 
    <button class="medScreenAbout" data-med-screen-about>
-    この画面について ⓘ
+    この画面について ${lu('info','16px')}
    </button>
   </div>
  `;
