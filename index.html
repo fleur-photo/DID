@@ -21565,7 +21565,7 @@ function openFindMember(){
     ?!member.availability:member.availability===status))&&
    [...filters.keys()].every(id=>
     Array.isArray(member.abilities)&&
-    member.abilities.some(a=>a.id===id&&a.status==='○')
+    member.abilities.some(a=>a.id===id&&(a.status==='できる'||a.status==='○'))
    )
   ).sort((a,b)=>
    normalize(a.reading||a.name)
