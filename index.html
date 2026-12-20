@@ -7103,6 +7103,47 @@ html body .masterBarBtn{display:inline-flex;align-items:center;gap:6px;min-heigh
 html body .masterBarBtn.on{background:#3f6c8a!important;border-color:#3f6c8a!important;color:#fff}
 html body .masterBarCount{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#fff;color:#3f6c8a;font-size:12px;font-weight:700;line-height:20px;text-align:center}
 </style>
+<style id="memo-space" data-no-dark>
+/* メモ：上は1行の帯（‹ 日付 › と道具）だけにして、残りの高さをすべてメモの一覧に使う */
+html body .mt2.memoScreen{gap:8px}
+html body .mt3Bar{display:flex;align-items:center;gap:4px;min-height:48px;margin:0 -4px}
+html body .mt3Date{display:flex;align-items:center;flex:1;min-width:0}
+html body .mt3Step,html body .mt3Icon{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important}
+html body .mt3Step{width:32px!important;min-width:0!important}
+html body .mt3Step::after{content:"";position:absolute;inset:0 -6px}
+html body .mt3Step:active,html body .mt3Icon:active,html body .mt3DateBtn:active{background:rgba(118,118,128,.14)!important}
+html body .mt3DateBtn{display:inline-flex;align-items:center;gap:4px;min-width:0;min-height:44px!important;padding:0 8px!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font-size:17px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+html body .mt3DateBtn>span:first-child{overflow:hidden;text-overflow:ellipsis}
+html body .mt3DateBtn .lu{flex:none;color:var(--accent-ink);transition:transform .2s ease}
+html body .mt3DateBtn[aria-expanded="true"] .lu{transform:rotate(180deg)}
+html body .mt3TodayDot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent-ink)}
+html body .mt3AddrTitle{display:inline-flex;align-items:center;gap:6px;padding-left:8px;font-size:17px;font-weight:750;color:var(--ink)}
+html body .mt3AddrTitle .lu{color:var(--accent-ink)}
+html body .mt3Tools{display:flex;align-items:center;gap:0;flex:none}
+html body .mt3Icon.on{background:#3f6c8a!important;color:#fff!important;width:40px;height:40px;margin:2px}
+html body .mt3Badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#3f6c8a;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
+html body .mt3Badge.alert{background:#c0392b}
+html body .mt3Icon.on .mt3Badge{background:#fff;color:#3f6c8a}
+html body .mt3Icon.on .mt3Badge.alert{color:#c0392b}
+html body .mt3Chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+html body .mt3Chips::-webkit-scrollbar{display:none}
+html body .mt3Chip{position:relative;display:inline-flex;align-items:center;gap:4px;flex:none;min-height:32px!important;padding:0 14px!important;border-radius:999px!important;border:1px solid var(--lg-surface-edge)!important;background:var(--lg-surface)!important;box-shadow:none!important;color:#46596a!important;font-size:14px;font-weight:650}
+html body .mt3Chip::after{content:"";position:absolute;inset:-6px 0}
+html body .mt3Chip.selected{background:#3f6c8a!important;border-color:#3f6c8a!important;color:#fff!important}
+html body .mt3Reply{color:var(--accent-ink)!important}
+html body .mt3Panel .memoCalendar{margin:0!important}
+html body .mt3MedPanel{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:var(--lg-surface);border:1px solid var(--lg-surface-edge)}
+html body .mt3Panel.opening{animation:mt3Open .22s ease-out}
+@keyframes mt3Open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body .mt3Panel.opening{animation:mt3Fade .15s ease}@keyframes mt3Fade{from{opacity:0}}}
+/* 入力欄：宛先なしはアイコンだけ、送信は丸い矢印にして、書く欄を広く取る */
+html body .memoRecipientButton.mt3NoRecipient{display:grid;place-items:center;width:38px;padding:0!important;color:var(--accent-ink)}
+html body .memoComposerInput #memoSend.mt3Send{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0!important;border-radius:50%!important}
+html body .memoComposerInput #memoSend.mt3Send::after{content:"";position:absolute;inset:-3px}
+html.dark body .mt3Chip:not(.selected){color:#c9dbe8!important}
+html.dark body .mt3Reply:not(.selected){color:#9fd0ee!important}
+html.dark body .memoRecipientButton.mt3NoRecipient{background:transparent;border-color:#5b7d93;color:#9fd0ee}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -7154,6 +7195,8 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ atSign:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+ arrowUp:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
  share:'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
  rotateCcw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  rotateCw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
@@ -8237,10 +8280,8 @@ function prepareFixedScreen(){
    composer.remove();
    // 動かさない所は「メモ」の見出しと、週表示のカレンダーだけ。
    // 月表示のカレンダー・表示の切替・この日の服薬は、メモと一緒にスクロールする（月表示でもメモが読めるように）
-   const calendar=screen.querySelector('.memoCalendar');
-   const boundary=memoCalendarMode==='month'?calendar:calendar?.nextElementSibling;
-
-   if(split(screen,boundary||timeline)){
+   // 上の帯（と開いたカレンダー・服薬）だけを固定し、メモの一覧を残りの高さいっぱいに広げる
+   if(split(screen,timeline)){
     screen.appendChild(composer);
    }else{
     screen.appendChild(composer);
@@ -12555,7 +12596,9 @@ function bindMemoMedication(){
  if(toggle){
   toggle.onclick=()=>{
    memoMedicationExpanded=!memoMedicationExpanded;
+   if(memoMedicationExpanded)memoCalOpen=false;
    render();
+   if(memoMedicationExpanded)document.querySelector('.mt3MedPanel')?.classList.add('opening');
   };
  }
 
@@ -12591,6 +12634,8 @@ function bindMemoMedication(){
 
 
 let memoCalendarMode='week';
+/* メモ：カレンダーは日付を押したときだけ開く（ふだんはたたんでメモの場所を広く取る） */
+let memoCalOpen=false;
 let memoCalendarCollapsed=false;
 
 let memoView='calendar';
@@ -13867,6 +13912,44 @@ function memoBubble(n){
  </div>`;
 }
 
+function memoTopBar(){
+ const calendarView=memoView==='calendar';
+ const d=new Date((memoDate||memoDay())+'T12:00:00');
+ const isToday=memoDate===memoDay();
+ const label=`${d.getMonth()+1}月${d.getDate()}日(${'日月火水木金土'[d.getDay()]})`;
+ const meds=calendarView?memoMedicationGroups(memoDate).length:0;
+ const replies=memoIncomingThreads().reduce((sum,x)=>sum+x.replies.length,0);
+ const bar=`<div class="mt3Bar">
+  ${memoMedicationFromScreen?`<button type="button" class="mt3Icon" data-memo-medication-back aria-label="服薬に戻る">${lu('chevronLeft','22px')}</button>`:''}
+  ${calendarView?`<div class="mt3Date">
+   <button type="button" class="mt3Step" data-memo-step="-1" aria-label="前の日">${lu('chevronLeft','18px')}</button>
+   <button type="button" class="mt3DateBtn" data-memo-cal-toggle aria-expanded="${memoCalOpen}" aria-label="${label}　カレンダーを${memoCalOpen?'閉じる':'開く'}">
+    <span>${label}</span>${isToday?'<span class="mt3TodayDot" aria-hidden="true"></span>':''}${lu('chevronDown','16px')}
+   </button>
+   <button type="button" class="mt3Step" data-memo-step="1" aria-label="次の日">${lu('chevronRight','18px')}</button>
+  </div>`:`<div class="mt3Date"><b class="mt3AddrTitle">${lu('atSign','18px')}宛先あり</b></div>`}
+  <div class="mt3Tools">
+   ${calendarView?`<button type="button" class="mt3Icon ${memoMedicationExpanded?'on':''}" data-memo-medication-toggle
+    aria-expanded="${memoMedicationExpanded}" aria-label="この日の服薬 ${meds}件">${lu('pill','20px')}${meds?`<span class="mt3Badge">${meds}</span>`:''}</button>`:''}
+   <button type="button" class="mt3Icon ${calendarView?'':'on'}" data-memo-view="${calendarView?'addressed':'calendar'}"
+    aria-pressed="${!calendarView}" aria-label="宛先ありのメモだけを表示">${lu('atSign','20px')}${replies?`<span class="mt3Badge alert">${replies}</span>`:''}</button>
+   <button type="button" class="mt3Icon" data-memo-search aria-label="メモを検索">${lu('search','20px')}</button>
+   <button type="button" class="mt3Icon" data-memo-new aria-label="新しいメモを書く">${lu('plus','22px')}</button>
+  </div>
+ </div>`;
+ const address=calendarView?'':`<div class="mt3Chips">
+  ${[['self','自分'],['all','全員'],['others','ほかの人']].map(([key,text])=>`
+   <button type="button" data-memo-address="${key}" aria-pressed="${memoAddressFilters.has(key)}"
+    class="mt3Chip ${memoAddressFilters.has(key)?'selected':''}">${text}</button>`).join('')}
+  ${replies?`<button type="button" id="memoReplyShortcut" class="mt3Chip mt3Reply">${lu('messageCircle','15px')}自分への返信 ${replies}</button>`:''}
+ </div>`;
+ const calendar=calendarView&&memoCalOpen?`<div class="mt3Panel mt3CalPanel">${memoCalendar()}</div>`:'';
+ const medsPanel=calendarView&&memoMedicationExpanded?`<div class="mt3Panel mt3MedPanel">
+  ${memoMedicationGroups(memoDate).map(memoMedicationRow).join('')||'<div class="memoMedicationEmpty">この日の服薬記録はありません</div>'}
+ </div>`:'';
+ return bar+address+calendar+medsPanel;
+}
+
 function notesPage(){
  if(!memoDate)memoDate=memoDay();
 
@@ -13883,23 +13966,10 @@ function notesPage(){
  return head('メモ','')+`
   <div class="memoScreen mt2">
 
-   ${memoMedicationFromScreen?`
-    <button class="memoMedicationBack"
-     data-memo-medication-back>${lu('chevronLeft','18px')} 服薬に戻る</button>
-   `:''}
-   <div class="mt2Bar">
-    <h1 class="mt2Title">メモ</h1>
-    <div class="mt2Tools">
-     <button type="button" class="mt2Tool" data-memo-search aria-label="メモを検索">${lu('search','22px')}</button>
-     <button type="button" class="mt2Tool" data-memo-new aria-label="新しいメモを書く">${lu('plus','24px')}</button>
-    </div>
-   </div>
-   ${memoCalendar()}
-   ${memoDisplayFilters()}
-   ${memoMedicationSection()}
+   ${memoTopBar()}
    <div class="memoTimeline">
     ${list.map((n,i)=>`
-     ${i===0||memoDay(list[i-1].when)!==memoDay(n.when)
+     ${memoView!=='calendar'&&(i===0||memoDay(list[i-1].when)!==memoDay(n.when))
       ?`<div class="memoSelectedDate">
         ${esc(new Date(n.when).toLocaleDateString('ja-JP',{
          month:'numeric',day:'numeric',weekday:'short'
@@ -13916,12 +13986,13 @@ function notesPage(){
    <section class="memoComposer">
     <div class="memoComposerInput">
      <button type="button" id="memoRecipient"
-      class="memoRecipientButton">${esc(memoRecipientLabel())} ${lu('chevronDown','14px')}</button>
+      class="memoRecipientButton ${memoRecipientMode==='none'?'mt3NoRecipient':''}"
+      aria-label="宛先：${esc(memoRecipientLabel())}">${memoRecipientMode==='none'?lu('atSign','20px'):esc('@'+memoRecipientLabel())}</button>
      <textarea id="memoDraft" rows="1"
       placeholder="${member?esc(member.name)+' として送る':'名前なしで送る'}"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
-     <button class="primary" id="memoSend"
-      ${memoSaving?'disabled':''}>送信</button>
+     <button class="primary mt3Send" id="memoSend" aria-label="送信"
+      ${memoSaving?'disabled':''}>${lu('arrowUp','20px')}</button>
     </div>
    </section>
 
@@ -14308,6 +14379,17 @@ function openNewMemo(){
 }
 
 function bindMemoPage(){
+ document.querySelectorAll('[data-memo-step]').forEach(b=>b.onclick=()=>{
+  memoDate=memoShift(memoDate||memoDay(),Number(b.dataset.memoStep));
+  render();
+ });
+ const calToggle=document.querySelector('[data-memo-cal-toggle]');
+ if(calToggle)calToggle.onclick=()=>{
+  memoCalOpen=!memoCalOpen;
+  if(memoCalOpen)memoMedicationExpanded=false;
+  render();
+  if(memoCalOpen)document.querySelector('.mt3CalPanel')?.classList.add('opening');
+ };
  const searchButton=document.querySelector('[data-memo-search]');
  if(searchButton)searchButton.onclick=openMemoSearch;
  const newButton=document.querySelector('[data-memo-new]');
@@ -14356,6 +14438,7 @@ function bindMemoPage(){
  document.querySelectorAll('[data-memo-date]').forEach(b=>{
   b.onclick=()=>{
    memoDate=b.dataset.memoDate;
+   memoCalOpen=false;
    render();
   };
  });
@@ -14397,7 +14480,8 @@ function bindMemoPage(){
   grid.addEventListener('pointercancel',()=>{x0=null});
  }
 
- document.querySelector('[data-memo-today]').onclick=()=>{
+ const todayButton=document.querySelector('[data-memo-today]');
+ if(todayButton)todayButton.onclick=()=>{
   memoDate=memoDay();
   render();
  };
