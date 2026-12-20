@@ -6692,7 +6692,7 @@ html.dark body .medScreen .medScreenCheck:not(.taken){background:transparent!imp
 html.dark body .medScreen .medScreenCheck.taken{background:#3f97b8!important;border-color:#3f97b8!important;color:#fff!important}
 html.dark body .mt2 .memoMedicationToggle,html.dark body .mt2 .memoTimeline>.empty{background:var(--lg-surface)!important;border-color:var(--lg-surface-edge)!important}
 html.dark body .sm2Dot{background:#a8935a}
-html.dark body .sm2Delete{background:#d9443a!important}
+html.dark body .sm2Delete{background:#c0392b!important}
 /* リストの区切り線：夜用の表示では明るい線にする（暗い線だと背景に溶けて見えない） */
 html.dark{--list-sep:rgba(214,232,245,.18)!important}
 /* 夜用の表示で、自動の置き換えでは背景と同じ色になってしまうものだけ、色を直接決める（このブロックは自動の置き換えをしない） */
@@ -6843,13 +6843,13 @@ html body .medScreen .medScreenDepartment{padding:1px 8px!important}
 html body .medScreen .medScreenCheck,html body .medScreen .medScreenCounter{grid-column:2;grid-row:1/span 2;align-self:center;justify-self:end}
 html body .medScreen .medScreenCheck{display:grid;place-items:center;width:48px!important;height:48px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border-width:2px!important}
 html body .medScreen .medScreenCheck svg{width:24px;height:24px;stroke-width:2.6}
-html body .medScreen .medScreenCounter{height:44px!important;grid-template-columns:40px minmax(40px,auto) 40px!important}
+html body .medScreen .medScreenCounter{height:48px!important;grid-template-columns:44px minmax(40px,auto) 44px!important}
 html body .medScreen .medScreenCounter b{font-size:15px!important;padding:0 6px!important}
 html body .medScreen .medScreenTimeArea,html body .medScreen .medScreenSkippedControls>span,html body .medScreen .medScreenMixed{grid-column:1/-1;grid-row:3;justify-self:start}
 html body .medScreen .medScreenTimeArea{display:flex!important;flex-direction:row!important;align-items:center;gap:6px}
 html body .medScreen .medScreenTimeArea>span{font-size:13px!important}
 html body .medScreen .medScreenTime{min-width:56px!important;min-height:32px!important;padding:0 10px!important;font-size:14px!important;border-radius:999px!important}
-html body .medScreen div.medScreenTime{border-style:dashed!important;color:#7a8b97!important}
+html body .medScreen div.medScreenTime{border-style:dashed!important;color:#5f7180!important}
 html body .medScreen .medScreenSkippedControls>span{font-size:13px;color:#677279}
 html body .medScreen .medScreenSkip,html body .medScreen .medScreenMissedTag,html body .medScreen .medScreenUndo{position:relative!important;top:auto!important;right:auto!important;grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}
 html body .medScreen .medScreenSkip,html body .medScreen .medScreenUndo{min-height:32px!important;height:32px!important;padding:0 14px!important;border-radius:999px!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
@@ -6864,8 +6864,12 @@ html body .medScreen .medScreenTimingCards>.medScreenCard,html body .medScreen .
 html body .medScreen .medScreenCard.missed:not(:has(.medScreenBadge)),html body .medScreen .medScreenCard:has(.medScreenBadge){padding-top:12px!important}
 /* 上のバー：日付が変わる時刻（左）と、これまでの記録へのリンク（右）。枠のある大きなボタンをやめ、文字のリンクにする */
 html body .medScreen .medScreenToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px}
-html body .medScreen .medScreenToolbar>span{font-size:13px!important;color:#6c7f8c;min-width:0}
+html body .medScreen .medScreenToolbar>span{font-size:13px!important;color:#56697a;min-width:0}
 html body .medScreen .medScreenToolbar>button{display:inline-flex;align-items:center;gap:2px;min-height:36px!important;padding:0 4px 0 8px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-size:14px!important;font-weight:650;white-space:nowrap}
+html body .medScreen .medScreenToolbar>button{color:#416a87!important}
+html:not(.dark) body .medScreen .medScreenBadge.individual{color:#55666f!important}
+html:not(.dark) body .medScreen .medScreenDepartment{color:#3f6b4e!important}
+html:not(.dark) body .medScreen .medScreenAbout{color:#4f6575!important}
 html body .medScreen .medScreenToolbar>button:active{background:rgba(118,118,128,.14)!important}
 </style>
 <style id="memo-tab">
@@ -6887,10 +6891,17 @@ html body .mt2 .memoCalendarModes>button{min-width:0;min-height:28px!important;p
 html body .mt2 .memoCalendarNav{display:flex;align-items:center;gap:0;margin:0!important;flex:none}
 html body .mt2 .memoCalendarNav button{display:grid;place-items:center;min-width:36px!important;min-height:36px!important;height:36px;padding:0 6px!important;margin:0;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-size:15px!important;font-weight:650}
 html body .mt2 .memoCalendarNav button:active{background:rgba(118,118,128,.14)!important}
-html body .mt2 .memoCalendarNav button::after{inset:-4px 0}
+html body .mt2 .memoCalendarNav [data-memo-nav="-1"]::after{inset:-4px 0 -4px -8px}
+html body .mt2 .memoCalendarNav [data-memo-nav="1"]::after{inset:-4px -8px -4px 0}
+html body .mt2 .memoCalendarNav [data-memo-today]{min-width:44px!important}
+html body .mt2 .memoCalendarNav [data-memo-today]::after{inset:-4px 0}
+html body .mt2 .memoCalendarModes>button,html body .mt2 .memoFilterSegments>button{position:relative}
+html body .mt2 .memoCalendarModes>button::after,html body .mt2 .memoFilterSegments>button::after{content:"";position:absolute;inset:-8px 0}
+html:not(.dark) body .mt2 .memoCalendarModes>button:not(.selected),html:not(.dark) body .mt2 .memoFilterSegments>button:not(.selected){color:#4f6575!important}
+html:not(.dark) body .mt2 .memoCalendarDay.selected .memoDayNumber{background:var(--accent-ink)!important;color:#fff!important}
 html body .mt2 .memoCalendarNav [data-memo-today][aria-current]{color:var(--muted,#6c7f8c)!important}
 html body .mt2 .memoCalendarGrid{margin-top:0!important;gap:0!important;touch-action:pan-y}
-html body .mt2 .memoWeekday{padding:2px 0 4px;font-size:11px;font-weight:600;color:#7a8b97}
+html body .mt2 .memoWeekday{padding:2px 0 4px;font-size:12px;font-weight:600;color:#5f7180}
 html body .mt2 .memoCalendarDay{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:44px!important;padding:2px 0 0!important;gap:2px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 html body .mt2.mt2 .mt2MonthMode .memoCalendarDay{min-height:38px!important}
 html body .mt2 .memoDayNumber{width:32px!important;height:32px!important;font-size:16px!important}
@@ -6916,7 +6927,7 @@ html body .sm2Head{display:flex;align-items:center;gap:8px;width:100%;min-height
 html body .sm2Head:active{background:rgba(130,111,52,.08)!important}
 html body .sm2HeadIcon{display:grid;place-items:center;color:#826f34}
 html body .sm2HeadTitle{flex:1;min-width:0}
-html body .sm2HeadCount{font-size:15px;font-weight:500;color:#7d7457}
+html body .sm2HeadCount{font-size:15px;font-weight:500;color:#6b6346}
 html body .sm2Chevron{display:grid;place-items:center;color:#a59a74;transform:rotate(90deg);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 html body .sm2.collapsed .sm2Chevron{transform:rotate(0)}
 html body .sm2Group{margin-top:6px}
@@ -6927,7 +6938,7 @@ html body .sm2Swipe{position:relative;display:flex;align-items:flex-start;gap:12
 html body .sm2Dot{flex:none;width:8px;height:8px;margin-top:19px;border-radius:50%;background:#c9b77a}
 html body .sm2Text,html body .sm2Add{flex:1;min-width:0;min-height:44px;padding:11px 0!important;margin:0;border:0!important;border-bottom:1px solid var(--list-sep)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);text-align:left;font-size:16px;font-weight:400;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html body .sm2Text:active{color:#826f34}
-html body .sm2Delete{position:absolute;top:0;left:100%;bottom:0;width:88px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#e5483d!important;color:#fff!important;box-shadow:none!important;font-size:16px;font-weight:600}
+html body .sm2Delete{position:absolute;top:0;left:100%;bottom:0;width:88px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#d63a2f!important;color:#fff!important;box-shadow:none!important;font-size:16px;font-weight:600}
 html body .sm2AddRow{padding:0 16px 0 36px}
 html body .sm2Add{display:flex;align-items:center;gap:8px;width:100%;color:#826f34;font-weight:500;border-bottom:0!important}
 html body .sm2Add .lu{color:#826f34}
@@ -14202,7 +14213,7 @@ function bindMemoPage(){
 
  const resizeDraft=()=>{
   draft.style.height='auto';
-  draft.style.height=Math.min(120,Math.max(38,draft.scrollHeight))+'px';
+  draft.style.height=Math.min(120,Math.max(44,draft.scrollHeight))+'px';
   scheduleTalkRoomLayout();
  };
  draft.oninput=()=>{
