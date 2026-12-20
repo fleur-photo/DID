@@ -6969,6 +6969,116 @@ html body .sm2List>li:last-child .sm2Text,html body .sm2List>li:last-child .sm2E
 #qrScanner .qrsPhoto:active{background:rgba(255,255,255,.35)!important}
 #qrScanner .qrsPhotoLabel{font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap}
 </style>
+<style id="roulette" data-no-dark>
+/* 呼び出す人を探す（ルーレット）。ライトとダークの色はここで自分で持つ */
+html body #modal.rlModal>section,html body .rlModal>section{display:flex;flex-direction:column;height:min(88dvh,780px);max-height:88dvh!important;overflow:hidden!important;padding-bottom:0!important}
+.rlModal .sheetHead{flex:none}
+.rlModal .rlBack[hidden],.rlModal .sheetX[hidden]{display:none!important}
+.rl{flex:1;min-height:0;display:grid}
+.rlPane{grid-area:1/1;min-height:0;display:flex;flex-direction:column}
+.rlPane[hidden]{display:none!important}
+.rlScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:2px 2px 24px}
+.rlSearch{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 14px;border-radius:12px;background:rgba(118,138,156,.12);color:var(--muted);font-size:17px;font-weight:400}
+html body #modal.rlModal .rlSearch input,html body .rlModal.leaving .rlSearch input{flex:1;min-width:0;height:44px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:17px;color:var(--ink)}
+.rlSearch input::-webkit-search-cancel-button{opacity:.6}
+.rlPills{display:flex;flex-wrap:wrap;gap:8px}
+.rlPill{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 12px;border-radius:999px;background:rgba(118,138,156,.12);color:var(--ink);font-size:15px;font-weight:600;line-height:1;white-space:nowrap}
+.rlPill::after{content:"";position:absolute;inset:-4px 0}
+.rlPill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.rlPill.on{background:#3f6c8a;color:#fff}
+.rlPill .lu{flex:none;opacity:.8}
+.rlRecentPill{border:0}
+.rlRecent[hidden]{display:none!important}
+.rlRecent{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:rgba(118,138,156,.08)}
+.rlSeg{display:grid;grid-template-columns:repeat(4,1fr);padding:2px;border-radius:10px;background:rgba(118,138,156,.14)}
+.rlSeg button{position:relative;min-height:32px;padding:0;border-radius:8px;background:transparent;color:var(--ink);font-size:14px;font-weight:600}
+.rlSeg button::after{content:"";position:absolute;inset:-6px 0}
+.rlSeg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(30,50,66,.16)}
+.rlRecentLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px;color:var(--ink)}
+.rlRecentUnit{display:inline-flex;align-items:center;gap:6px}
+.rlRecentUnit[hidden],.rlJoin[hidden]{display:none}
+.rlJoin{font-weight:700;color:var(--muted);font-size:13px}
+.rlStepper{display:inline-flex;align-items:center;border-radius:999px;background:rgba(118,138,156,.14)}
+.rlStepper button{display:grid;place-items:center;width:44px;height:36px;padding:0;border-radius:999px;background:transparent;color:var(--ink)}
+.rlStepper b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.rlAbility{display:flex;flex-direction:column;gap:8px}
+.rlAbilityHead{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.rlChips{display:flex;flex-wrap:wrap;gap:8px}
+.rlChip{position:relative;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1.5px solid rgba(79,125,156,.35);color:var(--ink);font-size:15px;font-weight:600}
+.rlChip::after{content:"";position:absolute;inset:-4px 0}
+.rlChip[aria-pressed="true"]{background:#3f6c8a;border-color:#3f6c8a;color:#fff}
+.rlListHead{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-top:4px}
+.rlListHead b{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.rlReset{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-6px 0;padding:0 4px;background:transparent;color:var(--lg-accent);font-size:15px;font-weight:600}
+.rlReset[hidden]{display:none}
+.rlList{border-radius:var(--list-radius,14px);background:var(--lg-surface);border:1px solid var(--lg-surface-edge);overflow:hidden}
+.rlRow{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px}
+.rlRow+.rlRow{border-top:1px solid var(--list-sep)}
+.rlAvatar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:rgba(118,138,156,.14);font-size:20px;color:var(--accent-ink)}
+.rlAvatar img,.rlReadAvatar img{width:100%;height:100%;object-fit:cover}
+.rlRowMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rlRowName{display:flex;align-items:center;gap:6px;font-size:17px}
+.rlRowName b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rlNow{flex:none;padding:2px 8px;border-radius:999px;background:rgba(118,138,156,.16);color:var(--muted);font-size:12px;font-weight:700}
+.rlRow.isNow{opacity:.62}
+.rlRowSub{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlDot{flex:none;width:8px;height:8px;border-radius:50%;background:#8a9aa6}
+.rlDot.ok{background:#2f9e6a}.rlDot.rest{background:#d39b2a}.rlDot.off{background:#9aa6b1}
+.rlRowLast{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rlEmpty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 16px;color:var(--muted);font-size:15px}
+.rlDock{flex:none;padding:12px 0 calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--list-sep)}
+.rlGo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:999px;background:linear-gradient(135deg,#3f6c8a,#5b67a0);color:#fff;font-size:17px;font-weight:700;box-shadow:0 8px 22px rgba(63,108,138,.32);transition:transform .1s ease-out}
+.rlGo:active{transform:scale(.97)}
+.rlGo:disabled{background:rgba(118,138,156,.22);color:var(--muted);box-shadow:none}
+
+/* ルーレットの画面 */
+.rlSpinPane{align-items:center;justify-content:flex-start;gap:20px;padding:8px 0 calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.rlStage{position:relative;flex:none;width:min(74vw,300px,40dvh);aspect-ratio:1;margin-top:12px}
+.rlStage::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(108,120,174,.35),rgba(108,120,174,0));filter:blur(6px);opacity:.7;transition:opacity .4s}
+.rlSpinning .rlStage::before{opacity:1;animation:rlHalo 1.2s ease-in-out infinite alternate}
+@keyframes rlHalo{from{transform:scale(.98)}to{transform:scale(1.04)}}
+.rlWheelBox{position:absolute;inset:0;cursor:pointer;filter:drop-shadow(0 14px 26px rgba(28,49,65,.35))}
+.rlWheel{display:block;width:100%;height:100%}
+.rlWheel text{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.02em}
+.rlBulb{fill:#fff3c4;opacity:.55}
+.rlSpinning .rlBulb.even{animation:rlBulb .36s steps(1) infinite}
+.rlSpinning .rlBulb.odd{animation:rlBulb .36s steps(1) infinite reverse;animation-delay:-.18s}
+.rlLanded .rlBulb{opacity:1;filter:drop-shadow(0 0 2px #ffe27a)}
+@keyframes rlBulb{0%{opacity:1}50%{opacity:.3}}
+.rlSlice{transition:opacity .35s ease}
+.rlLanded .rlSlice:not(.win){opacity:.32}
+.rlPointer{position:absolute;z-index:2;left:50%;top:-10px;width:30px;height:36px;margin-left:-15px;transform-origin:50% 12px;filter:drop-shadow(0 3px 4px rgba(28,49,65,.4))}
+.rlPointer svg{display:block;width:100%;height:100%}
+.rlPointer path{fill:#f7f9fb;stroke:#1c3141;stroke-width:2}
+.rlPointer circle{fill:#d0544a}
+.rlHub{position:absolute;z-index:2;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fdfefe,#dbe6ee);border:3px solid #1c3141;color:#1c3141;box-shadow:0 4px 12px rgba(28,49,65,.35),inset 0 -3px 6px rgba(28,49,65,.12);transition:transform .1s ease-out}
+.rlHub:active:not(:disabled){transform:scale(.94)}
+.rlHub:disabled{cursor:default}
+.rlSpinning .rlHub .lu{animation:rlDice .5s linear infinite}
+@keyframes rlDice{to{transform:rotate(360deg)}}
+.rlReadout{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:104px;text-align:center}
+.rlReadAvatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;background:rgba(118,138,156,.14);font-size:30px;color:var(--accent-ink);transition:box-shadow .3s}
+.rlLanded .rlReadAvatar{box-shadow:0 0 0 3px var(--lg-accent-fill),0 0 0 8px rgba(108,120,174,.22)}
+.rlReadName{display:block;font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;letter-spacing:-.01em;line-height:1.15;color:var(--ink);max-width:90%}
+.rlSpinning .rlReadName{opacity:.75}
+.rlReadSub{min-height:18px;font-size:13px;color:var(--muted)}
+.rlActions{flex:none;display:flex;flex-direction:row-reverse;gap:10px;width:100%;margin-top:auto}
+.rlActions button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;white-space:nowrap;min-height:52px;border-radius:999px;font-size:17px;font-weight:700}
+.rlActions .rlAgain{flex:0 0 auto;padding:0 18px}
+.rlAgain{background:rgba(118,138,156,.14);color:var(--ink)}
+.rlActions button:disabled{opacity:.4}
+
+html.dark .rlSeg button[aria-pressed="true"]{background:rgba(214,232,245,.22);box-shadow:none}
+html.dark .rlGo:not(:disabled){background:linear-gradient(135deg,#3f6c8a,#5b67a0)}
+html.dark .rlHub{background:radial-gradient(circle at 50% 30%,#2e475a,#18293a);border-color:#a8cbe2;color:#e6f1f8}
+html.dark .rlPointer path{fill:#e6f1f8;stroke:#0b141b}
+html.dark .rlDot.ok{background:#4cc08a}
+@media (prefers-reduced-motion:reduce){
+ .rlSpinning .rlBulb,.rlSpinning .rlStage::before,.rlSpinning .rlHub .lu{animation:none}
+ .rlGo,.rlHub{transition:none}
+}
+@media (max-height:640px){.rlSpinPane{gap:12px}.rlStage{width:min(70vw,36dvh);margin-top:8px}.rlReadout{min-height:88px}.rlReadAvatar{width:44px;height:44px;font-size:24px}.rlReadName{font-size:22px}.rlActions button{min-height:48px}}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -7020,6 +7130,10 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ rotateCcw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ rotateCw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+ history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+ dices:'<rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
  thumbsUp:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
@@ -17709,6 +17823,8 @@ function enableSheetDrag(wrap){
   if(e.button!==0||wrap.classList.contains('leaving'))return;
   if(e.target.closest('input,textarea,select,[contenteditable]'))return;
   if(sheet.scrollTop>0)return;
+  /* 中の一覧がスクロールしている途中なら、シートは引かずに一覧を動かす */
+  for(let el=e.target;el&&el!==sheet;el=el.parentElement){if(el.scrollTop>0)return}
   active=true;decided=false;dy=0;vel=0;startY=lastY=e.clientY;lastT=e.timeStamp;pid=e.pointerId;
  });
  sheet.addEventListener('pointermove',e=>{
@@ -21222,118 +21338,469 @@ function rouletteDiceIcon(){
  </svg>`;
 }
 
-function openRouletteResult(candidates){
- if(!candidates.length)return;
+/* 呼び出す人を探す（ルーレット）
+ * 1枚のシートの中に「条件」と「ルーレット」の2つの画面を持つ。
+ * 条件の画面：検索・絞り込み・候補の一覧。下の大きなボタンで回す。
+ * ルーレットの画面：円盤が回って止まり、決めるかもう一度回すかを選ぶ。 */
+const RL_COLORS=[
+ ['#4f7d9c','#fff'],['#a9cbe0','#1f3444'],['#5b67a0','#fff'],['#a6d6cb','#1f3444'],
+ ['#3f6c8a','#fff'],['#c3bbe6','#1f3444'],['#3e7684','#fff'],['#d3e3ee','#1f3444']
+];
+function rlSegmentColors(n){
+ return Array.from({length:n},(_,i)=>{
+  let k=i%RL_COLORS.length;
+  /* 最後の扇が最初の扇と同じ色で隣り合わないようにする */
+  if(n>1&&i===n-1&&k===0)k=2;
+  return RL_COLORS[k];
+ });
+}
+function rlPoint(r,deg){
+ const a=deg*Math.PI/180;
+ return [(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
+}
+function rlWheelSvg(candidates){
+ const n=candidates.length;
+ const seg=360/n;
+ const colors=rlSegmentColors(n);
+ const R=84;
+ const slices=candidates.map((member,i)=>{
+  const [bg,fg]=colors[i];
+  const a0=i*seg,a1=(i+1)*seg,mid=a0+seg/2;
+  const shape=n===1
+   ?`<circle r="${R}" fill="${bg}"/>`
+   :(()=>{const [x0,y0]=rlPoint(R,a0),[x1,y1]=rlPoint(R,a1);
+     return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 ${seg>180?1:0} 1 ${x1} ${y1}Z" fill="${bg}"/>`})();
+  let label='';
+  if(n<=24){
+   const name=[...String(member.name||'')];
+   const maxChars=n<=8?6:n<=14?5:4;
+   const text=name.length>maxChars?name.slice(0,maxChars-1).join('')+'…':name.join('');
+   const arc=2*Math.PI*58*seg/360;
+   const size=Math.max(7,Math.min(13,arc*.5,54/Math.max(1,[...text].length)));
+   /* 名前は外側から中心へ向けて書く。針の位置（上）に来たとき上から下へ読める */
+   const flip=' rotate(180)';
+   label=`<text transform="rotate(${(mid-90).toFixed(2)}) translate(55 0)${flip}" fill="${fg}"
+    font-size="${size.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
+  }
+  return `<g class="rlSlice" data-i="${i}">${shape}${label}</g>`;
+ }).join('');
+ const bulbs=Array.from({length:24},(_,i)=>{
+  const [x,y]=rlPoint(93,i*15);
+  return `<circle class="rlBulb ${i%2?'odd':'even'}" cx="${x}" cy="${y}" r="2.6"/>`;
+ }).join('');
+ return `<svg class="rlWheel" viewBox="-100 -100 200 200" aria-hidden="true">
+  <defs>
+   <radialGradient id="rlRim" cx="50%" cy="35%" r="70%">
+    <stop offset="0" stop-color="#4a6f8a"/><stop offset="1" stop-color="#1c3141"/>
+   </radialGradient>
+   <radialGradient id="rlGloss" cx="50%" cy="20%" r="80%">
+    <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+   </radialGradient>
+  </defs>
+  <circle r="99" fill="url(#rlRim)"/>
+  ${bulbs}
+  <g class="rlDisc">${slices}<circle r="${R}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></g>
+  <circle r="${R}" fill="url(#rlGloss)" pointer-events="none"/>
+ </svg>`;
+}
 
- const m=modal('ルーレット',`
-  <div class="rouletteResultBody">
-   <div class="rouletteResultAvatar"
-    id="rouletteAvatar"></div>
-   <div class="rouletteResultName"
-    id="rouletteName"></div>
-   <button type="button" class="rouletteConfirm"
-    id="rouletteConfirm" disabled>
-    この人に決める（呼び出し待ちにする）
-   </button>
-   <button type="button" class="rouletteAgain"
-    id="rouletteAgain">もう一度回す</button>
+function openFindMember(){
+ const roleOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.roles||[]),
+  ...data.members.flatMap(memberRoles)
+ ]);
+ const genderOptions=memberFilterOptions([
+  ...(data.settings.profileOptions?.genders||
+   ['女性','男性','無性','中性','未登録']),
+  ...data.members.map(m=>m.gender||'')
+ ]);
+ const abilities=abilityItems();
+ const filters=new Set();
+ const recent={enabled:false,mode:'or',days:7,hours:12,count:5};
+ let candidates=[];
+ let pool=[];
+
+ const pill=(key,label,options)=>`
+  <label class="rlPill" data-pill="${key}">
+   <span class="rlPillText" data-label="${label}">${label}</span>${lu('chevronDown','14px')}
+   <select id="rl_${key}" aria-label="${label}">
+    <option value="">${label}：すべて</option>${options}
+   </select>
+  </label>`;
+ const stepper=(key,label,unit)=>`
+  <span class="rlStepper">
+   <button type="button" data-step="${key}" data-delta="-1" aria-label="${label}を減らす">${lu('minus','16px')}</button>
+   <b id="rlValue_${key}">${recent[key]}</b>
+   <button type="button" data-step="${key}" data-delta="1" aria-label="${label}を増やす">${lu('plus','16px')}</button>
+  </span><span class="rlUnit">${unit}</span>`;
+
+ const m=modal('呼び出す人を探す',`
+  <div class="rl" data-view="setup">
+   <div class="rlPane rlSetup">
+    <div class="rlScroll">
+     <label class="rlSearch">${lu('search','18px')}
+      <input id="rl_q" type="search" placeholder="名前・よみがな" aria-label="名前・よみがなで検索" autocomplete="off">
+     </label>
+     <div class="rlPills">
+      ${pill('role','役割',roleOptions)}
+      ${pill('gender','性別',genderOptions)}
+      ${pill('status','状態',['呼び出せる','今は休み','基本出ない'].map(v=>`<option value="${v}">${v}</option>`).join('')+'<option value="__unset__">未設定</option>')}
+      <button type="button" class="rlPill rlRecentPill" id="rl_recent" aria-pressed="false">${lu('history','15px')}<span>最近多い人を外す</span></button>
+     </div>
+     <div class="rlRecent" id="rl_recentPanel" hidden>
+      <div class="rlSeg" role="group" aria-label="外す条件">
+       ${[['or','どちらか'],['and','両方'],['hours','時間'],['count','回数']].map(([k,l])=>
+        `<button type="button" data-recent-mode="${k}" aria-pressed="${k==='or'}">${l}</button>`).join('')}
+      </div>
+      <div class="rlRecentLine">${stepper('days','日数','日間で')}</div>
+      <div class="rlRecentLine">
+       <span class="rlRecentUnit" id="rl_hoursUnit">${stepper('hours','時間','時間以上')}</span>
+       <span class="rlJoin" id="rl_join">または</span>
+       <span class="rlRecentUnit" id="rl_countUnit">${stepper('count','回数','回以上')}</span>
+      </div>
+     </div>
+     ${abilities.length?`<div class="rlAbility">
+      <span class="rlAbilityHead">${lu('listChecks','15px')}できること</span>
+      <div class="rlChips">${abilities.map(item=>`
+       <button type="button" class="rlChip" data-ability="${esc(item.id)}" aria-pressed="false">${esc(item.name)}</button>`).join('')}
+      </div>
+     </div>`:''}
+     <div class="rlListHead">
+      <b id="rl_count"></b>
+      <button type="button" class="rlReset" id="rl_reset" aria-label="条件をリセット" hidden>${lu('rotateCcw','16px')}リセット</button>
+     </div>
+     <div class="rlList" id="rl_list"></div>
+    </div>
+    <div class="rlDock">
+     <button type="button" class="rlGo" id="rl_go">${lu('dices','22px')}<span id="rl_goText">回す</span></button>
+    </div>
+   </div>
+
+   <div class="rlPane rlSpinPane" hidden>
+    <div class="rlStage">
+     <div class="rlPointer" aria-hidden="true"><svg viewBox="0 0 30 36"><path d="M15 34L3 8a12 12 0 1 1 24 0z"/><circle cx="15" cy="12" r="4"/></svg></div>
+     <div class="rlWheelBox" id="rl_wheelBox"></div>
+     <button type="button" class="rlHub" id="rl_hub" aria-label="回す">${lu('dices','26px')}</button>
+    </div>
+    <div class="rlReadout" aria-live="polite">
+     <span class="rlReadAvatar" id="rl_avatar"></span>
+     <b class="rlReadName" id="rl_name"></b>
+     <span class="rlReadSub" id="rl_sub"></span>
+    </div>
+    <div class="rlActions">
+     <button type="button" class="primary rlConfirm" id="rl_confirm" disabled>${lu('userCheck','18px')}呼び出し待ちにする</button>
+     <button type="button" class="rlAgain" id="rl_again" disabled>${lu('rotateCw','18px')}もう一度</button>
+    </div>
+   </div>
   </div>
- `);
+ `,'閉じる');
 
- m.classList.add('rouletteResultModal');
- m.style.zIndex='30';
+ m.classList.add('rlModal');
+ function get(id){return m.querySelector('#'+id)}
+ get('modalSave').parentElement.remove();
 
- const get=id=>m.querySelector('#'+id);
- let selected=null;
- let rolling=false;
- let rollInfo=null;
+ const head=m.querySelector('.sheetHead');
+ const title=head.querySelector('h2');
+ const closeButton=head.querySelector('.sheetX');
+ const back=document.createElement('button');
+ back.type='button';
+ back.className='sheetX rlBack';
+ back.hidden=true;
+ back.setAttribute('aria-label','条件に戻る');
+ back.innerHTML=lu('chevronLeft','20px');
+ head.prepend(back);
 
- function showMember(member){
-  get('rouletteAvatar').innerHTML=memberAvatar(member);
-  get('rouletteName').textContent=member.name;
+ const normalize=value=>String(value||'')
+  .normalize('NFKC').toLowerCase()
+  .replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+
+ const STATUS_TONE={'呼び出せる':'ok','今は休み':'rest','基本出ない':'off'};
+
+ function active(){
+  return !!(get('rl_q').value.trim()||get('rl_role').value||get('rl_gender').value||
+   get('rl_status').value||filters.size||recent.enabled);
  }
 
- async function roll(){
-  if(rolling||!m.isConnected)return;
+ function draw(){
+  const stats=recentSwitchStats(recent.days);
+  const excluded=member=>{
+   if(!recent.enabled)return false;
+   const stat=stats.get(member.id);
+   const hours=(stat?.duration||0)>=recent.hours*3600000;
+   const count=(stat?.count||0)>=recent.count;
+   if(recent.mode==='hours')return hours;
+   if(recent.mode==='count')return count;
+   if(recent.mode==='and')return hours&&count;
+   return hours||count;
+  };
+  const q=normalize(get('rl_q').value.trim());
+  const role=get('rl_role').value;
+  const gender=get('rl_gender').value;
+  const status=get('rl_status').value;
 
-  rolling=true;
-  selected=null;
+  candidates=data.members.filter(member=>
+   !excluded(member)&&
+   (normalize(member.name).includes(q)||normalize(member.reading).includes(q))&&
+   (!role||memberRoles(member).includes(role))&&
+   (!gender||member.gender===gender)&&
+   (!status||(status==='__unset__'?!member.availability:member.availability===status))&&
+   [...filters].every(id=>Array.isArray(member.abilities)&&
+    member.abilities.some(a=>a.id===id&&(a.status==='できる'||a.status==='○')))
+  ).sort((a,b)=>normalize(a.reading||a.name).localeCompare(normalize(b.reading||b.name),'ja'));
+  pool=candidates.filter(member=>member.id!==data.currentMember);
 
+  get('rl_count').textContent='候補 '+candidates.length+'人';
+  get('rl_reset').hidden=!active();
+  get('rl_go').disabled=!pool.length;
+  get('rl_goText').textContent=pool.length?pool.length+'人で回す':'候補がいません';
+
+  get('rl_list').innerHTML=candidates.map(member=>{
+   const stat=stats.get(member.id);
+   const minutes=Math.floor((stat?.duration||0)/60000);
+   const time=minutes>=60?Math.floor(minutes/60)+'時間'+(minutes%60?minutes%60+'分':''):minutes+'分';
+   const last=stat?.lastDay?Number(stat.lastDay.slice(5,7))+'/'+Number(stat.lastDay.slice(8,10)):'';
+   const tone=STATUS_TONE[member.availability]||'';
+   const now=member.id===data.currentMember;
+   return `<div class="rlRow${now?' isNow':''}">
+    <span class="rlAvatar">${memberAvatar(member)}</span>
+    <span class="rlRowMain">
+     <span class="rlRowName"><b>${esc(member.name)}</b>${now?'<span class="rlNow">今</span>':''}</span>
+     <span class="rlRowSub">${tone?`<span class="rlDot ${tone}"></span>${esc(member.availability)}・`:''}${stat?.count||0}回・${stat?.uncertain&&!minutes?'時間不明':time}</span>
+    </span>
+    <span class="rlRowLast">${last}</span>
+   </div>`;
+  }).join('')||`<div class="rlEmpty">${lu('search','22px')}<span>当てはまる人がいません</span></div>`;
+ }
+
+ function drawPills(){
+  m.querySelectorAll('.rlPill[data-pill]').forEach(label=>{
+   const select=label.querySelector('select');
+   const text=label.querySelector('.rlPillText');
+   const option=select.selectedOptions[0];
+   label.classList.toggle('on',!!select.value);
+   text.textContent=select.value?option.textContent:text.dataset.label;
+  });
+ }
+
+ function drawRecent(){
+  get('rl_recent').classList.toggle('on',recent.enabled);
+  get('rl_recent').setAttribute('aria-pressed',String(recent.enabled));
+  get('rl_recentPanel').hidden=!recent.enabled;
+  get('rl_hoursUnit').hidden=recent.mode==='count';
+  get('rl_countUnit').hidden=recent.mode==='hours';
+  get('rl_join').hidden=recent.mode==='hours'||recent.mode==='count';
+  get('rl_join').textContent=recent.mode==='and'?'かつ':'または';
+  ['days','hours','count'].forEach(key=>get('rlValue_'+key).textContent=recent[key]);
+  m.querySelectorAll('[data-recent-mode]').forEach(button=>
+   button.setAttribute('aria-pressed',String(button.dataset.recentMode===recent.mode)));
+  draw();
+ }
+
+ get('rl_q').oninput=draw;
+ ['rl_role','rl_gender','rl_status'].forEach(id=>get(id).onchange=()=>{drawPills();draw()});
+ get('rl_recent').onclick=()=>{recent.enabled=!recent.enabled;drawRecent()};
+ m.querySelectorAll('[data-recent-mode]').forEach(button=>button.onclick=()=>{
+  recent.mode=button.dataset.recentMode;drawRecent();
+ });
+ m.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>{
+  const key=button.dataset.step;
+  const max=key==='days'?365:9999;
+  recent[key]=Math.max(1,Math.min(max,recent[key]+Number(button.dataset.delta)));
+  drawRecent();
+ });
+ m.querySelectorAll('[data-ability]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.ability;
+  if(filters.has(id))filters.delete(id);else filters.add(id);
+  button.setAttribute('aria-pressed',String(filters.has(id)));
+  draw();
+ });
+ get('rl_reset').onclick=()=>{
+  ['rl_q','rl_role','rl_gender','rl_status'].forEach(id=>get(id).value='');
+  filters.clear();
+  Object.assign(recent,{enabled:false,mode:'or',days:7,hours:12,count:5});
+  m.querySelectorAll('[data-ability]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  drawPills();drawRecent();
+ };
+
+ /* ---------- ルーレット ---------- */
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let spinPool=[];
+ let angle=0;
+ let spin=null;
+ let selected=null;
+ let rollInfo=null;
+ let lastIndex=-1;
+ let lastKick=0;
+
+ function show(view){
+  const root=m.querySelector('.rl');
+  const from=root.dataset.view;
+  if(from===view)return;
+  root.dataset.view=view;
+  const setup=m.querySelector('.rlSetup');
+  const spinPane=m.querySelector('.rlSpinPane');
+  const incoming=view==='spin'?spinPane:setup;
+  const outgoing=view==='spin'?setup:spinPane;
+  incoming.hidden=false;
+  outgoing.hidden=true;
+  back.hidden=view!=='spin';
+  closeButton.hidden=view==='spin';
+  title.textContent=view==='spin'?'ルーレット':'呼び出す人を探す';
+  if(!reduce()){
+   const dir=view==='spin'?1:-1;
+   incoming.animate([{transform:`translateX(${dir*28}px)`,opacity:0},{transform:'none',opacity:1}],
+    {duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+ }
+
+ function indexAt(a){
+  const n=spinPool.length;
+  const seg=360/n;
+  const pos=((-a%360)+360)%360;
+  return Math.min(n-1,Math.floor(pos/seg));
+ }
+
+ function setAngle(a){
+  angle=a;
+  const disc=m.querySelector('.rlDisc');
+  if(disc)disc.setAttribute('transform',`rotate(${a.toFixed(3)})`);
+  const i=indexAt(a);
+  if(i!==lastIndex){
+   lastIndex=i;
+   readout(spinPool[i],true);
+   const now=performance.now();
+   if(spin&&now-lastKick>45&&!reduce()){
+    lastKick=now;
+    m.querySelector('.rlPointer')?.animate(
+     [{transform:'rotate(-16deg)'},{transform:'rotate(0deg)'}],
+     {duration:140,easing:'cubic-bezier(.22,1,.36,1)'});
+   }
+  }
+ }
+
+ function readout(member,rolling){
+  if(!member)return;
+  get('rl_avatar').innerHTML=memberAvatar(member);
+  get('rl_name').textContent=member.name;
+  get('rl_sub').textContent=rolling?'':(member.availability||'');
+ }
+
+ function finish(){
+  spin=null;
+  const root=m.querySelector('.rl');
+  root.classList.remove('rlSpinning');
+  root.classList.add('rlLanded');
+  const i=indexAt(angle);
+  selected=spinPool[i];
+  m.querySelectorAll('.rlSlice').forEach(slice=>slice.classList.toggle('win',Number(slice.dataset.i)===i));
+  readout(selected,false);
+  get('rl_confirm').disabled=false;
+  get('rl_again').disabled=false;
+  try{navigator.vibrate?.(18)}catch(_){}
+  if(!reduce()){
+   m.querySelector('.rlReadout').animate(
+    [{transform:'scale(.86)',opacity:.4},{transform:'scale(1.04)',opacity:1,offset:.6},{transform:'scale(1)'}],
+    {duration:520,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+ }
+
+ function frame(now){
+  if(!spin||!m.isConnected)return;
+  const t=Math.min(1,(now-spin.start)/spin.duration);
+  /* 最初に少しだけ逆に引いてから、勢いよく回り、ゆっくり止まる */
+  const wind=spin.wind;
+  let a;
+  if(t<wind.share){
+   const u=t/wind.share;
+   a=spin.from-wind.deg*Math.sin(u*Math.PI/2);
+  }else{
+   const u=(t-wind.share)/(1-wind.share);
+   const eased=1-Math.pow(1-u,4);
+   a=spin.from-wind.deg+(spin.to-spin.from+wind.deg)*eased;
+  }
+  setAngle(a);
+  if(t<1)requestAnimationFrame(frame);else{setAngle(spin.to);finish()}
+ }
+
+ function roll(){
+  if(spin||!m.isConnected||!spinPool.length)return;
+  const n=spinPool.length;
+  const seg=360/n;
+  const winner=Math.floor(Math.random()*n);
+  const jitter=(Math.random()-.5)*seg*.6;
+  const target=-((winner+.5)*seg+jitter);
+  const delta=(((target-angle)%360)+360)%360;
+  const turns=reduce()?0:5+Math.floor(Math.random()*2);
   rollInfo={
    rolledAt:Date.now(),
    callerId:data.currentMember||'',
    callerName:memberName(data.currentMember||''),
-   candidateCount:candidates.length
+   candidateCount:n
   };
-
-  const again=get('rouletteAgain');
-  const confirm=get('rouletteConfirm');
-
-  again.disabled=true;
-  confirm.disabled=true;
-  again.textContent='ルーレット中…';
-
-  m.classList.remove('rouletteFinished');
-  m.classList.add('rouletteRolling');
-
-  const winner=candidates[
-   Math.floor(Math.random()*candidates.length)
-  ];
-
-  const delays=[
-   65,65,65,65,70,75,80,90,
-   110,135,165,210,270,350
-  ];
-
-  for(const delay of delays){
-   if(!m.isConnected)return;
-
-   const preview=candidates[
-    Math.floor(Math.random()*candidates.length)
-   ];
-
-   showMember(preview);
-
-   await new Promise(resolve=>
-    setTimeout(resolve,delay)
-   );
+  selected=null;
+  const root=m.querySelector('.rl');
+  root.classList.remove('rlLanded');
+  root.classList.add('rlSpinning');
+  m.querySelectorAll('.rlSlice').forEach(slice=>slice.classList.remove('win'));
+  get('rl_confirm').disabled=true;
+  get('rl_again').disabled=true;
+  if(reduce()){
+   setAngle(angle+delta);
+   finish();
+   return;
   }
-
-  if(!m.isConnected)return;
-
-  selected=winner;
-  showMember(selected);
-
-  m.classList.remove('rouletteRolling');
-  m.classList.add('rouletteFinished');
-
-  again.textContent='もう一度回す';
-  again.disabled=false;
-  confirm.disabled=false;
-  rolling=false;
+  spin={start:performance.now(),duration:4200,from:angle,to:angle+turns*360+delta,
+   wind:{share:.07,deg:Math.min(14,seg*.4)}};
+  requestAnimationFrame(frame);
  }
 
- get('rouletteConfirm').onclick=async()=>{
-  if(rolling||!selected||!rollInfo)return;
+ /* 回っている円盤をたたくと、すぐに止まる方へ早送りする */
+ function fastForward(){
+  if(!spin)return;
+  const now=performance.now();
+  const t=(now-spin.start)/spin.duration;
+  if(t<spin.wind.share||spin.to-angle<30)return;
+  spin={start:now,duration:900,from:angle,to:spin.to,wind:{share:0,deg:0}};
+ }
+ get('rl_wheelBox').onclick=fastForward;
+
+ get('rl_go').onclick=()=>{
+  draw();
+  if(!pool.length)return;
+  spinPool=pool.slice();
+  angle=0;lastIndex=-1;
+  get('rl_wheelBox').innerHTML=rlWheelSvg(spinPool);
+  m.querySelector('.rl').classList.toggle('rlMany',spinPool.length>24);
+  setAngle(0);
+  show('spin');
+  setTimeout(roll,reduce()?0:260);
+ };
+ get('rl_again').onclick=roll;
+ get('rl_hub').onclick=()=>spin?fastForward():roll();
+ back.onclick=()=>{
+  spin=null;
+  m.querySelector('.rl').classList.remove('rlSpinning','rlLanded');
+  show('setup');
+ };
+
+ get('rl_confirm').onclick=async()=>{
+  if(spin||!selected||!rollInfo)return;
 
   if(selected.id===data.currentMember){
    appAlert('現在の人格は呼び出し待ちにできません。');
    return;
   }
-
   if(!data.members.some(x=>x.id===selected.id)){
    appAlert('選ばれた人格が見つかりません。');
    return;
   }
-
   if(activePendingCall()&&
    !(await appConfirm('現在の呼び出し待ちを変更しますか？'))){
    return;
   }
 
-  const confirmButton=get('rouletteConfirm');
-  const againButton=get('rouletteAgain');
-
+  const confirmButton=get('rl_confirm');
+  const againButton=get('rl_again');
   confirmButton.disabled=true;
   againButton.disabled=true;
 
@@ -21342,14 +21809,9 @@ function openRouletteResult(candidates){
   const now=Date.now();
 
   let history=rouletteHistoryWithPending();
-
   if(previous?.id){
-   const status=previous.expiresAt<=now
-    ?'expired':'replaced';
-
-   history=rouletteHistoryTransition(
-    history,previous.id,status
-   );
+   const status=previous.expiresAt<=now?'expired':'replaced';
+   history=rouletteHistoryTransition(history,previous.id,status);
   }
 
   const pending={
@@ -21375,321 +21837,21 @@ function openRouletteResult(candidates){
   data.settings.rouletteHistory=[...history,record];
 
   if(!await save()){
-   if(previousHistory===undefined){
-    delete data.settings.rouletteHistory;
-   }else{
-    data.settings.rouletteHistory=previousHistory;
-   }
-
-   if(previous===undefined){
-    delete data.settings.pendingCall;
-   }else{
-    data.settings.pendingCall=previous;
-   }
+   if(previousHistory===undefined)delete data.settings.rouletteHistory;
+   else data.settings.rouletteHistory=previousHistory;
+   if(previous===undefined)delete data.settings.pendingCall;
+   else data.settings.pendingCall=previous;
    confirmButton.disabled=false;
    againButton.disabled=false;
    return;
   }
 
   m.remove();
-  document.querySelectorAll('.findMemberModal')
-   .forEach(element=>element.remove());
-
   page='home';
   render();
  };
 
- get('rouletteAgain').onclick=roll;
- roll();
-}
-
-function openFindMember(){
- const roleOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.roles||[]),
-  ...data.members.flatMap(memberRoles)
- ]);
- const genderOptions=memberFilterOptions([
-  ...(data.settings.profileOptions?.genders||
-   ['女性','男性','無性','中性','未登録']),
-  ...data.members.map(m=>m.gender||'')
- ]);
-
- const filters=new Map();
- let rouletteCandidates=[];
-
- const recent={
-  enabled:false,
-  mode:'or',
-  days:7,
-  hours:12,
-  count:5
- };
-
- const stepper=(key,value,label)=>`
-  <div class="findStepper">
-   <button type="button" data-step="${key}"
-    data-delta="-1" aria-label="${label}を減らす">${lu('minus','16px')}</button>
-   <span id="findValue_${key}">${value}</span>
-   <button type="button" data-step="${key}"
-    data-delta="1" aria-label="${label}を増やす">${lu('plus','16px')}</button>
-  </div>
- `;
-
-
- const m=modal('呼び出す人を探す',`
-  <div class="findMemberForm">
-   <input id="findSearch"
-    placeholder="名前・よみがなで検索"
-    aria-label="候補者を検索">
-
-   <div class="findMemberFilters">
-    <select id="findRole" aria-label="役割">
-     <option value="">役割：すべて</option>
-     ${roleOptions}
-    </select>
-    <select id="findGender" aria-label="性別">
-     <option value="">性別：すべて</option>
-     ${genderOptions}
-    </select>
-    <select id="findStatus" aria-label="呼び出し可否">
-     <option value="">状態：すべて</option>
-     <option value="呼び出せる">呼び出せる</option>
-     <option value="今は休み">今は休み</option>
-     <option value="基本出ない">基本出ない</option>
-     <option value="__unset__">未設定</option>
-    </select>
-   </div>
-
-   <details class="findAbilityBox">
-    <summary>できることで絞り込み</summary>
-    ${abilityItems().map(item=>`
-     <button type="button"
-      class="findAbilityChip"
-      data-ability="${esc(item.id)}"
-      aria-pressed="false">
-      ${esc(item.name)}
-     </button>
-    `).join('')||'<p class="tiny muted">登録項目はありません</p>'}
-   </details>
-
-   <div class="findRecent">
-    <label class="findRecentToggle">
-     <input type="checkbox" id="findRecentEnabled">
-     <span class="findRecentTrack"></span>
-     <span>最近たくさん出た人を外す</span>
-    </label>
-
-    <div class="findRecentPanel" id="findRecentPanel" hidden>
-     <div class="findRecentModes">
-      ${[
-       ['or','どちらか'],
-       ['and','両方'],
-       ['hours','時間だけ'],
-       ['count','回数だけ']
-      ].map(([key,label])=>`
-       <button type="button" data-recent-mode="${key}"
-        class="${key==='or'?'selected':''}"
-        aria-pressed="${key==='or'}">${label}</button>
-      `).join('')}
-     </div>
-
-     <div class="findRecentLine">
-      ${stepper('days',7,'日数')}
-      <span>日で</span>
-     </div>
-
-     <div class="findRecentLine">
-      <div class="findRecentUnit" id="findHoursUnit">
-       ${stepper('hours',12,'時間')}
-       <span>時間以上</span>
-      </div>
-      <b id="findRecentJoin">または</b>
-      <div class="findRecentUnit" id="findCountUnit">
-       ${stepper('count',5,'回数')}
-       <span>回以上</span>
-      </div>
-     </div>
-    </div>
-   </div>
-
-   <button type="button" id="findRoulette"
-    class="findRouletteButton">
-    ${rouletteDiceIcon()}
-    <span id="findRouletteLabel">ルーレット</span>
-   </button>
-
-   <div class="findMemberHeading">
-    <b id="findCount">候補者一覧</b>
-    <button type="button" class="small ghost"
-     id="findReset">条件をリセット</button>
-   </div>
-
-   <div id="findResults"></div>
-  </div>
- `,'閉じる');
-
- m.classList.add('findMemberModal');
-
- const get=id=>m.querySelector('#'+id);
- const normalize=value=>String(value||'')
-  .normalize('NFKC').toLowerCase()
-  .replace(/[\\u30a1-\\u30f6]/g,
-   c=>String.fromCharCode(c.charCodeAt(0)-96));
-
- function draw(){
-  const stats=recentSwitchStats(recent.days);
-
-  const excluded=member=>{
-   if(!recent.enabled)return false;
-   const stat=stats.get(member.id);
-   const hours=(stat?.duration||0)>=recent.hours*3600000;
-   const count=(stat?.count||0)>=recent.count;
-
-   if(recent.mode==='hours')return hours;
-   if(recent.mode==='count')return count;
-   if(recent.mode==='and')return hours&&count;
-   return hours||count;
-  };
-  const q=normalize(get('findSearch').value.trim());
-  const role=get('findRole').value;
-  const gender=get('findGender').value;
-  const status=get('findStatus').value;
-
-  const candidates=data.members.filter(member=>
-   !excluded(member)&&
-   (normalize(member.name).includes(q)||
-    normalize(member.reading).includes(q))&&
-   (!role||memberRoles(member).includes(role))&&
-   (!gender||member.gender===gender)&&
-   (!status||(status==='__unset__'
-    ?!member.availability:member.availability===status))&&
-   [...filters.keys()].every(id=>
-    Array.isArray(member.abilities)&&
-    member.abilities.some(a=>a.id===id&&(a.status==='できる'||a.status==='○'))
-   )
-  ).sort((a,b)=>
-   normalize(a.reading||a.name)
-    .localeCompare(normalize(b.reading||b.name),'ja')
-  );
-
-  rouletteCandidates=candidates.filter(
-   member=>member.id!==data.currentMember
-  );
-  get('findRoulette').disabled=!rouletteCandidates.length;
-  get('findRouletteLabel').textContent=
-   'ルーレット（'+rouletteCandidates.length+'人から）';
-
-  get('findCount').textContent=
-   '候補者一覧　'+candidates.length+'人';
-
-  get('findResults').innerHTML=candidates.map(member=>`
-   <div class="findMemberItem">
-    <div class="findMemberAvatar">
-     ${memberAvatar(member)}
-    </div>
-    <div class="findMemberInfo">
-     <div class="findMemberNameRow">
-      <b>${esc(member.name)}</b>
-      <span class="tiny muted">
-       ${esc(member.availability||'呼び出し可否未設定')}
-      </span>
-     </div>
-     <div class="findMemberStats">
-      ${esc(recentSwitchStatsText(stats.get(member.id)))}
-     </div>
-    </div>
-   </div>
-  `).join('')||
-   '<div class="empty">条件に一致する人はいません。</div>';
- }
-
- function drawRecent(){
-  get('findRecentEnabled').checked=recent.enabled;
-  get('findRecentPanel').hidden=!recent.enabled;
-  get('findHoursUnit').hidden=recent.mode==='count';
-  get('findCountUnit').hidden=recent.mode==='hours';
-  get('findRecentJoin').hidden=
-   recent.mode==='hours'||recent.mode==='count';
-
-  get('findRecentJoin').textContent=
-   recent.mode==='and'?'かつ':'または';
-
-  ['days','hours','count'].forEach(key=>{
-   get('findValue_'+key).textContent=recent[key];
-  });
-
-  m.querySelectorAll('[data-recent-mode]').forEach(button=>{
-   const selected=button.dataset.recentMode===recent.mode;
-   button.classList.toggle('selected',selected);
-   button.setAttribute('aria-pressed',String(selected));
-  });
-
-  draw();
- }
-
- get('findRecentEnabled').onchange=()=>{
-  recent.enabled=get('findRecentEnabled').checked;
-  drawRecent();
- };
-
- m.querySelectorAll('[data-recent-mode]').forEach(button=>{
-  button.onclick=()=>{
-   recent.mode=button.dataset.recentMode;
-   drawRecent();
-  };
- });
-
- m.querySelectorAll('[data-step]').forEach(button=>{
-  button.onclick=()=>{
-   const key=button.dataset.step;
-   const max=key==='days'?365:9999;
-   recent[key]=Math.max(1,Math.min(
-    max,recent[key]+Number(button.dataset.delta)
-   ));
-   drawRecent();
-  };
- });
-
- get('findSearch').oninput=draw;
-
- ['findRole','findGender','findStatus'].forEach(id=>{
-  get(id).onchange=draw;
- });
-
- const chips=m.querySelectorAll('[data-ability]');
-
- chips.forEach(button=>{
-  button.onclick=()=>{
-   const id=button.dataset.ability;
-   if(filters.has(id))filters.delete(id);
-   else filters.set(id,true);
-   button.classList.toggle('selected',filters.has(id));
-   button.setAttribute('aria-pressed',String(filters.has(id)));
-   draw();
-  };
- });
-
- get('findReset').onclick=()=>{
-  ['findSearch','findRole','findGender','findStatus']
-   .forEach(id=>get(id).value='');
-  filters.clear();
-  Object.assign(recent,{
-   enabled:false,mode:'or',days:7,hours:12,count:5
-  });
-  chips.forEach(button=>{
-   button.classList.remove('selected');
-   button.setAttribute('aria-pressed','false');
-  });
-  drawRecent();
- };
-
- get('findRoulette').onclick=()=>{
-  draw();
-  if(!rouletteCandidates.length)return;
-  openRouletteResult(rouletteCandidates.slice());
- };
-
- get('modalSave').parentElement.remove();
+ drawPills();
  draw();
 }
 
