@@ -6688,6 +6688,8 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
 <style id="dark-fix" data-no-dark>
+html.dark body .sm2Dot{background:#a8935a}
+html.dark body .sm2Delete{background:#d9443a!important}
 /* リストの区切り線：夜用の表示では明るい線にする（暗い線だと背景に溶けて見えない） */
 html.dark{--list-sep:rgba(214,232,245,.18)!important}
 /* 夜用の表示で、自動の置き換えでは背景と同じ色になってしまうものだけ、色を直接決める（このブロックは自動の置き換えをしない） */
@@ -6817,6 +6819,37 @@ html body #modal .sheetFoot>button{flex:1 1 0;min-height:50px;border-radius:14px
 html body #modal .sheetBottom{margin-top:16px}
 html body #modal .sheetBottomBtn{width:100%;min-height:50px;border:0;border-radius:14px;background:rgba(118,118,128,.14);color:#33495a;font-size:16px;font-weight:650}
 html body #modal .sheetBottomBtn:active{background:rgba(118,118,128,.26)}
+</style>
+<style id="shared-memo">
+/* ホームの共有メモ（iPhone の「リマインダー」と同じ形）。色はこれまでと同じ（金の見出し・クリーム色の箱） */
+html body .sharedBox.sm2{padding:4px 0 6px;overflow:hidden}
+html body .sharedBox.sm2.collapsed{padding-bottom:4px}
+html body .sm2Head{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 16px!important;margin:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);text-align:left;font-size:17px;font-weight:700;-webkit-tap-highlight-color:transparent}
+html body .sm2Head:active{background:rgba(130,111,52,.08)!important}
+html body .sm2HeadIcon{display:grid;place-items:center;color:#826f34}
+html body .sm2HeadTitle{flex:1;min-width:0}
+html body .sm2HeadCount{font-size:15px;font-weight:500;color:#7d7457}
+html body .sm2Chevron{display:grid;place-items:center;color:#a59a74;transform:rotate(90deg);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+html body .sm2.collapsed .sm2Chevron{transform:rotate(0)}
+html body .sm2Group{margin-top:6px}
+html body .sm2Title{margin:0;padding:10px 16px 4px;font-size:15px;font-weight:700;color:#826f34;letter-spacing:0}
+html body .sm2List{list-style:none;margin:0;padding:0}
+html body .sm2Row{position:relative;overflow:hidden;touch-action:pan-y}
+html body .sm2Swipe{position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 16px;will-change:transform}
+html body .sm2Dot{flex:none;width:8px;height:8px;margin-top:19px;border-radius:50%;background:#c9b77a}
+html body .sm2Text,html body .sm2Add{flex:1;min-width:0;min-height:44px;padding:11px 0!important;margin:0;border:0!important;border-bottom:1px solid var(--list-sep)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);text-align:left;font-size:16px;font-weight:400;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html body .sm2Text:active{color:#826f34}
+html body .sm2Delete{position:absolute;top:0;left:100%;bottom:0;width:88px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#e5483d!important;color:#fff!important;box-shadow:none!important;font-size:16px;font-weight:600}
+html body .sm2AddRow{padding:0 16px 0 36px}
+html body .sm2Add{display:flex;align-items:center;gap:8px;width:100%;color:#826f34;font-weight:500;border-bottom:0!important}
+html body .sm2Add .lu{color:#826f34}
+html body .sm2Edit{flex:1;min-width:0;display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid var(--list-sep)}
+html body .sm2Input{flex:1;min-width:0;min-height:44px;margin:0;padding:11px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none;resize:none;overflow:hidden;color:var(--ink);font-size:16px;line-height:1.45;caret-color:#826f34}
+html body .sm2Input::placeholder{color:#a59a74}
+html body .sm2Trash{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#c0392b!important}
+html body .sm2Trash:active{background:rgba(192,57,43,.1)!important}
+html body .sm2List>li:last-child .sm2Text,html body .sm2List>li:last-child .sm2Edit{border-bottom:0!important}
+@media(prefers-reduced-motion:reduce){html body .sm2Chevron,html body .sm2Swipe{transition:none!important}}
 </style>
 <style id="qr-scanner" data-no-dark>
 /* QRコードの読み込み：全画面のカメラ（インスタと同じ形） */
@@ -7441,7 +7474,8 @@ function applyRemote(remote){
  saveLocalCopy().catch(()=>{});
  clearTimeout(cloudRenderTimer);
  const refresh=()=>{
-  if(userIsTyping()){cloudRenderTimer=setTimeout(refresh,800);return}
+  // 入力中や、共有メモを左に払って「削除」を出している間は、画面を描き直さずに待つ
+  if(userIsTyping()||document.querySelector('.sm2Row.swiped,.sm2Row.dragging')){cloudRenderTimer=setTimeout(refresh,800);return}
   render();
  };
  cloudRenderTimer=setTimeout(refresh,50);
@@ -10031,47 +10065,165 @@ setInterval(()=>{
   :'記録なし';
 },1000);
 
-let sharedMemoEditing=false;
+// 共有メモ（Coffiest 指定：iPhone の「リマインダー」と同じ使い方）
+// ・「修正」ボタンはない。項目を押すと、その場で書き換えられる。
+// ・各見出しのいちばん下の「追加」で項目を増やす。改行キーで確定し、続けて次の項目を書ける。
+// ・左に払うと「削除」が出る。書き換え中の右のゴミ箱でも消せる。文字を全部消して確定しても消える。
+// ・「共有メモ」の行を押すと、開く・閉じる。
+const SHARED_GROUPS=[['must','必ずやること'],['please','やっておいて欲しいこと'],['care','気をつけること']];
+let sharedEdit=null; // {key,id}（id が 'new' なら新しい項目）
 
 function sharedMemoHome(){
- const groups=[
-  ['must','必ずやること'],
-  ['please','やっておいて欲しいこと'],
-  ['care','気をつけること']
- ];
  const tasks=data.settings.sharedTasks||{must:[],please:[],care:[]};
  const collapsed=!!data.settings.sharedCollapsed;
-
- return `<section class="sharedBox">
-  <div class="sharedHead">
-   <div class="memoHeading">
-    <b>${lu('pin')} 共有メモ</b>
-    <span class="muted tiny">必ずやること ほか</span>
-   </div>
-   <div class="memoControls">
-    ${collapsed?'':`<button class="memoEdit" data-action="editSharedMemo">${sharedMemoEditing?'完了':'修正'}</button>`}
-    <button class="memoToggle" data-action="toggleShared" aria-label="共有メモの開閉">${lu(collapsed?'chevronDown':'chevronUp','18px')}</button>
-   </div>
-  </div>
-  ${collapsed?'':groups.map(([key,title])=>`
-   <div class="memoGroup">
-    <div class="itemtop">
-     <b>${title}</b>
-     ${sharedMemoEditing?`<button class="small ghost" data-add-shared="${key}">${lu('plus','14px')} 追加</button>`:''}
-    </div>
-    ${(tasks[key]||[]).map(x=>`
-     <div class="memoEntry">
-      <span>•</span>
-      <div class="memoText">${esc(x.text)}</div>
-      ${sharedMemoEditing?`<div class="actions">
-       <button class="small ghost" data-edit-shared="${key}:${x.id}">修正</button>
-       <button class="small danger" data-delete-shared="${key}:${x.id}">削除</button>
-      </div>`:''}
-     </div>
-    `).join('')||'<div class="tiny muted">まだ登録されていません</div>'}
-   </div>
-  `).join('')}
+ const total=SHARED_GROUPS.reduce((n,[k])=>n+(tasks[k]||[]).length,0);
+ const editor=(key,id,text)=>`<div class="sm2Edit">
+   <textarea class="sm2Input" rows="1" data-shared-input="${key}:${id}" enterkeyhint="done" aria-label="${id==='new'?'新しい項目':'項目を書き換える'}" placeholder="${id==='new'?'新しい項目':''}">${esc(text||'')}</textarea>
+   ${id==='new'?'':`<button type="button" class="sm2Trash" data-shared-del="${key}:${id}" aria-label="この項目を削除">${lu('trash','18px')}</button>`}
+  </div>`;
+ return `<section class="sharedBox sm2${collapsed?' collapsed':''}">
+  <button type="button" class="sm2Head" data-action="toggleShared" aria-expanded="${!collapsed}">
+   <span class="sm2HeadIcon">${lu('pin','18px')}</span>
+   <span class="sm2HeadTitle">共有メモ</span>
+   <span class="sm2HeadCount">${total?total+'件':''}</span>
+   <span class="sm2Chevron" aria-hidden="true">${lu('chevronRight','18px')}</span>
+  </button>
+  ${collapsed?'':SHARED_GROUPS.map(([key,title])=>{
+   const list=tasks[key]||[];
+   return `<div class="sm2Group" data-shared-group="${key}">
+    <h3 class="sm2Title">${title}</h3>
+    <ul class="sm2List">
+     ${list.map(x=>`<li class="sm2Row" data-shared-row="${key}:${esc(x.id)}">
+      <div class="sm2Swipe">
+       <span class="sm2Dot" aria-hidden="true"></span>
+       ${sharedEdit&&sharedEdit.key===key&&sharedEdit.id===x.id
+        ?editor(key,esc(x.id),x.text)
+        :`<button type="button" class="sm2Text" data-shared-open="${key}:${esc(x.id)}">${esc(x.text)}</button>`}
+       <button type="button" class="sm2Delete" data-shared-del="${key}:${esc(x.id)}" tabindex="-1">削除</button>
+      </div>
+     </li>`).join('')}
+     ${sharedEdit&&sharedEdit.key===key&&sharedEdit.id==='new'
+      ?`<li class="sm2Row sm2New"><div class="sm2Swipe"><span class="sm2Dot" aria-hidden="true"></span>${editor(key,'new','')}</div></li>`
+      :`<li class="sm2AddRow"><button type="button" class="sm2Add" data-shared-add="${key}">${lu('plus','18px')}<span>追加</span></button></li>`}
+    </ul>
+   </div>`;
+  }).join('')}
  </section>`;
+}
+
+async function saveSharedItem(key,id,text){
+ const tasks=data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};
+ const list=tasks[key]=tasks[key]||[];
+ text=String(text||'').trim();
+ if(id==='new'){
+  if(!text)return false;
+  list.push(stampSyncRecord({id:uid(),text}));
+ }else{
+  const old=list.find(x=>x.id===id);
+  if(!old)return false;
+  if(!text){deleteSharedItem(key,id);return true}
+  if(old.text===text)return false;
+  tasks[key]=list.map(x=>x.id===id?stampSyncRecord({...x,text},x):x);
+ }
+ await save();
+ return true;
+}
+
+function deleteSharedItem(key,id){
+ const tasks=data.settings.sharedTasks||{};
+ recordDeletion('sharedTasks.'+key,id);
+ tasks[key]=(tasks[key]||[]).filter(x=>x.id!==id);
+ save();
+}
+
+// 「削除」が出ている行は、ほかの場所に触れると元に戻す（リマインダーと同じ）
+document.addEventListener('pointerdown',e=>{
+ document.querySelectorAll('.sm2Row.swiped').forEach(r=>{
+  if(r.contains(e.target))return;
+  r.classList.remove('swiped');
+  const pane=r.querySelector('.sm2Swipe');
+  pane.style.transition='transform .32s cubic-bezier(.2,.9,.3,1)';pane.style.transform='';
+ });
+},true);
+
+function bindSharedMemo(){
+ const box=document.querySelector('.sm2');
+ if(!box)return;
+ const open=(key,id)=>{sharedEdit={key,id};render()};
+ box.querySelectorAll('[data-shared-open]').forEach(b=>b.onclick=()=>{
+  if(b.closest('.sm2Row')?.classList.contains('swiped'))return;
+  const [k,id]=b.dataset.sharedOpen.split(':');open(k,id);
+ });
+ box.querySelectorAll('[data-shared-add]').forEach(b=>b.onclick=()=>open(b.dataset.sharedAdd,'new'));
+ box.querySelectorAll('[data-shared-del]').forEach(b=>{
+  // 書き換え中のゴミ箱は、押した瞬間に入力欄の確定（blur）が走らないようにする
+  b.onpointerdown=e=>e.preventDefault();
+  b.onclick=()=>{const [k,id]=b.dataset.sharedDel.split(':');sharedEdit=null;deleteSharedItem(k,id);render()};
+ });
+ const input=box.querySelector('[data-shared-input]');
+ if(input){
+  const [key,id]=input.dataset.sharedInput.split(':');
+  const fit=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px'};
+  fit();
+  input.focus({preventScroll:true});
+  input.setSelectionRange(input.value.length,input.value.length);
+  input.scrollIntoView({block:'nearest',behavior:'smooth'});
+  let done=false;
+  const commit=async next=>{
+   if(done)return;done=true;
+   const text=input.value;
+   sharedEdit=null;
+   await saveSharedItem(key,id,text);
+   // 新しい項目を書いて改行したら、続けて次の項目を書ける（リマインダーと同じ）
+   if(next&&id==='new'&&text.trim())sharedEdit={key,id:'new'};
+   render();
+  };
+  input.oninput=fit;
+  input.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();commit(true)}
+   else if(e.key==='Escape'){done=true;sharedEdit=null;render()}
+  };
+  input.onblur=()=>commit(false);
+ }
+ // 左に払うと「削除」が出る（指と一緒に動き、離したときの速さで開くか戻るかを決める）
+ box.querySelectorAll('.sm2Row:not(.sm2New)').forEach(row=>{
+  const pane=row.querySelector('.sm2Swipe');
+  if(!pane||row.querySelector('.sm2Edit'))return;
+  const W=88;
+  let x0=0,y0=0,start=0,dx=0,active=false,decided=false,lastX=0,lastT=0,v=0;
+  const set=(x,anim)=>{pane.style.transition=anim?'transform .32s cubic-bezier(.2,.9,.3,1)':'none';pane.style.transform=x?`translateX(${x}px)`:''};
+  row.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   box.querySelectorAll('.sm2Row.swiped').forEach(r=>{if(r!==row){r.classList.remove('swiped');r.querySelector('.sm2Swipe').style.transform=''}});
+   x0=e.clientX;y0=e.clientY;start=row.classList.contains('swiped')?-W:0;dx=start;active=true;decided=false;lastX=x0;lastT=e.timeStamp;v=0;
+  });
+  row.addEventListener('pointermove',e=>{
+   if(!active)return;
+   const mx=e.clientX-x0,my=e.clientY-y0;
+   if(!decided){
+    if(Math.abs(mx)<10&&Math.abs(my)<10)return;
+    if(Math.abs(my)>Math.abs(mx)){active=false;return}
+    decided=true;row.classList.add('dragging');row.setPointerCapture?.(e.pointerId);
+   }
+   let x=start+mx;
+   if(x>0)x=x*.25; // 右へは少しだけ（ゴムのような抵抗）
+   if(x<-W)x=-W+(x+W)*.35;
+   dx=x;set(x,false);
+   const dt=e.timeStamp-lastT;if(dt>0)v=(e.clientX-lastX)/dt*1000;lastX=e.clientX;lastT=e.timeStamp;
+  });
+  const end=()=>{
+   if(!active)return;active=false;
+   row.classList.remove('dragging');
+   if(!decided)return;
+   const projected=dx+(v/1000)*.998/(1-.998);
+   const openIt=projected<-W/2;
+   row.classList.toggle('swiped',openIt);
+   set(openIt?-W:0,true);
+   if(openIt||Math.abs(dx)>4){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};row.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>row.removeEventListener('click',stop,{capture:true}),350)}
+  };
+  row.addEventListener('pointerup',end);
+  row.addEventListener('pointercancel',end);
+ });
 }
 function homeInfoContent(info,tab){const x=info[tab]||{};const fields=tab==='life'?[['生活について',x.text]]:tab==='hospital'?[['病院名',x.name],['住所',x.address],['電話',x.phone],['URL',x.url]]:[['連絡先',x.name],['電話',x.phone],['URL',x.url],['メモ',x.text]];const html=fields.filter(f=>f[1]).map(([k,v])=>{let value=esc(v);if(k==='電話')value='<a href="tel:'+esc(v.replace(/[^+0-9]/g,''))+'">'+esc(v)+'</a>';if(k==='URL')value='<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>';return '<p><b>'+k+'：</b>'+value+'</p>'}).join('');return html||'<span class="muted tiny">情報はまだ登録されていません。「修正」から追加できます。</span>'}
 function rouletteHistoryContent(){
@@ -20243,7 +20395,6 @@ function openMed(id){
 }
 
 function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
-function openSharedEditor(key,id){const titles={must:'必ずやること',please:'やっておいて欲しいこと',care:'気をつけること'},list=(data.settings.sharedTasks||{})[key]||[],old=list.find(x=>x.id===id)||{};const m=modal(old.id?titles[key]+'を修正':titles[key]+'を追加',`<label>内容</label><textarea id="sharedText" placeholder="内容を入力してください">${esc(old.text||'')}</textarea>`);m.querySelector('#modalSave').onclick=async()=>{const text=m.querySelector('#sharedText').value.trim();if(!text){appAlert('内容を入力してください');return}data.settings.sharedTasks=data.settings.sharedTasks||{must:[],please:[],care:[]};data.settings.sharedTasks[key]=data.settings.sharedTasks[key]||[];if(old.id)data.settings.sharedTasks[key]=data.settings.sharedTasks[key].map(x=>x.id===id?stampSyncRecord({...x,text},x):x);else data.settings.sharedTasks[key].push(stampSyncRecord({id:uid(),text}));await save();m.remove();render()}}
 
 function lifeAge(value){
  if(!value)return '';
@@ -21486,7 +21637,7 @@ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.da
 document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));bindMedicationMaster();
 document.querySelectorAll('[data-medication-cutoff]')
 .forEach(b=>b.onclick=openMedicationCutoff);
-document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});document.querySelectorAll('[data-add-shared]').forEach(b=>b.onclick=()=>openSharedEditor(b.dataset.addShared));document.querySelectorAll('[data-edit-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.editShared.split(':');openSharedEditor(k,id)});document.querySelectorAll('[data-delete-shared]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.deleteShared.split(':');confirmDelete('共有メモ',()=>{recordDeletion('sharedTasks.'+k,id);data.settings.sharedTasks[k]=(data.settings.sharedTasks[k]||[]).filter(x=>x.id!==id)})});if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});bindSharedMemo();if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
@@ -21867,7 +22018,7 @@ if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='edit
  if(data.settings.autoSyncEnabled)scheduleAutoSync(300);
  render();
  return;
-}if(a==='editSharedMemo'){sharedMemoEditing=!sharedMemoEditing;render();return;}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{const previousMember=data.currentMember;
+}if(a==='toggleShared'){data.settings.sharedCollapsed=!data.settings.sharedCollapsed;await save();render()}if(a==='findMember')openFindMember();if(a==='editHomeInfo')openHomeInfo();if(a==='newSwitch')openSwitch();if(a==='newMember')openMember();if(a==='newNote')openNote();if(a==='newMed')openMed();if(a==='setCurrent'){const m=modal('現在の人を設定',`<label>現在の人</label><select id="currentSelect">${selectMember(data.currentMember)}</select>`);m.querySelector('#modalSave').onclick=async()=>{const previousMember=data.currentMember;
 const previousState=data.settings.currentMemberState;
 setCurrentMemberState(m.querySelector('#currentSelect').value);
 if(!await save()){
