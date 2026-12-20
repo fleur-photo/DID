@@ -5234,7 +5234,7 @@ body:has(.talkRoomLayout){
 .popupAvatar{width:100%;height:100%;min-width:32px;min-height:32px;font-size:1.4em;aspect-ratio:1}
 .popupChoice{display:grid;gap:10px;margin-top:10px}
 .popupChoiceBtn{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:white;min-height:64px}
-.popupChoiceBtn b{font-size:16px;color:#247996}
+.popupChoiceBtn b{display:flex;align-items:center;gap:10px;font-size:17px;color:#247996}
 .popupChoiceBtn span{font-size:12px;color:#60727d;font-weight:400}
 .popupRecHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
 .popupRecHead h2{margin:0;font-size:18px}
@@ -7090,6 +7090,10 @@ html body .histBarBtn:disabled{opacity:.4}
 /* 空の一覧のお知らせは、上の箱から16px離す（くっつかないように） */
 html body .profileGrid+.empty{margin-top:16px}
 html body .profileGrid:empty{display:none}
+html body .talkCurrent{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+html body .rhCaller{display:inline-flex;align-items:center;gap:3px;margin:0 8px}
+html body .popupChoiceBtn .lu{flex:none}
+html body .profileBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 html body .masterBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;margin:0 0 8px}
 html body .masterBarInfo{flex:1;font-size:15px;font-weight:600;color:var(--muted)}
 html body .masterBarBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--ink)}
@@ -7134,7 +7138,7 @@ html body .masterBarCount{min-width:20px;height:20px;padding:0 6px;border-radius
  <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
 </div>
 <div class="shell">
-<aside><nav id="sideNav"></nav><div class="foot">記録はクラウドに保存され、どの端末からでも同じ内容が見られます。</div></aside>
+<aside><nav id="sideNav"></nav></aside>
 <main id="app"></main>
 </div>
 <nav class="mobilebar" id="mobileNav"></nav>
@@ -7147,6 +7151,7 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ share:'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
  rotateCcw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  rotateCw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
@@ -8717,13 +8722,12 @@ function openPopupMenu(){
  const active=activePopup();
  if(active){openPopupRecorder();return}
  const m=modal('ポップアップ記録',`
-  <p class="tiny muted">短い時間に何度も交代が起きたときの記録です。</p>
   <div class="popupChoice">
    <button type="button" class="popupChoiceBtn" data-popup-start>
-    <b>ポップアップ開始</b><span>今から記録します。人格をタップするだけで、時刻つきで記録されます。</span>
+    <b>${lu('zap','20px')}今から記録</b>
    </button>
    <button type="button" class="popupChoiceBtn" data-popup-later>
-    <b>後から記録する</b><span>終わったポップアップを、分かる範囲で記録します。</span>
+    <b>${lu('pencil','20px')}後から記録</b>
    </button>
   </div>`,'閉じる');
  m.querySelector('#modalSave').parentElement.remove();
@@ -8790,7 +8794,7 @@ function popupRecorderHtml(p){
    <div class="pr2Grid">${members.map(tile).join('')||'<div class="tiny muted">見つかりません</div>'}</div>
    <div class="popupRecFlash" aria-live="polite"></div>
    <h3 class="pr2Sub">直近の記録</h3>
-   ${recent.length?`<ol class="pr2Recent">${recent.map((t,i)=>`<li><span class="pr2Time">${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b>${i===0?'<button type="button" class="pr2Undo" data-popup-undo>取り消す</button>':''}</li>`).join('')}</ol>`:'<p class="pr2Empty">まだ記録がありません。人格を押すと、時刻つきで記録されます。</p>'}
+   ${recent.length?`<ol class="pr2Recent">${recent.map((t,i)=>`<li><span class="pr2Time">${esc(popupClock(t.when))}</span><b>${esc(popupMemberName(t.member))}</b>${i===0?'<button type="button" class="pr2Undo" data-popup-undo>取り消す</button>':''}</li>`).join('')}</ol>`:'<p class="pr2Empty">人格を押すと記録</p>'}
   </div>
   <footer class="pr2Foot"><button type="button" class="pr2Primary" data-popup-end>記録を終了する</button></footer>
  </div>`;
@@ -8809,9 +8813,9 @@ function popupEndHtml(p){
    <div class="pr2Current pr2Summary"><span>ポップアップ終了</span><strong>交代 ${taps.length}回</strong><span>確認できた人格 ${popupConfirmedMembers(taps).length}名</span></div>
    <label class="pr2Label">終了時の心の状態</label>${popupRadioRow('mind',d.mind||'')}
    <label class="pr2Label">終了時の体の状態</label>${popupRadioRow('body',d.body||'')}
-   <label class="pr2Label" for="popupTrigger">きっかけ・原因（任意）</label>
+   <label class="pr2Label" for="popupTrigger">きっかけ・原因</label>
    <textarea id="popupTrigger" rows="2" maxlength="200" placeholder="分かる範囲で記入">${esc(d.trigger||'')}</textarea>
-   <label class="pr2Label" for="popupMemo">備考（任意）</label>
+   <label class="pr2Label" for="popupMemo">備考</label>
    <textarea id="popupMemo" rows="2" placeholder="その他の記録">${esc(d.memo||'')}</textarea>
   </div>
   <footer class="pr2Foot"><button type="button" class="pr2Primary" data-popup-save>保存して終了</button></footer>
@@ -9023,7 +9027,7 @@ function openPopupForm(id){
     <input type="number" id="pcCount" min="0" max="9999" inputmode="numeric" value="${Number.isFinite(old?.count)?old.count:''}">`}
    <label>確定した人格</label>
    ${popupMemberChips(state.members)}
-   <div class="switchMethodHeading"><label>個別の交代（任意）</label><button type="button" id="popupAddRow">${lu('plus','14px')} 追加</button></div>
+   <div class="switchMethodHeading"><label>個別の交代</label><button type="button" id="popupAddRow">${lu('plus','14px')} 追加</button></div>
    <div id="popupRows"></div>
    <div class="switchConditionRow"><label>心</label>${popupConditionButtons('mind',state.mind)}</div>
    <div class="switchConditionRow"><label>体</label>${popupConditionButtons('body',state.body)}</div>
@@ -9398,7 +9402,7 @@ async function ingestPartnerInbox(){
 
 function openFriendIdEditor(){
  const m=modal('フレンドID',`
-  <p class="tiny muted">英数字と _（アンダーバー）で4〜20文字。ほかの人と同じIDは使えません。あとから変えられます。</p>
+  <p class="tiny muted">英数字と _ で4〜20文字</p>
   <div class="friendIdField"><span>@</span><input id="friendIdInput" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(myFriendId())}" placeholder="shizuku_house"></div>
   <p class="houseError" id="friendIdError" role="alert" hidden></p>`,'決める');
  const input=m.querySelector('#friendIdInput');
@@ -9431,7 +9435,7 @@ async function openProfileShare(){
    <div class="shareQr" id="shareQr" aria-label="QRコード"></div>
    <b>${esc(houseName()||'わたしの家')}</b>
    <button type="button" class="profileId" data-copy-friend-id="${esc(id)}">@${esc(id)}</button>
-   <p class="tiny muted">相手にこのQRコードを読んでもらうと、フレンド申請の画面が開きます。</p>
+   
   </div>
   <div class="actions shareActions">
    <button type="button" class="ghost" id="shareScan">${lu('scanLine','16px')} QRコードを読み込む</button>
@@ -9483,7 +9487,7 @@ async function openQrScanner(){
    <button type="button" class="qrsClose" aria-label="閉じる">${lu('x','22px')}</button>
    <h2>QRコードを読み込む</h2>
   </header>
-  <p class="qrsHint" id="qrHint">相手のプロフィールのQRコードを、枠の中に入れてください。</p>
+  <p class="qrsHint" id="qrHint">QRコードを枠の中へ</p>
   <div class="qrsBottom">
    <button type="button" class="qrsPhoto" aria-label="写真から読み込む">${lu('image','24px')}</button>
    <span class="qrsPhotoLabel">写真から読み込む</span>
@@ -9556,7 +9560,7 @@ async function openFriendFind(prefill=''){
   <label for="friendSearch">フレンドIDで探す</label>
   <div class="friendIdField"><span>@</span><input id="friendSearch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="相手のフレンドID" value="${esc(prefill)}"><button type="button" class="primary small" id="friendSearchGo">探す</button></div>
   <div id="friendResult"></div>
-  <p class="tiny muted">メールアドレスでは探せません。相手にフレンドIDかQRコードを教えてもらってください。</p>
+  
   ${st.outgoing.length?`<h3 class="friendHead">申請中</h3>${st.outgoing.map(r=>friendRowHtml(r.to,`<button type="button" class="ghost small" data-cancel-req="${esc(r.to)}">取り消す</button>`)).join('')}`:''}`,'閉じる');
  m.querySelector('#modalSave').parentElement.remove();
  const act=async(fn,done)=>{try{await fn();appToast(done);m.remove();render()}catch(e){appAlert('うまくいきませんでした。通信を確かめてください。')}};
@@ -9593,7 +9597,7 @@ function openSocialList(kind){
   const title=isPartnerAccount()?'支えている家':'パートナー';
   const m=modal(title,`
    ${links.map(l=>friendRowHtml(isPartnerAccount()?l.did:l.partner,`<span class="tiny muted">${l.canMeds||l.canSwitches?'記録できる':'見守り'}</span>`)).join('')||
-    `<div class="empty">${isPartnerAccount()?'まだ支えている家はありません。DIDの家とフレンドになり、相手にパートナーにしてもらいます。':'まだパートナーはいません。パートナーのアカウントとフレンドになり、相手のページの「フレンド中」から「パートナーにする」を選びます。'}</div>`}`,'閉じる');
+    `<div class="empty">${isPartnerAccount()?'まだ支えている家はありません':'まだパートナーはいません'}</div>`}`,'閉じる');
   m.querySelector('#modalSave').parentElement.remove();
   m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
   return;
@@ -9601,7 +9605,7 @@ function openSocialList(kind){
  const st=socialState();
  const m=modal('フレンド',`
   ${st.incoming.length?`<button type="button" class="friendRequestsBtn" id="openRequests">${lu('userPlus','18px')} 届いている申請 ${st.incoming.length}件</button>`:''}
-  ${socialFriendUids().map(u=>friendRowHtml(u)).join('')||'<div class="empty">まだフレンドはいません。右上の人型＋のボタンから、フレンドIDで探して申請できます。</div>'}`,'閉じる');
+  ${socialFriendUids().map(u=>friendRowHtml(u)).join('')||'<div class="empty">まだフレンドはいません</div>'}`,'閉じる');
  m.querySelector('#modalSave').parentElement.remove();
  m.querySelector('#openRequests')?.addEventListener('click',()=>{m.remove();openFriendFind()});
  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
@@ -9633,7 +9637,7 @@ function friendPage(){
  const avatar=m=>validMemberPhoto(m.photo)?`<img class="memberPhoto" src="${esc(m.photo)}" alt="">`:esc(m.icon||'☾');
  let body='';
  if(!share){
-  body=`<div class="empty">${friend?'この家は、まだ何も見せていません。':'フレンドになると、相手が見せている記録がここに出ます。'}</div>`;
+  body=`<div class="empty">${friend?'この家は、まだ何も見せていません。':'まだ見せている記録はありません'}</div>`;
  }else if(friendTab==='members'){
   body=members.length?`<div class="profileGrid">${members.map(m=>`<div class="gridTile ${m.id===currentId?'friendCurrent':''}"><span class="gridAvatar">${avatar(m)}</span><span class="gridName">${esc(m.name)}</span>${m.id===currentId?'<span class="gridSub">今出ている</span>':''}</div>`).join('')}</div>`
    :share.current?.name?`<div class="profileGrid"><div class="gridTile friendCurrent"><span class="gridAvatar">${avatar(share.current)}</span><span class="gridName">${esc(share.current.name)}</span><span class="gridSub">今出ている</span></div></div>`
@@ -9806,7 +9810,7 @@ function openNewSocialChat(){
   <h3 class="friendHead">グループを作る</h3>
   <input id="groupName" maxlength="40" placeholder="グループの名前">
   <div class="popupChips" id="groupPick">${friends.map(u=>`<button type="button" data-gp="${esc(u)}" aria-pressed="false">${esc(socialName(u))}</button>`).join('')}</div>
-  <p class="tiny muted">自分を入れて10家まで。入れられるのはフレンドだけです。</p>
+  <p class="tiny muted">自分を入れて10家まで</p>
   <button type="button" class="primary" id="groupCreate">グループを作る</button>`,'閉じる');
  m.querySelector('#modalSave').parentElement.remove();
  m.querySelectorAll('[data-friend-open]').forEach(b=>b.onclick=()=>{m.remove();openFriendPage(b.dataset.friendOpen)});
@@ -10003,7 +10007,7 @@ function partnerHouse(){
 
 function partnerHouseSwitcher(){
  const list=supportedHouses();
- if(!list.length)return `<div class="empty">まだ支えている家はありません。<br>DIDの家とフレンドになり、相手に「パートナーにする」を選んでもらうと、ここに出ます。</div>`;
+ if(!list.length)return `<div class="empty">まだ支えている家はありません</div>`;
  const cur=partnerHouse();
  return `<div class="partnerHouses" role="tablist" aria-label="今見ている家">${list.map(l=>`<button type="button" role="tab" class="partnerHouse ${l.did===cur?.did?'active':''}" aria-selected="${l.did===cur?.did}" data-partner-house="${esc(l.did)}">${socialIcon(l.did,28)}<span>${esc(socialName(l.did))}</span></button>`).join('')}</div>`;
 }
@@ -10054,7 +10058,7 @@ function partnerMedsPage(){
   return `<div class="friendMed"><span><b>${esc(m.name)}</b><small>${esc(m.dose||'')}</small></span><span>${recs.length?'飲んだ '+recs.map(r=>esc(popupClock(r.when))).join('・'):share.allow?.meds?'まだ':''}</span>
    ${link.canMeds?`<button type="button" class="primary small" data-partner-dose="${esc(m.id)}" data-timing="${esc(t)}">飲んだ</button>`:''}</div>`;
  }).join('')}`).join('')||'<div class="empty">薬は登録されていません</div>'}</section>
- ${link.canMeds?'<p class="tiny muted">記録は相手の家の記録に「あなたが記録」として入ります。相手の端末が開いたときに反映されます。</p>':''}`;
+ ${link.canMeds?'<p class="tiny muted">相手の家に「あなたが記録」として入ります。</p>':''}`;
 }
 
 function partnerMyPage(){
@@ -10074,8 +10078,8 @@ function partnerMyPage(){
    ${houseBio()?`<p class="profileBio">${esc(houseBio())}</p>`:''}
   </div>
   <div class="profileActions">
-   <button type="button" class="profileBtn" data-profile-edit>プロフィールを編集</button>
-   <button type="button" class="profileBtn" data-profile-share>プロフィールをシェア</button>
+   <button type="button" class="profileBtn" data-profile-edit aria-label="プロフィールを編集">${lu('pencil','16px')}編集</button>
+   <button type="button" class="profileBtn" data-profile-share aria-label="プロフィールをシェア">${lu('share','16px')}シェア</button>
    <button type="button" class="profileBtn profileBtnIcon" data-profile-find aria-label="フレンドIDで探して申請">${lu('userPlus','18px')}</button>
   </div>
  </section>
@@ -10179,7 +10183,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
    <span class="homeInfoArrow">${lu('chevronRight','18px')}</span>
   </button>
  `).join('')}
-</div></div>${homeTodayHistory()}<div class="foot">記録は入れた瞬間にクラウドへ保存され、同じアカウントのほかの端末にもすぐ反映されます。</div>`}
+</div></div>${homeTodayHistory()}`}
 
 function switchStateUpdateBadge(record){
  if(!record.from || !record.to || record.from!==record.to || !data.members.some(m=>m.id===record.to)){
@@ -10451,7 +10455,7 @@ function bindSharedMemo(){
   row.addEventListener('pointercancel',end);
  });
 }
-function homeInfoContent(info,tab){const x=info[tab]||{};const fields=tab==='life'?[['生活について',x.text]]:tab==='hospital'?[['病院名',x.name],['住所',x.address],['電話',x.phone],['URL',x.url]]:[['連絡先',x.name],['電話',x.phone],['URL',x.url],['メモ',x.text]];const html=fields.filter(f=>f[1]).map(([k,v])=>{let value=esc(v);if(k==='電話')value='<a href="tel:'+esc(v.replace(/[^+0-9]/g,''))+'">'+esc(v)+'</a>';if(k==='URL')value='<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>';return '<p><b>'+k+'：</b>'+value+'</p>'}).join('');return html||'<span class="muted tiny">情報はまだ登録されていません。「修正」から追加できます。</span>'}
+function homeInfoContent(info,tab){const x=info[tab]||{};const fields=tab==='life'?[['生活について',x.text]]:tab==='hospital'?[['病院名',x.name],['住所',x.address],['電話',x.phone],['URL',x.url]]:[['連絡先',x.name],['電話',x.phone],['URL',x.url],['メモ',x.text]];const html=fields.filter(f=>f[1]).map(([k,v])=>{let value=esc(v);if(k==='電話')value='<a href="tel:'+esc(v.replace(/[^+0-9]/g,''))+'">'+esc(v)+'</a>';if(k==='URL')value='<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>';return '<p><b>'+k+'：</b>'+value+'</p>'}).join('');return html||'<span class="muted tiny">未登録</span>'}
 function rouletteHistoryContent(){
  const records=rouletteHistoryWithPending()
   .sort((a,b)=>
@@ -10521,7 +10525,7 @@ function rouletteHistoryContent(){
      </span>
     </div>
     <div class="rouletteHistoryMeta">
-     ${esc(time)}・回した人：${esc(caller)}・${esc(count)}
+     ${esc(time)}<span class="rhCaller" aria-label="回した人">${lu('dices','13px')}${esc(caller)}</span>${esc(count)}
     </div>
    </div>
   </div>`;
@@ -10534,9 +10538,7 @@ function rouletteHistoryContent(){
     <button class="ghost small"
      data-action="rouletteDeselectAll">選択解除</button>
    </div>
-   <div class="tiny muted">
-    呼び出し待ちの履歴は選択できません。
-   </div>`
+`
   :'';
 
  const footer=rouletteHistoryEditing
@@ -11293,8 +11295,8 @@ function profileHeadHtml(){
    ${bio?`<p class="profileBio">${esc(bio)}</p>`:''}
   </div>
   <div class="profileActions">
-   <button type="button" class="profileBtn" data-profile-edit>プロフィールを編集</button>
-   <button type="button" class="profileBtn" data-profile-share>プロフィールをシェア</button>
+   <button type="button" class="profileBtn" data-profile-edit aria-label="プロフィールを編集">${lu('pencil','16px')}編集</button>
+   <button type="button" class="profileBtn" data-profile-share aria-label="プロフィールをシェア">${lu('share','16px')}シェア</button>
    <button type="button" class="profileBtn profileBtnIcon" data-profile-find aria-label="フレンドIDで探して申請">${lu('userPlus','18px')}</button>
   </div>
  </section>`;
@@ -11696,10 +11698,7 @@ async function medicationCommit(change){
 
 function openMedicationCutoff(){
  const m=modal('日付の切り替え時刻',`
-  <p class="tiny muted">
-   設定した時刻を境に、服薬管理上の日付が切り替わります。
-   実際の服薬日時は変更されません。
-  </p>
+  <p class="tiny muted">実際の服薬日時は変わりません。</p>
   <label>切り替え時刻</label>
   <input id="medicationCutoffInput"
    type="time" step="60"
@@ -11998,10 +11997,7 @@ function openMedicationPack(id=''){
    一包化を有効にする
   </label>
 
-  <p class="tiny muted">
-   無効にすると、構成薬は個別の服薬管理に戻ります。
-   過去の服薬記録は保持されます。
-  </p>
+  <p class="tiny muted">過去の記録は残ります。</p>
  `);
 
  const get=id=>m.querySelector('#'+id);
@@ -12261,7 +12257,6 @@ function masterMedsPage(){
    <div class="itemtop">
     <div>
      <b>日付の切り替え時刻</b>
-     <div class="tiny muted">服薬管理上の1日の開始時刻</div>
     </div>
     <button class="ghost small" data-medication-cutoff>
      ${esc(medicationCutoffLabel())}
@@ -13358,10 +13353,7 @@ function reactionChoices(){
 
 function openReactionPreferences(area,id){
  const m=modal('リアクションの設定',`
-  <p class="tiny muted">
-   使用する6種類の絵文字を変更できます。
-   この設定は全員で共有されます。
-  </p>
+  <p class="tiny muted">全員で共有されます。</p>
   <div class="reactionPreferenceGrid">
    ${reactionChoices().map((emoji,i)=>`
     <label>
@@ -14772,7 +14764,7 @@ function talkRoomRow(room,member){
    <strong>${group?'グループトーク':esc(member.name)}</strong>
    <span class="talkPreview">${
     last?esc(talkPreview(visibleMessageBody('talk',last))):
-    group?'みんなで共有する会話':''
+    ''
    }</span>
   </span>
   <span class="talkRoomTime">
@@ -14785,7 +14777,7 @@ function talkRoomRow(room,member){
 function talkListPage(){
  if(isPartnerAccount()){
   return head('トーク','',`<button class="talkNewButton" data-social-new aria-label="ほかの家と話す">${lu('plus','20px')}</button>`)+
-   `<section class="talkList">${socialChatRows()||'<div class="talkEmpty">まだトークはありません。右上の＋から、フレンドの家と話せます。</div>'}</section>`;
+   `<section class="talkList">${socialChatRows()||'<div class="talkEmpty">まだトークはありません</div>'}</section>`;
  }
  const owner=data.currentMember;
  const members=data.members.filter(m=>
@@ -14800,8 +14792,8 @@ function talkListPage(){
   <button class="talkNewButton"
    id="talkNew" aria-label="新規トーク">${lu('plus','20px')}</button>
  `)+`
- <div class="talkCurrent">
-  現在の人格：${esc(owner?memberName(owner):'未設定')}
+ <div class="talkCurrent" aria-label="現在の人格">
+  ${lu('userCheck','16px')}${esc(owner?memberName(owner):'未設定')}
  </div>
  <button type="button" class="talkOtherHouses" data-social-new>${lu('messageCircle','18px')} ほかの家と話す</button>
  ${socialChatRows()?`<section class="talkList socialTalkList">${socialChatRows()}</section>`:''}
@@ -14810,7 +14802,7 @@ function talkListPage(){
   ${talkRoomRow('group')}
   ${owner?members.map(m=>talkRoomRow(m.id,m)).join(''):''}
   ${owner&&!members.length
-   ?'<div class="talkEmpty">個別トークはまだありません。</div>':''}
+   ?'<div class="talkEmpty">個別トークはまだありません</div>':''}
  </section>`;
 }
 
@@ -16549,7 +16541,7 @@ function medicationMissedSection(records,packs){
   '（'+'日月火水木金土'[d.getDay()]+'）';
 
  return `
-  <h2 class="medScreenMissedTitle">昨日 ${esc(label)} の分</h2>
+  <h2 class="medScreenMissedTitle">昨日 ${esc(label)}</h2>
   <div class="medScreenTimeline medScreenMissedTimeline">
    ${sections.map(x=>`
     <section class="medScreenTiming">
@@ -16599,22 +16591,21 @@ function medsPage(){
 
    <div class="medScreenToolbar">
     ${medicationScreenTab==='daily'?`
-     <span>${esc(medicationCutoffLabel())} で日付がリセット</span>
+     <span aria-label="${esc(medicationCutoffLabel())}で日付がリセット">${lu('rotateCcw','14px')} ${esc(medicationCutoffLabel())} 切替</span>
     `:'<span></span>'}
 
-    <button data-med-screen-history>
-     これまでの記録（メモ） ${lu('chevronRight','16px')}
+    <button data-med-screen-history aria-label="これまでの服薬記録">
+     ${lu('history','16px')} 記録 ${lu('chevronRight','16px')}
     </button>
    </div>
 
    ${medicationScreenTab==='daily'?`
     ${medicationMissedSection(records,packs)}
-    <h2>今日 ${esc(medicationScreenToday())} の分</h2>
+    <h2>今日 ${esc(medicationScreenToday())}</h2>
 
     ${!records.length&&!packs.length?`
      <div class="medScreenStart">
       <p><b>まだ薬が登録されていません</b></p>
-      <p class="tiny muted">マスタの「薬」で薬を登録すると、ここに朝・昼・夜などの時間ごとに並び、飲んだ記録をつけられます。</p>
       <button class="primary" data-med-screen-register>薬を登録する</button>
      </div>
     `:''}
@@ -16627,14 +16618,12 @@ function medsPage(){
     ${unassigned.length?`
      <section class="medScreenUnassigned">
       <h3>タイミング未設定</h3>
-      <p>マスタで服薬タイミングを設定してください。</p>
       ${unassigned.map(m=>`
        <div>${esc(m.name)}</div>
       `).join('')}
      </section>
     `:''}
    `:`
-    <h2>頓服（調子が悪いときだけ）</h2>
 
     <div class="medScreenPrn">
      ${prn.map(m=>medicationScreenIndividual(m,'頓服'))
@@ -16644,7 +16633,7 @@ function medsPage(){
    `}
 
    <button class="medScreenAbout" data-med-screen-about>
-    この画面について ${lu('info','16px')}
+    ${lu('info','16px')} 注意事項
    </button>
   </div>
  `;
@@ -16715,7 +16704,7 @@ function bindMedicationScreen(){
 
  document.querySelectorAll('[data-med-screen-about]')
  .forEach(b=>b.onclick=()=>{
-  const m=modal('この画面について',`
+  const m=modal('注意事項',`
    <p>服薬記録は自己申告のログです。</p>
    <p>記録がないことは未服用を意味せず、
    記録があることも実際の服用を保証しません。</p>
@@ -17340,7 +17329,7 @@ function openNoticeList(){
      <span class="noticeRowText"><b>${esc(n.title||'')}</b> ${esc(noticeBodyText(n,prefs))}<small>${noticeTimeLabel(n.at)}</small></span>
      ${unread.has(n.id)?'<span class="noticeDot" aria-label="未読"></span>':''}
     </button>`).join('')}</div>`;
- }).join(''):'<div class="empty noticeEmpty">通知はまだありません。<br>薬の時刻やメッセージがここに届きます。</div>','閉じる');
+ }).join(''):'<div class="empty noticeEmpty">通知はまだありません</div>','閉じる');
  m.classList.add('noticeModal');
  // 一覧は見るだけなので、下の「キャンセル / 閉じる」は出さない（上の「閉じる」と下に払うで閉じる）
  m.querySelector('.actions')?.remove();
@@ -17421,7 +17410,7 @@ function openNoticeSettings(){
  const m=modal('通知',`
   <h3 class="noticeGroup">通知する出来事</h3>
   <div class="noticeToggles">${NOTICE_TYPES.map(([k,label,icon])=>toggle(k,label,p[k],icon)).join('')}</div>
-  <p class="tiny muted">家の中のトーク（人格どうし）は通知しません。通知はアプリを開いている間だけ出ます。</p>
+  <p class="tiny muted">アプリを開いている間だけ届きます。</p>
   <h3 class="noticeGroup">通知しない時間帯</h3>
   <div class="noticeToggles">${toggle('quietOn','時間帯を決める',p.quietOn,'moon')}</div>
   <div class="noticeQuiet" ${p.quietOn?'':'hidden'}>
@@ -17429,10 +17418,8 @@ function openNoticeSettings(){
    <span aria-hidden="true">〜</span>
    <label>おわり<input type="time" data-pref-time="quietTo" value="${esc(p.quietTo)}"></label>
   </div>
-  <p class="tiny muted">この時間帯は、上から降りてきません。通知の一覧と未読の数には入ります。</p>
   <h3 class="noticeGroup">表示</h3>
   <div class="noticeToggles">${toggle('hideBody','メッセージの本文を隠す',p.hideBody,'x')}</div>
-  <p class="tiny muted">オンにすると、通知には「新しいメッセージが届きました」とだけ出ます。</p>
  `,'保存');
  m.querySelector('[data-pref="quietOn"]').onchange=e=>{m.querySelector('.noticeQuiet').hidden=!e.target.checked};
  const b=m.querySelector('#modalSave');
@@ -17465,40 +17452,36 @@ function settingsPage(){
    ${settingsRow({action:'editHouse',icon:'house',tone:'blue',label:'家の名前',value:name?esc(name):'未設定'})}
    ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
   </div>
-  <p class="setFoot">人格は、すべてこの家の中で管理します。名前とアイコンは、この家にログインしているどの端末でも同じものが出ます。</p>
 
   <h3 class="setGroupTitle">通知</h3>
   <div class="setGroup">
    ${settingsRow({action:'noticeSettings',icon:'bell',tone:'red',label:'通知',value:noticeSettingsLabel()})}
   </div>
-  <p class="setFoot">薬の時刻、他の家からのメッセージ、フレンド申請などを、アプリを開いている間に上からお知らせします。薬の時刻は、薬の登録画面で区分ごとに入れます。</p>
 
   <h3 class="setGroupTitle">表示</h3>
   <div class="setGroup">
    ${settingsRow({action:'appearance',icon:'sunMoon',tone:'blue',label:'明るさ',value:appearanceLabel()})}
    ${settingsRow({action:'navStyle',icon:'sparkles',tone:'teal',label:'下のメニュー',value:navStyleLabel()})}
   </div>
-  <p class="setFoot">「明るさ」の「自動」は端末の設定（ライト / ダーク）に合わせ、端末ごとに保存されます。「下のメニュー」はアカウントで共通です。</p>
 
   <h3 class="setGroupTitle">アカウント</h3>
   <div class="setGroup">
    ${settingsRow({icon:'mail',tone:'gray',label:'メールアドレス',value:`<span class="setEmail">${esc(email)}</span>`})}
    ${settingsRow({action:'logout',icon:'logOut',tone:'gray',label:'ログアウト'})}
   </div>
-  <p class="setFoot">記録は入れた瞬間にクラウドへ保存され、同じアカウントでログインしているほかの端末にもすぐ反映されます。同じ記録を2台で直した場合は、あとから保存した方が残ります。</p>
 
   <h3 class="setGroupTitle">バックアップ</h3>
   <div class="setGroup">
    ${settingsRow({action:'export',icon:'download',tone:'green',label:'バックアップを保存',value:backupAt})}
    ${settingsRow({action:'import',icon:'upload',tone:'orange',label:'バックアップから復元',value:restoreAt})}
   </div>
-  <p class="setFoot">すべての記録を1つのファイル（JSON）に保存します。iPhoneでは「ファイルに保存」からiCloud Driveに置けます。ファイルには個人的な記録が入るので、自分だけが見られる場所に置き、共有リンクは作らないでください。<br>機種変更のときは、新しい端末で同じアカウントにログインするだけで記録が戻ります。「バックアップから復元」を使うと、クラウドの記録がファイルの中身に置き換わり、ほかの端末にも反映されます。</p>
+  <p class="setFoot">個人的な記録が入るので、共有しないでください。</p>
 
   <div class="setGroup">
    ${settingsRow({action:'clearAll',icon:'trash',label:'すべての記録を削除',chevron:false,danger:true})}
    ${settingsRow({action:'deleteAccount',icon:'userX',label:'アカウントを削除',chevron:false,danger:true})}
   </div>
-  <p class="setFoot">「すべての記録を削除」は、アカウントを残して記録だけを消します。「アカウントを削除」は、ログイン情報と記録をすべて消します。どちらも取り消せないので、先にバックアップを保存してください。</p>
+  <p class="setFoot">どちらも取り消せません。</p>
  </div>`;
 }
 
@@ -18669,9 +18652,7 @@ async function openMember(id){
     <button class="ghost" id="memPhotoRemove">取り外す</button>
    </div>
 
-   <div class="tiny muted" id="memPhotoStatus">
-    画像は自動で縮小・圧縮されます。
-   </div>
+   <div class="tiny muted" id="memPhotoStatus"></div>
   </div>
 
   <label>名前</label>
@@ -18873,7 +18854,7 @@ async function openMember(id){
        </button>
       `).join('')||'<p class="tiny muted">選択できる人格がいません。</p>'}
    </div>
-   <p class="tiny muted">統合先を選択してください。複数人を選べます。</p>
+   <p class="tiny muted">複数選べます</p>
   </div>
  `);
 
@@ -19843,10 +19824,7 @@ function openMedicationTextOptions(type,onSaved=null){
  const title=type==='purpose'?'服薬の目的':'副作用';
 
  const m=modal(title+'の選択肢',`
-  <p class="tiny muted">
-   選択肢を1行に1つずつ入力してください。
-   変更しても登録済みの薬の情報は変わりません。
-  </p>
+  <p class="tiny muted">1行に1つずつ</p>
   <textarea id="medicationOptionValues"
    style="min-height:180px;font-size:16px"
   >${esc(medicationTextOptions(type).join('\n'))}</textarea>
@@ -20008,10 +19986,7 @@ function openMed(id){
        value="${(old.intervalMinutes||0)%60}">
       <span>分</span>
      </div>
-     <p class="medEditorHint">
-      設定した間隔と前回の服薬時刻を比較します。
-      0時間0分の場合は未設定です。
-     </p>
+     <p class="medEditorHint"> 0時間0分は未設定</p>
     </div>
 
     <div class="medEditorSection">
@@ -20037,7 +20012,7 @@ function openMed(id){
     </div>
 
     <div class="medEditorSection">
-     <label>注意（自由に書く）</label>
+     <label>注意</label>
      <textarea id="medNote"
       rows="4">${esc(old.note||'')}</textarea>
     </div>
@@ -20235,7 +20210,7 @@ function openMed(id){
  function renderNoticeTimes(){
   const root=get('medNoticeTimes');
   const list=MEDICATION_TIMINGS.filter(t=>timings.has(t));
-  root.innerHTML=list.length?`<label>通知の時刻（入れた区分だけ、その時刻に通知する）</label>
+  root.innerHTML=list.length?`<label>通知の時刻</label>
    ${list.map(t=>`<div class="medNoticeRow">
     <span>${esc(t)}</span>
     <input type="time" data-notice-timing="${esc(t)}" value="${esc(noticeTimes.get(t)||'')}" aria-label="${esc(t)}の通知の時刻">
@@ -20608,7 +20583,7 @@ function openMed(id){
  };
 }
 
-function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ（任意）</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
+function recordDose(id){const med=data.meds.find(x=>x.id===id);const m=modal('服薬を記録',`<p><b>${esc(med.name)}</b> ${esc(med.dose||'')}</p><label>記録する状態</label><select id="doseStatus"><option>服用した</option><option>服用していない</option><option>服用したか不明</option></select><label>日時</label><input id="doseWhen" type="datetime-local" value="${nowLocal()}"><label>記録者</label><select id="doseBy">${selectMember(data.currentMember)}</select><label>メモ</label><textarea id="doseNote"></textarea>`);m.querySelector('#modalSave').onclick=async()=>{data.doses.push(stampSyncRecord({id:uid(),med:id,medName:med.name,status:m.querySelector('#doseStatus').value,when:m.querySelector('#doseWhen').value,by:m.querySelector('#doseBy').value,note:m.querySelector('#doseNote').value}));await save();m.remove();render()}}
 
 function lifeAge(value){
  if(!value)return '';
@@ -20861,8 +20836,7 @@ function openHospitalEditor(index){
   <label>Webサイト</label>
   <input type="url" id="hospitalUrl" value="${esc(h.url||'')}">
   <div class="lifeSection">必要な物</div>
-  <div class="tiny muted">持ち物を1行に1つずつ入力してください。</div>
-  <textarea id="hospitalSupplies" rows="6">${esc((h.supplies||[]).map(x=>x.text).join('\n'))}</textarea>
+  <textarea id="hospitalSupplies" rows="6" placeholder="1行に1つずつ">${esc((h.supplies||[]).map(x=>x.text).join('\n'))}</textarea>
   <label>メモ</label>
   <textarea id="hospitalText" rows="5">${esc(h.text||'')}</textarea>
   ${index>=0?'<button class="danger" id="hospitalDelete" style="margin-top:16px">この病院を削除</button>':''}
