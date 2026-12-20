@@ -7087,6 +7087,9 @@ html body .histBarFilter{display:inline-flex;align-items:center;gap:6px;min-heig
 html body .histBarBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:88px;min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:700}
 html body .histBarBtn:not(.primary){background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--lg-accent)}
 html body .histBarBtn:disabled{opacity:.4}
+/* 空の一覧のお知らせは、上の箱から16px離す（くっつかないように） */
+html body .profileGrid+.empty{margin-top:16px}
+html body .profileGrid:empty{display:none}
 html body .masterBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;margin:0 0 8px}
 html body .masterBarInfo{flex:1;font-size:15px;font-weight:600;color:var(--muted)}
 html body .masterBarBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--ink)}
@@ -11352,7 +11355,6 @@ function membersPage(){
    ${filtering?'':gridAddTile('newMember','人格を追加')}
    ${active.map(m=>memberGridTile(m)).join('')}
   </div>
-  ${!all.length?'<div class="empty">人格プロフィールはありません。左上の「＋」から追加できます。</div>':''}
   ${filtering&&!shown.length?'<div class="empty">条件に一致する人はいません。</div>':''}
   ${departed.length?`
    <h2 class="gridSection">いなくなった人 <span>${departed.length}</span></h2>
@@ -11373,7 +11375,7 @@ function abilitiesPage(){
     <span class="gridTileSub">できる ${canCount(item.id)}人</span>
    </button>`).join('')}
  </div>
- ${items.length?'':'<div class="empty">項目はまだ登録されていません。</div>'}`;
+ `;
 }
 
 function connectionsPage(){
@@ -11398,7 +11400,7 @@ function connectionsPage(){
    </button>`;
   }).join('')}
  </div>
- ${pairs.length?'':'<div class="empty">つながりはまだ登録されていません。</div>'}`;
+ `;
 }
 
 // 人格の絞り込みシート。名前・よみがな、役割、状態、性別、できるできない を1つにまとめる。
