@@ -413,10 +413,11 @@ export async function qrSvg(text) {
   return QR.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1f4456", light: "#ffffff" } });
 }
 
-// カメラの1コマ（ImageData）からQRコードを読む。読めなければ空文字。
-export async function readQr(imageData) {
+// カメラの1コマや写真（ImageData）からQRコードを読む。読めなければ空文字。
+// 写真から読むとき（both=true）は、白黒が反対のQRコードも試す（1回だけなので遅くならない）。
+export async function readQr(imageData, both = false) {
   const { default: jsQR } = await import("jsqr");
-  const hit = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "dontInvert" });
+  const hit = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: both ? "attemptBoth" : "dontInvert" });
   return hit?.data || "";
 }
 
