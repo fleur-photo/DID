@@ -7079,6 +7079,20 @@ html.dark .rlDot.ok{background:#4cc08a}
 }
 @media (max-height:640px){.rlSpinPane{gap:12px}.rlStage{width:min(70vw,36dvh);margin-top:8px}.rlReadout{min-height:88px}.rlReadAvatar{width:44px;height:44px;font-size:24px}.rlReadName{font-size:22px}.rlActions button{min-height:48px}}
 </style>
+<style id="history-bar" data-no-dark>
+/* 履歴：切り替えタブの下の操作の帯（どちらのタブでも高さ44pxで同じ） */
+html body .histBar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px}
+html body .histBarInfo{font-size:15px;font-weight:600;color:var(--muted);padding-left:4px}
+html body .histBarFilter{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--ink)}
+html body .histBarBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:88px;min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:700}
+html body .histBarBtn:not(.primary){background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--lg-accent)}
+html body .histBarBtn:disabled{opacity:.4}
+html body .masterBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;margin:0 0 8px}
+html body .masterBarInfo{flex:1;font-size:15px;font-weight:600;color:var(--muted)}
+html body .masterBarBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--ink)}
+html body .masterBarBtn.on{background:#3f6c8a!important;border-color:#3f6c8a!important;color:#fff}
+html body .masterBarCount{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#fff;color:#3f6c8a;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -8182,17 +8196,8 @@ function prepareFixedScreen(){
  // ホームは分けない：カードごとに別々にスクロールさせず、画面全体を1本でスクロールする（Coffiest の指示）
 
  if(page==='switches'){
-  const section=app.querySelector('.switchCompactSection');
-  const toolbar=section?.querySelector('.switchCompactToolbar');
-
-  if(section&&toolbar){
-   const fixedToolbar=toolbar;
-   app.insertBefore(fixedToolbar,section);
-   split(app,section);
-  }else{
-   const tabs=app.querySelector('.historyTabs');
-   if(tabs)split(app,tabs.nextElementSibling);
-  }
+  const bar=app.querySelector('.histBar');
+  if(bar?.nextElementSibling)split(app,bar.nextElementSibling);
  }
 
  if(page==='chat'&&!app.querySelector('.talkRoomLayout')){
@@ -10543,13 +10548,6 @@ function rouletteHistoryContent(){
   :'';
 
  return `<section class="card">
-  <div class="rouletteHistoryHeader">
-   <h2>ルーレット履歴</h2>
-   <button class="ghost small"
-    data-action="rouletteToggleEdit">
-    ${rouletteHistoryEditing?'完了':'編集'}
-   </button>
-  </div>
   ${controls}
   ${footer}
   ${rows||'<div class="empty">ルーレット履歴はまだありません。</div>'}
@@ -10570,14 +10568,24 @@ function switchPage(){
   </button>
  </div>`;
 
+ /* 切り替えタブのすぐ下に、どちらのタブでも同じ高さの操作の帯を置く。
+    タブを切り替えても帯の高さが変わらないので、下の一覧が上下にずれない */
  if(historyTab==='roulette'){
-  return head('履歴','ルーレットで確定した結果を確認できます')
-   +tabs+rouletteHistoryContent();
+  const count=rouletteHistoryWithPending().length;
+  return tabs+`<div class="histBar">
+   <span class="histBarInfo">${count}件</span>
+   <button type="button" class="histBarBtn" data-action="rouletteToggleEdit"
+    ${count?'':'disabled'}>${rouletteHistoryEditing?'完了':'編集'}</button>
+  </div>`+rouletteHistoryContent();
  }
 
- return head('履歴','',
-  `<button class="primary" data-action="newSwitch">${lu('plus','16px')} 記録する</button>`)
-  +tabs+switchHistoryContent();
+ const filterName=switchHistoryMemberFilter
+  ?memberName(switchHistoryMemberFilter):'すべて';
+ return tabs+`<div class="histBar">
+  <button type="button" class="histBarFilter switchHistoryFilter" data-action="switchHistoryFilter"
+   aria-label="表示する人：${esc(filterName)}">${lu('users','16px')}${esc(filterName)}${lu('chevronDown','14px')}</button>
+  <button type="button" class="primary histBarBtn" data-action="newSwitch">${lu('plus','18px')}記録</button>
+ </div>`+switchHistoryContent();
 }
 
 
@@ -10741,17 +10749,7 @@ function switchHistoryContent(){
    </div>`;
  }).join('');
 
- const filterName=switchHistoryMemberFilter
-  ?memberName(switchHistoryMemberFilter):'すべて';
-
  return `<section class="card switchCompactSection">
-  <div class="switchCompactToolbar">
-   <button class="ghost small switchHistoryFilter"
-    data-action="switchHistoryFilter">
-    人：${esc(filterName)} ${lu('chevronDown','14px')}
-   </button>
-   <span class="tiny muted">右の時間＝次の交代まで</span>
-  </div>
   ${rows||'<div class="empty">該当する交代記録はありません。</div>'}
  </section>`;
 }
@@ -11300,7 +11298,6 @@ function profileHeadHtml(){
 }
 
 function profileTabsHtml(){
- const count=memberFilterCount();
  return `<div class="profileTabsWrap">
   <div class="profileTabs" role="tablist" aria-label="マスタの中身">
    ${MASTER_TABS.map(([id,label,icon])=>`
@@ -11310,11 +11307,7 @@ function profileTabsHtml(){
     </button>`).join('')}
    <span class="profileTabLine" aria-hidden="true"></span>
   </div>
-  ${masterTab==='members'?`
-   <button type="button" class="profileFilter ${count?'on':''}" data-member-filter
-    aria-label="絞り込み${count?`（${count}件で絞り込み中）`:''}">
-    ${lu('slidersHorizontal','20px')}${count?`<span class="profileFilterCount">${count}</span>`:''}
-   </button>`:''}
+
  </div>`;
 }
 
@@ -11349,10 +11342,12 @@ function membersPage(){
  const active=shown.filter(m=>!isDepartedMember(m));
  const departed=shown.filter(isDepartedMember);
  return `
-  ${filtering?`<div class="gridFilterNote">
-   <span>${shown.length}人が当てはまる</span>
-   <button type="button" class="gridFilterClear" data-member-filter-clear>絞り込みを解除</button>
-  </div>`:''}
+  <div class="masterBar">
+   <span class="masterBarInfo">${filtering?shown.length+'人が当てはまる':''}</span>
+   ${filtering?`<button type="button" class="masterBarBtn" data-member-filter-clear>${lu('x','16px')}解除</button>`:''}
+   <button type="button" class="masterBarBtn ${filtering?'on':''}" data-member-filter
+    aria-label="絞り込み${filtering?`（${memberFilterCount()}件で絞り込み中）`:''}">${lu('slidersHorizontal','16px')}絞り込み${filtering?`<span class="masterBarCount">${memberFilterCount()}</span>`:''}</button>
+  </div>
   <div class="profileGrid">
    ${filtering?'':gridAddTile('newMember','人格を追加')}
    ${active.map(m=>memberGridTile(m)).join('')}
