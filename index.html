@@ -10211,12 +10211,15 @@ function switchPage(){
 }
 
 
+// 時刻不明の交代は、履歴の表示と同じく「その日のいちばん最後」に起きたものとして並べる。
+// こうすると、時刻不明で分からなくなるのは「その1つ前の人の長さ」と「時刻不明の人の長さ」だけになる
+// （前は、その日の交代すべての長さが「時間不明」になっていた）。
+function switchTimelineOrder(records){
+ return records.slice().sort(compareSwitchHistory).reverse();
+}
+
 function switchHistoryDurations(){
- const records=data.switches.filter(r=>switchDay(r))
-  .slice().sort(compareSwitchChronology);
- const unknownDays=[...new Set(
-  records.filter(r=>r.timeUnknown).map(switchDay)
- )];
+ const records=switchTimelineOrder(data.switches.filter(r=>switchDay(r)));
  const result=new Map();
  const now=Date.now();
  const today=switchDay({when:new Date(now)});
@@ -10225,7 +10228,6 @@ function switchHistoryDurations(){
   const next=records[i+1];
   const begin=new Date(r.when).getTime();
   const end=next?new Date(next.when).getTime():now;
-  const endDay=next?switchDay(next):today;
 
   // ポップアップが始まったら、その前の人格の滞在はそこで区切る。
   const cut=r.timeUnknown?null:popupCutBetween(begin,next?end:now+1);
@@ -10236,8 +10238,13 @@ function switchHistoryDurations(){
    return;
   }
 
+  // 時刻不明でも、いちばん最後の交代で今いる人なら「今」と出す。
+  if(r.timeUnknown&&!next&&r.to===data.currentMember){
+   result.set(r.id,'今');
+   return;
+  }
+
   if(r.timeUnknown||next?.timeUnknown||
-   unknownDays.some(d=>d>=switchDay(r)&&d<=endDay)||
    end<begin||end>now||
    (next&&end===begin&&
     compareSwitchChronology(r,next)>=0)||
@@ -20878,17 +20885,13 @@ function recentSwitchStats(days=7){
   return stats.get(id);
  };
 
- const records=data.switches.filter(record=>{
+ const records=switchTimelineOrder(data.switches.filter(record=>{
   const day=switchDay(record);
   return day&&record.to&&
    (record.timeUnknown
     ?day<=today
     :new Date(record.when).getTime()<=now);
- }).sort((a,b)=>new Date(a.when)-new Date(b.when));
-
- const unknownDays=new Set(
-  records.filter(r=>r.timeUnknown).map(switchDay)
- );
+ }));
 
  records.forEach((record,index)=>{
   const day=switchDay(record);
@@ -20906,14 +20909,12 @@ function recentSwitchStats(days=7){
   const rawEnd=next?new Date(next.when).getTime():now;
   const cutAt=record.timeUnknown?null:popupCutBetween(time,next?rawEnd:now+1);
   const end=cutAt??rawEnd;
-  const endDay=next?switchDay(next):today;
 
   if(end<start)return;
 
   const ambiguous=
    record.timeUnknown||
    Boolean(next?.timeUnknown)||
-   [...unknownDays].some(d=>d>=day&&d<=endDay)||
    Boolean(next&&end===time&&cutAt===null)||
    Boolean(!next&&cutAt===null&&record.to!==data.currentMember);
 
