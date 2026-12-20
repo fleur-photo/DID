@@ -6315,11 +6315,11 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
 :root{--lg-bg:#e9f1f7;--lg-blob1:rgba(143,186,214,.5);--lg-blob2:rgba(184,176,222,.32);--lg-blob3:rgba(166,214,203,.32);
  --lg-glass:rgba(226,238,247,.5);--lg-glass-strong:rgba(236,244,250,.86);--lg-edge:rgba(255,255,255,.82);--lg-edge-low:rgba(63,108,138,.16);
  --lg-lens:rgba(255,255,255,.78);--lg-shade:0 10px 30px rgba(44,71,91,.14);--lg-surface:rgba(255,255,255,.62);--lg-surface-edge:rgba(255,255,255,.88);
- --lg-chip:rgba(79,125,156,.1);--lg-field:rgba(255,255,255,.72);--lg-accent:#3f6c8a;--lg-accent-fill:#4f7d9c;--lg-scrim:rgba(30,50,66,.24)}
+ --lg-chip:rgba(79,125,156,.1);--lg-field:rgba(255,255,255,.72);--lg-accent:#3f6c8a;--lg-accent-fill:#48748f;--lg-scrim:rgba(30,50,66,.24)}
 html.dark{--lg-bg:#0b141b;--lg-blob1:rgba(54,98,130,.5);--lg-blob2:rgba(76,64,128,.36);--lg-blob3:rgba(40,96,88,.32);
  --lg-glass:rgba(40,62,80,.42);--lg-glass-strong:rgba(24,38,50,.9);--lg-edge:rgba(190,222,242,.24);--lg-edge-low:rgba(0,0,0,.35);
  --lg-lens:rgba(168,203,226,.2);--lg-shade:0 14px 34px rgba(0,0,0,.46);--lg-surface:rgba(28,44,57,.62);--lg-surface-edge:rgba(170,205,228,.16);
- --lg-chip:rgba(168,203,226,.13);--lg-field:rgba(20,34,45,.72);--lg-accent:#a8cbe2;--lg-accent-fill:#5e8fb0;--lg-scrim:rgba(0,0,0,.48)}
+ --lg-chip:rgba(168,203,226,.13);--lg-field:rgba(20,34,45,.72);--lg-accent:#a8cbe2;--lg-accent-fill:#48748f;--lg-scrim:rgba(0,0,0,.48)}
 html,body{background:var(--lg-bg)!important}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(60% 40% at 8% 6%,var(--lg-blob1),transparent 70%),radial-gradient(55% 35% at 96% 45%,var(--lg-blob2),transparent 70%),radial-gradient(60% 40% at 18% 96%,var(--lg-blob3),transparent 70%)}
@@ -7094,6 +7094,9 @@ html body .talkCurrent{display:inline-flex;align-items:center;gap:6px;font-size:
 html body .rhCaller{display:inline-flex;align-items:center;gap:3px;margin:0 8px}
 html body .popupChoiceBtn .lu{flex:none}
 html body .profileBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* 切り替えの選ばれていない側の文字：背景との明るさの差を4.5倍以上にする */
+html body :is(.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.historyTabs)>button:not(.selected):not(.active):not(.sel){color:#46596a!important}
+html.dark body :is(.masterTabs,.settingsSegment,.memberListTabs,.memoFilterSegments,.memoCalendarModes,.medScreenTabs,.medicationMasterTabs,.historyTabs)>button:not(.selected):not(.active):not(.sel){color:#c9dbe8!important}
 html body .masterBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;margin:0 0 8px}
 html body .masterBarInfo{flex:1;font-size:15px;font-weight:600;color:var(--muted)}
 html body .masterBarBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;background:var(--lg-surface)!important;border:1px solid var(--lg-surface-edge)!important;color:var(--ink)}
