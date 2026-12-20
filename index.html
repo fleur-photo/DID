@@ -9064,7 +9064,7 @@ function sharePayload(viewer){
    if(typeof v==='string'&&v.trim()&&v.length<=1500)pick[k]=v;
    else if(Array.isArray(v)&&v.every(x=>typeof x==='string')&&v.join('').length<=1500)pick[k]=v;
   }
-  out.details={memberId:current.id,mind:state.uncertain?'':state.last?.mind||'',body:state.uncertain?'':state.last?.body||'',method:state.last?.method||'',fields:pick};
+  out.details={memberId:current.id,mind:state.last?.mind||'',body:state.last?.body||'',method:state.last?.method||'',fields:pick};
  }
  if(allow.switches){
   out.switches=data.switches.slice().sort(compareSwitchHistory).slice(0,60).map(r=>({
@@ -9881,7 +9881,7 @@ function handleAddLink(){
 }
 window.addEventListener('hashchange',handleAddLink);
 
-function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=state.uncertain?'—':last?.mind||'—',body=state.uncertain?'—':last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab,popupNow=activePopup();return head('ホーム','今日の状態と最近の記録')+friendStoryRow()+sharedMemoHome()+pendingCallHome()+`<div class="homeTop">${popupNow?popupHomeCard(popupNow):`<section class="hero currentCard">
+function homePage(){const today=new Date().toDateString(),sw=data.switches.filter(x=>new Date(x.when).toDateString()===today).length,doses=data.doses.filter(x=>x.status==='服用した'&&medicationDay(x.when)===medicationDay()).length;const current=data.members.find(x=>x.id===data.currentMember),state=currentSwitchState(),last=state.last,elapsed=last?(state.uncertain?'経過時間不明':elapsedText(state.since.when)):'記録なし',mind=last?.mind||'—',body=last?.body||'—';const info=data.settings.homeInfo||{},tab=homeInfoTab,popupNow=activePopup();return head('ホーム','今日の状態と最近の記録')+friendStoryRow()+sharedMemoHome()+pendingCallHome()+`<div class="homeTop">${popupNow?popupHomeCard(popupNow):`<section class="hero currentCard">
  <div class="currentLabel">CURRENT STATE</div>
  <div class="currentProfile">
   <div class="currentAvatar">${memberAvatar(current)}</div>
