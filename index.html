@@ -7144,6 +7144,33 @@ html.dark body .mt3Chip:not(.selected){color:#c9dbe8!important}
 html.dark body .mt3Reply:not(.selected){color:#9fd0ee!important}
 html.dark body .memoRecipientButton.mt3NoRecipient{background:transparent;border-color:#5b7d93;color:#9fd0ee}
 </style>
+<style id="prn-status" data-no-dark>
+/* 頓服：「次に飲める」「最後に飲んだ」を、カードの下に大きく2つ並べる */
+html body .medScreen .prnStatus{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+html body .medScreen .prnCell{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;min-height:44px;margin:0;padding:10px 12px!important;border-radius:14px!important;border:0!important;box-shadow:none!important;text-align:left;font:inherit;background:#eef3f7!important;color:var(--ink)}
+html body .medScreen .prnLabel{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;color:#46596a}
+html body .medScreen .prnValue{font-size:20px;font-weight:750;line-height:1.25;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body .medScreen .prnSub{font-size:13px;font-weight:600;color:#46596a}
+html body .medScreen .prnNext.waiting{background:#fbf1e3!important}
+html body .medScreen .prnNext.waiting .prnLabel,html body .medScreen .prnNext.waiting .prnSub{color:#8a4b08}
+html body .medScreen .prnNext.waiting .prnValue{color:#6e3c06}
+html body .medScreen .prnNext.ready{background:#e7f4ec!important}
+html body .medScreen .prnNext.ready .prnLabel,html body .medScreen .prnNext.ready .prnSub{color:#1f6b3d}
+html body .medScreen .prnNext.ready .prnValue{color:#17552f}
+html body .medScreen button.prnLast{cursor:pointer}
+html body .medScreen button.prnLast:active{transform:scale(.98);transition:transform .1s ease-out}
+/* i マーク：Apple の「info.circle」と同じ形・色で、押せる範囲は44px */
+html body .medScreen .medScreenInfo{color:var(--lg-accent,#3f6c8a)!important}
+html body .medScreen .medScreenInfo::after{inset:-8px!important}
+html.dark body .medScreen .prnCell{background:#1d2a35!important;color:#e6eef4}
+html.dark body .medScreen .prnLabel,html.dark body .medScreen .prnSub{color:#b9cad6}
+html.dark body .medScreen .prnNext.waiting{background:#3a2a14!important}
+html.dark body .medScreen .prnNext.waiting .prnLabel,html.dark body .medScreen .prnNext.waiting .prnSub{color:#f3c98f}
+html.dark body .medScreen .prnNext.waiting .prnValue{color:#ffe1b8}
+html.dark body .medScreen .prnNext.ready{background:#163322!important}
+html.dark body .medScreen .prnNext.ready .prnLabel,html.dark body .medScreen .prnNext.ready .prnSub{color:#9fdcb4}
+html.dark body .medScreen .prnNext.ready .prnValue{color:#c9f0d6}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -7195,6 +7222,7 @@ const DB_NAME='shizukugikei-db', STORE='records';
  * ルール: .claude/skills/design-rules/SKILL.md */
 const LUCIDE={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
  atSign:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
  arrowUp:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
  share:'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
@@ -16319,10 +16347,10 @@ function medicationScreenControls(m,timing,missed=''){
 
  return `
   <div class="medScreenControls">
-   <div class="medScreenTimeArea">
+   ${timing==='頓服'&&!missed?'':`<div class="medScreenTimeArea">
     <span>前回</span>
     ${medicationDoseTimeButton(last)}
-   </div>
+   </div>`}
 
    <div class="medScreenCounter">
     <button
@@ -16412,9 +16440,75 @@ function openMedicationScreenInfo(id){
  m.querySelector('#modalSave').parentElement.remove();
 }
 
+/* 頓服：日付の言い方（今日・明日・昨日、それ以外は月/日） */
+function prnDayLabel(date){
+ const day=memoDay(date),now=new Date();
+ const shift=n=>memoDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n,12));
+ const name=day===shift(0)?'今日':day===shift(1)?'明日':day===shift(-1)?'昨日':(date.getMonth()+1)+'/'+date.getDate();
+ return name+' '+medicationScreenTime(date);
+}
+
+/* 頓服：「あと2時間10分」「1時間前」のような、今からの差 */
+function prnRelative(ms){
+ const minutes=Math.max(1,Math.round(Math.abs(ms)/60000));
+ const h=Math.floor(minutes/60),mm=minutes%60;
+ const text=minutes>=1440?Math.floor(minutes/1440)+'日'
+  :h?h+'時間'+(mm&&h<10?mm+'分':''):mm+'分';
+ return ms>0?'あと'+text:text+'前';
+}
+
+/* 頓服：「次に飲める」と「最後に飲んだ」。登録した間隔から出すだけで、飲んでよいかの判断はしない */
+function medicationPrnStatus(m){
+ const last=medicationLastDose(m.id);
+ const minutes=Number(m.intervalMinutes||0);
+ const lastAt=last?new Date(last.when):null;
+ const next=lastAt&&Number.isFinite(minutes)&&minutes>0
+  ?new Date(lastAt.getTime()+minutes*60000):null;
+ const waiting=!!next&&next.getTime()>Date.now();
+ const nextCell=waiting
+  ?`<div class="prnCell prnNext waiting" data-prn-next="${next.getTime()}">
+    <span class="prnLabel">${lu('clock','14px')}次に飲める</span>
+    <b class="prnValue">${esc(prnDayLabel(next))}</b>
+    <span class="prnSub" data-prn-rel>${esc(prnRelative(next.getTime()-Date.now()))}</span>
+   </div>`
+  :`<div class="prnCell prnNext ready">
+    <span class="prnLabel">${lu('clock','14px')}次に飲める</span>
+    <b class="prnValue">いつでも</b>
+    <span class="prnSub">${next?'間隔があいた':last?'間隔の登録なし':'まだ記録なし'}</span>
+   </div>`;
+ const lastValue=lastAt?esc(prnDayLabel(lastAt)):'記録なし';
+ const lastSub=lastAt?`<span class="prnSub" data-prn-ago="${lastAt.getTime()}">${esc(prnRelative(lastAt.getTime()-Date.now()))}</span>`:'<span class="prnSub">―</span>';
+ const lastCell=last?.groupId
+  ?`<button type="button" class="prnCell prnLast" data-med-screen-edit-time="${esc(last.groupId)}" aria-label="最後に飲んだ時刻 ${lastValue}。押すと時刻を直せる">
+    <span class="prnLabel">${lu('history','14px')}最後に飲んだ</span>
+    <b class="prnValue">${lastValue}</b>${lastSub}
+   </button>`
+  :`<div class="prnCell prnLast">
+    <span class="prnLabel">${lu('history','14px')}最後に飲んだ</span>
+    <b class="prnValue">${lastValue}</b>${lastSub}
+   </div>`;
+ return `<div class="prnStatus">${nextCell}${lastCell}</div>`;
+}
+
+/* 頓服の「あと〇分」「〇分前」を、画面を描き直さずに1分ごとに書き換える。時刻を過ぎたら描き直す */
+setInterval(()=>{
+ if(document.hidden)return;
+ let passed=false;
+ document.querySelectorAll('[data-prn-next]').forEach(el=>{
+  const ms=Number(el.dataset.prnNext)-Date.now();
+  if(ms<=0)passed=true;
+  else{const r=el.querySelector('[data-prn-rel]');if(r)r.textContent=prnRelative(ms)}
+ });
+ document.querySelectorAll('[data-prn-ago]').forEach(el=>{
+  el.textContent=prnRelative(Number(el.dataset.prnAgo)-Date.now());
+ });
+ if(passed&&page==='meds'&&!document.querySelector('#modal'))render();
+},30000);
+
 function medicationScreenIndividual(m,timing,missed=''){
  const counter=timing==='いつでも'||timing==='頓服';
- const purpose=medicationRatingSummary(m,'purpose');
+ const prn=timing==='頓服'&&!missed;
+ const purpose=prn?'':medicationRatingSummary(m,'purpose');
  const anytimeSkip=missed&&timing==='いつでも'
   ?medicationMissedAnytimeSkip(m.id,missed):null;
  const slot=counter
@@ -16430,7 +16524,7 @@ function medicationScreenIndividual(m,timing,missed=''){
 
    <div class="medScreenCardBody">
     <div class="medScreenDescription">
-     ${missed?'':medicationScreenInterval(m,timing)}
+     ${missed||prn?'':medicationScreenInterval(m,timing)}
 
      <div class="medScreenName">
       <b>${esc(m.name)}</b>
@@ -16457,6 +16551,7 @@ function medicationScreenIndividual(m,timing,missed=''){
 
     ${medicationScreenControls(m,timing,missed)}
    </div>
+   ${prn?medicationPrnStatus(m):''}
   </article>
  `;
 }
