@@ -6688,6 +6688,7 @@ html body .memoMessage.mine .memoMessageBubble::before{left:auto;right:-7px;tran
 html body .memoMessageBubble:has(> img:only-child)::before{display:none}
 </style>
 <style id="dark-fix" data-no-dark>
+html.dark body .mt2 .memoMedicationToggle,html.dark body .mt2 .memoTimeline>.empty{background:var(--lg-surface)!important;border-color:var(--lg-surface-edge)!important}
 html.dark body .sm2Dot{background:#a8935a}
 html.dark body .sm2Delete{background:#d9443a!important}
 /* リストの区切り線：夜用の表示では明るい線にする（暗い線だと背景に溶けて見えない） */
@@ -6819,6 +6820,46 @@ html body #modal .sheetFoot>button{flex:1 1 0;min-height:50px;border-radius:14px
 html body #modal .sheetBottom{margin-top:16px}
 html body #modal .sheetBottomBtn{width:100%;min-height:50px;border:0;border-radius:14px;background:rgba(118,118,128,.14);color:#33495a;font-size:16px;font-weight:650}
 html body #modal .sheetBottomBtn:active{background:rgba(118,118,128,.26)}
+</style>
+<style id="memo-tab">
+/* メモタブ（作り直し）
+   ・いちばん上に「メモ」の見出し。右に検索と新しいメモ（iPhone のメモ・リマインダーと同じ置き場所）
+   ・カレンダーの1行目に、年月・週｜月の切替・前／今日／次 をまとめる
+   ・月表示でもメモが読めるよう、日付のマスを小さくする
+   ・カレンダーは左右に払っても前後へ動く */
+html body .mt2Bar{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 8px;padding:0 4px}
+html body .mt2Title{flex:1;min-width:0;margin:0;font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+html body .mt2Tools{display:flex;align-items:center;gap:4px}
+html body .mt2Tool{display:grid;place-items:center;width:44px;height:44px;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important}
+html body .mt2Tool:active{background:rgba(118,118,128,.14)!important}
+html body .mt2 .memoCalendar{padding:10px 12px 6px!important;margin-bottom:10px}
+html body .mt2 .memoCalendarHeader{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0 0 6px}
+html body .mt2 .mt2Month{margin:0!important;font-size:17px!important;font-weight:750;letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}
+html body .mt2 .memoCalendarModes{flex:none;margin-right:auto;padding:2px!important}
+html body .mt2 .memoCalendarModes>button{min-width:0;min-height:28px!important;padding:0 12px!important;font-size:13px!important;font-weight:650;line-height:28px}
+html body .mt2 .memoCalendarNav{display:flex;align-items:center;gap:0;margin:0!important;flex:none}
+html body .mt2 .memoCalendarNav button{display:grid;place-items:center;min-width:36px!important;min-height:36px!important;height:36px;padding:0 6px!important;margin:0;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-size:15px!important;font-weight:650}
+html body .mt2 .memoCalendarNav button:active{background:rgba(118,118,128,.14)!important}
+html body .mt2 .memoCalendarNav button::after{inset:-4px 0}
+html body .mt2 .memoCalendarNav [data-memo-today][aria-current]{color:var(--muted,#6c7f8c)!important}
+html body .mt2 .memoCalendarGrid{margin-top:0!important;gap:0!important;touch-action:pan-y}
+html body .mt2 .memoWeekday{padding:2px 0 4px;font-size:11px;font-weight:600;color:#7a8b97}
+html body .mt2 .memoCalendarDay{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:44px!important;padding:2px 0 0!important;gap:2px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body .mt2.mt2 .mt2MonthMode .memoCalendarDay{min-height:38px!important}
+html body .mt2 .memoDayNumber{width:32px!important;height:32px!important;font-size:16px!important}
+html body .mt2 .mt2MonthMode .memoDayNumber{width:30px!important;height:30px!important;font-size:15px!important}
+html body .mt2 .memoCalendarDot{width:5px!important;height:5px!important}
+html body .mt2 .memoDisplayFilters{margin:0 0 8px;padding:0;background:transparent;border:0;box-shadow:none}
+html body .mt2 .mt2FilterRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html body .mt2 .memoFilterSegments{flex:none;width:auto!important;padding:2px!important}
+html body .mt2 .memoFilterSegments>button{min-height:32px!important;padding:0 16px!important;font-size:14px!important;font-weight:650;line-height:32px;flex:none}
+html body .mt2 .memoReplyShortcut{display:inline-flex;align-items:center;gap:2px;margin:0 0 0 auto;min-height:36px;padding:0 6px 0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-size:14px;font-weight:650;width:auto}
+html body .mt2 .memoAddressFilterRow{margin-top:8px}
+html body .mt2 .memoMedicationSection{margin:0 0 8px}
+html body .mt2 .memoMedicationToggle{min-height:44px;padding:10px 14px!important;border-radius:14px!important;font-size:15px}
+html body .mt2 .memoMedicationToggle>b{font-weight:650}
+html body .mt2 .memoMedicationCount{font-size:14px}
+html body .mt2 .memoMedicationBack{margin-bottom:4px}
 </style>
 <style id="shared-memo">
 /* ホームの共有メモ（iPhone の「リマインダー」と同じ形）。色はこれまでと同じ（金の見出し・クリーム色の箱） */
@@ -8005,8 +8046,12 @@ function prepareFixedScreen(){
 
   if(screen&&timeline&&composer){
    composer.remove();
+   // 動かさない所は「メモ」の見出しと、週表示のカレンダーだけ。
+   // 月表示のカレンダー・表示の切替・この日の服薬は、メモと一緒にスクロールする（月表示でもメモが読めるように）
+   const calendar=screen.querySelector('.memoCalendar');
+   const boundary=memoCalendarMode==='month'?calendar:calendar?.nextElementSibling;
 
-   if(split(screen,timeline)){
+   if(split(screen,boundary||timeline)){
     screen.appendChild(composer);
    }else{
     screen.appendChild(composer);
@@ -12303,9 +12348,7 @@ function memoMedicationSection(){
      ${memoMedicationIcon()}
     </span>
     <b>この日の服薬</b>
-    <span class="memoMedicationCount">
-     （${groups.length}）
-    </span>
+    <span class="memoMedicationCount">${groups.length}件</span>
     <svg viewBox="0 0 24 24"
      width="16" height="16"
      fill="none" stroke="currentColor"
@@ -12432,33 +12475,21 @@ function memoCalendar(){
   ...data.doses.map(medicationDoseDay).filter(Boolean)
  ]);
 
- return `<section class="memoCalendar card">
+ return `<section class="memoCalendar card ${monthMode?'mt2MonthMode':'mt2WeekMode'}">
 
   <div class="memoCalendarHeader">
-   <b>${d.getFullYear()}年${d.getMonth()+1}月</b>
-   <div class="memoCalendarModes">
-    <button data-memo-mode="week"
+   <b class="mt2Month">${d.getFullYear()}年${d.getMonth()+1}月</b>
+   <div class="memoCalendarModes" role="group" aria-label="カレンダーの幅">
+    <button type="button" data-memo-mode="week" aria-pressed="${!monthMode}"
      class="${!monthMode?'selected':''}">週</button>
-    <button data-memo-mode="month"
+    <button type="button" data-memo-mode="month" aria-pressed="${monthMode}"
      class="${monthMode?'selected':''}">月</button>
    </div>
-   <button type="button" class="memoSearchButton"
-    data-memo-search aria-label="メモを検索">
-    <svg viewBox="0 0 24 24" width="19" height="19"
-     fill="none" stroke="currentColor"
-     stroke-width="1.7" stroke-linecap="round"
-     aria-hidden="true">
-     <circle cx="10.5" cy="10.5" r="6.5"/>
-     <path d="m15.5 15.5 5 5"/>
-    </svg>
-   </button>
-   <button type="button" class="memoNewButton"
-    data-memo-new aria-label="新しいメモを書く">${lu('plus','20px')}</button>
-  </div>
-  <div class="memoCalendarNav">
-   <button data-memo-nav="-1" aria-label="前${monthMode?'月':'週'}">${lu('chevronLeft','20px')}</button>
-   <button data-memo-today>今日</button>
-   <button data-memo-nav="1" aria-label="翌${monthMode?'月':'週'}">${lu('chevronRight','20px')}</button>
+   <div class="memoCalendarNav">
+    <button type="button" data-memo-nav="-1" aria-label="前の${monthMode?'月':'週'}">${lu('chevronLeft','20px')}</button>
+    <button type="button" data-memo-today ${selected===memoDay()?'aria-current="date"':''}>今日</button>
+    <button type="button" data-memo-nav="1" aria-label="次の${monthMode?'月':'週'}">${lu('chevronRight','20px')}</button>
+   </div>
   </div>
    <div class="memoCalendarGrid">
     ${['日','月','火','水','木','金','土']
@@ -13037,8 +13068,8 @@ function memoReplyShortcut(){
 
  return `<button type="button"
   id="memoReplyShortcut" class="memoReplyShortcut">
-  <span>自分への返信　${count}件</span>
-  <span>${lu('chevronRight','16px')}</span>
+  <span>自分への返信 ${count}件</span>
+  ${lu('chevronRight','16px')}
  </button>`;
 }
 
@@ -13106,24 +13137,20 @@ function openMemoIncomingThreads(){
 
 function memoDisplayFilters(){
  return `<div class="memoDisplayFilters">
-  <div class="tiny muted">表示</div>
-
-  <div class="memoFilterSegments">
-   <button data-memo-view="calendar"
-    class="${memoView==='calendar'?'selected':''}">
-    すべて
-   </button>
-   <button data-memo-view="addressed"
-    class="${memoView==='addressed'?'selected':''}">
-    宛先あり
-   </button>
+  <div class="mt2FilterRow">
+   <div class="memoFilterSegments" role="group" aria-label="表示するメモ">
+    <button type="button" data-memo-view="calendar" aria-pressed="${memoView==='calendar'}"
+     class="${memoView==='calendar'?'selected':''}">すべて</button>
+    <button type="button" data-memo-view="addressed" aria-pressed="${memoView==='addressed'}"
+     class="${memoView==='addressed'?'selected':''}">宛先あり</button>
+   </div>
+   ${memoView==='calendar'?memoReplyShortcut():''}
   </div>
-
   ${memoView==='addressed'?`
    <div class="memoAddressFilterRow">
     ${[['self','自分'],['all','全員'],['others','ほかの人']]
      .map(([key,label])=>`
-      <button data-memo-address="${key}"
+      <button type="button" data-memo-address="${key}"
        aria-pressed="${memoAddressFilters.has(key)}"
        class="${memoAddressFilters.has(key)?'selected':''}">
        ${label}
@@ -13131,14 +13158,7 @@ function memoDisplayFilters(){
      `).join('')}
     <span>全部の日</span>
    </div>
-  `:`
-   ${memoReplyShortcut()}
-   <div class="memoFilterHint">
-    ${esc(new Date(memoDate+'T12:00:00').toLocaleDateString(
-     'ja-JP',{month:'numeric',day:'numeric',weekday:'short'}
-    ))} を表示中
-   </div>
-  `}
+  `:''}
  </div>`;
 }
 
@@ -13696,12 +13716,19 @@ function notesPage(){
  );
 
  return head('メモ','')+`
-  <div class="memoScreen">
+  <div class="memoScreen mt2">
 
    ${memoMedicationFromScreen?`
     <button class="memoMedicationBack"
      data-memo-medication-back>${lu('chevronLeft','18px')} 服薬に戻る</button>
    `:''}
+   <div class="mt2Bar">
+    <h1 class="mt2Title">メモ</h1>
+    <div class="mt2Tools">
+     <button type="button" class="mt2Tool" data-memo-search aria-label="メモを検索">${lu('search','22px')}</button>
+     <button type="button" class="mt2Tool" data-memo-new aria-label="新しいメモを書く">${lu('plus','24px')}</button>
+    </div>
+   </div>
    ${memoCalendar()}
    ${memoDisplayFilters()}
    ${memoMedicationSection()}
@@ -13726,7 +13753,7 @@ function notesPage(){
      <button type="button" id="memoRecipient"
       class="memoRecipientButton">${esc(memoRecipientLabel())} ${lu('chevronDown','14px')}</button>
      <textarea id="memoDraft" rows="1"
-      placeholder="${member?esc(member.name)+' として送る':'書いた人を決めずに送る'}"
+      placeholder="${member?esc(member.name)+' として送る':'名前なしで送る'}"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
      <button class="primary" id="memoSend"
       ${memoSaving?'disabled':''}>送信</button>
@@ -14189,6 +14216,21 @@ function bindMemoPage(){
    render();
   };
  });
+
+ // カレンダーを左右に払うと、前・次の週（月）へ（iPhone のカレンダーと同じ）
+ const grid=document.querySelector('.memoCalendarGrid');
+ if(grid){
+  let x0=null,y0=0,t0=0;
+  grid.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;t0=e.timeStamp});
+  grid.addEventListener('pointerup',e=>{
+   if(x0===null)return;
+   const dx=e.clientX-x0,dy=e.clientY-y0,dt=e.timeStamp-t0;x0=null;
+   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||dt>700)return;
+   grid.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});
+   setTimeout(()=>document.querySelector(`[data-memo-nav="${dx<0?1:-1}"]`)?.click(),0);
+  });
+  grid.addEventListener('pointercancel',()=>{x0=null});
+ }
 
  document.querySelector('[data-memo-today]').onclick=()=>{
   memoDate=memoDay();
