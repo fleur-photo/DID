@@ -7171,6 +7171,44 @@ html.dark body .medScreen .prnNext.ready{background:#163322!important}
 html.dark body .medScreen .prnNext.ready .prnLabel,html.dark body .medScreen .prnNext.ready .prnSub{color:#9fdcb4}
 html.dark body .medScreen .prnNext.ready .prnValue{color:#c9f0d6}
 </style>
+<style id="shared-memo-check" data-no-dark>
+/* 共有メモ：見出しの右に「+」、左の丸で完了（iPhone のリマインダーと同じ形） */
+html body .sm2HeadRow{display:flex;align-items:center}
+html body .sm2HeadRow .sm2Head{flex:1;min-width:0;padding-right:4px!important}
+html body .sm2Plus{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:6px;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#7a5f12!important}
+html body .sm2Plus:active{background:rgba(130,111,52,.12)!important}
+html body .sm2Check{position:relative;flex:none;display:grid;place-items:center;width:28px;height:44px;margin:0;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body .sm2Check::after{content:"";position:absolute;inset:0 -8px 0 -16px}
+html body .sm2Ring{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid #94844f;color:#fff;transition:background .15s ease,border-color .15s ease}
+html body .sm2Check:active .sm2Ring{transform:scale(.9)}
+html body .sm2Row.done .sm2Ring{background:#8a6d12;border-color:#8a6d12}
+html body .sm2Row.done .sm2Text{color:#6b6b6b}
+html body .sm2Meta{display:block;margin-top:2px;font-size:13px;color:#6b6346}
+/* 項目ごとの区切り線：文字の左端から右端まで（リマインダーと同じく丸の下には引かない） */
+html body .sm2Text,html body .sm2Edit{border-bottom:.5px solid rgba(60,60,67,.29)!important}
+html body .sm2EmptyAdd{display:flex;align-items:center;gap:8px;width:calc(100% - 32px);min-height:44px;margin:0 16px 4px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#7a5f12;font-size:16px;font-weight:500}
+html body .smSheet .smSheetText{width:100%;min-height:88px;font-size:17px;line-height:1.45;resize:none}
+html body .smSheet .smSeg{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+html body .smSheet .smSeg>button,html body .smSheet .smWho>button{min-height:44px;padding:0 16px!important;border-radius:12px!important;border:1px solid var(--lg-surface-edge)!important;background:var(--lg-surface)!important;box-shadow:none!important;color:var(--ink);font-size:16px;font-weight:600;text-align:left}
+html body .smSheet .smSeg>button.selected,html body .smSheet .smWho>button.selected{background:#3f6c8a!important;border-color:#3f6c8a!important;color:#fff!important}
+html body .smSheet .smDoneText{margin:0 0 16px;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+html body .smSheet .smWhoLabel{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--ink)}
+html body .smSheet .smWhoLabel span{font-weight:500;color:#46596a}
+html body .smSheet .smWho{display:flex;flex-wrap:wrap;gap:8px}
+html body .smSheet .smWho>button{border-radius:999px!important;text-align:center}
+html body .smSheet .sheetFoot{display:flex;gap:8px}
+html body .smSheet .sheetFoot>button{flex:1;min-height:48px}
+html body .smSheet .smRemove{background:#fdecea!important;color:#b3261e!important;border:0!important;font-weight:700}
+html body .smSheet #modalSave:disabled{opacity:.45}
+html.dark body .sm2Plus,html.dark body .sm2EmptyAdd{color:#e6cf8a!important}
+html.dark body .sm2Ring{border-color:#a8935a}
+html.dark body .sm2Row.done .sm2Ring{background:#c9a94a;border-color:#c9a94a;color:#1b1b1b}
+html.dark body .sm2Row.done .sm2Text{color:#a9a9a9}
+html.dark body .sm2Meta{color:#cfc19a}
+html.dark body .sm2Text,html.dark body .sm2Edit{border-bottom-color:rgba(84,84,88,.6)!important}
+html.dark body .smSheet .smWhoLabel span{color:#b9cad6}
+html.dark body .smSheet .smRemove{background:#4a1f1c!important;color:#ffb4ab!important}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -10369,7 +10407,8 @@ setInterval(()=>{
 
 // 共有メモ（Coffiest 指定：iPhone の「リマインダー」と同じ使い方）
 // ・「修正」ボタンはない。項目を押すと、その場で書き換えられる。
-// ・各見出しのいちばん下の「追加」で項目を増やす。改行キーで確定し、続けて次の項目を書ける。
+// ・「共有メモ」の右の「+」で項目を増やす。書く内容と、入れる見出しを選ぶ。項目のない見出しは出さない。
+// ・左の丸を押すと、やった人（任意）を選び、「チェックを残す」か「消す」を毎回選ぶ。残した項目は丸をもう一度押すと戻る。
 // ・左に払うと「削除」が出る。書き換え中の右のゴミ箱でも消せる。文字を全部消して確定しても消える。
 // ・「共有メモ」の行を押すと、開く・閉じる。
 const SHARED_GROUPS=[['must','必ずやること'],['please','やっておいて欲しいこと'],['care','気をつけること']];
@@ -10378,35 +10417,46 @@ let sharedEdit=null; // {key,id}（id が 'new' なら新しい項目）
 function sharedMemoHome(){
  const tasks=data.settings.sharedTasks||{must:[],please:[],care:[]};
  const collapsed=!!data.settings.sharedCollapsed;
- const total=SHARED_GROUPS.reduce((n,[k])=>n+(tasks[k]||[]).length,0);
+ // 件数は、まだ終わっていない項目だけ数える
+ const total=SHARED_GROUPS.reduce((n,[k])=>n+(tasks[k]||[]).filter(x=>!x.done).length,0);
+ const empty=SHARED_GROUPS.every(([k])=>!(tasks[k]||[]).length);
+ const doneMeta=x=>{
+  const when=new Date(x.doneAt||0);
+  const time=Number.isFinite(when.getTime())&&x.doneAt
+   ?(when.getMonth()+1)+'/'+when.getDate()+' '+String(when.getHours()).padStart(2,'0')+':'+String(when.getMinutes()).padStart(2,'0'):'';
+  const who=x.doneBy?(data.members.find(m=>m.id===x.doneBy)?.name||x.doneByName||''):'';
+  return [who,time].filter(Boolean).join('・');
+ };
  const editor=(key,id,text)=>`<div class="sm2Edit">
    <textarea class="sm2Input" rows="1" data-shared-input="${key}:${id}" enterkeyhint="done" aria-label="${id==='new'?'新しい項目':'項目を書き換える'}" placeholder="${id==='new'?'新しい項目':''}">${esc(text||'')}</textarea>
    ${id==='new'?'':`<button type="button" class="sm2Trash" data-shared-del="${key}:${id}" aria-label="この項目を削除">${lu('trash','18px')}</button>`}
   </div>`;
  return `<section class="sharedBox sm2${collapsed?' collapsed':''}">
-  <button type="button" class="sm2Head" data-action="toggleShared" aria-expanded="${!collapsed}">
-   <span class="sm2HeadIcon">${lu('pin','18px')}</span>
-   <span class="sm2HeadTitle">共有メモ</span>
-   <span class="sm2HeadCount">${total?total+'件':''}</span>
-   <span class="sm2Chevron" aria-hidden="true">${lu('chevronRight','18px')}</span>
-  </button>
-  ${collapsed?'':SHARED_GROUPS.map(([key,title])=>{
+  <div class="sm2HeadRow">
+   <button type="button" class="sm2Head" data-action="toggleShared" aria-expanded="${!collapsed}">
+    <span class="sm2HeadIcon">${lu('pin','18px')}</span>
+    <span class="sm2HeadTitle">共有メモ</span>
+    <span class="sm2HeadCount">${total?total+'件':''}</span>
+    <span class="sm2Chevron" aria-hidden="true">${lu('chevronRight','18px')}</span>
+   </button>
+   <button type="button" class="sm2Plus" data-shared-new aria-label="共有メモに項目を追加">${lu('plus','22px')}</button>
+  </div>
+  ${collapsed?'':empty?`<button type="button" class="sm2EmptyAdd" data-shared-new>${lu('plus','18px')}<span>項目を追加</span></button>`:SHARED_GROUPS.map(([key,title])=>{
    const list=tasks[key]||[];
+   if(!list.length)return '';
    return `<div class="sm2Group" data-shared-group="${key}">
     <h3 class="sm2Title">${title}</h3>
     <ul class="sm2List">
-     ${list.map(x=>`<li class="sm2Row" data-shared-row="${key}:${esc(x.id)}">
+     ${list.map(x=>`<li class="sm2Row${x.done?' done':''}" data-shared-row="${key}:${esc(x.id)}">
       <div class="sm2Swipe">
-       <span class="sm2Dot" aria-hidden="true"></span>
+       <button type="button" class="sm2Check" data-shared-check="${key}:${esc(x.id)}" aria-pressed="${!!x.done}"
+        aria-label="${x.done?'未完了に戻す':'完了にする'}：${esc(x.text)}"><span class="sm2Ring">${x.done?lu('check','14px'):''}</span></button>
        ${sharedEdit&&sharedEdit.key===key&&sharedEdit.id===x.id
         ?editor(key,esc(x.id),x.text)
-        :`<button type="button" class="sm2Text" data-shared-open="${key}:${esc(x.id)}">${esc(x.text)}</button>`}
+        :`<button type="button" class="sm2Text" data-shared-open="${key}:${esc(x.id)}">${esc(x.text)}${x.done&&doneMeta(x)?`<span class="sm2Meta">${esc(doneMeta(x))}</span>`:''}</button>`}
        <button type="button" class="sm2Delete" data-shared-del="${key}:${esc(x.id)}" tabindex="-1">削除</button>
       </div>
      </li>`).join('')}
-     ${sharedEdit&&sharedEdit.key===key&&sharedEdit.id==='new'
-      ?`<li class="sm2Row sm2New"><div class="sm2Swipe"><span class="sm2Dot" aria-hidden="true"></span>${editor(key,'new','')}</div></li>`
-      :`<li class="sm2AddRow"><button type="button" class="sm2Add" data-shared-add="${key}">${lu('plus','18px')}<span>追加</span></button></li>`}
     </ul>
    </div>`;
   }).join('')}
@@ -10429,6 +10479,79 @@ async function saveSharedItem(key,id,text){
  }
  await save();
  return true;
+}
+
+// 「+」：書く内容と、入れる見出しを選んで追加する
+function openSharedNew(){
+ let group='must';
+ const m=modal('項目を追加',`
+  <textarea id="sm_text" class="smSheetText" rows="3" placeholder="やること・気をつけることを書く" aria-label="項目の内容"></textarea>
+  <div class="smSeg" role="radiogroup" aria-label="入れる見出し">
+   ${SHARED_GROUPS.map(([k,t])=>`<button type="button" role="radio" data-sm-group="${k}" aria-checked="${k===group}" class="${k===group?'selected':''}">${t}</button>`).join('')}
+  </div>`,'追加');
+ m.querySelector('section').classList.add('smSheet');
+ const text=m.querySelector('#sm_text');
+ const save=m.querySelector('#modalSave');
+ const sync=()=>{save.disabled=!text.value.trim()};
+ sync();text.oninput=sync;
+ setTimeout(()=>text.focus({preventScroll:true}),60);
+ m.querySelectorAll('[data-sm-group]').forEach(b=>b.onclick=()=>{
+  group=b.dataset.smGroup;
+  m.querySelectorAll('[data-sm-group]').forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-checked',on)});
+ });
+ save.onclick=async()=>{
+  const value=text.value.trim();
+  if(!value)return;
+  save.disabled=true;
+  data.settings.sharedCollapsed=false;
+  await saveSharedItem(group,'new',value);
+  m.remove();
+  render();
+ };
+}
+
+// 丸を押したとき：やった人（任意）を選び、「チェックを残す」か「消す」を毎回選ぶ
+function openSharedComplete(key,id){
+ const item=(data.settings.sharedTasks?.[key]||[]).find(x=>x.id===id);
+ if(!item)return;
+ let who=data.members.some(x=>x.id===data.currentMember)?data.currentMember:'';
+ const m=modal('完了にする',`
+  <p class="smDoneText">${esc(item.text)}</p>
+  <div class="smWhoLabel">やった人<span>（選ばなくてもよい）</span></div>
+  <div class="smWho">
+   ${data.members.map(x=>`<button type="button" data-sm-who="${esc(x.id)}" aria-pressed="${x.id===who}" class="${x.id===who?'selected':''}">${esc(x.name)}</button>`).join('')||'<span class="muted">人格が登録されていない</span>'}
+  </div>`,'チェックを残す');
+ m.querySelector('section').classList.add('smSheet');
+ const keep=m.querySelector('#modalSave');
+ keep.insertAdjacentHTML('beforebegin','<button type="button" class="smRemove" id="smRemove">消す</button>');
+ m.querySelectorAll('[data-sm-who]').forEach(b=>b.onclick=()=>{
+  who=who===b.dataset.smWho?'':b.dataset.smWho;
+  m.querySelectorAll('[data-sm-who]').forEach(x=>{const on=x.dataset.smWho===who;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',on)});
+ });
+ keep.onclick=async()=>{
+  keep.disabled=true;
+  const tasks=data.settings.sharedTasks;
+  const person=data.members.find(x=>x.id===who);
+  tasks[key]=(tasks[key]||[]).map(x=>x.id===id
+   ?stampSyncRecord({...x,done:true,doneAt:new Date().toISOString(),doneBy:person?.id||'',doneByName:person?.name||''},x):x);
+  await save();
+  m.remove();
+  render();
+ };
+ m.querySelector('#smRemove').onclick=()=>{
+  deleteSharedItem(key,id);
+  m.remove();
+  render();
+ };
+}
+
+// チェックを残した項目の丸をもう一度押すと、未完了に戻す（取り消しは軽い操作なので確認しない）
+async function undoSharedComplete(key,id){
+ const tasks=data.settings.sharedTasks;
+ tasks[key]=(tasks[key]||[]).map(x=>x.id===id
+  ?stampSyncRecord({...x,done:false,doneAt:'',doneBy:'',doneByName:''},x):x);
+ await save();
+ render();
 }
 
 function deleteSharedItem(key,id){
@@ -10456,7 +10579,13 @@ function bindSharedMemo(){
   if(b.closest('.sm2Row')?.classList.contains('swiped'))return;
   const [k,id]=b.dataset.sharedOpen.split(':');open(k,id);
  });
- box.querySelectorAll('[data-shared-add]').forEach(b=>b.onclick=()=>open(b.dataset.sharedAdd,'new'));
+ box.querySelectorAll('[data-shared-new]').forEach(b=>b.onclick=()=>openSharedNew());
+ box.querySelectorAll('[data-shared-check]').forEach(b=>b.onclick=()=>{
+  if(b.closest('.sm2Row')?.classList.contains('swiped'))return;
+  const [k,id]=b.dataset.sharedCheck.split(':');
+  const item=(data.settings.sharedTasks?.[k]||[]).find(x=>x.id===id);
+  if(item?.done)undoSharedComplete(k,id);else openSharedComplete(k,id);
+ });
  box.querySelectorAll('[data-shared-del]').forEach(b=>{
   // 書き換え中のゴミ箱は、押した瞬間に入力欄の確定（blur）が走らないようにする
   b.onpointerdown=e=>e.preventDefault();
