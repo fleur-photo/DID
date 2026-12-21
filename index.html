@@ -6977,6 +6977,11 @@ html body #modal.rlModal>section,html body .rlModal>section{display:flex;flex-di
 .rl{flex:1;min-height:0;display:grid}
 .rlPane{grid-area:1/1;min-height:0;display:flex;flex-direction:column}
 .rlPane[hidden]{display:none!important}
+.rlScroll>*{flex-shrink:0}
+.rlAbility[hidden]{display:none!important}
+.rlAbilityPill{border:0}
+.rlAbilityPill .lu{transition:transform .2s ease}
+.rlAbilityPill[aria-expanded="true"] .lu{transform:rotate(180deg)}
 .rlScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:2px 2px 24px}
 .rlSearch{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 14px;border-radius:12px;background:rgba(118,138,156,.12);color:var(--muted);font-size:17px;font-weight:400}
 html body #modal.rlModal .rlSearch input,html body .rlModal.leaving .rlSearch input{flex:1;min-width:0;height:44px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:17px;color:var(--ink)}
@@ -7001,8 +7006,7 @@ html body #modal.rlModal .rlSearch input,html body .rlModal.leaving .rlSearch in
 .rlStepper{display:inline-flex;align-items:center;border-radius:999px;background:rgba(118,138,156,.14)}
 .rlStepper button{display:grid;place-items:center;width:44px;height:36px;padding:0;border-radius:999px;background:transparent;color:var(--ink)}
 .rlStepper b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
-.rlAbility{display:flex;flex-direction:column;gap:8px}
-.rlAbilityHead{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.rlAbility{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(118,138,156,.08)}
 .rlChips{display:flex;flex-wrap:wrap;gap:8px}
 .rlChip{position:relative;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1.5px solid rgba(79,125,156,.35);color:var(--ink);font-size:15px;font-weight:600}
 .rlChip::after{content:"";position:absolute;inset:-4px 0}
@@ -21861,6 +21865,7 @@ function openFindMember(){
       ${pill('role','役割',roleOptions)}
       ${pill('gender','性別',genderOptions)}
       ${pill('status','状態',['呼び出せる','今は休み','基本出ない'].map(v=>`<option value="${v}">${v}</option>`).join('')+'<option value="__unset__">未設定</option>')}
+      ${abilities.length?`<button type="button" class="rlPill rlAbilityPill" id="rl_abilityPill" aria-expanded="false" aria-controls="rl_abilityPanel"><span id="rl_abilityText">できること</span>${lu('chevronDown','14px')}</button>`:''}
       <button type="button" class="rlPill rlRecentPill" id="rl_recent" aria-pressed="false">${lu('history','15px')}<span>最近多い人を外す</span></button>
      </div>
      <div class="rlRecent" id="rl_recentPanel" hidden>
@@ -21875,9 +21880,8 @@ function openFindMember(){
        <span class="rlRecentUnit" id="rl_countUnit">${stepper('count','回数','回以上')}</span>
       </div>
      </div>
-     ${abilities.length?`<div class="rlAbility">
-      <span class="rlAbilityHead">${lu('listChecks','15px')}できること</span>
-      <div class="rlChips">${abilities.map(item=>`
+     ${abilities.length?`<div class="rlAbility" id="rl_abilityPanel" hidden>
+      <div class="rlChips" role="group" aria-label="できること（複数選べる）">${abilities.map(item=>`
        <button type="button" class="rlChip" data-ability="${esc(item.id)}" aria-pressed="false">${esc(item.name)}</button>`).join('')}
       </div>
      </div>`:''}
@@ -22028,13 +22032,28 @@ function openFindMember(){
   const id=button.dataset.ability;
   if(filters.has(id))filters.delete(id);else filters.add(id);
   button.setAttribute('aria-pressed',String(filters.has(id)));
+  drawAbility();
   draw();
  });
+ function drawAbility(){
+  const pill=m.querySelector('#rl_abilityPill');
+  if(!pill)return;
+  const open=!m.querySelector('#rl_abilityPanel').hidden;
+  pill.classList.toggle('on',filters.size>0);
+  pill.setAttribute('aria-expanded',String(open));
+  get('rl_abilityText').textContent=filters.size?`できること ${filters.size}`:'できること';
+ }
+ if(m.querySelector('#rl_abilityPill'))get('rl_abilityPill').onclick=()=>{
+  const panel=get('rl_abilityPanel');
+  panel.hidden=!panel.hidden;
+  drawAbility();
+ };
  get('rl_reset').onclick=()=>{
   ['rl_q','rl_role','rl_gender','rl_status'].forEach(id=>get(id).value='');
   filters.clear();
   Object.assign(recent,{enabled:false,mode:'or',days:7,hours:12,count:5});
   m.querySelectorAll('[data-ability]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  drawAbility();
   drawPills();drawRecent();
  };
 
