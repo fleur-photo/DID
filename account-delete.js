@@ -54,6 +54,8 @@ export async function deleteAllCloudRecords(uid) {
   for (const list of RECORD_LISTS) refs.push(...await refsIn([...base, "v5", list.name, "items"]));
   refs.push(...await refsIn([...base, "v5", "settings", "fields"]));
   refs.push(...await refsIn([...base, "v5", "deleted", "items"]));
+  // メモの写真（photo-store.js）
+  refs.push(...await refsIn([...base, "v5", "photos", "items"]));
 
   // 昔の形式
   for (const name of LEGACY_LISTS) refs.push(...await refsIn([...base, name]));
