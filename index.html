@@ -7209,6 +7209,67 @@ html.dark body .sm2Text,html.dark body .sm2Edit{border-bottom-color:rgba(84,84,8
 html.dark body .smSheet .smWhoLabel span{color:#b9cad6}
 html.dark body .smSheet .smRemove{background:#4a1f1c!important;color:#ffb4ab!important}
 </style>
+<style id="med-compact" data-no-dark>
+/* 服薬（定期）：1つの薬を1行（高さ56px前後）にして、1画面にたくさん並べる（iPhone のリマインダーと同じ形） */
+html body .medScreen .medScreenTimeline{padding-left:0!important}
+html body .medScreen .medScreenTimeline::before,html body .medScreen .medScreenTiming::before{display:none!important}
+html body .medScreen .medScreenTiming{margin:0 0 12px!important}
+html body .medScreen .medScreenTiming h3{display:flex;align-items:center;gap:8px;margin:0 0 4px!important;padding:0 4px;font-size:13px!important;font-weight:700;color:#3f6c8a!important;letter-spacing:.02em}
+html body .medScreen .medTimingDone{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:600;color:#2f6b45}
+html body .medScreen>h2,html body .medScreen .medScreenMissedTitle{margin:8px 4px 8px!important;font-size:17px!important}
+html body .medScreen .medScreenTimingCards{overflow:hidden}
+html body .medScreen .medMissedNote{margin-left:8px;font-size:13px;font-weight:700;color:#a34f00}
+html.dark body .medScreen .medMissedNote{color:#f3b46b}
+html body .medScreen .medRow{position:relative;border-radius:0!important;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:56px;padding:4px 12px 4px 6px;background:transparent}
+html body .medScreen .medRow.counter{padding-left:16px}
+html body .medScreen .medScreenTimingCards>.medRow+.medRow::before{content:"";position:absolute;top:0;left:58px;right:0;border-top:.5px solid rgba(60,60,67,.29);pointer-events:none}
+html body .medScreen .medRow.missed:not(.skipped){box-shadow:inset 4px 0 0 #e08a1e}
+html body .medScreen .medRow.skipped .medRowName b{color:#5f6b75;font-weight:600}
+html body .medScreen .medRowCheck{position:relative;display:grid;place-items:center;width:44px;height:44px;margin:0;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body .medScreen .medRowRing{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid #7f97a8;color:transparent;font-weight:800;transition:background .15s ease,border-color .15s ease,transform .1s ease-out}
+html body .medScreen .medRowCheck:active .medRowRing{transform:scale(.88)}
+html body .medScreen .medRowCheck.taken .medRowRing{background:#3f6c8a;border-color:#3f6c8a;color:#fff}
+html body .medScreen .medRowCheck.skipped .medRowRing{border-style:dashed;color:#5f6b75}
+html body .medScreen .medRow.mixed .medRowRing{border-color:#b85c00;color:#b85c00}
+html body .medScreen .medRowMain{min-width:0;padding:5px 0}
+html body .medScreen .medRowName{display:flex;align-items:center;gap:2px;min-width:0}
+html body .medScreen .medRowName b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650;line-height:22px;color:var(--ink)}
+html body .medScreen .medRowInfo{position:relative;flex:none;display:grid;place-items:center;width:24px;height:22px;min-height:0!important;min-width:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#3f6c8a!important}
+html body .medScreen .medRowInfo::after{content:"";position:absolute;inset:-11px -10px}
+html body .medScreen .medRowInfo[aria-expanded="true"] .lu{transform:rotate(180deg)}
+html body .medScreen .medRowMeta{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin-top:0;font-size:13px;line-height:18px;color:#46596a}
+html body .medScreen .medRowMeta>*{min-width:0}
+html body .medScreen .medRowMembers{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+html body .medScreen .medRowMeta .medScreenInterval{display:inline;margin:0!important;padding:0!important;font-size:13px!important;background:none!important}
+html body .medScreen .medRowTag{font-weight:700;color:#46596a}
+html body .medScreen .medRowTag.warn{color:#a34f00}
+html body .medScreen .medRowLast{display:inline-flex;align-items:center;gap:4px}
+html body .medScreen .medRowLast .medScreenTime{position:relative;min-width:0!important;min-height:0!important;height:24px;padding:0 8px!important;font-size:13px!important}
+html body .medScreen .medRowLast .medScreenEditableTime::after{content:"";position:absolute;inset:-10px -4px}
+html body .medScreen .medRowLink{position:relative;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#3f6c8a;font-size:13px;font-weight:700;text-decoration:underline}
+html body .medScreen .medRowLink::after{content:"";position:absolute;inset:-14px -8px}
+html body .medScreen .medRowSide{display:flex;align-items:center;justify-content:flex-end}
+html body .medScreen .medRowBtn{position:relative;min-height:32px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid var(--lg-surface-edge,#d5e0e8)!important;background:transparent!important;box-shadow:none!important;color:#3f6c8a;font-size:14px;font-weight:650}
+html body .medScreen .medRowBtn::after{content:"";position:absolute;inset:-6px -2px}
+html body .medScreen .medRowSide .medScreenTime{position:relative;min-width:56px!important;min-height:32px!important;padding:0 10px!important;font-size:14px!important;font-variant-numeric:tabular-nums}
+html body .medScreen .medRowSide .medScreenEditableTime::after{content:"";position:absolute;inset:-6px -2px}
+html body .medScreen .medRow .medScreenControls{display:flex!important;align-items:center}
+html body .medScreen .medRow .medScreenTimeArea{display:none!important}
+html body .medScreen .medRow .medScreenCounter{height:44px!important;grid-template-columns:44px minmax(36px,auto) 44px!important}
+html body .medScreen .medRow .medScreenCounter button{height:44px!important;min-height:44px!important}
+html body .medScreen .medRow .medScreenPackContents{grid-column:2/-1;margin:2px 0 6px;padding:6px 0 0;border-top:.5px solid rgba(60,60,67,.29)}
+html body .medScreen .medRow .medScreenPackMember{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:#46596a}
+@media(prefers-reduced-motion:reduce){html body .medScreen .medRowRing{transition:none}}
+html.dark body .medScreen .medScreenTiming h3{color:#9fd0ee!important}
+html.dark body .medScreen .medTimingDone{color:#9fdcb4}
+html.dark body .medScreen .medScreenTimingCards>.medRow+.medRow::before,html.dark body .medScreen .medRow .medScreenPackContents{border-color:rgba(84,84,88,.6)}
+html.dark body .medScreen .medRowRing{border-color:#8aa3b5}
+html.dark body .medScreen .medRowCheck.taken .medRowRing{background:#5e8fb0;border-color:#5e8fb0;color:#0d1820}
+html.dark body .medScreen .medRowMeta,html.dark body .medScreen .medRowTag,html.dark body .medScreen .medRow .medScreenPackMember{color:#b9cad6}
+html.dark body .medScreen .medRowTag.warn{color:#f3b46b}
+html.dark body .medScreen .medRow.skipped .medRowName b{color:#9aabb8}
+html.dark body .medScreen .medRowInfo,html.dark body .medScreen .medRowBtn,html.dark body .medScreen .medRowLink{color:#9fd0ee!important}
+</style>
 <!-- ここより上の style は、夜用の表示で自動で暗い色に置き換わる。theme.js は読み込まれた時点の style しか置き換えないので、新しい style は必ずこの注意書きより上に書く -->
 <script src="./theme.js"></script>
 </head>
@@ -16634,7 +16695,82 @@ setInterval(()=>{
  if(passed&&page==='meds'&&!document.querySelector('#modal'))render();
 },30000);
 
+/* 服薬（定期）：1つの薬を1行にする。左の丸で飲んだ、右で「スキップ」か飲んだ時刻、名前の下に量など */
+function medicationRowCheck(id,timing,isPack,slot,missed,label){
+ if(slot.state==='skipped')return `<span class="medRowCheck skipped" aria-hidden="true"><span class="medRowRing">${lu('minus','14px')}</span></span>`;
+ if(slot.state==='mixed')return `<span class="medRowCheck" aria-hidden="true"><span class="medRowRing">!</span></span>`;
+ const taken=slot.state==='taken';
+ return `<button type="button" class="medRowCheck ${taken?'taken':''}"
+  aria-label="${esc(label)}：${taken?'飲んだ記録を取り消す':'飲んだと記録する'}"
+  ${medicationScreenAction(taken?'remove':'add',id,timing,isPack,taken?slot.record.groupId:'',missed)}><span class="medRowRing">${lu('check','16px')}</span></button>`;
+}
+
+function medicationRowSide(id,timing,isPack,slot,missed){
+ if(slot.state==='skipped')return `<button type="button" class="medRowBtn"
+  ${medicationScreenAction('remove',id,timing,isPack,slot.record.groupId,missed)}>取り消す</button>`;
+ if(slot.state==='taken')return medicationDoseTimeButton(slot.record);
+ if(slot.state==='empty')return `<button type="button" class="medRowBtn"
+  ${medicationScreenAction('skip',id,timing,isPack,'',missed)}>スキップ</button>`;
+ return '';
+}
+
+function medicationRowStatus(slot,missed){
+ if(slot.state==='skipped')return '<span class="medRowTag">スキップ</span>';
+ if(slot.state==='mixed')return '<span class="medRowTag warn">記録の確認が必要</span>';
+ return '';
+}
+
+function medicationRowIndividual(m,timing,missed=''){
+ const counter=timing==='いつでも';
+ const anytimeSkip=counter&&missed?medicationMissedAnytimeSkip(m.id,missed):null;
+ const slot=counter
+  ?(anytimeSkip?{state:'skipped',record:anytimeSkip}:{state:'empty'})
+  :medicationScreenSlot([m],timing,missed||medicationDay());
+ const interval=missed?'':medicationScreenInterval(m,timing);
+ const last=counter?medicationLastDose(m.id):null;
+ const meta=[
+  medicationRowStatus(slot,missed),
+  m.dose?`<span>${esc(m.dose)}</span>`:'',
+  counter&&!anytimeSkip?`<span class="medRowLast">前回 ${medicationDoseTimeButton(last)}</span>`:'',
+  counter&&missed&&!anytimeSkip?`<button type="button" class="medRowLink" ${medicationScreenAction('skip',m.id,timing,false,'',missed)}>スキップ</button>`:'',
+  interval
+ ].filter(Boolean).join('');
+ const side=counter
+  ?(anytimeSkip?medicationRowSide(m.id,timing,false,slot,missed):medicationScreenControls(m,timing,missed))
+  :medicationRowSide(m.id,timing,false,slot,missed);
+ return `<article class="medRow ${slot.state} ${missed?'missed':''} ${counter?'counter':''}">
+  ${counter?'':medicationRowCheck(m.id,timing,false,slot,missed,m.name)}
+  <div class="medRowMain">
+   <div class="medRowName"><b>${esc(m.name)}</b><button type="button" class="medRowInfo"
+    data-med-screen-info="${esc(m.id)}" aria-label="${esc(m.name)}の詳しい情報">${lu('info','18px')}</button></div>
+   ${meta?`<div class="medRowMeta">${meta}</div>`:''}
+  </div>
+  <div class="medRowSide">${side}</div>
+ </article>`;
+}
+
+function medicationRowPack(pack,members,missed=''){
+ const slot=medicationScreenSlot(members,pack.timing,missed||medicationDay());
+ const meta=[
+  medicationRowStatus(slot,missed),
+  `<span class="medRowMembers">${members.map(m=>esc(m.name)).join('・')}</span>`
+ ].filter(Boolean).join('');
+ return `<article class="medRow pack ${slot.state} ${missed?'missed':''}">
+  ${medicationRowCheck(pack.id,pack.timing,true,slot,missed,pack.name)}
+  <div class="medRowMain">
+   <div class="medRowName"><b>${esc(pack.name)}</b><button type="button" class="medRowInfo"
+    data-med-screen-contents="${esc(pack.id)}" aria-expanded="false" aria-label="${esc(pack.name)}の中身">${lu('chevronDown','18px')}</button></div>
+   <div class="medRowMeta">${meta}</div>
+  </div>
+  <div class="medRowSide">${medicationRowSide(pack.id,pack.timing,true,slot,missed)}</div>
+  <div class="medScreenPackContents" data-med-screen-pack="${esc(pack.id)}" hidden>
+   ${members.map(m=>`<div class="medScreenPackMember"><span>${esc(m.name)}</span><span>${esc(m.dose||'未設定')}</span></div>`).join('')}
+  </div>
+ </article>`;
+}
+
 function medicationScreenIndividual(m,timing,missed=''){
+ if(timing!=='頓服')return medicationRowIndividual(m,timing,missed);
  const counter=timing==='いつでも'||timing==='頓服';
  const prn=timing==='頓服'&&!missed;
  const purpose=prn?'':medicationRatingSummary(m,'purpose');
@@ -16686,6 +16822,7 @@ function medicationScreenIndividual(m,timing,missed=''){
 }
 
 function medicationScreenPack(pack,members,missed=''){
+ return medicationRowPack(pack,members,missed);
  const slot=medicationScreenSlot(members,pack.timing,missed||medicationDay());
  return `
   <article class="medScreenCard ${slot.state==='skipped'?'skipped':''} ${missed?'missed':''}">
@@ -16776,13 +16913,10 @@ function medicationScreenTiming(timing,records,packs){
   completed.length>0&&completed.every(Boolean);
 
  return `
-  <section class="medScreenTiming ${allTaken?'allTaken':''}">
-   <h3>${esc(timing)}</h3>
-   <div class="medScreenTimingCards">
-    ${cards.join('')||
-     '<div class="medScreenEmpty">登録されている薬はありません</div>'}
-   </div>
-  </section>
+  ${cards.length?`<section class="medScreenTiming ${allTaken?'allTaken':''}">
+   <h3>${esc(timing)}${allTaken?`<span class="medTimingDone">${lu('check','14px')}すべて済み</span>`:''}</h3>
+   <div class="medScreenTimingCards">${cards.join('')}</div>
+  </section>`:''}
  `;
 }
 
@@ -16852,7 +16986,7 @@ function medicationMissedSection(records,packs){
   '（'+'日月火水木金土'[d.getDay()]+'）';
 
  return `
-  <h2 class="medScreenMissedTitle">昨日 ${esc(label)}</h2>
+  <h2 class="medScreenMissedTitle">昨日 ${esc(label)}<span class="medMissedNote">飲み忘れ</span></h2>
   <div class="medScreenTimeline medScreenMissedTimeline">
    ${sections.map(x=>`
     <section class="medScreenTiming">
@@ -16998,11 +17132,11 @@ function bindMedicationScreen(){
 
  document.querySelectorAll('[data-med-screen-contents]')
  .forEach(b=>b.onclick=()=>{
-  const card=b.closest('.medScreenCard');
+  const card=b.closest('.medRow,.medScreenCard');
   const contents=card.querySelector('.medScreenPackContents');
 
   contents.hidden=!contents.hidden;
-  b.innerHTML='中身 '+lu(contents.hidden?'chevronDown':'chevronUp','14px');
+  b.setAttribute('aria-expanded',String(!contents.hidden));
  });
 
  document.querySelectorAll('[data-med-screen-info]')
