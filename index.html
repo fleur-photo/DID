@@ -7147,6 +7147,13 @@ html body .memoComposerInput #memoSend.mt3Send::after{content:"";position:absolu
 html.dark body .mt3Chip:not(.selected){color:#c9dbe8!important}
 html.dark body .mt3Reply:not(.selected){color:#9fd0ee!important}
 html.dark body .memoRecipientButton.mt3NoRecipient{background:transparent;border-color:#5b7d93;color:#9fd0ee}
+html body .mt3From{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:24px!important;margin:0 0 6px 8px;padding:0 4px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:#46596a!important;font-size:13px;font-weight:500;white-space:nowrap}
+html body .mt3From>span{overflow:hidden;text-overflow:ellipsis}
+html body .mt3From b{font-weight:700;color:var(--ink)}
+html body .mt3From::after{content:"";position:absolute;inset:-10px -6px}
+html body .mt3From:active{background:rgba(118,118,128,.14)!important}
+html body .mt3FromNow{width:100%;min-height:44px;margin-top:16px;border:0;background:transparent!important;box-shadow:none!important;color:var(--lg-accent,#3f6c8a);font-size:16px;font-weight:600}
+html.dark body .mt3From{color:#b9cad6!important}
 </style>
 <style id="prn-status" data-no-dark>
 /* 頓服：「次に飲める」「最後に飲んだ」を、カードの下に大きく2つ並べる */
@@ -12866,6 +12873,9 @@ let memoRecipientMode='none';
 let memoRecipients=[];
 
 let memoDraft='';
+// 入力欄の「○○ として送る」で変えた、書いた人（null＝今の人格、''＝名前なし）と日時（null＝今）。送ったら元に戻す。
+let memoFromAuthor=null;
+let memoFromWhen=null;
 let memoSaving=false;
 
 function memoDay(value=new Date()){
@@ -14138,7 +14148,7 @@ function memoTopBar(){
  const calendarView=memoView==='calendar';
  const d=new Date((memoDate||memoDay())+'T12:00:00');
  const isToday=memoDate===memoDay();
- const label=`${d.getMonth()+1}月${d.getDate()}日(${'日月火水木金土'[d.getDay()]})`;
+ const label=`${d.getMonth()+1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]})`;
  const meds=calendarView?memoMedicationGroups(memoDate).length:0;
  const replies=memoIncomingThreads().reduce((sum,x)=>sum+x.replies.length,0);
  const bar=`<div class="mt3Bar">
@@ -14156,7 +14166,6 @@ function memoTopBar(){
    <button type="button" class="mt3Icon ${calendarView?'':'on'}" data-memo-view="${calendarView?'addressed':'calendar'}"
     aria-pressed="${!calendarView}" aria-label="宛先ありのメモだけを表示">${lu('atSign','20px')}${replies?`<span class="mt3Badge alert">${replies}</span>`:''}</button>
    <button type="button" class="mt3Icon" data-memo-search aria-label="メモを検索">${lu('search','20px')}</button>
-   <button type="button" class="mt3Icon" data-memo-new aria-label="新しいメモを書く">${lu('plus','22px')}</button>
   </div>
  </div>`;
  const address=calendarView?'':`<div class="mt3Chips">
@@ -14181,10 +14190,6 @@ function notesPage(){
    :memoMatchesAddress(n))
   .sort((a,b)=>new Date(a.when)-new Date(b.when));
 
- const member=data.members.find(
-  m=>m.id===data.currentMember
- );
-
  return head('メモ','')+`
   <div class="memoScreen mt2">
 
@@ -14206,12 +14211,15 @@ function notesPage(){
    </div>
 
    <section class="memoComposer">
+    <button type="button" class="mt3From" id="memoFrom" aria-label="送る人と日時を変える">
+     <span><b>${esc(memoFromName())}</b> として送る${memoFromWhen?`・${esc(memoFromWhenLabel())}`:''}</span>${lu('chevronDown','14px')}
+    </button>
     <div class="memoComposerInput">
      <button type="button" id="memoRecipient"
       class="memoRecipientButton ${memoRecipientMode==='none'?'mt3NoRecipient':''}"
       aria-label="宛先：${esc(memoRecipientLabel())}">${memoRecipientMode==='none'?lu('atSign','20px'):esc('@'+memoRecipientLabel())}</button>
      <textarea id="memoDraft" rows="1"
-      placeholder="${member?esc(member.name)+' として送る':'名前なしで送る'}"
+      placeholder="メモを書く"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
      <button class="primary mt3Send" id="memoSend" aria-label="送信"
       ${memoSaving?'disabled':''}>${lu('arrowUp','20px')}</button>
@@ -14256,17 +14264,18 @@ async function sendMemo(){
  if(memoSaving)return;
 
  const body=memoDraft.trim();
- const author=data.currentMember;
+ const author=memoFromAuthor===null?data.currentMember:memoFromAuthor;
 
  if(!body)return;
 
  const now=new Date().toISOString();
+ const when=memoFromWhen||now;
  const record=stampSyncRecord({
   id:uid(),
   kind:'memo-v2',
   author,
   body,
-  when:now,
+  when,
   updated:now,
   recipientMode:memoRecipientMode,
   recipients:memoRecipientMode==='individual'
@@ -14290,8 +14299,10 @@ async function sendMemo(){
 
  if(saved){
   if(memoDraft.trim()===body)memoDraft='';
-  memoDate=memoDay(now);
+  memoDate=memoDay(when);
   memoView='calendar';
+  memoFromAuthor=null;
+  memoFromWhen=null;
   memoRecipientMode='none';
   memoRecipients=[];
  }
@@ -14542,61 +14553,51 @@ function openMemoSearch(){
  };
 }
 
-/* メモタブ右上の「＋」から開く、新しいメモのシート。
- * 下の入力欄と同じ形のメモ（memo-v2）を作る。こちらは「書いた人」「宛先」「日時」を選べるので、
- * あとから思い出して書く場合や、現在の人格が決まっていない場合にも使える。 */
-function openNewMemo(){
+/* 入力欄の「○○ として送る」を押すと開くシート。書いた人と日時を変えられる。
+ * 今の人格が決まっていない時や、あとから思い出して書く時に使う。選んだ内容は次に送るまで残り、送ると元に戻る。 */
+function memoFromName(){
+ const id=memoFromAuthor===null?data.currentMember:memoFromAuthor;
+ return data.members.find(member=>member.id===id)?.name||'名前なし';
+}
+
+function memoFromWhenLabel(){
+ if(!memoFromWhen)return '今';
+ const d=new Date(memoFromWhen);
  const pad=n=>String(n).padStart(2,'0');
- const now=new Date();
- const nowValue=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
- const members=data.members.filter(member=>!['いない','統合'].includes(member.presence));
- const m=modal('新しいメモ',`
-  <label for="newMemoAuthor">書いた人</label>
-  <select id="newMemoAuthor">
-   <option value="">決めない（不明）</option>
-   ${members.map(member=>`<option value="${esc(member.id)}" ${member.id===data.currentMember?'selected':''}>${esc(member.name)}</option>`).join('')}
+ return `${d.getMonth()+1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function openMemoFrom(){
+ const pad=n=>String(n).padStart(2,'0');
+ const toValue=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+ const current=memoFromAuthor===null?(data.currentMember||''):memoFromAuthor;
+ const members=data.members.filter(member=>!['いない','統合'].includes(member.presence)||member.id===current);
+ const m=modal('送る人と日時',`
+  <label for="memoFromAuthor">書いた人</label>
+  <select id="memoFromAuthor">
+   <option value="">名前なし</option>
+   ${members.map(member=>`<option value="${esc(member.id)}" ${member.id===current?'selected':''}>${esc(member.name)}</option>`).join('')}
   </select>
-  <label for="newMemoTo">宛先</label>
-  <select id="newMemoTo">
-   <option value="">宛先なし</option>
-   <option value="__all__">全員</option>
-   ${members.map(member=>`<option value="${esc(member.id)}">${esc(member.name)} へ</option>`).join('')}
-  </select>
-  <label for="newMemoWhen">日時</label>
-  <input id="newMemoWhen" type="datetime-local" value="${nowValue}" style="font-size:16px">
-  <label for="newMemoBody">本文</label>
-  <textarea id="newMemoBody" style="min-height:150px" placeholder="メモを書く">${esc(memoDraft)}</textarea>
- `,'追加');
- setTimeout(()=>m.querySelector('#newMemoBody')?.focus(),250);
- m.querySelector('#modalSave').onclick=async()=>{
-  const body=m.querySelector('#newMemoBody').value.trim();
-  if(!body){appAlert('本文を入れてください。');return}
-  const whenValue=m.querySelector('#newMemoWhen').value;
-  const when=whenValue?new Date(whenValue):new Date();
-  if(!Number.isFinite(when.getTime())){appAlert('日時を確かめてください。');return}
-  const to=m.querySelector('#newMemoTo').value;
-  const stamp=new Date().toISOString();
-  const record=stampSyncRecord({
-   id:uid(),
-   kind:'memo-v2',
-   author:m.querySelector('#newMemoAuthor').value,
-   body,
-   when:when.toISOString(),
-   updated:stamp,
-   recipientMode:to==='__all__'?'all':to?'individual':'none',
-   recipients:to&&to!=='__all__'?[to]:[]
-  });
-  const saveButton=m.querySelector('#modalSave');
-  saveButton.disabled=true;
-  const saved=await memoCommit(records=>[...records,record]);
-  saveButton.disabled=false;
-  if(!saved)return;
-  if(memoDraft.trim()===body)memoDraft='';
-  memoDate=memoDay(record.when);
-  memoView='calendar';
+  <label for="memoFromWhen">日時</label>
+  <input id="memoFromWhen" type="datetime-local" value="${toValue(memoFromWhen?new Date(memoFromWhen):new Date())}" style="font-size:16px">
+  <button type="button" class="mt3FromNow" id="memoFromNow">今の人格・今の時刻に戻す</button>
+ `,'決定');
+ m.querySelector('#memoFromNow').onclick=()=>{
+  memoFromAuthor=null;
+  memoFromWhen=null;
   m.remove();
   render();
-  appToast('メモを追加しました');
+ };
+ m.querySelector('#modalSave').onclick=()=>{
+  const author=m.querySelector('#memoFromAuthor').value;
+  const value=m.querySelector('#memoFromWhen').value;
+  const when=value?new Date(value):new Date();
+  if(!Number.isFinite(when.getTime())){appAlert('日時を確かめてください。');return}
+  memoFromAuthor=author===(data.currentMember||'')?null:author;
+  // 1分以内の差は「今」とみなす（開いて何も変えずに決定した場合）
+  memoFromWhen=Math.abs(when.getTime()-Date.now())<60000?null:when.toISOString();
+  m.remove();
+  render();
  };
 }
 
@@ -14614,8 +14615,8 @@ function bindMemoPage(){
  };
  const searchButton=document.querySelector('[data-memo-search]');
  if(searchButton)searchButton.onclick=openMemoSearch;
- const newButton=document.querySelector('[data-memo-new]');
- if(newButton)newButton.onclick=openNewMemo;
+ const fromButton=document.getElementById('memoFrom');
+ if(fromButton)fromButton.onclick=openMemoFrom;
  bindMemoMedication();
  bindReactionControls();
  const draft=document.getElementById('memoDraft');
