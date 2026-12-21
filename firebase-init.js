@@ -36,6 +36,13 @@ window.memoriaAccount = {
   deleteAccount: (...args) => import("./account-delete.js").then(m => m.deleteAccount(...args))
 };
 
+// メモの写真（Firestore に1枚ずつ保存。photo-store.js を参照）
+window.memoriaPhotos = {
+  put: (...args) => import("./photo-store.js").then(m => m.putPhoto(...args)),
+  get: (...args) => import("./photo-store.js").then(m => m.getPhoto(...args)),
+  remove: (...args) => import("./photo-store.js").then(m => m.deletePhoto(...args))
+};
+
 window.memoriaCloud = {
   openSession: (uid, options) =>
     openSession(uid, { ...options, loadLegacy: downloadLegacyData }),

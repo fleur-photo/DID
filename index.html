@@ -7154,6 +7154,37 @@ html body .mt3From::after{content:"";position:absolute;inset:-10px -6px}
 html body .mt3From:active{background:rgba(118,118,128,.14)!important}
 html body .mt3FromNow{width:100%;min-height:44px;margin-top:16px;border:0;background:transparent!important;box-shadow:none!important;color:var(--lg-accent,#3f6c8a);font-size:16px;font-weight:600}
 html.dark body .mt3From{color:#b9cad6!important}
+html body .mt3PhotoAdd{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#3f6c8a!important}
+html body .mt3PhotoAdd:disabled{opacity:.4}
+html body .mt3PhotoAdd:active:not(:disabled){background:rgba(118,118,128,.14)!important}
+html body .mt3PhotoTray{display:flex;gap:12px;margin:0 0 8px 8px;padding:6px 6px 0 0;overflow-x:auto}
+html body .mt3PhotoThumb{position:relative;flex:none;width:64px;height:64px;border-radius:10px;overflow:visible}
+html body .mt3PhotoThumb img{width:64px;height:64px;border-radius:10px;object-fit:cover;display:block}
+html body .mt3PhotoThumb.loading{background:rgba(118,138,156,.18);border-radius:10px;animation:mt3Pulse 1s ease-in-out infinite alternate}
+@keyframes mt3Pulse{from{opacity:.5}to{opacity:1}}
+html body .mt3PhotoThumb button{position:absolute;top:-6px;right:-6px;left:auto;display:grid;place-items:center;width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;max-width:24px;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;background:#1c3141!important;color:#fff!important;box-shadow:none!important}
+html body .mt3PhotoThumb button::after{content:"";position:absolute;inset:-10px}
+html body .memoPhotos{display:grid;gap:3px;width:min(232px,60vw);margin:-4px -6px 6px;border-radius:14px;overflow:hidden}
+html body .memoPhotos.n1{grid-template-columns:1fr}
+html body .memoPhotos.n2,html body .memoPhotos.n4{grid-template-columns:1fr 1fr}
+html body .memoPhotos.n3{grid-template-columns:1fr 1fr}
+html body .memoPhotos.n3 .memoPhoto:first-child{grid-column:1/-1;aspect-ratio:2/1}
+html body .memoPhoto{position:relative;display:block;width:100%;height:auto!important;aspect-ratio:1;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(118,138,156,.18)!important;box-shadow:none!important;overflow:hidden}
+html body .memoPhotos.n1 .memoPhoto{aspect-ratio:4/3}
+html body .memoPhoto img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;object-fit:cover}
+html body .memoPhoto img:not([src]){visibility:hidden}
+html body .memoPhoto.missing::before{content:"写真を読み込めません";display:grid;place-items:center;height:100%;font-size:12px;color:#46596a}
+html body .memoMessageBubble:has(.memoPhotos):not(:has(.memoPhotos ~ *)){padding-bottom:4px}
+.memoPhotoViewer{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#000;touch-action:pan-y}
+.memoPhotoViewer .mpvImg{max-width:100vw;max-height:100dvh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+html body .memoPhotoViewer button{position:absolute;display:grid;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.5)!important;color:#fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.25)!important;opacity:1!important}
+.memoPhotoViewer .mpvClose{top:calc(12px + env(safe-area-inset-top));left:12px}
+.memoPhotoViewer .mpvNav{top:50%;margin-top:-22px}
+.memoPhotoViewer .mpvNav.prev{left:8px}
+.memoPhotoViewer .mpvNav.next{right:8px}
+.memoPhotoViewer .mpvCount{position:absolute;top:calc(22px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:600;pointer-events:none}
+html.dark body .mt3PhotoAdd{color:#9fd0ee!important}
+html.dark body .mt3PhotoThumb button{border-color:#1c1c1e!important}
 </style>
 <style id="prn-status" data-no-dark>
 /* 頓服：「次に飲める」「最後に飲んだ」を、カードの下に大きく2つ並べる */
@@ -12875,6 +12906,10 @@ let memoRecipients=[];
 let memoDraft='';
 // 入力欄の「○○ として送る」で変えた、書いた人（null＝今の人格、''＝名前なし）と日時（null＝今）。送ったら元に戻す。
 let memoFromAuthor=null;
+// 送る前の写真（端末で縮めたもの）。{id,url}。最大 MEMO_PHOTO_MAX 枚。
+let memoPendingPhotos=[];
+let memoPhotoBusy=false;
+const MEMO_PHOTO_MAX=4;
 let memoFromWhen=null;
 let memoSaving=false;
 
@@ -13284,7 +13319,7 @@ function memoReplyBubble(n){
    <div class="memoMessageName">
     ${esc(memberName(n.author))}
    </div>
-   <div class="memoMessageBubble reactionTarget" role="button" tabindex="0" data-reaction-open="memo" data-reaction-target="${esc(n.id)}">${esc(visibleMessageBody('memo',n))}</div>
+   <div class="memoMessageBubble reactionTarget" role="button" tabindex="0" data-reaction-open="memo" data-reaction-target="${esc(n.id)}">${memoPhotosMarkup(n)}${esc(visibleMessageBody('memo',n))}</div>
    ${reactionMarkup('memo',n.id)}
    <div class="memoMessageMeta">
     ${esc(new Date(n.when).toLocaleString('ja-JP',{
@@ -13537,7 +13572,7 @@ function openMemoIncomingThreads(){
        ))} のメモ
       </div>
       <div class="memoIncomingBody">
-       ${esc(root.body)}
+       ${esc(root.body||(memoPhotoIds(root).length?'写真':''))}
       </div>
       <div class="memoIncomingCount">
        返信 ${replies.length}件
@@ -13794,6 +13829,13 @@ function deleteMessageTree(collection,records,ids){
 
  for(const id of deleted){
   recordDeletion(collection,id);
+ }
+
+ if(collection==='notes'){
+  records.filter(r=>deleted.has(r.id)).flatMap(memoPhotoIds).forEach(id=>{
+   memoPhotoCache.delete(id);
+   window.memoriaPhotos?.remove(id).catch(error=>console.error('写真の削除エラー',error));
+  });
  }
 
  return records.filter(r=>!deleted.has(r.id));
@@ -14106,6 +14148,170 @@ function bindReactionControls(scope=document){
  });
 }
 
+/* ---------- メモの写真 ----------
+ * 写真は端末で長い辺1280pxのJPEGに縮め、Firestore に1枚ずつ保存する（photo-store.js）。
+ * Firebase Storage は有料プランが要るので使わない。1枚は Firestore の上限（1MiB）より小さくする。 */
+const memoPhotoCache=new Map();
+const MEMO_PHOTO_SIDE=1280;
+const MEMO_PHOTO_LIMIT=900000; // data URL の文字数の上限（1MiB より余裕をもたせる）
+
+function memoPhotoIds(n){
+ return Array.isArray(n?.photos)?n.photos.filter(id=>typeof id==='string'&&id).slice(0,MEMO_PHOTO_MAX):[];
+}
+
+function memoPhotosMarkup(n){
+ const ids=memoPhotoIds(n);
+ if(!ids.length||messageIsCancelled('memo',n.id))return '';
+ return `<span class="memoPhotos n${ids.length}">${ids.map((id,i)=>`
+  <button type="button" class="memoPhoto" data-memo-photo-open="${esc(n.id)}" data-index="${i}" aria-label="写真 ${i+1}枚目を大きく見る">
+   <img data-memo-photo="${esc(id)}" alt="">
+  </button>`).join('')}</span>`;
+}
+
+async function memoPhotoResize(file){
+ let source;
+ try{
+  source=await createImageBitmap(file,{imageOrientation:'from-image'});
+ }catch{
+  const url=URL.createObjectURL(file);
+  try{
+   source=await new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error('写真を読み込めませんでした'));
+    img.src=url;
+   });
+  }finally{
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+ }
+ const w0=source.width||source.naturalWidth;
+ const h0=source.height||source.naturalHeight;
+ if(!w0||!h0)throw new Error('写真を読み込めませんでした');
+ let scale=Math.min(1,MEMO_PHOTO_SIDE/Math.max(w0,h0));
+ let quality=0.72;
+ for(let i=0;i<8;i++){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(w0*scale));
+  canvas.height=Math.max(1,Math.round(h0*scale));
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  const url=canvas.toDataURL('image/jpeg',quality);
+  if(url.length<=MEMO_PHOTO_LIMIT){
+   source.close?.();
+   return url;
+  }
+  if(quality>0.5)quality-=0.1;else scale*=0.8;
+ }
+ source.close?.();
+ throw new Error('写真が大きすぎて保存できませんでした');
+}
+
+async function addMemoPhotos(files){
+ const room=MEMO_PHOTO_MAX-memoPendingPhotos.length;
+ const images=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
+ if(!images.length)return;
+ if(images.length>room)appToast(`写真は${MEMO_PHOTO_MAX}枚までです`);
+ memoPhotoBusy=true;
+ render();
+ try{
+  for(const file of images.slice(0,Math.max(0,room))){
+   try{
+    const url=await memoPhotoResize(file);
+    memoPendingPhotos.push({id:uid(),url});
+   }catch(error){
+    console.error('写真の準備エラー',error);
+    appAlert(error.message||'写真を読み込めませんでした。');
+   }
+  }
+ }finally{
+  memoPhotoBusy=false;
+  render();
+ }
+}
+
+async function memoPhotoUrl(id){
+ if(memoPhotoCache.has(id))return memoPhotoCache.get(id);
+ const url=await window.memoriaPhotos?.get(id);
+ if(url)memoPhotoCache.set(id,url);
+ return url||null;
+}
+
+function hydrateMemoPhotos(){
+ document.querySelectorAll('img[data-memo-photo]:not([data-loading])').forEach(img=>{
+  img.dataset.loading='1';
+  memoPhotoUrl(img.dataset.memoPhoto).then(url=>{
+   if(url)img.src=url;
+   else img.closest('.memoPhoto')?.classList.add('missing');
+  }).catch(()=>img.closest('.memoPhoto')?.classList.add('missing'));
+ });
+}
+
+function openMemoPhotoViewer(memoId,index){
+ const memo=data.notes.find(n=>n.id===memoId);
+ const ids=memoPhotoIds(memo);
+ if(!ids.length)return;
+ let at=Math.max(0,Math.min(ids.length-1,index));
+ const opener=document.activeElement;
+ const box=document.createElement('div');
+ box.className='memoPhotoViewer';
+ box.setAttribute('role','dialog');
+ box.setAttribute('aria-modal','true');
+ box.setAttribute('aria-label','写真');
+ box.innerHTML=`
+  <button type="button" class="mpvClose" aria-label="閉じる">${lu('x','22px')}</button>
+  <img class="mpvImg" alt="">
+  ${ids.length>1?`<button type="button" class="mpvNav prev" aria-label="前の写真">${lu('chevronLeft','26px')}</button>
+  <button type="button" class="mpvNav next" aria-label="次の写真">${lu('chevronRight','26px')}</button>
+  <span class="mpvCount" aria-live="polite"></span>`:''}`;
+ const img=box.querySelector('.mpvImg');
+ const show=()=>{
+  img.removeAttribute('src');
+  memoPhotoUrl(ids[at]).then(url=>{if(url)img.src=url});
+  const count=box.querySelector('.mpvCount');
+  if(count)count.textContent=`${at+1} / ${ids.length}`;
+ };
+ const close=()=>{
+  box.remove();
+  document.removeEventListener('keydown',key);
+  opener?.focus?.();
+ };
+ const step=d=>{at=(at+d+ids.length)%ids.length;show()};
+ const key=e=>{
+  if(e.key==='Escape')close();
+  if(e.key==='ArrowLeft')step(-1);
+  if(e.key==='ArrowRight')step(1);
+ };
+ box.querySelector('.mpvClose').onclick=close;
+ box.querySelector('.prev')?.addEventListener('click',()=>step(-1));
+ box.querySelector('.next')?.addEventListener('click',()=>step(1));
+ box.addEventListener('click',e=>{if(e.target===box)close()});
+ let startX=null;
+ box.addEventListener('pointerdown',e=>{startX=e.clientX});
+ box.addEventListener('pointerup',e=>{
+  if(startX!==null&&ids.length>1&&Math.abs(e.clientX-startX)>50)step(e.clientX<startX?1:-1);
+  startX=null;
+ });
+ document.addEventListener('keydown',key);
+ document.body.appendChild(box);
+ show();
+ box.querySelector('.mpvClose').focus();
+}
+
+// 写真を押した時は、吹き出しのリアクション操作より先に拾って、写真を大きく表示する。
+document.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-memo-photo-open]');
+ if(!button)return;
+ e.preventDefault();
+ e.stopPropagation();
+ openMemoPhotoViewer(button.dataset.memoPhotoOpen,Number(button.dataset.index)||0);
+},true);
+new MutationObserver(()=>{
+ if(document.querySelector('img[data-memo-photo]:not([data-loading])'))hydrateMemoPhotos();
+}).observe(document.documentElement,{childList:true,subtree:true});
+
 function memoBubble(n){
  const mine=n.author===data.currentMember;
  const member=data.members.find(m=>m.id===n.author);
@@ -14128,7 +14334,7 @@ function memoBubble(n){
    <div class="memoMessageBubble reactionTarget"
      role="button" tabindex="0"
      data-reaction-open="memo"
-     data-reaction-target="${esc(n.id)}">${esc(visibleMessageBody('memo',n))}</div>
+     data-reaction-target="${esc(n.id)}">${memoPhotosMarkup(n)}${esc(visibleMessageBody('memo',n))}</div>
     ${reactionMarkup('memo',n.id)}
    <div class="memoMessageMeta">
     <span>${esc(time)}</span>
@@ -14214,10 +14420,18 @@ function notesPage(){
     <button type="button" class="mt3From" id="memoFrom" aria-label="送る人と日時を変える">
      <span><b>${esc(memoFromName())}</b> として送る${memoFromWhen?`・${esc(memoFromWhenLabel())}`:''}</span>${lu('chevronDown','14px')}
     </button>
+    ${memoPendingPhotos.length||memoPhotoBusy?`<div class="mt3PhotoTray" aria-label="添付する写真">
+     ${memoPendingPhotos.map(p=>`<span class="mt3PhotoThumb"><img src="${p.url}" alt="添付する写真">
+      <button type="button" data-memo-photo-remove="${esc(p.id)}" aria-label="この写真を外す">${lu('x','14px')}</button></span>`).join('')}
+     ${memoPhotoBusy?'<span class="mt3PhotoThumb loading" aria-label="写真を準備中"></span>':''}
+    </div>`:''}
     <div class="memoComposerInput">
      <button type="button" id="memoRecipient"
       class="memoRecipientButton ${memoRecipientMode==='none'?'mt3NoRecipient':''}"
       aria-label="宛先：${esc(memoRecipientLabel())}">${memoRecipientMode==='none'?lu('atSign','20px'):esc('@'+memoRecipientLabel())}</button>
+     <button type="button" id="memoPhotoAdd" class="mt3PhotoAdd" aria-label="写真を添付（最大${MEMO_PHOTO_MAX}枚）"
+      ${memoPendingPhotos.length>=MEMO_PHOTO_MAX||memoPhotoBusy?'disabled':''}>${lu('image','22px')}</button>
+     <input type="file" id="memoPhotoInput" accept="image/*" multiple hidden>
      <textarea id="memoDraft" rows="1"
       placeholder="メモを書く"
       aria-label="メモ本文">${esc(memoDraft)}</textarea>
@@ -14265,8 +14479,10 @@ async function sendMemo(){
 
  const body=memoDraft.trim();
  const author=memoFromAuthor===null?data.currentMember:memoFromAuthor;
+ const photos=memoPendingPhotos.slice(0,MEMO_PHOTO_MAX);
 
- if(!body)return;
+ if(!body&&!photos.length)return;
+ if(memoPhotoBusy)return;
 
  const now=new Date().toISOString();
  const when=memoFromWhen||now;
@@ -14282,7 +14498,8 @@ async function sendMemo(){
    ?memoRecipients.filter(id=>
      data.members.some(m=>m.id===id)
     )
-   :[]
+   :[],
+  ...(photos.length?{photos:photos.map(p=>p.id)}:{})
  });
 
  if(record.recipientMode==='individual'&&!record.recipients.length){
@@ -14293,12 +14510,19 @@ async function sendMemo(){
  const button=document.getElementById('memoSend');
  if(button)button.disabled=true;
 
+ // 写真は先に端末内へ保存する（電波がなければ、つながった時に送られる）。送信の完了は待たない。
+ photos.forEach(p=>{
+  memoPhotoCache.set(p.id,p.url);
+  window.memoriaPhotos?.put(p.id,p.url,record.id).catch(error=>console.error('写真の保存エラー',error));
+ });
+
  const saved=await memoCommit(
   records=>[...records,record]
  );
 
  if(saved){
   if(memoDraft.trim()===body)memoDraft='';
+  memoPendingPhotos=memoPendingPhotos.filter(p=>!photos.includes(p));
   memoDate=memoDay(when);
   memoView='calendar';
   memoFromAuthor=null;
@@ -14379,7 +14603,7 @@ function editMemo(id){
  m.querySelector('#modalSave').onclick=async()=>{
   const body=m.querySelector('#memoEditBody').value.trim();
 
-  if(!body||memoSaving)return;
+  if((!body&&!memoPhotoIds(old).length)||memoSaving)return;
 
   const dateValue=m.querySelector('#memoEditWhen').value;
   const editedDate=new Date(dateValue);
@@ -14635,6 +14859,17 @@ function bindMemoPage(){
 
  document.getElementById('memoSend').onclick=sendMemo;
  document.getElementById('memoRecipient').onclick=()=>openMemoRecipients();
+ const photoInput=document.getElementById('memoPhotoInput');
+ document.getElementById('memoPhotoAdd').onclick=()=>photoInput.click();
+ photoInput.onchange=()=>{
+  const files=[...photoInput.files];
+  photoInput.value='';
+  addMemoPhotos(files);
+ };
+ document.querySelectorAll('[data-memo-photo-remove]').forEach(b=>b.onclick=()=>{
+  memoPendingPhotos=memoPendingPhotos.filter(p=>p.id!==b.dataset.memoPhotoRemove);
+  render();
+ });
 
  const shortcut=document.getElementById('memoReplyShortcut');
  if(shortcut)shortcut.onclick=openMemoIncomingThreads;
