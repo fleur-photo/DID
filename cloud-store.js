@@ -337,6 +337,7 @@ const state = {
   fromServer: new Set(),
   pending: new Set(),
   marker: undefined,
+  markerFromServer: false,
   error: null,
   onChange: null,
   onStatus: null
@@ -368,6 +369,7 @@ export function stopCloud() {
     fromServer: new Set(),
     pending: new Set(),
     marker: undefined,
+    markerFromServer: false,
     error: null
   });
 }
@@ -429,8 +431,10 @@ export function startCloud(uid, { onChange, onStatus } = {}) {
 
   state.unsubscribers.push(onSnapshot(
     markerRef(uid),
+    { includeMetadataChanges: true },
     snapshot => {
       state.marker = snapshot.exists() ? snapshot.data() : null;
+      if (!snapshot.metadata.fromCache) state.markerFromServer = true;
     },
     error => {
       state.error = error;
@@ -441,6 +445,16 @@ export function startCloud(uid, { onChange, onStatus } = {}) {
 
 export function cloudReady() {
   return LISTEN_TARGETS.every(target => state.ready.has(target)) && state.marker !== undefined;
+}
+
+// 端末内の控え（Firestore のキャッシュ）だけで開いてよいか。
+// 目印が「移行済み」で、記録が1件以上あるときだけ。控えが消えていたら、サーバーの返事を待つ。
+export function cloudCacheUsable() {
+  return cloudReady() && state.marker?.status === "ready" && state.entries.size > 0;
+}
+
+export function cloudMarkerFromServer() {
+  return state.markerFromServer === true;
 }
 
 export function cloudFromServer() {

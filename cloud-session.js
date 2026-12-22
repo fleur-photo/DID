@@ -9,6 +9,7 @@ import {
   cloudDeleted,
   cloudMarker,
   cloudReady,
+  cloudCacheUsable,
   toEntries,
   fromEntries,
   diffEntries,
@@ -141,7 +142,13 @@ export async function openSession(uid, options) {
   });
 
   const online = typeof navigator === "undefined" || navigator.onLine !== false;
-  await waitCloud({ server: online || !offlineOk });
+  // 起動を速くする: この端末で前に読み込めていて、取り込みも済んでいれば、
+  // サーバーの返事を待たずに端末内の控え（Firestore のキャッシュ）で開く。
+  // 新しい内容は、届きしだい onRemote で画面に入る（開いたあとに届いた分も同じ）。
+  // 控えが使えない時（初回・控えが消えた・移行前）は、今までどおりサーバーを待つ。
+  const quick = offlineOk && deviceImported;
+  await waitCloud({ server: !quick && (online || !offlineOk) });
+  if (quick && !cloudCacheUsable()) await waitCloud({ server: online });
 
   let steps = [];
   let marker = cloudMarker();
@@ -194,29 +201,43 @@ export async function openSession(uid, options) {
     steps.push("device-imported");
   }
 
-  // 3. まだ古いアプリを使っている端末が旧形式に書いた分を取り込む。
-  if (online) {
-    const legacyPointer = await readLegacyPointer(uid).catch(() => null);
-    if (
-      legacyPointer?.uploadId &&
-      legacyPointer.uploadId !== marker?.legacyImportedUploadId
-    ) {
-      const legacyData = await loadLegacy();
-      const merged = upgrade(mergeNewest(
-        current,
-        legacyData,
-        combine(cloudDeleted(), tombstoneMap(legacyData?.sync))
-      ));
-      await commit(session.baseline, toEntries(merged));
-      await updateMarker(uid, { legacyImportedUploadId: legacyPointer.uploadId });
-      current = merged;
-      steps.push("legacy-imported");
-    }
-  }
-
   session.open = true;
   session.local = current;
+  // 3. まだ古いアプリを使っている端末が旧形式に書いた分を取り込む。
+  //    端末内の控えで開いた時は、起動を待たせないよう、開いたあとで行う。
+  if (online && quick) {
+    importLegacy(uid, marker, loadLegacy, { later: true, onRemote }).catch(error =>
+      console.warn("旧形式の確認をあとで行えませんでした:", error));
+  } else if (online && await importLegacy(uid, marker, loadLegacy)) {
+    current = session.local;
+    steps.push("legacy-imported");
+  }
   return { data: current, steps };
+}
+
+async function importLegacy(uid, marker, loadLegacy, { later = false, onRemote } = {}) {
+  // 端末内の控えで開いた場合は、サーバーの最新を受け取ってから比べる。
+  if (later) await waitCloud({ server: true }).catch(() => {});
+  if (!session.open || session.uid !== uid) return false;
+  const legacyPointer = await readLegacyPointer(uid).catch(() => null);
+  const latestMarker = cloudMarker() || marker;
+  if (
+    !legacyPointer?.uploadId ||
+    legacyPointer.uploadId === latestMarker?.legacyImportedUploadId
+  ) return false;
+  const legacyData = await loadLegacy();
+  if (!session.open || session.uid !== uid) return false;
+  const current = session.local;
+  const merged = upgrade(mergeNewest(
+    current,
+    legacyData,
+    combine(cloudDeleted(), tombstoneMap(legacyData?.sync))
+  ));
+  await commit(session.baseline, toEntries(merged));
+  await updateMarker(uid, { legacyImportedUploadId: legacyPointer.uploadId });
+  session.local = merged;
+  if (later) onRemote?.(merged);
+  return true;
 }
 
 // 記録を変えたら毎回呼ぶ。変わった分だけを、すぐにクラウドへ書く。
