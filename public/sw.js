@@ -1,4 +1,4 @@
-const CACHE='memoria-v5';
+const CACHE='memoria-v6';
 
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -27,6 +27,25 @@ self.addEventListener('fetch',event=>{
 
  if(request.method!=='GET')return;
  if(url.origin!==self.location.origin)return;
+
+ // /assets/ のファイルは名前に中身の目印（ハッシュ）が入っていて、中身が変わると名前も変わる。
+ // なので一度保存したら、次からはネットに聞かずに端末内から出す（起動を速くするため）。
+ if(url.pathname.startsWith('/assets/')){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   const cached=await cache.match(request);
+   if(cached)return cached;
+   const response=await fetch(request);
+   if(response.ok&&response.type==='basic'){
+    await cache.put(request,response.clone()).catch(()=>{});
+    // 古い版のファイルがたまり続けないよう、/assets/ は新しい方から40件だけ残す。
+    const keys=(await cache.keys()).filter(key=>new URL(key.url).pathname.startsWith('/assets/'));
+    await Promise.all(keys.slice(0,Math.max(0,keys.length-40)).map(key=>cache.delete(key)));
+   }
+   return response;
+  })());
+  return;
+ }
 
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
