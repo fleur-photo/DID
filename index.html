@@ -6646,6 +6646,18 @@ html body .pvEmpty{margin:8px 16px;font-size:15px;line-height:1.5;color:var(--pv
 html body .pvEmptyState{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:48px 24px;color:var(--pv-ink3)}
 html body .pvEmptyState b{font-size:17px;color:var(--pv-ink)}
 html body .pvEmptyState p{margin:0;font-size:15px;line-height:1.5}
+html body .pvLargeTitle{margin:4px 16px 4px;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--pv-ink)}
+html body .pvDayTitle{margin:18px 16px 6px;font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--pv-ink3)}
+html body .pvPeople{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 8px;margin:0 -16px;scroll-snap-type:x proximity;scrollbar-width:none}
+html body .pvPeople::-webkit-scrollbar{display:none}
+html body .pvPerson{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start}
+html body button.pvPersonName{all:unset;cursor:pointer;max-width:72px;min-height:28px;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--pv-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .pvPerson:has(.pvPersonName:active){opacity:.6}
+html body .pvPersonNow{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#34a36e}
+html body .pvRowStatic{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .pvSegment{display:flex;gap:2px;padding:3px;margin:0 0 12px;border-radius:999px;background:var(--pv-chip)}
+html body .pvSegment>button{flex:1;min-height:36px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:600;color:var(--pv-ink2)}
+html body .pvSegment>button.on{background:var(--pv-surface);color:var(--pv-ink);box-shadow:0 2px 8px rgba(44,71,91,.14)}
 /* 人格の詳しい情報のシート（連絡先のカードと同じく、大きなアイコンと名前を真ん中に） */
 html body .pvSheet{color:var(--pv-ink)}
 html body .pvSheetHead{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 18px}
@@ -10631,11 +10643,47 @@ function partnerHomePage(){
  </div>`;
 }
 
+// 支えている家が2つ以上ある時だけ出す、家の切り替え（iPhone の「切り替えボタン」の形）
+function pvHousePicker(){
+ const list=supportedHouses();
+ if(list.length<2)return '';
+ const cur=partnerHouse();
+ return `<div class="pvSegment" role="tablist" aria-label="見ている家">${list.map(l=>`<button type="button" role="tab" aria-selected="${l.did===cur?.did}" class="${l.did===cur?.did?'on':''}" data-pv-house="${esc(l.did)}">${esc(socialName(l.did))}</button>`).join('')}</div>`;
+}
+// 日ごとの見出し（今日・昨日・12/20(土)）
+function pvDayLabel(iso){
+ const d=new Date(iso);if(!Number.isFinite(d.getTime()))return '日付不明';
+ const key=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();
+ const t=new Date(),y=new Date(Date.now()-864e5);
+ if(key(d)===key(t))return '今日';
+ if(key(d)===key(y))return '昨日';
+ return `${d.getMonth()+1}/${d.getDate()}(${'日月火水木金土'[d.getDay()]})`;
+}
 function partnerHistoryPage(){
- const link=partnerHouse();
- const share=link?socialState().shares[link.did]:null;
- const list=share?.switches;
- return head('履歴','支えている家の交代')+partnerHouseSwitcher()+(link?`<section class="card">${Array.isArray(list)?(list.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span><small>心 ${esc(r.mind||'—')} 体 ${esc(r.body||'—')}${r.method?'　'+esc(r.method):''}${r.by?'　'+esc(r.by)+'が記録':''}</small></div>`).join('')||'<div class="empty">記録はありません</div>'):'<div class="empty">交代の履歴は見せてもらっていません。</div>'}</section>`:'');
+ const list0=supportedHouses();
+ if(!list0.length)return head('履歴','')+`<div class="pvEmptyState">${lu('history','40px')}<b>まだ支えている家はありません</b><p>家のアカウントから「パートナーにする」と、ここにその家の交代の記録が出ます。</p></div>`;
+ const {link,share}=pvShare();
+ const members=pvMembers(share);
+ const all=Array.isArray(share?.switches)?share.switches:null;
+ const people=[...members.values()];
+ const curId=share?.current&&!share.current.popup?share.current.id:'';
+ // 人格の一覧（押すとその人格の詳しい情報）
+ const grid=people.length?`<h3 class="pvSectionTitle">人格</h3><div class="pvPeople">${people.map(m=>`<div class="pvPerson">
+   ${pvAvatar(m,60)}<button type="button" class="pvPersonName" data-pv-member="${esc(m.id)}">${esc(m.name||'')}${m.id===curId?'<span class="pvPersonNow" aria-label="今出ている"></span>':''}</button></div>`).join('')}</div>`:'';
+ let body='';
+ if(!all)body='<p class="pvEmpty">交代の履歴は見せてもらっていません。</p>';
+ else if(!all.length)body='<p class="pvEmpty">まだ交代の記録はありません。</p>';
+ else{
+  const groups=[];
+  all.forEach((r,i)=>{const label=pvDayLabel(r.when);let g=groups[groups.length-1];if(!g||g.label!==label){g={label,rows:[]};groups.push(g)}g.rows.push(pvSwitchRow(r,i,all,members))});
+  body=groups.map(g=>`<h3 class="pvDayTitle">${esc(g.label)}</h3><div class="pvGroup">${g.rows.join('')}</div>`).join('');
+ }
+ const pops=Array.isArray(share?.popups)?share.popups.filter(p=>p.start):[];
+ const popHtml=pops.length?`<h3 class="pvSectionTitle">ポップアップ</h3><div class="pvGroup">${pops.slice(0,10).map(p=>`<div class="pvRow">${pvAvatar(null,44,{popup:true})}<span class="pvRowMain pvRowStatic"><span class="pvRowTitle"><b>ポップアップ</b><span class="pvRowTime">${esc(popupDayTime(p.start))}</span></span><span class="pvRowSub">${p.status==='ended'?`${esc(popupDayTime(p.start))}〜${esc(p.end?popupClock(p.end):'')}`:'続いている'}${p.count?`　${p.count}人`:''}</span></span><span class="pvRowAside">${p.end?`<span>${esc(pvDuration(p.start,p.end))}</span>`:'<span class="pvNow">継続中</span>'}</span></div>`).join('')}</div>`:'';
+ return head('履歴','')+`<div class="pvPage">${pvHousePicker()}
+  <h2 class="pvLargeTitle">${esc(socialName(link.did))}の交代</h2>
+  ${grid}
+  <h3 class="pvSectionTitle">交代の記録</h3>${body}${popHtml}</div>`;
 }
 
 function partnerMedsPage(){
