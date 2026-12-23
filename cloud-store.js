@@ -161,6 +161,8 @@ export function toEntries(data) {
 
 // 保存用の形から data を組み立てる。
 export function fromEntries(entries, base = {}) {
+  // 別のアカウントの控えしかない時などは、手元の控えを null で渡されることがある
+  base = base || {};
   const fields = {};
   for (const entry of entries.values()) {
     if (entry.list === "settings") fields[entry.id] = JSON.parse(entry.json);
@@ -273,14 +275,14 @@ export function mergeNewest(cloud, incoming, deleted = new Map()) {
 
   // 設定は、クラウドにない項目だけを手元から補う。
   result.settings = result.settings || {};
-  for (const [key, value] of Object.entries(incoming.settings || {})) {
+  for (const [key, value] of Object.entries(incoming?.settings || {})) {
     if (LIST_SETTINGS.has(key) || key === "sharedTasks" || DEVICE_ONLY_SETTINGS.has(key)) continue;
     if (result.settings[key] === undefined && value !== undefined) {
       result.settings[key] = structuredClone(value);
     }
   }
 
-  if (!result.currentMember && incoming.currentMember) {
+  if (!result.currentMember && incoming?.currentMember) {
     result.currentMember = incoming.currentMember;
   }
 
