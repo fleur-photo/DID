@@ -2555,10 +2555,6 @@ nav button.active .ni{
  body.memoKeyboardOpen .top{
   visibility:hidden;
  }
- body.memoKeyboardOpen .memoComposerInput textarea{
-  height:38px!important;
-  max-height:38px;
- }
 }
 
 .memoScreen{
@@ -14855,7 +14851,12 @@ function bindMemoPage(){
 
  const resizeDraft=()=>{
   draft.style.height='auto';
-  draft.style.height=Math.min(120,Math.max(44,draft.scrollHeight))+'px';
+  // 改行に合わせて広げる。上限は、見えている画面（キーボードを除く）の半分
+  const visible=window.visualViewport?.height||window.innerHeight;
+  const limit=Math.max(120,Math.floor(visible/2));
+  draft.style.maxHeight=limit+'px';
+  draft.style.height=Math.min(limit,Math.max(44,draft.scrollHeight))+'px';
+  draft.style.overflowY=draft.scrollHeight>limit?'auto':'hidden';
   scheduleTalkRoomLayout();
  };
  draft.oninput=()=>{
@@ -14863,6 +14864,8 @@ function bindMemoPage(){
   resizeDraft();
  };
  resizeDraft();
+ // キーボードが開くと見えている画面が狭くなるので、上限を測り直す
+ resizeMemoDraft=resizeDraft;
 
  document.getElementById('memoSend').onclick=sendMemo;
  document.getElementById('memoRecipient').onclick=()=>openMemoRecipients();
@@ -15515,6 +15518,11 @@ function updateTalkRoomLayout(){
   Math.max(0,Math.floor(height-headerHeight-navSpace-composerGap(keyboard)))+'px'
  );
 }
+
+let resizeMemoDraft=null;
+window.visualViewport?.addEventListener('resize',()=>{
+ if(document.getElementById('memoDraft'))resizeMemoDraft?.();
+});
 
 function scheduleTalkRoomLayout(){
  cancelAnimationFrame(talkLayoutFrame);
