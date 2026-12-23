@@ -17017,11 +17017,31 @@ function medicationRowIndividual(m,timing,missed=''){
  </article>`;
 }
 
+// 一包化の中身を「4種類・計5錠・1包」のようにまとめる。
+// 量が分からない薬が1つでもあれば、合計は出さずに種類の数だけにする（少なく見せないため）
+function medicationPackSummary(members){
+ const totals=new Map();
+ let unknown=false;
+ for(const m of members){
+  let amount=Number(m.amount);
+  let unit=String(m.unit||'').trim();
+  if(!(amount>0)||!unit){
+   const match=String(m.dose||'').normalize('NFKC').trim().match(/^(\d+(?:\.\d+)?)\s*(\S{1,8})$/);
+   if(match){amount=Number(match[1]);unit=match[2]}
+  }
+  if(!(amount>0)||!unit){unknown=true;continue}
+  totals.set(unit,(totals.get(unit)||0)+amount);
+ }
+ const kinds=members.length+'種類';
+ if(unknown||!totals.size)return kinds;
+ return [kinds,...[...totals].map(([unit,n],i)=>(i===0?'計':'')+Math.round(n*100)/100+unit)].join('・');
+}
+
 function medicationRowPack(pack,members,missed=''){
  const slot=medicationScreenSlot(members,pack.timing,missed||medicationDay());
  const meta=[
   medicationRowStatus(slot,missed),
-  `<span class="medRowMembers">${members.map(m=>esc(m.name)).join('・')}</span>`
+  `<span class="medRowMembers">${esc(medicationPackSummary(members))}</span>`
  ].filter(Boolean).join('');
  return `<article class="medRow pack ${slot.state} ${missed?'missed':''}">
   ${medicationRowCheck(pack.id,pack.timing,true,slot,missed,pack.name)}
