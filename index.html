@@ -7991,11 +7991,22 @@ function applyRemote(remote){
  cloudRenderTimer=setTimeout(refresh,50);
 }
 
+// 読み込みが終わらないまま待たせ続けないための上限。過ぎたら「もう一度読み込む」を出す。
+// 止まっていた読み込みがあとで終われば、そのまま開く（新しく読み込み直した時は古い方を捨てる）。
+const CLOUD_OPEN_LIMIT_MS=45000;
+let cloudAttempt=0;
 async function connectCloud(user){
  if(cloudUid===user.uid&&(cloudPhase==='ready'||cloudPhase==='loading'))return;
  cloudUid=user.uid;
  cloudPhase='loading';
  cloudError='';
+ const attempt=++cloudAttempt;
+ const limit=setTimeout(()=>{
+  if(attempt!==cloudAttempt||cloudPhase!=='loading')return;
+  cloudPhase='error';
+  cloudError='読み込みに時間がかかっています。通信のよい場所で「もう一度読み込む」を押してください。';
+  render();
+ },CLOUD_OPEN_LIMIT_MS);
  render();
  try{
   await savePreLiveBackupOnce();
@@ -8011,6 +8022,7 @@ async function connectCloud(user){
    onRemote:applyRemote,
    onStatus:showSyncStatus
   });
+  if(attempt!==cloudAttempt)return;
   localStorage.setItem(importedKey,'1');
   localStorage.setItem(readyKey,'1');
   localStorage.setItem(LOCAL_OWNER_KEY,user.uid);
@@ -8024,9 +8036,12 @@ async function connectCloud(user){
   startSocial().then(handleAddLink).catch(error=>console.warn('フレンド機能を始められませんでした',error));
  }catch(error){
   console.error('クラウドの読み込みに失敗しました:',error);
+  if(attempt!==cloudAttempt)return;
   cloudPhase='error';
   cloudError=error?.message||String(error);
   render();
+ }finally{
+  if(attempt===cloudAttempt)clearTimeout(limit);
  }
 }
 

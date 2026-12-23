@@ -94,13 +94,18 @@ function upgrade(data) {
   }
 }
 
-async function waitForMarkerReady(timeout = 120000) {
+// 移行を始める権利を取る。ほかの端末が移行中なら終わるのを待つ。
+// 移行中の印が古いまま（途中で止まった）なら、cloud-store 側で引き継げるので、待つ間も取り直す。
+async function acquireMigration(uid, info, timeout = 120000) {
   const deadline = Date.now() + timeout;
-  while (cloudMarker()?.status !== "ready") {
+  for (;;) {
+    if (cloudMarker()?.status === "ready") return false;
+    if (await claimMigration(uid, info)) return true;
+    if (cloudMarker()?.status === "ready") return false;
     if (Date.now() > deadline) {
       throw new Error("別の端末でデータの移行中です。少し待ってからもう一度開いてください。");
     }
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 2000));
   }
 }
 
@@ -153,16 +158,17 @@ export async function openSession(uid, options) {
   let steps = [];
   let marker = cloudMarker();
 
-  // 1. 初めて新形式を使うとき: 旧形式のクラウドデータ＋この端末の記録から作る。
-  if (!marker) {
+  // 1. 初めて新形式を使うとき（または前回の移行が途中で止まったとき）:
+  //    旧形式のクラウドデータ＋この端末の記録から作る。何度やり直しても同じ結果になる。
+  if (!marker || marker.status !== "ready") {
     const legacyPointer = await readLegacyPointer(uid);
-    const claimed = await claimMigration(uid, {
+    const claimed = await acquireMigration(uid, {
       migratedFromUploadId: legacyPointer?.uploadId || null
     });
 
     if (claimed) {
       const legacyData = legacyPointer ? await loadLegacy() : null;
-      const base = legacyData || fromEntries(new Map());
+      const base = legacyData || fromEntries(cloudEntries());
       let merged = mergeNewest(
         base,
         localData,
@@ -170,19 +176,15 @@ export async function openSession(uid, options) {
       );
       merged = upgrade(merged);
 
-      await commit(new Map(), toEntries(merged));
+      await commit(new Map(cloudEntries()), toEntries(merged));
       await finishMigration(uid, {
         legacyImportedUploadId: legacyPointer?.uploadId || null
       });
       steps.push("migrated");
       marker = { status: "ready", legacyImportedUploadId: legacyPointer?.uploadId || null };
     } else {
-      await waitForMarkerReady();
       marker = cloudMarker();
     }
-  } else if (marker.status !== "ready") {
-    await waitForMarkerReady();
-    marker = cloudMarker();
   }
 
   session.baseline = new Map(cloudEntries());

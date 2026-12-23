@@ -546,10 +546,21 @@ export function writeEntries(uid, { writes, deletes }) {
 }
 
 // 初めて新形式を使うとき、目印を「移行中」にして1台だけが移行する。
+// 移行中の印がこれより古ければ、止まったものとみなして引き継ぐ。
+export const MIGRATION_STALE_MS = 60000;
+
 export async function claimMigration(uid, info) {
   return runTransaction(db, async transaction => {
     const current = await transaction.get(markerRef(uid));
-    if (current.exists()) return false;
+    if (current.exists()) {
+      // 移行の途中で止まったまま（通信が切れた・アプリを閉じた）の印は、しばらくたったら引き継ぐ。
+      // 引き継がないと、このアカウントはずっと「読み込んでいます」のままになる。
+      const value = current.data();
+      const started = Date.parse(value?.startedAt || "");
+      const stale = value?.status !== "ready" &&
+        (!Number.isFinite(started) || Date.now() - started > MIGRATION_STALE_MS);
+      if (!stale) return false;
+    }
     transaction.set(markerRef(uid), {
       schemaVersion: SCHEMA_VERSION,
       status: "migrating",
