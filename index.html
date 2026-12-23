@@ -6762,6 +6762,11 @@ img,video,canvas,svg{max-width:100%}
 /* トークとメモの吹き出し：LINE のように、角の丸い吹き出しに小さな尻尾を付ける。
    吹き出しは押せる（リアクション）ので role=button だが、押しやすさの 44px の決まりで縦に伸びて四角く見えていた。
    吹き出しは横に広く押しやすいので、この決まりから外す */
+/* 吹き出しは文字の長さに合わせる（下の時刻・既読・取り消すの行の幅に引っぱられて、文字の後ろに空白ができないように） */
+html body .memoMessageContent{display:flex;flex-direction:column;align-items:flex-start}
+html body .memoMessage.mine .memoMessageContent{align-items:flex-end}
+html body .memoMessageContent>*{max-width:100%}
+html body .memoMessageContent>.memoMessageBubble{width:fit-content}
 html body .memoMessageBubble{position:relative;min-height:0!important;min-width:0!important;border:0;border-radius:18px;padding:8px 13px;line-height:1.55;box-shadow:0 1px 1px rgba(41,68,90,.06)}
 html body .memoMessage.mine .memoMessageBubble{border-radius:18px;background:#d3e6f3}
 html body .memoMessageBubble::before{content:"";position:absolute;top:9px;left:-7px;width:13px;height:15px;background:inherit;
