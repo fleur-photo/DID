@@ -21654,8 +21654,6 @@ function openContactDetail(index){
    </div>
   </div>
   ${row('電話',c.phone)}
-  ${row('URL',c.url)}
-  ${/^https?:\/\//i.test(c.url||'')?'<div class="lifeTools"><button class="lifeOutline" id="contactWeb">サイトを開く</button></div>':''}
   ${row('メモ',c.text)}
   ${c.phone?'<button class="lifeMap" id="contactPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"/></svg> 電話する</button>':''}
  `,'情報を修正');
@@ -21677,8 +21675,6 @@ function openContactDetail(index){
   if(number)location.href='tel:'+number;
  };
 
- const web=m.querySelector('#contactWeb');
- if(web)web.onclick=()=>window.open(c.url,'_blank','noopener,noreferrer');
 }
 
 function openContactEditor(index){
@@ -21691,8 +21687,6 @@ function openContactEditor(index){
   <input id="contactRelation" placeholder="例：家族、友達、支援者" value="${esc(c.relation||'')}">
   <label>電話番号</label>
   <input type="tel" id="contactPhoneInput" value="${esc(c.phone||'')}">
-  <label>Webサイト・URL</label>
-  <input type="url" id="contactUrl" value="${esc(c.url||'')}">
   <label>メモ</label>
   <textarea id="contactText" rows="6" placeholder="相手についての情報や連絡時の注意事項など">${esc(c.text||'')}</textarea>
   ${index>=0?'<button class="danger" id="contactDelete" style="margin-top:16px">この連絡先を削除</button>':''}
@@ -21706,19 +21700,13 @@ function openContactEditor(index){
    return;
   }
 
-  const url=val('contactUrl');
-  if(url&&!/^https?:\/\//i.test(url)){
-   appAlert('URLは https:// または http:// から入力してください');
-   return;
-  }
-
   const record={
    ...c,
    id:c.id||uid(),
    name:val('contactName'),
    relation:val('contactRelation'),
    phone:val('contactPhoneInput'),
-   url,
+   // URL欄は無くしたが、すでに入っているURLは消さずに残す（...c に入っている）
    text:val('contactText')
   };
 
