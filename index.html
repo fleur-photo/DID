@@ -4116,6 +4116,8 @@ html.dark body .rpEmoji.used{background:rgba(143,184,212,.2)!important}
  appearance:auto;
  -webkit-appearance:menulist;
 }
+.medFixedUnit #medUnit{flex:0 0 auto;width:auto;min-width:96px}
+.medUnitOther{margin-top:8px;width:100%;box-sizing:border-box}
 .medFixedUnit span{
  flex-shrink:0;
  white-space:nowrap;
@@ -13687,6 +13689,9 @@ const REACTION_TEMPLATES=[
  '⭕','❓','‼️','💤','🍀','🌸','☀️','🌙','☕','🍙'
 ];
 
+// 薬の1回の量の単位
+const MED_UNITS=['錠','包','カプセル','吸入','mL','g','滴','枚','本','回'];
+
 function openReactionPreferences(area,id){
  let choices=reactionChoices().slice();
  let slot=0;
@@ -20657,9 +20662,10 @@ function openMed(id){
      <div class="medEditorSection">
       <label>1回の量</label>
       <div class="medFixedUnit">
-       <select id="medDose"></select>
-       <span>錠</span>
+       <select id="medDose" aria-label="1回の量"></select>
+       <select id="medUnit" aria-label="単位"></select>
       </div>
+      <input id="medUnitOther" class="medUnitOther" maxlength="8" placeholder="例：パフ" aria-label="単位を書く" hidden>
      </div>
 
      <div class="medEditorSection"
@@ -20763,7 +20769,7 @@ function openMed(id){
  const oldDose=String(old.dose||'').trim();
 
  const match=oldDose.normalize('NFKC')
-  .match(/^(\d+(?:\.\d+)?)\s*錠$/);
+  .match(/^(\d+(?:\.\d+)?)\s*(\S{1,8})$/);
 
  const oldAmount=match
   ?String(Number(match[1])):'';
@@ -20791,6 +20797,19 @@ function openMed(id){
  fillOptions(
   get('medDose'),amountOptions,oldAmount
  );
+
+ // 単位：一覧から選ぶ。合わないときは「そのほか」で自分で書く
+ const oldUnit=String(old.unit||match?.[2]||'錠').trim()||'錠';
+ const unitSelect=get('medUnit');
+ const unitOther=get('medUnitOther');
+ unitSelect.innerHTML=MED_UNITS.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')
+  +'<option value="__other">そのほか</option>';
+ if(MED_UNITS.includes(oldUnit))unitSelect.value=oldUnit;
+ else{unitSelect.value='__other';unitOther.value=oldUnit;unitOther.hidden=false}
+ unitSelect.onchange=()=>{
+  unitOther.hidden=unitSelect.value!=='__other';
+  if(!unitOther.hidden)unitOther.focus();
+ };
 
  fillOptions(
   get('medDailyCount'),countOptions,oldCount
@@ -21147,10 +21166,18 @@ function openMed(id){
  get('modalSave').onclick=async()=>{
   const name=get('medName').value.trim();
   const selectedAmount=get('medDose').value;
+  const chosenUnit=get('medUnit').value==='__other'
+   ?get('medUnitOther').value.trim()
+   :get('medUnit').value;
+  if(selectedAmount&&selectedAmount!=='legacy'&&!chosenUnit){
+   appAlert('単位を書いてください。');
+   get('medUnitOther').focus();
+   return;
+  }
 
   const dose=selectedAmount==='legacy'
    ?old.dose||''
-   :selectedAmount?selectedAmount+'錠':'';
+   :selectedAmount?selectedAmount+chosenUnit:'';
 
   const amount=selectedAmount==='legacy'
    ?old.amount??null
@@ -21158,7 +21185,7 @@ function openMed(id){
 
   const unit=selectedAmount==='legacy'
    ?old.unit||''
-   :selectedAmount?'錠':'';
+   :selectedAmount?chosenUnit:'';
 
   const countText=get('medDailyCount').value;
   const dailyCount=countText===''
