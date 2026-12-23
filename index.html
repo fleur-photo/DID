@@ -14311,7 +14311,7 @@ function openReactionMenu(area,id){
      ${talkEnded(id)?'終了を取り消す':'やり取り終了'}
     </button>
    `:''}
-   ${mine&&registered&&!cancelled&&!isReply?`
+   ${mine&&registered&&!cancelled?`
     <button data-message-operation="edit">編集</button>
    `:''}
    ${canCancelMessage(target)?`
@@ -14352,7 +14352,7 @@ function openReactionMenu(area,id){
     else openTalkThread(id);
    }
    if(operation==='edit'){
-    if(area==='memo')editMemo(id);
+    if(area==='memo')(isReply?editMemoReply(id):editMemo(id));
     else editTalk(id);
    }
    if(operation==='end')toggleTalkEnd(id);
@@ -14794,6 +14794,22 @@ async function sendMemo(){
  render();
 }
 
+
+// メモへの返信を書き直す。返信は本文だけなので、本文の欄だけを出す。
+function editMemoReply(id){
+ const original=data.notes.find(n=>n.id===id&&n.kind==='memo-reply');
+ if(!original||original.author!==data.currentMember||messageIsCancelled('memo',id))return;
+ const m=modal('返信を編集',`<textarea id="memoReplyEditBody" rows="5" style="min-height:120px">${esc(original.body)}</textarea>`);
+ m.querySelector('#modalSave').onclick=async()=>{
+  const body=m.querySelector('#memoReplyEditBody').value.trim();
+  if(!body)return;
+  const button=m.querySelector('#modalSave');
+  button.disabled=true;
+  const saved=await memoCommit(notes=>notes.map(n=>n.id===id
+   ?stampSyncRecord({...n,body,updated:new Date().toISOString()},n):n));
+  if(saved){m.remove();renderAfterReaction()}else button.disabled=false;
+ };
+}
 
 function editMemo(id){
  const old=memoRecords().find(n=>n.id===id);
@@ -16030,7 +16046,7 @@ function editTalk(id){
 
   if(saved){
    m.remove();
-   render();
+   renderAfterReaction();
   }else{
    button.disabled=false;
   }
