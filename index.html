@@ -6288,6 +6288,11 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
 .setFoot{margin:8px 16px 0;font-size:12.5px;line-height:1.65;color:var(--muted)}
 /* 家のアイコンと名前の入力 */
 .houseForm{display:flex;flex-direction:column;align-items:stretch}
+/* 家の名前の入力欄。最後に「家」を置いて、名前に家を入れなくてよいことを見せる */
+.houseNameField{position:relative;display:block}
+.houseNameField input{width:100%;padding-right:44px!important}
+.houseNameSuffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:17px;font-weight:600;color:#3a5566;pointer-events:none}
+html.dark body .houseNameSuffix{color:#cfe0ec}
 .housePick{position:relative;align-self:center;padding:0;background:transparent;border-radius:28%;margin:4px 0 4px}
 .housePickImage{display:block;border-radius:28%;box-shadow:0 10px 30px rgba(74,117,147,.18)}
 .housePickBadge{position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-ink);color:#fff;border:3px solid #fff}
@@ -7973,7 +7978,7 @@ function showSyncStatus(status){
  // 家の名前とアイコン（決めていなければ「ログイン中」と人の形のまま）
  const house=document.getElementById('headerMenuHouse'),icon=document.getElementById('headerMenuIcon');
  if(house&&icon&&cloudPhase==='ready'){
-  house.textContent=houseName()||'ログイン中';
+  house.textContent=myDisplayName()||'ログイン中';
   if(!icon.dataset.person)icon.dataset.person=icon.innerHTML;
   icon.innerHTML=data.settings.systemIcon?houseIcon(36):icon.dataset.person;
   icon.classList.toggle('hasHouse',!!data.settings.systemIcon);
@@ -9543,7 +9548,7 @@ function myUid(){return socialState().uid||window.firebaseCurrentUser?.uid||''}
 function accountType(){return data.settings.accountType==='partner'?'partner':'did'}
 function isPartnerAccount(){return accountType()==='partner'}
 function socialProfile(uid){return socialState().profiles[uid]||null}
-function socialName(uid){const p=socialProfile(uid);return p?.name||(p?.type==='partner'?'パートナー':'名前のない家')}
+function socialName(uid){const p=socialProfile(uid);return p?.type==='partner'?(p?.name||'パートナー'):(houseLabel(p?.name)||'名前のない家')}
 function socialIcon(uid,size=44){
  const icon=socialProfile(uid)?.icon;
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
@@ -9807,7 +9812,7 @@ async function openProfileShare(){
  const m=modal('プロフィールをシェア',`
   <div class="shareCard">
    <div class="shareQr" id="shareQr" aria-label="QRコード"></div>
-   <b>${esc(houseName()||'わたしの家')}</b>
+   <b>${esc(myDisplayName()||'わたしの家')}</b>
    <button type="button" class="profileId" data-copy-friend-id="${esc(id)}">@${esc(id)}</button>
    
   </div>
@@ -10222,7 +10227,7 @@ function openSocialChat(chatId){
 }
 
 function senderLabel(){
- const house=houseName()||(isPartnerAccount()?'':'名前のない家');
+ const house=myDisplayName()||(isPartnerAccount()?'':'名前のない家');
  if(isPartnerAccount())return house||'わたし';
  const id=socialSender||data.currentMember;
  const name=data.members.find(m=>m.id===id)?.name;
@@ -10345,7 +10350,7 @@ function bindSocialRoom(onlyTimeline=false){
  };
  document.getElementById('socialSender').onclick=()=>{
   const list=data.members.filter(m=>!isDepartedMember(m));
-  const m=modal('送り主',`<p class="tiny muted">「${esc(houseName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
+  const m=modal('送り主',`<p class="tiny muted">「${esc(myDisplayName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
   m.querySelector('#modalSave').parentElement.remove();
   sheetBottomClose(m);
   m.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{socialSender=b.dataset.as;m.remove();render()});
@@ -10454,7 +10459,7 @@ function partnerMyPage(){
    </div>
   </div>
   <div class="profileText">
-   <h1 class="profileName">${houseName()?esc(houseName()):'名前を決める'}</h1>
+   <h1 class="profileName">${houseName()?esc(myDisplayName()):'名前を決める'}</h1>
    ${id?`<button type="button" class="profileId" data-copy-friend-id="${esc(id)}">@${esc(id)}</button>`:'<button type="button" class="profileId profileIdEmpty" data-friend-id-edit>フレンドIDを決める</button>'}
    ${houseBio()?`<p class="profileBio">${esc(houseBio())}</p>`:''}
   </div>
@@ -11919,7 +11924,7 @@ function profileFriendCount(){return typeof socialFriends==='function'?socialFri
 function profileFriendId(){return typeof myFriendId==='function'?myFriendId():''}
 
 function profileHeadHtml(){
- const name=houseName();
+ const name=myDisplayName();
  const id=profileFriendId();
  const bio=houseBio();
  const active=data.members.filter(m=>!isDepartedMember(m)).length;
@@ -18111,6 +18116,11 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#4b7491;padding:
  * 機能は以前と同じ（家・ログアウト・バックアップ・復元・全削除）。アカウント削除だけ新しく足した。
  * ========================================================================== */
 function houseName(){return String(data.settings.systemName||'').trim()}
+// 家の名前は「雫月」のように「家」を付けずに持ち、画面に出すときに「雫月家」にする（Coffiest 指定）。
+// すでに「雫月家」と最後が家の名前は、そのまま（「雫月家家」にしない）。
+function houseLabel(name){const n=String(name||'').trim();return !n?'':/家$/.test(n)?n:n+'家'}
+// 自分の名前の出し方。DIDの家は「○○家」、パートナー（人）は名前そのまま。
+function myDisplayName(){return isPartnerAccount()?houseName():houseLabel(houseName())}
 function houseIcon(size=56){
  const icon=data.settings.systemIcon;
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
@@ -18493,7 +18503,7 @@ function openNoticeSettings(){
 
 function settingsPage(){
  const email=window.firebaseCurrentUser?.email||'';
- const name=houseName();
+ const name=myDisplayName();
  const backupAt=data.settings.lastBackupAt?dateTime(data.settings.lastBackupAt):'まだありません';
  const restoreAt=data.settings.lastRestoreAt?dateTime(data.settings.lastRestoreAt):'まだありません';
  return `<div class="setScreen">
@@ -18569,8 +18579,10 @@ function houseFormHtml({profile=false}={}){
   </button>
   <button type="button" class="houseClear" data-house-clear ${data.settings.systemIcon?'':'hidden'}>アイコンを外す</button>
   <input type="file" accept="image/*" data-house-file hidden>
-  <label for="houseNameInput">家の名前</label>
-  <input id="houseNameInput" maxlength="30" placeholder="例：雫月家" autocomplete="off" value="${esc(houseName())}">
+  ${isPartnerAccount()?`<label for="houseNameInput">名前</label>
+  <input id="houseNameInput" maxlength="30" placeholder="例：なおゆき" autocomplete="off" value="${esc(houseName())}">`
+  :`<label for="houseNameInput">家の名前</label>
+  <span class="houseNameField"><input id="houseNameInput" maxlength="30" placeholder="例：雫月" autocomplete="off" value="${esc(houseName().replace(/家$/,''))}"><span class="houseNameSuffix" aria-hidden="true">家</span></span>`}
   <p class="tiny muted houseHint">ホームやメニューに出る名前です。あとから設定でいつでも変えられます。</p>
   ${profile?`<label for="houseBioInput">自己紹介</label>
   <textarea id="houseBioInput" maxlength="150" rows="3" placeholder="この家のことを短く紹介する（150文字まで）">${esc(houseBio())}</textarea>
@@ -18609,7 +18621,8 @@ function bindHouseForm(root){
   bio.addEventListener('input',count);count();
  }
  state.read=()=>({
-  name:root.querySelector('#houseNameInput').value.trim(),
+  // DIDの家は、後ろの「家」は画面で付けるので、入れられても外して持つ
+  name:isPartnerAccount()?root.querySelector('#houseNameInput').value.trim():root.querySelector('#houseNameInput').value.trim().replace(/家+$/,'').trim(),
   icon:state.icon,
   ...(bio?{bio:[...bio.value.trim()].slice(0,150).join('')}:{})
  });
