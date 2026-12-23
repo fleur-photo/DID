@@ -9628,10 +9628,11 @@ async function ingestPartnerInbox(){
 /* ---------- フレンドID・シェア・探す ---------- */
 
 function openFriendIdEditor(){
- const m=modal('フレンドID',`
-  <p class="tiny muted">英数字と _ で4〜20文字</p>
+ const current=myFriendId();
+ const m=modal(current?'フレンドIDを変える':'フレンドID',`
+  <p class="tiny muted">英数字と _ で4〜20文字${current?'<br>変えると前のIDでは探せなくなり、ほかの人が使えるようになる。今のフレンドはそのまま。':''}</p>
   <div class="friendIdField"><span>@</span><input id="friendIdInput" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(myFriendId())}" placeholder="shizuku_house"></div>
-  <p class="houseError" id="friendIdError" role="alert" hidden></p>`,'決める');
+  <p class="houseError" id="friendIdError" role="alert" hidden></p>`,current?'変える':'決める');
  const input=m.querySelector('#friendIdInput');
  const error=m.querySelector('#friendIdError');
  const btn=m.querySelector('#modalSave');
@@ -9639,11 +9640,12 @@ function openFriendIdEditor(){
   const v=input.value.trim().replace(/^@/,'');
   const show=t=>{error.textContent=t;error.hidden=false};
   if(!/^[A-Za-z0-9_]{4,20}$/.test(v))return show('英数字と _ で4〜20文字にしてください。');
+  if(current&&v===current){m.remove();return}
   btn.disabled=true;
   try{
    await publishMyProfile();
    await social().claimFriendId(v);
-   m.remove();appToast('フレンドIDを決めました');render();
+   m.remove();appToast(current?'フレンドIDを変えました':'フレンドIDを決めました');render();
   }catch(e){
    show(e?.message==='taken'?'このIDはほかの人が使っています。':'決められませんでした。通信を確かめてください。');
    btn.disabled=false;
@@ -18189,6 +18191,7 @@ function settingsPage(){
   <div class="setGroup">
    ${settingsRow({action:'editHouse',icon:'house',tone:'blue',label:'家の名前',value:name?esc(name):'未設定'})}
    ${settingsRow({action:'editHouse',icon:'image',tone:'teal',label:'家のアイコン',value:data.settings.systemIcon?'設定済み':'未設定'})}
+   ${settingsRow({action:'editFriendId',icon:'atSign',tone:'gray',label:'フレンドID',value:myFriendId()?'@'+esc(myFriendId()):'未設定'})}
   </div>
 
   <h3 class="setGroupTitle">通知</h3>
@@ -22960,7 +22963,7 @@ async function actions(a){
   await archiveAbility(a.slice(14));
   return;
  }
-if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='navStyle'){openNavStyle();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
+if(a==='logout'&&cloudPhase==='ready'){await confirmLogout();return}if(a==='editHouse'){openHouseEditor();return}if(a==='editFriendId'){openFriendIdEditor();return}if(a==='appearance'){openAppearance();return}if(a==='noticeSettings'){openNoticeSettings();return}if(a==='navStyle'){openNavStyle();return}if(a==='deleteAccount'){openDeleteAccount();return}if(a==='retryCloud'){const user=window.firebaseCurrentUser;if(user){cloudUid=null;connectCloud(user)}return}if(a==='login'||a==='register'||a==='resetPassword'||a==='logout'){
   try{
     const api=window.firebaseAuthApi;
     const email=document.getElementById('authEmail')?.value.trim();
