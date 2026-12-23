@@ -17497,7 +17497,7 @@ function medicationMissedSection(records,packs){
   if(m.scheduleType!=='anytime')return false;
   const need=Number(m.dailyCount||0);
   if(!Number.isFinite(need)||need<=0)return false;
-  if(medicationMissedAnytimeSkip(m.id,day))return true;
+  if(medicationMissedAnytimeSkip(m.id,day))return false;
   return medicationScreenRecords(m.id,day).length<need;
  });
 
