@@ -11688,15 +11688,17 @@ function membersPage(){
 
 function abilitiesPage(){
  const items=abilityItems();
- const canCount=id=>data.members.filter(m=>!isDepartedMember(m)&&
-  Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status==='できる')).length;
+ // できる（○）と条件付き（△）の人数
+ const count=(id,status)=>data.members.filter(m=>!isDepartedMember(m)&&
+  Array.isArray(m.abilities)&&m.abilities.some(a=>a.id===id&&a.status===status)).length;
  return `<div class="profileGrid">
   ${gridAddTile('newAbility','項目を追加')}
   ${items.map(item=>`
-   <button type="button" class="gridTile gridTextTile" data-action="editAbility:${esc(item.id)}">
+   <button type="button" class="gridTile gridTextTile" data-action="editAbility:${esc(item.id)}"
+    aria-label="${esc(item.name)}、できる ${count(item.id,'できる')}人、条件付き ${count(item.id,'条件付き')}人">
     <span class="gridGlyph">${lu('listChecks','24px')}</span>
     <span class="gridTileName">${esc(item.name)}</span>
-    <span class="gridTileSub">できる ${canCount(item.id)}人</span>
+    <span class="gridTileSub">○ ${count(item.id,'できる')}　△ ${count(item.id,'条件付き')}</span>
    </button>`).join('')}
  </div>
  `;
