@@ -3585,6 +3585,16 @@ body:has(.talkRoomLayout){
  outline-offset:3px;
 }
 
+/* リアクションの設定：上に6つの場所、下に選べる絵文字の一覧 */
+html body .rpSlots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 4px}
+html body .rpSlot{height:48px;min-width:0;padding:0!important;border-radius:12px!important;font-size:24px;line-height:1;background:rgba(118,138,156,.1);border:2px solid transparent!important;color:inherit}
+html body .rpSlot.on{border-color:#3f6c8a!important;background:#fff}
+html.dark body .rpSlot.on{border-color:#8fb8d4!important;background:rgba(255,255,255,.08)}
+html body .rpHint{margin:0 0 8px}
+html body .rpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-bottom:16px}
+html body .rpEmoji{height:44px;min-width:0;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;font-size:24px;line-height:1;box-shadow:none!important}
+html body .rpEmoji.used{background:rgba(63,108,138,.14)!important}
+html.dark body .rpEmoji.used{background:rgba(143,184,212,.2)!important}
 </style>
 
 
@@ -13669,61 +13679,59 @@ function reactionChoices(){
  return latestReactionPreferences()?.choices||DEFAULT_REACTIONS;
 }
 
+// 設定で選べる絵文字の一覧（インスタやLINEのように、ここから選ぶ）
+const REACTION_TEMPLATES=[
+ '👍','❤️','😊','🙏','😢','🫶','🙅‍♂️','🥲','🙌','🆗',
+ '👏','😂','🥺','😭','😮','😳','🤔','😴','🎉','✨',
+ '💯','🔥','👀','💪','🙇','🤝','👌','🙆','✅','❌',
+ '⭕','❓','‼️','💤','🍀','🌸','☀️','🌙','☕','🍙'
+];
+
 function openReactionPreferences(area,id){
+ let choices=reactionChoices().slice();
+ let slot=0;
  const m=modal('リアクションの設定',`
-  <p class="tiny muted">全員で共有されます。</p>
-  <div class="reactionPreferenceGrid">
-   ${reactionChoices().map((emoji,i)=>`
-    <label>
-     ${i+1}
-     <input data-reaction-preference
-      value="${esc(emoji)}"
-      maxlength="32"
-      aria-label="絵文字 ${i+1}">
-    </label>
-   `).join('')}
+  <p class="tiny muted">長押しで出る6つを選ぶ。全員で共有される。</p>
+  <div class="rpSlots" role="radiogroup" aria-label="入れ替える場所"></div>
+  <p class="rpHint tiny muted" id="rpHint"></p>
+  <div class="rpGrid">
+   ${REACTION_TEMPLATES.map(emoji=>`<button type="button" class="rpEmoji" data-rp-emoji="${esc(emoji)}" aria-label="${esc(emoji)}">${esc(emoji)}</button>`).join('')}
   </div>
   <button type="button" class="ghost"
    id="resetReactionPreferences">初期設定に戻す</button>
  `);
 
- const inputs=[...m.querySelectorAll('[data-reaction-preference]')];
-
- m.querySelector('#resetReactionPreferences').onclick=()=>{
-  inputs.forEach((input,i)=>{
-   input.value=DEFAULT_REACTIONS[i];
-  });
+ const slots=m.querySelector('.rpSlots');
+ const draw=()=>{
+  slots.innerHTML=choices.map((emoji,i)=>`<button type="button" class="rpSlot${i===slot?' on':''}" role="radio" aria-checked="${i===slot}" data-rp-slot="${i}" aria-label="${i+1}番目：${esc(emoji)}">${esc(emoji)}</button>`).join('');
+  m.querySelector('#rpHint').textContent=(slot+1)+'番目を、下の一覧から選んだ絵文字に入れ替える';
+  m.querySelectorAll('[data-rp-emoji]').forEach(b=>b.classList.toggle('used',choices.includes(b.dataset.rpEmoji)));
  };
+ slots.onclick=event=>{
+  const b=event.target.closest('[data-rp-slot]');
+  if(!b)return;
+  slot=Number(b.dataset.rpSlot);
+  draw();
+ };
+ m.querySelector('.rpGrid').onclick=event=>{
+  const b=event.target.closest('[data-rp-emoji]');
+  if(!b)return;
+  const emoji=b.dataset.rpEmoji;
+  const at=choices.indexOf(emoji);
+  // すでに別の場所にある絵文字なら、場所を入れ替える（同じ絵文字が2つにならない）
+  if(at>=0)choices[at]=choices[slot];
+  choices[slot]=emoji;
+  slot=(slot+1)%choices.length;
+  draw();
+ };
+ m.querySelector('#resetReactionPreferences').onclick=()=>{
+  choices=DEFAULT_REACTIONS.slice();
+  slot=0;
+  draw();
+ };
+ draw();
 
  m.querySelector('#modalSave').onclick=async()=>{
-  const choices=inputs.map(input=>input.value.trim());
-
-  const segmenter=typeof Intl.Segmenter==='function'
-   ?new Intl.Segmenter('ja',{granularity:'grapheme'})
-   :null;
-
-  const invalidIndex=choices.findIndex(emoji=>
-   !emoji||
-   emoji.length>32||
-   !/[\p{Emoji_Presentation}\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u.test(emoji)||
-   (segmenter&&[...segmenter.segment(emoji)].length!==1)
-  );
-
-  if(invalidIndex!==-1){
-   appAlert((invalidIndex+1)+'番の欄に絵文字を1つ入力してください。');
-   inputs[invalidIndex].focus();
-   return;
-  }
-
-  const normalized=choices.map(emoji=>
-   emoji.normalize('NFC').replace(/[\uFE0E\uFE0F]/g,'')
-  );
-
-  if(new Set(normalized).size!==6){
-   appAlert('同じ絵文字が重複しています。異なる6種類を入力してください。');
-   return;
-  }
-
   const button=m.querySelector('#modalSave');
   button.disabled=true;
 
