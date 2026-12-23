@@ -7274,7 +7274,8 @@ html body .medScreen .medScreenTimingCards{overflow:hidden}
 html body .medScreen .medMissedNote{margin-left:8px;font-size:13px;font-weight:700;color:#a34f00}
 html.dark body .medScreen .medMissedNote{color:#f3b46b}
 html body .medScreen .medRow{position:relative;border-radius:0!important;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:56px;padding:4px 12px 4px 6px;background:transparent}
-html body .medScreen .medRow.counter{padding-left:16px}
+html body .medScreen .medRow.counter{padding-left:16px;grid-template-columns:minmax(0,1fr) auto}
+/* ↑ いつでもの薬は左の丸が無いので2列にする。3列のままだと「− 0/1 ＋」の欄が狭くなり、左の「次に飲める時刻」に重なっていた */
 html body .medScreen .medScreenTimingCards>.medRow+.medRow::before{content:"";position:absolute;top:0;left:58px;right:0;border-top:.5px solid rgba(60,60,67,.29);pointer-events:none}
 html body .medScreen .medRow.missed:not(.skipped){box-shadow:inset 4px 0 0 #e08a1e}
 html body .medScreen .medRow.skipped .medRowName b{color:#5f6b75;font-weight:600}
@@ -7297,6 +7298,8 @@ html body .medScreen .medRowMeta .medScreenInterval{display:inline;margin:0!impo
 html body .medScreen .medRowTag{font-weight:700;color:#46596a}
 html body .medScreen .medRowTag.warn{color:#a34f00}
 html body .medScreen .medRowLast{display:inline-flex;align-items:center;gap:4px}
+/* 「次に飲める時刻」は縮めて切らずに、入りきらない時は次の行へ送る */
+html body .medScreen .medRowMeta .medScreenInterval,html body .medScreen .medRowMeta .medRowLast{flex:none;white-space:nowrap}
 html body .medScreen .medRowLast .medScreenTime{position:relative;min-width:0!important;min-height:0!important;height:24px;padding:0 8px!important;font-size:13px!important}
 html body .medScreen .medRowLast .medScreenEditableTime::after{content:"";position:absolute;inset:-10px -4px}
 html body .medScreen .medRowLink{position:relative;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#3f6c8a;font-size:13px;font-weight:700;text-decoration:underline}
