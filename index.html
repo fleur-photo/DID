@@ -7062,6 +7062,7 @@ html body #modal.rlModal .rlSearch input,html body .rlModal.leaving .rlSearch in
 .rlStepper b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
 .rlAbility{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(118,138,156,.08)}
 .rlChips{display:flex;flex-wrap:wrap;gap:8px}
+.rlAbilitySeg{grid-template-columns:repeat(2,1fr)}
 .rlChip{position:relative;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1.5px solid rgba(79,125,156,.35);color:var(--ink);font-size:15px;font-weight:600}
 .rlChip::after{content:"";position:absolute;inset:-4px 0}
 .rlChip[aria-pressed="true"]{background:#3f6c8a;border-color:#3f6c8a;color:#fff}
@@ -22358,6 +22359,8 @@ function openFindMember(){
  ]);
  const abilities=abilityItems();
  const filters=new Set();
+ // できることの絞り込みで、条件付き（△）の人も入れるか
+ let abilityLoose=false;
  const recent={enabled:false,mode:'or',days:7,hours:12,count:5};
  let candidates=[];
  let pool=[];
@@ -22403,6 +22406,10 @@ function openFindMember(){
       </div>
      </div>
      ${abilities.length?`<div class="rlAbility" id="rl_abilityPanel" hidden>
+      <div class="rlSeg rlAbilitySeg" role="group" aria-label="条件付きの人を入れるか">
+       <button type="button" data-ability-loose="0" aria-pressed="true">○だけ</button>
+       <button type="button" data-ability-loose="1" aria-pressed="false">△も含む</button>
+      </div>
       <div class="rlChips" role="group" aria-label="できること（複数選べる）">${abilities.map(item=>`
        <button type="button" class="rlChip" data-ability="${esc(item.id)}" aria-pressed="false">${esc(item.name)}</button>`).join('')}
       </div>
@@ -22487,7 +22494,7 @@ function openFindMember(){
    (!gender||member.gender===gender)&&
    (!status||(status==='__unset__'?!member.availability:member.availability===status))&&
    [...filters].every(id=>Array.isArray(member.abilities)&&
-    member.abilities.some(a=>a.id===id&&(a.status==='できる'||a.status==='○')))
+    member.abilities.some(a=>a.id===id&&(a.status==='できる'||a.status==='○'||abilityLoose&&(a.status==='条件付き'||a.status==='△'))))
   ).sort((a,b)=>normalize(a.reading||a.name).localeCompare(normalize(b.reading||b.name),'ja'));
   pool=candidates.filter(member=>member.id!==data.currentMember);
 
@@ -22563,8 +22570,14 @@ function openFindMember(){
   const open=!m.querySelector('#rl_abilityPanel').hidden;
   pill.classList.toggle('on',filters.size>0);
   pill.setAttribute('aria-expanded',String(open));
-  get('rl_abilityText').textContent=filters.size?`できること ${filters.size}`:'できること';
+  get('rl_abilityText').textContent=filters.size?`できること ${filters.size}${abilityLoose?'（△も）':''}`:'できること';
+  m.querySelectorAll('[data-ability-loose]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.abilityLoose==='1')===abilityLoose)));
  }
+ m.querySelectorAll('[data-ability-loose]').forEach(b=>b.onclick=()=>{
+  abilityLoose=b.dataset.abilityLoose==='1';
+  drawAbility();
+  draw();
+ });
  if(m.querySelector('#rl_abilityPill'))get('rl_abilityPill').onclick=()=>{
   const panel=get('rl_abilityPanel');
   panel.hidden=!panel.hidden;
@@ -22573,6 +22586,7 @@ function openFindMember(){
  get('rl_reset').onclick=()=>{
   ['rl_q','rl_role','rl_gender','rl_status'].forEach(id=>get(id).value='');
   filters.clear();
+  abilityLoose=false;
   Object.assign(recent,{enabled:false,mode:'or',days:7,hours:12,count:5});
   m.querySelectorAll('[data-ability]').forEach(b=>b.setAttribute('aria-pressed','false'));
   drawAbility();
