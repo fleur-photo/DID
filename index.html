@@ -17476,7 +17476,8 @@ function medicationMissedSection(records,packs){
 
    members.forEach(m=>used.add(m.id));
    const state=medicationScreenSlot(members,timing,day).state;
-   if(state==='empty'||state==='skipped'){
+   // スキップした分は「飲まないと決めた」ので、飲み忘れには出さない
+   if(state==='empty'){
     cards.push(medicationScreenPack(pack,members,day));
    }
   }
@@ -17484,7 +17485,7 @@ function medicationMissedSection(records,packs){
   for(const m of candidates){
    if(used.has(m.id))continue;
    const state=medicationScreenSlot([m],timing,day).state;
-   if(state==='empty'||state==='skipped'){
+   if(state==='empty'){
     cards.push(medicationScreenIndividual(m,timing,day));
    }
   }
@@ -17496,7 +17497,7 @@ function medicationMissedSection(records,packs){
   if(m.scheduleType!=='anytime')return false;
   const need=Number(m.dailyCount||0);
   if(!Number.isFinite(need)||need<=0)return false;
-  if(medicationMissedAnytimeSkip(m.id,day))return true;
+  if(medicationMissedAnytimeSkip(m.id,day))return false;
   return medicationScreenRecords(m.id,day).length<need;
  });
 
