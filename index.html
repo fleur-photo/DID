@@ -6573,6 +6573,101 @@ html body #modal .filterSearch input{flex:1;border:0!important;background:transp
 .medNoticeRow>span{width:52px;font-weight:650}
 .medNoticeRow input{flex:1;max-width:160px}
 </style>
+<style id="partner-view" data-no-dark>
+/* ===== パートナーの画面（ホーム・履歴・人格の詳しい情報）=====
+ Apple の「ヘルスケア」「連絡先」と同じ作り：
+ ・大きな見出し（今出ている人）→ 小さな見出し＋角の丸いまとまった一覧（インセット・グループ）
+ ・行の区切りは文字の左端から始まる細い線。押せる行は押すと少し暗くなる
+ ・文字は大きさごとに字間を変える（大きい字は詰め、小さい字は少し広げる）
+ ・色はライト/ダークの両方をここで持つ（data-no-dark） */
+:root{--pv-surface:rgba(255,255,255,.72);--pv-edge:rgba(255,255,255,.9);--pv-sep:rgba(60,84,104,.14);--pv-ink:#1d3445;--pv-ink2:#4d6576;--pv-ink3:#6b7f8c;--pv-press:rgba(63,108,138,.08);--pv-chip:rgba(63,108,138,.1);--pv-ring:rgba(255,255,255,.95)}
+html.dark{--pv-surface:rgba(28,44,57,.66);--pv-edge:rgba(170,205,228,.14);--pv-sep:rgba(190,222,242,.12);--pv-ink:#e8f1f7;--pv-ink2:#b9cbd8;--pv-ink3:#93a8b7;--pv-press:rgba(168,203,226,.1);--pv-chip:rgba(168,203,226,.14);--pv-ring:rgba(40,62,80,.9)}
+html body .pvPage{display:flex;flex-direction:column;gap:0;padding-bottom:24px;color:var(--pv-ink)}
+html body .pvHero{position:relative;padding:16px 16px 18px;border-radius:24px;background:var(--pv-surface);border:1px solid var(--pv-edge);
+ -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 8px 28px rgba(44,71,91,.1)}
+html.dark body .pvHero{box-shadow:0 12px 30px rgba(0,0,0,.4)}
+html body .pvHeroBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px}
+html body .pvEyebrow{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--pv-ink3)}
+/* 家のページ：控えめな小さいガラスのボタン（押せる範囲は44pxを保つ） */
+html body button.ghost.pvPageLink{min-height:32px!important;padding:6px 10px 6px 14px!important;font-size:13px!important;font-weight:600;gap:2px;display:inline-flex;align-items:center;margin:-6px -6px -6px 0}
+html body button.ghost.pvPageLink::before{inset:calc(var(--mgb-border) / 2)}
+html body .pvHeroMain{display:flex;align-items:center;gap:16px}
+html body .pvHeroText{min-width:0;flex:1}
+html body .pvHeroName{margin:0;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--pv-ink);overflow-wrap:anywhere}
+html body .pvHeroSince{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--pv-ink2);font-variant-numeric:tabular-nums}
+html body .pvDot{margin:0 .3em;color:var(--pv-ink3)}
+html body .pvChips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+html body .pvChip{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:999px;background:var(--pv-chip);font-size:13px;font-weight:600;color:var(--pv-ink)}
+html body .pvReason{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--pv-chip);font-size:15px;line-height:1.5;color:var(--pv-ink);white-space:normal;overflow-wrap:anywhere}
+html body .pvActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+html body .pvActions>button{flex:1 1 140px;min-height:44px}
+/* アイコン：写真は押すと全画面。白い縁で背景から浮かせる */
+html body .pvAvatar{--pv-size:44px;flex:0 0 auto;width:var(--pv-size);height:var(--pv-size);border-radius:50%;padding:0!important;margin:0;border:0!important;
+ display:grid;place-items:center;overflow:hidden;background:var(--pv-chip)!important;box-shadow:0 0 0 2px var(--pv-ring),0 2px 8px rgba(44,71,91,.16)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:0!important;min-width:0!important;transition:transform .2s cubic-bezier(.25,1,.5,1)}
+html body button.pvAvatar{cursor:zoom-in}
+html body button.pvAvatar:active{transform:scale(.94)}
+html body button.pvAvatar::before,html body button.pvAvatar::after{display:none!important}
+html body .pvAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+html body .pvAvatarGlyph{font-size:calc(var(--pv-size) * .42);line-height:1;color:var(--pv-ink2)}
+html body .pvAvatarPopup{font-size:calc(var(--pv-size) * .42);font-weight:700;color:var(--pv-ink2)}
+/* 小さな見出し＋まとまった一覧 */
+html body .pvSectionTitle{margin:24px 16px 8px;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--pv-ink)}
+html body .pvSummary{margin:0 16px 10px;font-size:15px;line-height:1.5;color:var(--pv-ink2)}
+html body .pvGroup{border-radius:16px;background:var(--pv-surface);border:1px solid var(--pv-edge);overflow:hidden;
+ -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+html body .pvField{display:flex;flex-direction:column;gap:3px;padding:12px 16px;position:relative}
+html body .pvField+.pvField::before,html body .pvAbility+.pvAbility::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--pv-sep)}
+html body .pvFieldLabel{font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--pv-ink3)}
+html body .pvFieldValue{font-size:16px;line-height:1.55;color:var(--pv-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+html body .pvAbility{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;position:relative}
+html body .pvAbilityName{flex:1;min-width:0;font-size:16px;line-height:1.4;color:var(--pv-ink)}
+html body .pvAbilityName small{display:block;margin-top:2px;font-size:13px;color:var(--pv-ink3);white-space:pre-wrap;overflow-wrap:anywhere}
+html body .pvStatus{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:700;background:var(--pv-chip);color:var(--pv-ink)}
+html body .pvStatus○{background:rgba(52,150,110,.16);color:#1f7a55}
+html body .pvStatus△{background:rgba(214,150,40,.18);color:#9a6410}
+html body .pvStatus×{background:rgba(200,70,70,.14);color:#b23a3a}
+html.dark body .pvStatus○{color:#7fd6ae}html.dark body .pvStatus△{color:#f0c06a}html.dark body .pvStatus×{color:#ff9a90}
+/* 交代の行（画像3と同じ情報：アイコン・名前・時刻・理由・続いた長さ） */
+html body .pvRow{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;min-height:64px}
+html body .pvRow+.pvRow::before{content:"";position:absolute;top:0;left:72px;right:0;height:1px;background:var(--pv-sep)}
+html body button.pvRowMain{all:unset;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer;padding:4px 0;border-radius:8px;-webkit-tap-highlight-color:transparent}
+html body button.pvRowMain:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
+html body .pvRow:has(.pvRowMain:active){background:var(--pv-press)}
+html body .pvRowTitle{display:flex;align-items:baseline;gap:8px;min-width:0}
+html body .pvRowTitle b{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--pv-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .pvRowTime{font-size:13px;color:var(--pv-ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .pvRowSub{font-size:14px;line-height:1.4;color:var(--pv-ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html body .pvRowMeta{font-size:12px;color:var(--pv-ink3)}
+html body .pvRowAside{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--pv-ink3);font-variant-numeric:tabular-nums}
+html body .pvNow{padding:2px 8px;border-radius:999px;background:rgba(52,150,110,.14);color:#1f7a55;font-size:11px;font-weight:700}
+html.dark body .pvNow{color:#7fd6ae}
+html body .pvEmpty{margin:8px 16px;font-size:15px;line-height:1.5;color:var(--pv-ink3)}
+html body .pvEmptyState{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:48px 24px;color:var(--pv-ink3)}
+html body .pvEmptyState b{font-size:17px;color:var(--pv-ink)}
+html body .pvEmptyState p{margin:0;font-size:15px;line-height:1.5}
+/* 人格の詳しい情報のシート（連絡先のカードと同じく、大きなアイコンと名前を真ん中に） */
+html body .pvSheet{color:var(--pv-ink)}
+html body .pvSheetHead{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 18px}
+html body .pvSheetName{margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-align:center;overflow-wrap:anywhere}
+html body .pvNowBadge{padding:3px 10px;border-radius:999px;background:rgba(52,150,110,.14);color:#1f7a55;font-size:12px;font-weight:700}
+html.dark body .pvNowBadge{color:#7fd6ae}
+html body .pvSheet .pvSummary{margin:0 4px 12px;text-align:center}
+html body .pvSheet .pvSectionTitle{margin:20px 4px 8px}
+/* 全画面でアイコンを見る */
+.pvViewer{position:fixed;inset:0;z-index:60;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(56px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));
+ background:rgba(0,0,0,.97);opacity:0;transition:opacity .22s ease}
+.pvViewer.open{opacity:1}
+.pvViewer img{width:min(100%,560px);height:auto;max-height:78vh;object-fit:contain;border-radius:12px;transform:scale(.92);transition:transform .32s cubic-bezier(.25,1,.5,1)}
+.pvViewer.open img{transform:none}
+.pvViewerName{margin:0;color:#fff;font-size:17px;font-weight:600}
+.pvViewerClose{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;width:44px;height:44px;border-radius:50%!important;border:0;display:grid;place-items:center;color:#fff!important;
+ background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.storyItem.storyActive .storyRing{box-shadow:0 0 0 3px var(--lg-accent)}
+@media (prefers-reduced-motion:reduce){.pvViewer,.pvViewer img,html body .pvAvatar{transition:opacity .2s ease!important;transform:none!important}}
+@media (prefers-reduced-transparency:reduce){html body .pvHero,html body .pvGroup{background:var(--lg-glass-strong);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){html body .pvHero,html body .pvGroup{border-color:var(--pv-ink3)}}
+</style>
 <style id="memoria-glass-button" data-no-dark>
 /* From Uiverse.io by shokat_2650 - https://uiverse.io/shokat_2650/massive-snail-29
    MIT License, Copyright (c) shokat_2650 (Shokat Javed)
@@ -9679,6 +9774,20 @@ function shareMember(m,withPhoto){
  return {id:m.id,name:m.name||'',icon:String(m.icon||'').slice(0,4),photo};
 }
 
+// 人格に登録されていること（プロフィール・できること）を、見せる用にまとめる。
+function shareProfile(m){
+ const cut=v=>typeof v==='string'?v.trim().slice(0,1500):'';
+ const items=abilityItems();
+ const abilities=(Array.isArray(m.abilities)?m.abilities:[]).map(a=>({name:items.find(x=>x.id===a.id)?.name||'',status:cut(a.status),note:cut(a.note)})).filter(a=>a.name&&(a.status||a.note));
+ const mbtiRec=(Array.isArray(m.mbtiHistory)?m.mbtiHistory:[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+ const out={reading:cut(m.reading),gender:cut(m.gender),age:cut(m.age),role:cut(m.role||(Array.isArray(m.roles)?m.roles.join('、'):'')),
+  likes:cut(m.likes),dislikes:cut(m.dislikes),switchScenes:cut(m.switchScenes),remarks:cut(m.remarks??m.profile),introduction:cut(m.introduction),
+  availability:cut(m.availability),availabilityNote:cut(m.availabilityNote),presence:cut(m.presence),
+  mbti:mbtiRec?.type?mbtiRec.type+(mbtiRec.suffix?'-'+mbtiRec.suffix:''):'',instantSwitch:!!m.instantSwitch,abilities};
+ for(const k of Object.keys(out))if(out[k]===''||out[k]===false||(Array.isArray(out[k])&&!out[k].length))delete out[k];
+ return out;
+}
+
 function sharePayload(viewer){
  const {partnerDefaulted,...allow}=shareSettingsFor(viewer);
  const me=myUid();
@@ -9694,7 +9803,7 @@ function sharePayload(viewer){
  }
  const members=data.members.filter(m=>!isDepartedMember(m));
  if(allow.members||link?.canSwitches){
-  out.members=members.map(m=>shareMember(m,allow.members&&members.length<=40));
+  out.members=members.map(m=>({...shareMember(m,allow.members&&members.length<=40),...(allow.details?{profile:shareProfile(m)}:{})}));
  }
  if(allow.details&&current){
   const pick={};
@@ -9703,11 +9812,11 @@ function sharePayload(viewer){
    if(typeof v==='string'&&v.trim()&&v.length<=1500)pick[k]=v;
    else if(Array.isArray(v)&&v.every(x=>typeof x==='string')&&v.join('').length<=1500)pick[k]=v;
   }
-  out.details={memberId:current.id,mind:state.last?.mind||'',body:state.last?.body||'',method:state.last?.method||'',fields:pick};
+  out.details={memberId:current.id,mind:state.last?.mind||'',body:state.last?.body||'',method:state.last?.method||'',memo:String(state.last?.memo||'').slice(0,1500),fields:pick,profile:shareProfile(current)};
  }
  if(allow.switches){
   out.switches=data.switches.slice().sort(compareSwitchHistory).slice(0,60).map(r=>({
-   when:r.when,timeUnknown:!!r.timeUnknown,to:r.to,name:memberName(r.to),mind:r.mind||'',body:r.body||'',method:r.method||'',by:r.recordedByName||''}));
+   when:r.when,timeUnknown:!!r.timeUnknown,to:r.to,name:memberName(r.to),mind:r.mind||'',body:r.body||'',method:r.method||'',memo:String(r.memo||'').slice(0,300),by:r.recordedByName||''}));
   out.popups=popupList().slice().sort((a,b)=>popupSortMs(b)-popupSortMs(a)).slice(0,20).map(p=>({start:p.start,end:p.end,status:p.status,count:popupCount(p)}));
  }
  // 服薬は医療の情報なので、パートナー以外（ただのフレンド）には、設定に関係なく絶対に送らない。
@@ -9720,6 +9829,11 @@ function sharePayload(viewer){
    doses:allow.meds?data.doses.filter(r=>{const d=medicationDoseDay(r);return d===medicationDay()||d===memoShift(medicationDay(),-1)})
     .slice(-200).map(r=>({med:r.med,timing:r.timing,status:r.status,day:medicationDoseDay(r),when:r.when||'',by:r.recordedByName||''})):[]
   };
+ }
+ // 1つの写しは1MBまで（Firestore の決まり）。大きすぎる時は、人格の写真から外していく。
+ const size=()=>new Blob([JSON.stringify(out)]).size;
+ if(size()>900000&&Array.isArray(out.members)){
+  for(const m of out.members.slice().sort((a,b)=>(b.photo||'').length-(a.photo||'').length)){if(size()<=900000)break;m.photo=''}
  }
  return out;
 }
@@ -10160,7 +10274,10 @@ function friendStoryRow(){
  return `<div class="storyRow" role="list" aria-label="フレンドの今出ている人格">${items.map(({uid,share})=>{
   const c=share.current;
   const face=c.popup?'<span class="popupAvatar">?</span>':validMemberPhoto(c.photo)?`<img class="memberPhoto" src="${esc(c.photo)}" alt="">`:esc(c.icon||'☾');
-  return `<button type="button" class="storyItem" role="listitem" data-friend-open="${esc(uid)}"><span class="storyRing"><span class="storyFace">${face}</span></span><b>${esc(c.popup?'ポップアップ中':c.name||'—')}</b><small>${esc(socialName(uid))}</small></button>`;
+  // パートナーで支えている家が2つ以上ある時は、押すとホームに出す家を切り替える（家の切り替えボタンの代わり）
+  const pick=isPartnerAccount()&&supportedHouses().length>1&&supportedHouses().some(l=>l.did===uid);
+  const on=pick&&partnerHouse()?.did===uid;
+  return `<button type="button" class="storyItem${on?' storyActive':''}" role="listitem" ${pick?`data-pv-house="${esc(uid)}" aria-pressed="${on}"`:`data-friend-open="${esc(uid)}"`}><span class="storyRing"><span class="storyFace">${face}</span></span><b>${esc(c.popup?'ポップアップ中':c.name||'—')}</b><small>${esc(socialName(uid))}</small></button>`;
  }).join('')}</div>`;
 }
 
@@ -10398,29 +10515,120 @@ function partnerHouseSwitcher(){
  return `<div class="partnerHouses" role="tablist" aria-label="今見ている家">${list.map(l=>`<button type="button" role="tab" class="partnerHouse ${l.did===cur?.did?'active':''}" aria-selected="${l.did===cur?.did}" data-partner-house="${esc(l.did)}">${socialIcon(l.did,28)}<span>${esc(socialName(l.did))}</span></button>`).join('')}</div>`;
 }
 
+/* ---------- パートナーの画面の共通部品（Apple の「ヘルスケア」「連絡先」に寄せた、まとまった一覧） ----------
+ * pv で始まる名前は、パートナーの画面だけで使う部品。
+ * ・人格のアイコンは押すと全画面で見られる（写真がある時）。
+ * ・人格の行を押すと、その人格に登録されていることを全部見られるシートが開く。 */
+function pvShare(){const link=partnerHouse();return {link,share:link?socialState().shares[link.did]||null:null}}
+function pvMembers(share){return new Map((Array.isArray(share?.members)?share.members:[]).map(m=>[m.id,m]))}
+function pvAvatar(m,size=44,{popup=false}={}){
+ if(popup)return `<span class="pvAvatar pvAvatarPopup" style="--pv-size:${size}px" aria-hidden="true">?</span>`;
+ const photo=validMemberPhoto(m?.photo)?m.photo:'';
+ const inner=photo?`<img src="${esc(photo)}" alt="">`:`<span class="pvAvatarGlyph">${esc(String(m?.icon||'').trim()||'☾')}</span>`;
+ return photo
+  ?`<button type="button" class="pvAvatar" style="--pv-size:${size}px" data-pv-zoom="${esc(m.id||'')}" aria-label="${esc(m?.name||'')}のアイコンを大きく見る">${inner}</button>`
+  :`<span class="pvAvatar" style="--pv-size:${size}px" aria-hidden="true">${inner}</span>`;
+}
+// 交代が続いた長さ（次の交代までの時間）。いちばん新しい交代は、今まで続いている長さ。
+function pvDuration(fromIso,toIso){
+ const a=Date.parse(fromIso),b=toIso?Date.parse(toIso):Date.now();
+ if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return '';
+ const min=Math.floor((b-a)/60000),d=Math.floor(min/1440),h=Math.floor(min/60)%24,m=min%60;
+ return d?`${d}日${h}時間`:h?`${h}時間${m}分`:`${m}分`;
+}
+function pvWhen(r){return r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString())}
+// 交代の1行（ホームと履歴で同じ見た目）
+function pvSwitchRow(r,i,list,members){
+ const m=members.get(r.to)||{id:r.to,name:r.name};
+ // 次の交代＝この行より新しい行のうち、時刻が分かっているいちばん近いもの（時刻不明の行は飛ばす）
+ const newer=list.slice(0,i).reverse().find(x=>!x.timeUnknown)||null;
+ const dur=r.timeUnknown?'':pvDuration(r.when,newer?newer.when:null);
+ const ongoing=!r.timeUnknown&&!newer&&r.to===pvShare().share?.current?.id;
+ const reason=[r.method,r.memo].map(x=>String(x||'').trim()).filter(Boolean).join('　');
+ const cond=[r.mind?'心 '+r.mind:'',r.body?'体 '+r.body:''].filter(Boolean).join('　');
+ return `<div class="pvRow pvSwitchRow">
+  ${pvAvatar({...m,name:m.name||r.name},44)}
+  <button type="button" class="pvRowMain" data-pv-member="${esc(r.to||'')}" aria-label="${esc(r.name||m.name||'')}の詳しい情報">
+   <span class="pvRowTitle"><b>${esc(r.name||m.name||'不明')}</b><span class="pvRowTime">${esc(pvWhen(r))}</span></span>
+   ${reason?`<span class="pvRowSub">${esc(reason)}</span>`:''}
+   ${cond||r.by?`<span class="pvRowMeta">${esc([cond,r.by?r.by+'が記録':''].filter(Boolean).join('　'))}</span>`:''}
+  </button>
+  <span class="pvRowAside">${ongoing?`<span class="pvNow">継続中</span>`:''}${dur?`<span>${esc(dur)}</span>`:r.timeUnknown?'<span>—</span>':''}</span>
+ </div>`;
+}
+// 人格に登録されていることを、Apple のまとまった一覧で全部並べる
+function pvProfileHtml(p){
+ if(!p)return '';
+ const summary=[p.reading?'〔'+p.reading+'〕':'',p.gender,p.age?(/[歳才]$/.test(p.age)?p.age:p.age+'歳'):'',p.role,p.mbti].filter(Boolean);
+ const rows=[['好き',p.likes],['苦手',p.dislikes],['交代シーン',p.switchScenes],['備考',p.remarks],['他己紹介',p.introduction],
+  ['呼び出し',[p.availability,p.availabilityNote].filter(Boolean).join('　')],['今いるか',p.presence],['瞬時交代',p.instantSwitch?'あり':'']].filter(([,v])=>String(v||'').trim());
+ const mark={'できる':'○','できない':'×','条件付き':'△'};
+ const abil=Array.isArray(p.abilities)?p.abilities:[];
+ return `${summary.length?`<p class="pvSummary">${summary.map(esc).join('<span class="pvDot">・</span>')}</p>`:''}
+ ${rows.length?`<div class="pvGroup">${rows.map(([k,v])=>`<div class="pvField"><span class="pvFieldLabel">${esc(k)}</span><span class="pvFieldValue">${esc(String(v).trim())}</span></div>`).join('')}</div>`:''}
+ ${abil.length?`<h3 class="pvSectionTitle">できること</h3><div class="pvGroup">${abil.map(a=>`<div class="pvAbility"><span class="pvAbilityName">${esc(a.name)}${a.note?`<small>${esc(a.note)}</small>`:''}</span>${a.status?`<span class="pvStatus pvStatus${esc(mark[a.status]||'')}" aria-label="${esc(a.status)}">${esc(mark[a.status]||a.status)}</span>`:''}</div>`).join('')}</div>`:''}`;
+}
+// 全画面でアイコンを見る（暗い背景に大きく。どこを押しても・左上のバツでも閉じる）
+function openImageViewer(src,label=''){
+ if(!validMemberPhoto(src))return;
+ document.getElementById('pvViewer')?.remove();
+ const v=document.createElement('div');
+ v.id='pvViewer';v.className='pvViewer';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',label||'アイコン');
+ v.innerHTML=`<button type="button" class="pvViewerClose" aria-label="閉じる">${lu('x','22px')}</button><img src="${esc(src)}" alt="${esc(label)}">${label?`<p class="pvViewerName">${esc(label)}</p>`:''}`;
+ const close=()=>{v.classList.remove('open');setTimeout(()=>v.remove(),220);document.removeEventListener('keydown',key)};
+ const key=e=>{if(e.key==='Escape')close()};
+ v.addEventListener('click',close);document.addEventListener('keydown',key);
+ document.body.appendChild(v);requestAnimationFrame(()=>v.classList.add('open'));
+ v.querySelector('.pvViewerClose').focus();
+}
+// 人格の詳しい情報のシート
+function openPartnerMember(memberId){
+ const {link,share}=pvShare();
+ if(!link||!share)return;
+ const m=pvMembers(share).get(memberId)||(share.current?.id===memberId?share.current:null);
+ if(!m){appAlert('この人格の情報は見せてもらっていません。');return}
+ const p=m.profile||(share.details?.memberId===memberId?share.details.profile:null);
+ const isNow=share.current?.id===memberId&&!share.current.popup;
+ const md=modal('',`<div class="pvSheet">
+  <div class="pvSheetHead">${pvAvatar(m,96)}<h2 class="pvSheetName">${esc(m.name||'')}</h2>${isNow?`<span class="pvNowBadge">今出ている</span>`:''}</div>
+  ${p?pvProfileHtml(p):'<p class="pvEmpty">詳しい情報は見せてもらっていません。</p>'}
+ </div>`,'閉じる');
+ md.querySelector('#modalSave')?.closest('.actions')?.remove();
+}
+
 function partnerHomePage(){
- const link=partnerHouse();
- const share=link?socialState().shares[link.did]:null;
+ const list=supportedHouses();
+ if(!list.length)return head('ホーム','')+friendStoryRow()+`<div class="pvEmptyState">${lu('house','40px')}<b>まだ支えている家はありません</b><p>家のアカウントから「パートナーにする」と、ここにその家の様子が出ます。</p></div>`;
+ const {link,share}=pvShare();
+ const members=pvMembers(share);
  const c=share?.current;
- const recent=(share?.switches||[]).slice(0,8);
- return head('ホーム','支えている家の様子')+friendStoryRow()+partnerHouseSwitcher()+(link?`
-  <section class="hero currentCard partnerCurrent">
-   <div class="currentLabel">${esc(socialName(link.did))} の今</div>
-   <div class="currentProfile">
-    <div class="currentAvatar">${c?.popup?'<span class="popupAvatar">?</span>':c?(validMemberPhoto(c.photo)?`<img class="memberPhoto" src="${esc(c.photo)}" alt="">`:esc(c.icon||'☾')):'—'}</div>
-    <div class="currentDetails">
-     <div class="currentName">${c?(c.popup?'ポップアップ中':esc(c.name)):'見せていません'}</div>
-     ${c?.since?`<div class="currentSince">${esc(popupDayTime(new Date(c.since).toISOString()))} から</div>`:''}
-     ${share?.details?`<div class="currentCondition"><span>心 ${esc(share.details.mind||'—')}</span><span>体 ${esc(share.details.body||'—')}</span></div>`:''}
-    </div>
-   </div>
-   <div class="currentActions">
-    ${link.canSwitches?`<button class="primary" data-partner-switch>${lu('plus','16px')} 交代を記録</button>`:''}
-    ${link.canMeds?`<button class="currentSearch" data-go="meds">${lu('pill','16px')} 服薬を記録</button>`:''}
-    <button class="currentSearch" data-friend-open="${esc(link.did)}">家のページ</button>
-   </div>
+ const det=share?.details;
+ const cm=c&&!c.popup?{...(members.get(c.id)||{}),...c}:null;
+ const profile=cm?(members.get(cm.id)?.profile||(det?.memberId===cm.id?det.profile:null)):null;
+ const since=c?.since?Date.parse(c.since):NaN;
+ const sinceText=Number.isFinite(since)?`${popupDayTime(new Date(since).toISOString())} から`:c&&!c.popup?'交代した時刻は不明':'';
+ const elapsed=Number.isFinite(since)?pvDuration(c.since):'';
+ const switches=Array.isArray(share?.switches)?share.switches:null;
+ const recent=(switches||[]).slice(0,8);
+ const reason=det&&cm&&det.memberId===cm.id?[det.method,det.memo].map(x=>String(x||'').trim()).filter(Boolean):[];
+ const chips=det&&cm&&det.memberId===cm.id?[['心',det.mind],['体',det.body]].filter(([,v])=>v):[];
+ const actions=[link.canSwitches?`<button type="button" class="primary" data-partner-switch>${lu('plus','16px')} 交代を記録</button>`:'',link.canMeds?`<button type="button" class="ghost" data-go="meds">${lu('pill','16px')} 服薬を記録</button>`:''].filter(Boolean);
+ return head('ホーム','')+friendStoryRow()+`<div class="pvPage">
+  <section class="pvHero" aria-label="${esc(socialName(link.did))}の今">
+   <div class="pvHeroBar"><span class="pvEyebrow">${esc(socialName(link.did))}の今</span>
+    <button type="button" class="ghost pvPageLink" data-friend-open="${esc(link.did)}">家のページ${lu('chevronRight','14px')}</button></div>
+   ${c?`<div class="pvHeroMain">${c.popup?pvAvatar(null,88,{popup:true}):pvAvatar(cm,88)}
+    <div class="pvHeroText"><h2 class="pvHeroName">${c.popup?'ポップアップ中':esc(cm?.name||'')}</h2>
+     ${sinceText?`<p class="pvHeroSince">${esc(sinceText)}${elapsed?`<span class="pvDot">・</span>${esc(elapsed)}`:''}</p>`:''}
+     ${chips.length?`<p class="pvChips">${chips.map(([k,v])=>`<span class="pvChip">${k} ${esc(v)}</span>`).join('')}</p>`:''}</div></div>
+    ${reason.length?`<p class="pvReason">${reason.map(esc).join('<br>')}</p>`:''}`
+   :`<p class="pvEmpty">今出ている人格は、見せてもらっていません。</p>`}
+   ${actions.length?`<div class="pvActions">${actions.join('')}</div>`:''}
   </section>
-  <section class="card"><h2>最近の交代</h2>${recent.length?recent.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span>${r.by?`<small>${esc(r.by)}が記録</small>`:''}</div>`).join(''):'<div class="empty">交代の履歴は見せてもらっていません。</div>'}</section>`:'');
+  ${profile?`<h3 class="pvSectionTitle">プロフィール</h3>${pvProfileHtml(profile)}`:''}
+  <h3 class="pvSectionTitle">最近の交代</h3>
+  ${switches?(recent.length?`<div class="pvGroup">${recent.map((r,i)=>pvSwitchRow(r,i,recent,members)).join('')}</div>`:'<p class="pvEmpty">まだ交代の記録はありません。</p>'):'<p class="pvEmpty">交代の履歴は見せてもらっていません。</p>'}
+ </div>`;
 }
 
 function partnerHistoryPage(){
@@ -10494,6 +10702,23 @@ function openPartnerSwitch(){
   catch{appAlert('記録できませんでした。許可が取り消されたか、通信が切れています。')}
  };
 }
+
+// パートナーの画面：アイコンを押すと全画面、人格の行を押すと詳しい情報（シートの中からも押せる）
+document.addEventListener('click',e=>{
+ const z=e.target.closest('[data-pv-zoom]');
+ if(z){
+  e.stopPropagation();
+  const {share}=pvShare();
+  const id=z.dataset.pvZoom;
+  const m=pvMembers(share).get(id)||(share?.current?.id===id?share.current:null);
+  if(m)openImageViewer(m.photo,m.name||'');
+  return;
+ }
+ const r=e.target.closest('[data-pv-member]');
+ if(r&&!r.closest('#modal')){openPartnerMember(r.dataset.pvMember);return}
+ const h=e.target.closest('[data-pv-house]');
+ if(h){data.settings.partnerHouse=h.dataset.pvHouse;save();render()}
+},true);
 
 // パートナー用の画面とボタン。DIDの画面と同じ data-* を使い、document でまとめて受ける。
 document.addEventListener('click',async e=>{
