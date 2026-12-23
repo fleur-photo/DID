@@ -5189,6 +5189,7 @@ html.dark body .rpEmoji.used{background:rgba(143,184,212,.2)!important}
 .friendRequestsBtn{width:100%;display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:8px;background:#fff7e6;color:#9a5b00}
 .shareCard{display:grid;justify-items:center;gap:8px;text-align:center}
 .shareQr{width:220px;height:220px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line)}
+.shareQrError{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#3a5566;font-size:14px}.shareQrError small{color:#6b7f8c;font-size:11px;word-break:break-all}
 .shareQr svg{width:100%;height:100%;display:block}
 .shareActions{justify-content:center;margin-top:10px}
 .shareToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
@@ -9813,7 +9814,13 @@ async function openProfileShare(){
  m.querySelector('#shareCopyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);appToast('リンクをコピーしました')}catch{appAlert(url)}};
  m.querySelector('#shareScan').onclick=()=>{m.remove();openQrScanner()};
  m.querySelector('[data-copy-friend-id]').onclick=async()=>{try{await navigator.clipboard.writeText('@'+id);appToast('コピーしました')}catch{}};
- try{m.querySelector('#shareQr').innerHTML=await social().qrSvg(url)}catch{m.querySelector('#shareQr').textContent='QRコードを作れませんでした'}
+ const box=m.querySelector('#shareQr');
+ // 作れなかった時は、もう一度試すボタンと、原因を書いた小さな文字を出す（画面写真で原因が分かるように）。
+ const draw=async()=>{
+  try{box.innerHTML=await social().qrSvg(url)}
+  catch(e){box.innerHTML=`<div class="shareQrError"><span>QRコードを作れませんでした</span><button type="button" class="ghost small" data-qr-retry>${lu('rotateCw','16px')} もう一度</button><small>${esc(String(e?.message||e).slice(0,80))}</small></div>`;box.querySelector('[data-qr-retry]').onclick=draw}
+ };
+ await draw();
 }
 
 // QRコードの読み込み（Coffiest 指定：インスタと同じく全画面のカメラ。左上にバツ、まん中に枠、左下に写真から選ぶボタン）
