@@ -2,6 +2,7 @@
 // 自分の記録（users/{uid}）とは別の場所（profiles・friendships・shares・chats など）を使う。
 // 画面（index.html）からは window.memoriaSocial 経由で使い、変化があると "social-changed" を送る。
 
+import QR from "qrcode";
 import { db } from "./firebase.js";
 import {
   collection,
@@ -408,8 +409,9 @@ export async function removeSocialData(uid) {
 
 // プロフィールのQRコード（SVG）。中身は「このアプリのURL#add=フレンドID」。
 // iPhone のカメラで読んでも、アプリ内の読み取りでも、フレンド申請の画面が開く。
+// QRコードを作る部品は、あとから読み込むと、通信や更新のタイミングで読み込みに失敗することがあるので、
+// アプリ本体に最初から入れておく（数十KBと小さい）。
 export async function qrSvg(text) {
-  const QR = await import("qrcode");
   return QR.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1f4456", light: "#ffffff" } });
 }
 
