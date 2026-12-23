@@ -208,7 +208,7 @@
 /* MEMORIA information cards */
 .homeInfoCards{
  display:grid;
- grid-template-rows:repeat(3,minmax(0,1fr));
+ grid-template-rows:repeat(4,minmax(0,1fr));
  gap:10px;
  min-width:0;
 }
@@ -6742,6 +6742,8 @@ html body .homeInfoCards{gap:0;background:#fff;border:0;border-radius:var(--list
 html body .homeInfoCards>.homeInfoCard{border:0;border-radius:0;background:transparent;box-shadow:none;transition:background-color .12s ease-out}
 html body .homeInfoCards>.homeInfoCard+.homeInfoCard{border-top:1px solid var(--list-sep)}
 html body .homeInfoCards>.homeInfoCard:active{background:var(--list-press);transition:none}
+/* ダークでは、となりの「今の人」のカードと同じ色にそろえる（自動の色だとほぼ黒になるため） */
+html.dark body .homeInfoCards{background:rgba(28,44,57,.62);border:1px solid rgba(214,232,245,.1)}
 /* 共有メモ：「必ずやること」などの区切りに線を入れる */
 html body .sharedBox .memoGroup+.memoGroup{border-top:1px solid var(--list-sep);padding-top:10px;margin-top:10px}
 /* 病院・連絡先の一覧：1件ずつのカードをやめ、1つの箱にまとめる */
@@ -6962,21 +6964,6 @@ html body .sm2List>li:last-child .sm2Text,html body .sm2List>li:last-child .sm2E
 @media(prefers-reduced-motion:reduce){html body .sm2Chevron,html body .sm2Swipe{transition:none!important}}
 
 /* 通院メモ（ホームの右の列）と、暮らし・病院・連絡先の小さなボタン */
-html body .homeSide{display:flex;flex-direction:column;gap:8px;min-width:0}
-html body .homeSide>.homeInfoCards{display:grid;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-html body .homeSide .homeInfoCard{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:6px 2px!important;text-align:center}
-html body .homeSide .homeInfoCards>.homeInfoCard+.homeInfoCard{border-top:0;border-left:1px solid var(--list-sep)}
-html body .homeSide .homeInfoIcon{width:26px;height:26px;font-size:16px;border-radius:8px}
-html body .homeSide .homeInfoTitle{flex:none;font-size:11px;font-weight:600;white-space:nowrap}
-html body .visitHome{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;min-height:120px;margin:0;padding:12px!important;border:0!important;border-radius:var(--list-radius)!important;background:#fff!important;box-shadow:0 4px 15px rgba(78,112,137,.04)!important;color:var(--ink);text-align:left}
-html body .visitHome:active{background:var(--list-press)!important}
-html body .visitHomeHead{display:flex;align-items:center;gap:6px;font-size:14px}
-html body .visitHomeIcon{display:grid;place-items:center;color:#427695}
-html body .visitHomeCount{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:11px;background:#427695;color:#fff;font-size:12px;font-weight:700;text-align:center}
-html body .visitHomeList{display:flex;flex-direction:column;gap:4px;min-width:0}
-html body .visitHomeList span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.4;padding-left:10px;position:relative}
-html body .visitHomeList span::before{content:"";position:absolute;left:0;top:.6em;width:4px;height:4px;border-radius:50%;background:#7fa6bf}
-html body .visitHomeEmpty{font-size:12px;color:var(--muted,#6b7f8e);line-height:1.5}
 html body .visitTabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 html body .visitTabs button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px!important;border-radius:18px!important;border:1px solid #cfe0eb!important;background:transparent!important;color:#36596f;font-size:14px;font-weight:600}
 html body .visitTabs button.on{background:#427695!important;border-color:#427695!important;color:#fff}
@@ -10456,7 +10443,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
   <button class="currentPopup" data-popup="menu"><span class="popupMini" aria-hidden="true">?</span> ポップアップ記録</button>
   <button class="currentSearch" data-action="findMember">${lu('search','16px')} 呼び出す人を探す</button>
  </div>
-</section>`}<div class="homeSide">${visitHomeCard()}<div class="homeInfoCards">
+</section>`}<div class="homeInfoCards">
  ${[
   ['life',lu('house','1em'),'暮らしのこと'],
   ['hospital',lu('cross','1em',true),'病院'],
@@ -10467,14 +10454,15 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
     <rect x="3" y="4" width="18" height="16" rx="3"/>
     <circle cx="9" cy="10" r="2.3"/>
     <path d="M5.5 16c0-4 7-4 7 0M15 9h3M15 13h3"/>
-    </svg>`,'連絡先']
+    </svg>`,'連絡先'],
+  ['visit',lu('clipboardList','1em'),'病院メモ']
  ].map(([key,icon,title])=>`
-  <button class="homeInfoCard" data-view-info="${key}" aria-label="${title}">
+  <button class="homeInfoCard" ${key==='visit'?'data-visit-open':`data-view-info="${key}"`} aria-label="${title}">
    <span class="homeInfoIcon">${icon}</span>
-   <span class="homeInfoTitle">${title==='暮らしのこと'?'暮らし':title}</span>
+   <span class="homeInfoTitle">${title}</span>
   </button>
  `).join('')}
-</div></div></div>${homeTodayHistory()}`}
+</div></div>${homeTodayHistory()}`}
 
 function switchStateUpdateBadge(record){
  if(!record.from || !record.to || record.from!==record.to || !data.members.some(m=>m.id===record.to)){
@@ -10868,14 +10856,6 @@ function visitCurrentTab(){
   visitHospital=[...tabs].sort((a,b)=>open(b.id)-open(a.id))[0].id;
  }
  return visitHospital;
-}
-function visitHomeCard(){
- const open=visitNotes().filter(n=>!n.done).sort((a,b)=>new Date(a.at)-new Date(b.at));
- return `<button type="button" class="visitHome" data-visit-open aria-label="通院メモ（まだ話していないこと ${open.length}件）">
-  <span class="visitHomeHead"><span class="visitHomeIcon">${lu('clipboardList','18px')}</span><b>通院メモ</b>${open.length?`<span class="visitHomeCount">${open.length}</span>`:''}</span>
-  ${open.length?`<span class="visitHomeList">${open.slice(0,3).map(n=>`<span>${esc(n.text.split('\n')[0])}</span>`).join('')}</span>`
-   :'<span class="visitHomeEmpty">通院で伝えたいことを書いておく</span>'}
- </button>`;
 }
 function visitFromName(){
  const id=visitFromAuthor===null?data.currentMember:visitFromAuthor;
