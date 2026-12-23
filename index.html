@@ -14285,9 +14285,7 @@ function openReactionMenu(area,id){
  );
 
  const m=modal('メッセージの操作',`
-  <div class="reactionMenuPreview">
-   ${esc(visibleMessageBody(area,target))}
-  </div>
+  <div class="reactionMenuPreview">${esc(String(visibleMessageBody(area,target)||'').trim())}</div>
 
   <div class="reactionMenuChoices"
    ${cancelled?'style="display:none"':''}>
@@ -14999,17 +14997,7 @@ function openMemoSearch(){
 
   results.innerHTML=matches.length
    ?matches.map(n=>`
-    <button type="button"
-     class="memoKeywordResult"
-     data-memo-search-result="${esc(n.id)}">
-     <span class="memoKeywordResultMeta">
-      ${esc(dateTime(n.when))}
-      ・${esc(memberName(n.author))}
-     </span>
-     <span class="memoKeywordResultBody">
-      ${esc(visibleMessageBody('memo',n))}
-     </span>
-    </button>
+    <button type="button" class="memoKeywordResult" data-memo-search-result="${esc(n.id)}"><span class="memoKeywordResultMeta">${esc(dateTime(n.when))}・${esc(memberName(n.author))}</span><span class="memoKeywordResultBody">${esc(String(visibleMessageBody('memo',n)||'').trim())}</span></button>
    `).join('')
    :'<p class="muted tiny">該当するメモはありません。</p>';
 
@@ -15467,17 +15455,7 @@ function openTalkSearch(){
   matches.sort((a,b)=>talkSort(b.record,a.record));
 
   results.innerHTML=matches.map(({root,record})=>`
-   <button class="talkSearchResult"
-    data-talk-result="${esc(root.id)}"
-    data-talk-is-reply="${record.id!==root.id?'1':'0'}">
-    <span class="tiny muted">
-     ${esc(memberName(record.author))}
-     · ${esc(dateTime(record.when))}
-     ${record.id!==root.id?' · 返信':''}
-     ${talkEnded(root.id)?' · 終了済み':''}
-    </span>
-    <span>${esc(record.text)}</span>
-   </button>
+   <button class="talkSearchResult" data-talk-result="${esc(root.id)}" data-talk-is-reply="${record.id!==root.id?'1':'0'}"><span class="tiny muted">${esc(memberName(record.author))} · ${esc(dateTime(record.when))}${record.id!==root.id?' · 返信':''}${talkEnded(root.id)?' · 終了済み':''}</span><span>${esc(String(record.text||'').trim())}</span></button>
   `).join('')||'<div class="talkEmpty">一致するメッセージはありません。</div>';
 
   results.querySelectorAll('[data-talk-result]').forEach(button=>{
