@@ -9672,6 +9672,7 @@ function sharePayload(viewer){
  const {partnerDefaulted,...allow}=shareSettingsFor(viewer);
  const me=myUid();
  const link=partnerLinkFor(me,viewer);
+ if(!link)allow.meds=false;
  const out={house:{name:houseName(),bio:houseBio()},allow};
  const current=data.members.find(m=>m.id===data.currentMember);
  const state=currentSwitchState();
@@ -9698,7 +9699,8 @@ function sharePayload(viewer){
    when:r.when,timeUnknown:!!r.timeUnknown,to:r.to,name:memberName(r.to),mind:r.mind||'',body:r.body||'',method:r.method||'',by:r.recordedByName||''}));
   out.popups=popupList().slice().sort((a,b)=>popupSortMs(b)-popupSortMs(a)).slice(0,20).map(p=>({start:p.start,end:p.end,status:p.status,count:popupCount(p)}));
  }
- if(allow.meds||link?.canMeds){
+ // 服薬は医療の情報なので、パートナー以外（ただのフレンド）には、設定に関係なく絶対に送らない。
+ if(link&&(allow.meds||link.canMeds)){
   const meds=medicationRecords().filter(medicationIsActive);
   out.meds={
    day:medicationDay(),
@@ -9998,7 +10000,8 @@ function friendPage(){
  const link=partnerLinkFor(uid,me)||partnerLinkFor(me,uid);
  const members=Array.isArray(share?.members)?share.members:[];
  const currentId=share?.current&&!share.current.popup?share.current.id:'';
- const tabs=[['members','人格','users'],['switches','履歴','arrowLeftRight'],['meds','服薬','pill']];
+ // 服薬のタブは、パートナーの関係がある時だけ出す（フレンドには服薬を絶対に見せない）。
+ const tabs=[['members','人格','users'],['switches','履歴','arrowLeftRight'],...(link?[['meds','服薬','pill']]:[])];
  if(!tabs.some(t=>t[0]===friendTab))friendTab='members';
  const avatar=m=>validMemberPhoto(m.photo)?`<img class="memberPhoto" src="${esc(m.photo)}" alt="">`:esc(m.icon||'☾');
  let body='';
@@ -10018,7 +10021,7 @@ function friendPage(){
   body=list?`<section class="card">${list.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span><small>心 ${esc(r.mind||'—')} 体 ${esc(r.body||'—')}${r.by?'　'+esc(r.by)+'が記録':''}</small></div>`).join('')||'<div class="empty">記録はありません</div>'}</section>`
    :'<div class="empty">交代の履歴は見せていません。</div>';
  }else{
-  body=share.meds?.doses&&share.allow?.meds?friendMedsHtml(share):'<div class="empty">服薬の状況は見せていません。</div>';
+  body=link&&share.meds?.doses&&share.allow?.meds?friendMedsHtml(share):'<div class="empty">服薬の状況は見せていません。</div>';
  }
  return `<div class="pushBar"><button type="button" class="ghost pushBack" data-friend-back aria-label="戻る">${lu('chevronLeft','22px')}</button><b>${esc(socialName(uid))}</b><span></span></div>
  <section class="profileHead">
@@ -10101,7 +10104,7 @@ function openShareSettings(uid){
  const now=shareSettingsFor(uid);
  const m=modal('見せる範囲',`
   <p class="tiny muted">${esc(socialName(uid))}に見せる項目を選びます。${partnerLinkFor(myUid(),uid)?'パートナーには、はじめはすべて見せています。':'はじめはすべて見せません。'}いつでも変えられます。</p>
-  ${SHARE_ITEMS.map(([k,l,n])=>toggleRow(k,l,n,now[k])).join('')}`);
+  ${SHARE_ITEMS.filter(([k])=>k!=='meds'||partnerLinkFor(myUid(),uid)).map(([k,l,n])=>toggleRow(k,l,n,now[k])).join('')}`);
  m.querySelector('#modalSave').onclick=async()=>{
   const next={...(data.settings.shareSettings||{})[uid]};
   m.querySelectorAll('[data-share-key]').forEach(i=>next[i.dataset.shareKey]=i.checked);
