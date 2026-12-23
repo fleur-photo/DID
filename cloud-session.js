@@ -159,6 +159,7 @@ export async function openSession(uid, options) {
 
   let steps = [];
   let marker = cloudMarker();
+  let freshData = null; // 作ったばかりのアカウントで、すぐ開くために使う中身
 
   // 1. 初めて新形式を使うとき（または前回の移行が途中で止まったとき）:
   //    旧形式のクラウドデータ＋この端末の記録から作る。何度やり直しても同じ結果になる。
@@ -178,6 +179,7 @@ export async function openSession(uid, options) {
         commit(new Map(cloudEntries()), toEntries(merged)),
         finishMigration(uid, { migratedFromUploadId: null, legacyImportedUploadId: null })
       ]).catch(error => console.warn("新しいアカウントの準備をクラウドへ送れませんでした:", error));
+      freshData = merged;
       steps.push("migrated");
       marker = { status: "ready", legacyImportedUploadId: null };
     } else if (claimed) {
@@ -201,8 +203,10 @@ export async function openSession(uid, options) {
     }
   }
 
-  session.baseline = new Map(cloudEntries());
-  let current = fromEntries(cloudEntries(), localData);
+  // 作ったばかりのアカウントは、送ったばかりの中身がまだクラウドの控えに届いていないことがあるので、
+  // 送った中身そのものを基準にする（届く前に読み直すと、同じ物を二重に書いたり、中身が空に見えたりする）。
+  session.baseline = freshData ? session.baseline : new Map(cloudEntries());
+  let current = freshData || fromEntries(cloudEntries(), localData);
 
   // 2. この端末に残っていた記録を、1回だけ取り込む（新しい方を残す）。
   if (!deviceImported && !steps.includes("migrated") && localData) {
