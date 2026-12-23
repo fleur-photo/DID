@@ -10622,7 +10622,11 @@ function openSharedComplete(key,id){
   <p class="smDoneText">${esc(item.text)}</p>
   <div class="smWhoLabel">やった人<span>（選ばなくてもよい）</span></div>
   <div class="smWho">
-   ${data.members.map(x=>`<button type="button" data-sm-who="${esc(x.id)}" aria-pressed="${x.id===who}" class="${x.id===who?'selected':''}">${esc(x.name)}</button>`).join('')||'<span class="muted">人格が登録されていない</span>'}
+   ${data.members.slice().sort((a,b)=>
+     // 今の人を先頭に。残りは読み（無ければ名前）のあいうえお順
+     (b.id===data.currentMember)-(a.id===data.currentMember)||
+     String(a.reading||a.name||'').localeCompare(String(b.reading||b.name||''),'ja')
+    ).map(x=>`<button type="button" data-sm-who="${esc(x.id)}" aria-pressed="${x.id===who}" class="${x.id===who?'selected':''}">${esc(x.name)}</button>`).join('')||'<span class="muted">人格が登録されていない</span>'}
   </div>`,'チェックを残す');
  m.querySelector('section').classList.add('smSheet');
  const keep=m.querySelector('#modalSave');
