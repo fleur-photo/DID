@@ -8326,7 +8326,7 @@ async function submitAuth(v){
    return;
   }
   if(v==='register'){setHouseSetupPending(true);localStorage.setItem('memoria-account-type-pending',authState.accountType==='partner'?'partner':'did');await api.createUserWithEmailAndPassword(auth,email,password)}
-  else await api.signInWithEmailAndPassword(auth,email,password);
+  else{setHouseSetupPending(false);await api.signInWithEmailAndPassword(auth,email,password)}
   // 成功：チェックの動きを一瞬見せてから、ホーム画面へ進む。
   authState.busy=false;authState.done=true;page='home';
   render();
@@ -18520,11 +18520,15 @@ function settingsPage(){
  * 新規登録の直後は、ホームの前に「家をつくる」画面を1回だけ出す（あとで決めることもできる）。
  * ========================================================================== */
 const HOUSE_SETUP_KEY='memoriaHouseSetup';
+// 端末に残す（sessionStorage だと、読み込み中にアプリを閉じた時に消え、設定の画面が出ないままになるため）。
 function houseSetupPending(){
- try{return sessionStorage.getItem(HOUSE_SETUP_KEY)==='1'}catch{return false}
+ try{return localStorage.getItem(HOUSE_SETUP_KEY)==='1'||sessionStorage.getItem(HOUSE_SETUP_KEY)==='1'}catch{return false}
 }
 function setHouseSetupPending(on){
- try{on?sessionStorage.setItem(HOUSE_SETUP_KEY,'1'):sessionStorage.removeItem(HOUSE_SETUP_KEY)}catch{}
+ try{
+  if(on)localStorage.setItem(HOUSE_SETUP_KEY,'1');
+  else{localStorage.removeItem(HOUSE_SETUP_KEY);sessionStorage.removeItem(HOUSE_SETUP_KEY)}
+ }catch{}
 }
 // 家の名前とアイコンを入れる部品。設定のシートと、登録直後の画面の両方で使う。
 function houseFormHtml({profile=false}={}){

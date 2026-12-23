@@ -147,6 +147,8 @@ export async function openSession(uid, options) {
   });
 
   const online = typeof navigator === "undefined" || navigator.onLine !== false;
+  // 旧形式の目印は、クラウドの読み込みを待つ間に並行して読んでおく（直列だと1往復ぶん遅くなる）。
+  const legacyPointerRead = online ? readLegacyPointer(uid).catch(() => null) : null;
   // 起動を速くする: この端末で前に読み込めていて、取り込みも済んでいれば、
   // サーバーの返事を待たずに端末内の控え（Firestore のキャッシュ）で開く。
   // 新しい内容は、届きしだい onRemote で画面に入る（開いたあとに届いた分も同じ）。
@@ -161,12 +163,24 @@ export async function openSession(uid, options) {
   // 1. 初めて新形式を使うとき（または前回の移行が途中で止まったとき）:
   //    旧形式のクラウドデータ＋この端末の記録から作る。何度やり直しても同じ結果になる。
   if (!marker || marker.status !== "ready") {
-    const legacyPointer = await readLegacyPointer(uid);
-    const claimed = await acquireMigration(uid, {
+    const legacyPointer = legacyPointerRead ? await legacyPointerRead : await readLegacyPointer(uid);
+    // 作ったばかりのアカウント（クラウドに何もない・旧形式もない）は、移す物がない。
+    // 「移行中」の印を取り合う手順と、サーバーの返事を待つのを省いて、すぐに開く。
+    // 書き込みは端末内に先に入り、通信できしだい送られる（途中で閉じても、次に開いた時にやり直せる）。
+    const fresh = !marker && !legacyPointer && cloudEntries().size === 0;
+    const claimed = fresh || await acquireMigration(uid, {
       migratedFromUploadId: legacyPointer?.uploadId || null
     });
 
-    if (claimed) {
+    if (fresh) {
+      const merged = upgrade(mergeNewest(fromEntries(cloudEntries()), localData, tombstoneMap(localData?.sync)));
+      Promise.all([
+        commit(new Map(cloudEntries()), toEntries(merged)),
+        finishMigration(uid, { migratedFromUploadId: null, legacyImportedUploadId: null })
+      ]).catch(error => console.warn("新しいアカウントの準備をクラウドへ送れませんでした:", error));
+      steps.push("migrated");
+      marker = { status: "ready", legacyImportedUploadId: null };
+    } else if (claimed) {
       const legacyData = legacyPointer ? await loadLegacy() : null;
       const base = legacyData || fromEntries(cloudEntries());
       let merged = mergeNewest(
@@ -210,7 +224,7 @@ export async function openSession(uid, options) {
   if (online && quick) {
     importLegacy(uid, marker, loadLegacy, { later: true, onRemote }).catch(error =>
       console.warn("旧形式の確認をあとで行えませんでした:", error));
-  } else if (online && await importLegacy(uid, marker, loadLegacy)) {
+  } else if (online && !steps.includes("migrated") && await importLegacy(uid, marker, loadLegacy)) {
     current = session.local;
     steps.push("legacy-imported");
   }
