@@ -6663,6 +6663,9 @@ img,video,canvas,svg{max-width:100%}
 .switchCondition button[data-value="不明"],.switchCondition button[data-v="不明"]{font-size:13px;font-weight:600;letter-spacing:-.02em}
 /* 短い言葉のボタン・見出しは1行のまま。入りきらないときは文字を少し小さくする */
 .currentSearch{white-space:nowrap;font-size:clamp(12px,3.5vw,14px)!important;letter-spacing:-.01em;min-width:0}
+/* ホームの「呼び出す人を探す」は、横の「交代を記録」「ポップアップ記録」と同じ文字の大きさ・字間にそろえる */
+.currentActions .currentSearch{font-size:13px!important;letter-spacing:normal}
+@media(max-width:760px){.currentActions .currentSearch{font-size:11px!important}}
 #friendSearchGo,.friendIdField .primary{white-space:nowrap;flex:none;min-width:56px}
 .connectionToggle,.connectionToggle span{white-space:nowrap;flex:none}
 .switchDetailHeading .connectionToggle{display:flex!important;align-items:center;gap:8px;margin:0}
@@ -10375,7 +10378,7 @@ function homePage(){const today=new Date().toDateString(),sw=data.switches.filte
  <div class="currentActions">
   <button class="primary" data-action="newSwitch">${lu('plus','16px')} 交代を記録</button>
   <button class="currentPopup" data-popup="menu"><span class="popupMini" aria-hidden="true">?</span> ポップアップ記録</button>
-  <button class="currentSearch" data-action="findMember">${lu('search')} 呼び出す人を探す</button>
+  <button class="currentSearch" data-action="findMember">${lu('search','16px')} 呼び出す人を探す</button>
  </div>
 </section>`}<div class="homeInfoCards">
  ${[
