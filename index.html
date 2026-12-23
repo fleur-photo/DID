@@ -9512,7 +9512,7 @@ function popupMergeToday(itemsHtml){
  * フレンド・DM・グループ・パートナー（TODO 5〜8）の画面。
  * - クラウドとのやり取りは social.js（window.memoriaSocial）。ここは画面と、自分の記録との橋渡しだけ。
  * - 相手に見せるのは「見せる範囲の写し（shares）」だけ。相手ごとの設定は data.settings.shareSettings[相手uid]。
- *   はじめはすべて「見せない」。
+ *   フレンドには、はじめはすべて「見せない」。パートナーには、はじめはすべて「見せる」（見せる範囲で隠せる）。
  * - アカウントの種類は data.settings.accountType（'did' / 'partner'）。登録のときに1回だけ決まり、変えられない。
  */
 const SHARE_ITEMS=[
@@ -9553,6 +9553,20 @@ function socialPartners(){
 function myFriendId(){return socialState().profile?.friendId||''}
 function partnerLinkFor(did,partner){return socialState().partnerLinks.find(l=>l.did===did&&l.partner===partner)||null}
 function shareSettingsFor(uid){const all=data.settings.shareSettings||{};return {current:false,members:false,details:false,switches:false,meds:false,...(all[uid]||{})}}
+// パートナーには、はじめはすべて見せる。1人につき1回だけ「全部見せる」にして印（partnerDefaulted）を付ける。
+// 印があれば、そのあと本人が見せる範囲で隠した設定をそのまま守る（もう一度全部見せるには戻さない）。
+// 今いるパートナーも、この印がまだないので、次に開いた時に全部見せるになる。
+function applyPartnerShareDefaults(){
+ const me=myUid();
+ if(!me||isPartnerAccount())return false;
+ const all=data.settings.shareSettings||{};
+ const partners=socialState().partnerLinks.filter(l=>l.did===me).map(l=>l.partner).filter(uid=>!all[uid]?.partnerDefaulted);
+ if(!partners.length)return false;
+ const next={...all};
+ for(const uid of partners)next[uid]={...(all[uid]||{}),...Object.fromEntries(SHARE_ITEMS.map(([k])=>[k,true])),partnerDefaulted:true};
+ data.settings.shareSettings=next;
+ return true;
+}
 
 /* ---------- 起動と更新 ---------- */
 
@@ -9655,7 +9669,7 @@ function shareMember(m,withPhoto){
 }
 
 function sharePayload(viewer){
- const allow=shareSettingsFor(viewer);
+ const {partnerDefaulted,...allow}=shareSettingsFor(viewer);
  const me=myUid();
  const link=partnerLinkFor(me,viewer);
  const out={house:{name:houseName(),bio:houseBio()},allow};
@@ -9700,6 +9714,7 @@ function sharePayload(viewer){
 async function syncShares(){
  const api=social();
  if(!api||cloudPhase!=='ready'||!myUid()||isPartnerAccount())return;
+ if(applyPartnerShareDefaults())await save();
  publishMyProfile();
  for(const viewer of socialFriendUids()){
   try{await api.writeShare(viewer,sharePayload(viewer))}catch(e){console.warn('見せる範囲を書けませんでした',e?.code||e)}
@@ -10085,10 +10100,10 @@ function toggleRow(key,label,note,on){
 function openShareSettings(uid){
  const now=shareSettingsFor(uid);
  const m=modal('見せる範囲',`
-  <p class="tiny muted">${esc(socialName(uid))}に見せる項目を選びます。はじめはすべて見せません。いつでも変えられます。</p>
+  <p class="tiny muted">${esc(socialName(uid))}に見せる項目を選びます。${partnerLinkFor(myUid(),uid)?'パートナーには、はじめはすべて見せています。':'はじめはすべて見せません。'}いつでも変えられます。</p>
   ${SHARE_ITEMS.map(([k,l,n])=>toggleRow(k,l,n,now[k])).join('')}`);
  m.querySelector('#modalSave').onclick=async()=>{
-  const next={};
+  const next={...(data.settings.shareSettings||{})[uid]};
   m.querySelectorAll('[data-share-key]').forEach(i=>next[i.dataset.shareKey]=i.checked);
   const before=data.settings.shareSettings;
   data.settings.shareSettings={...(before||{}),[uid]:next};
