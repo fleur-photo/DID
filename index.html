@@ -8762,7 +8762,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};el.innerHTML=(pages[page]||homePage)();prepareFixedScreen();bind();if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -10744,11 +10744,6 @@ function partnerHistoryPage(){
  const {link,share}=pvShare();
  const members=pvMembers(share);
  const all=Array.isArray(share?.switches)?share.switches:null;
- const people=[...members.values()];
- const curId=share?.current&&!share.current.popup?share.current.id:'';
- // 人格の一覧（押すとその人格の詳しい情報）
- const grid=people.length?`<h3 class="pvSectionTitle">人格</h3><div class="pvPeople">${people.map(m=>`<div class="pvPerson">
-   ${pvAvatar(m,60)}<button type="button" class="pvPersonName" data-pv-member="${esc(m.id)}">${esc(m.name||'')}${m.id===curId?'<span class="pvPersonNow" aria-label="今出ている"></span>':''}</button></div>`).join('')}</div>`:'';
  let body='';
  if(!all)body='<p class="pvEmpty">交代の履歴は見せてもらっていません。</p>';
  else if(!all.length)body='<p class="pvEmpty">まだ交代の記録はありません。</p>';
@@ -10761,7 +10756,6 @@ function partnerHistoryPage(){
  const popHtml=pops.length?`<h3 class="pvSectionTitle">ポップアップ</h3><div class="pvGroup">${pops.slice(0,10).map(p=>`<div class="pvRow">${pvAvatar(null,44,{popup:true})}<span class="pvRowMain pvRowStatic"><span class="pvRowTitle"><b>ポップアップ</b><span class="pvRowTime">${esc(popupDayTime(p.start))}</span></span><span class="pvRowSub">${p.status==='ended'?`${esc(popupDayTime(p.start))}〜${esc(p.end?popupClock(p.end):'')}`:'続いている'}${p.count?`　${p.count}人`:''}</span></span><span class="pvRowAside">${p.end?`<span>${esc(pvDuration(p.start,p.end))}</span>`:'<span class="pvNow">継続中</span>'}</span></div>`).join('')}</div>`:'';
  return head('履歴','')+`<div class="pvPage">${pvHousePicker()}
   <h2 class="pvLargeTitle">${esc(socialName(link.did))}の交代</h2>
-  ${grid}
   <h3 class="pvSectionTitle">交代の記録</h3>${body}${popHtml}</div>`;
 }
 
