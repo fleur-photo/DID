@@ -6658,6 +6658,7 @@ html body .pvRowStatic{flex:1;min-width:0;display:flex;flex-direction:column;gap
 html body .pvSegment{display:flex;gap:2px;padding:3px;margin:0 0 12px;border-radius:999px;background:var(--pv-chip)}
 html body .pvSegment>button{flex:1;min-height:36px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:600;color:var(--pv-ink2)}
 html body .pvSegment>button.on{background:var(--pv-surface);color:var(--pv-ink);box-shadow:0 2px 8px rgba(44,71,91,.14)}
+html.dark body .pvSegment>button.on{background:rgba(190,222,242,.2);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 html body .pmSummary{display:flex;align-items:center;gap:16px;padding:16px;margin:8px 0 4px;border-radius:20px;background:var(--pv-surface);border:1px solid var(--pv-edge);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
 html body .pmRing{--pm:0;position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:baseline;justify-content:center;padding-top:19px;box-sizing:border-box}
 html body .pmRing::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#34a36e calc(var(--pm) * 1%),var(--pv-chip) 0);
@@ -6677,6 +6678,31 @@ html body .pmSkip{color:#9a6410}
 html.dark body .pmSkip{color:#f0c06a}
 html body button.primary.pmBtn{min-height:36px!important;padding:6px 14px!important;font-size:14px!important;font-weight:700}
 html body .pvFootnote{margin:16px;font-size:13px;line-height:1.5;color:var(--pv-ink3)}
+/* 相手の家のページ（連絡先のカードのように、アイコンと名前を真ん中に。下は切り替えボタンとまとまった一覧） */
+html body .fpPage{padding-top:4px}
+html body .fpHead{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 16px 20px}
+html body .fpAvatar{display:block;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--pv-surface),0 8px 24px rgba(44,71,91,.16)}
+html body .fpAvatar>*{display:flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover}
+html body .fpName{margin:14px 0 0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--pv-ink);overflow-wrap:anywhere}
+html body .fpMeta{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--pv-ink3)}
+html body .fpMeta:empty{display:none}
+html body .fpBio{margin:10px 0 0;max-width:34em;font-size:15px;line-height:1.5;color:var(--pv-ink2);overflow-wrap:anywhere}
+html body .fpNow{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:4px 12px;border-radius:999px;background:var(--pv-chip);font-size:14px;font-weight:600;color:var(--pv-ink)}
+html body .fpNowDot{width:8px;height:8px;border-radius:50%;background:#34a36e}
+html body .fpActions{display:flex;gap:8px;width:100%;max-width:420px;margin:18px auto 0}
+html body .fpActions>button{flex:1 1 0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+html body .fpSegment{margin:0 0 4px}
+html body .fpBody>.pvSectionTitle:first-child,html body .fpBody>.pvDayTitle:first-child{margin-top:12px}
+html body .fpBody>.pvGroup:first-child{margin-top:12px}
+html body .pvCount{margin-left:8px;font-size:15px;font-weight:600;color:var(--pv-ink3);letter-spacing:0}
+html body .pvChevron{flex:0 0 auto;display:flex;color:var(--pv-ink3);opacity:.7}
+html body .pvConnPair{flex:0 0 auto;display:flex;align-items:center}
+html body .pvConnPair>.pvAvatar+.pvAvatar{margin-left:-10px!important;box-shadow:0 0 0 2px var(--pv-surface)}
+html body .pvConnNames{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+html body button.pvLinkName{all:unset;cursor:pointer;font-weight:700;color:var(--pv-ink);min-height:32px;display:inline-flex;align-items:center}
+html body button.pvLinkName:active{opacity:.55}
+html body .pvConnArrow{display:inline-flex;color:var(--pv-ink3)}
+html body .pvConnBolt{flex:0 0 auto;display:flex;color:#c98a12}
 /* 人格の詳しい情報のシート（連絡先のカードと同じく、大きなアイコンと名前を真ん中に） */
 html body .pvSheet{color:var(--pv-ink)}
 html body .pvSheetHead{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 18px}
@@ -9800,8 +9826,34 @@ function scheduleShareSync(delay=1500){
  shareTimer=setTimeout(syncShares,delay);
 }
 
+// 人格の写真は、見せる用に小さく（320px 四方）した写しを送る。全員分のアイコンが 1MB の決まりに収まるように。
+const shareThumbs=new Map();
+const shareThumbKey=p=>p.length+':'+p.slice(-64);
+function makeShareThumb(src,max=320){
+ return new Promise(resolve=>{
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const side=Math.min(img.naturalWidth,img.naturalHeight)||1,size=Math.min(max,side);
+    const c=document.createElement('canvas');c.width=c.height=size;
+    c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+    const out=c.toDataURL('image/jpeg',.8);
+    resolve(validMemberPhoto(out)&&out.length<src.length?out:src);
+   }catch{resolve(src)}
+  };
+  img.onerror=()=>resolve(src);
+  img.src=src;
+ });
+}
+async function prepareShareThumbs(){
+ for(const m of data.members){
+  if(!validMemberPhoto(m?.photo))continue;
+  const k=shareThumbKey(m.photo);
+  if(!shareThumbs.has(k))shareThumbs.set(k,await makeShareThumb(m.photo));
+ }
+}
 function shareMember(m,withPhoto){
- const photo=withPhoto&&validMemberPhoto(m?.photo)&&m.photo.length<120000?m.photo:'';
+ const photo=withPhoto&&validMemberPhoto(m?.photo)?(shareThumbs.get(shareThumbKey(m.photo))||m.photo):'';
  return {id:m.id,name:m.name||'',icon:String(m.icon||'').slice(0,4),photo};
 }
 
@@ -9834,7 +9886,12 @@ function sharePayload(viewer){
  }
  const members=data.members.filter(m=>!isDepartedMember(m));
  if(allow.members||link?.canSwitches){
-  out.members=members.map(m=>({...shareMember(m,allow.members&&members.length<=40),...(allow.details?{profile:shareProfile(m)}:{})}));
+  out.members=members.map(m=>({...shareMember(m,allow.members&&members.length<=120),...(allow.details?{profile:shareProfile(m)}:{})}));
+ }
+ // 人格どうしのつながり（交代しやすい向き・瞬時交代）
+ if(allow.members){
+  const ids=new Set(members.map(m=>m.id));
+  out.connections=activeConnections().filter(x=>ids.has(x.from)&&ids.has(x.to)).slice(0,300).map(x=>({from:x.from,to:x.to,easy:x.easy===true,instant:x.instant===true}));
  }
  if(allow.details&&current){
   const pick={};
@@ -9874,6 +9931,7 @@ async function syncShares(){
  if(!api||cloudPhase!=='ready'||!myUid()||isPartnerAccount())return;
  if(applyPartnerShareDefaults())await save();
  publishMyProfile();
+ try{await prepareShareThumbs()}catch{}
  for(const viewer of socialFriendUids()){
   try{await api.writeShare(viewer,sharePayload(viewer))}catch(e){console.warn('見せる範囲を書けませんでした',e?.code||e)}
  }
@@ -10160,72 +10218,75 @@ function friendPage(){
  const friend=socialFriendUids().includes(uid);
  const me=myUid();
  const link=partnerLinkFor(uid,me)||partnerLinkFor(me,uid);
- const members=Array.isArray(share?.members)?share.members:[];
- const currentId=share?.current&&!share.current.popup?share.current.id:'';
+ const supporting=partnerLinkFor(uid,me);
+ const memberMap=pvMembers(share);
+ const members=[...memberMap.values()];
+ const cur=share?.current||null;
+ const currentId=cur&&!cur.popup?cur.id:'';
+ const conns=Array.isArray(share?.connections)?share.connections:null;
  // 服薬のタブは、パートナーの関係がある時だけ出す（フレンドには服薬を絶対に見せない）。
- const tabs=[['members','人格','users'],['switches','履歴','arrowLeftRight'],...(link?[['meds','服薬','pill']]:[])];
+ const tabs=[['members','人格'],...(conns&&conns.length?[['connections','つながり']]:[]),['switches','履歴'],...(link?[['meds','服薬']]:[])];
  if(!tabs.some(t=>t[0]===friendTab))friendTab='members';
- const avatar=m=>validMemberPhoto(m.photo)?`<img class="memberPhoto" src="${esc(m.photo)}" alt="">`:esc(m.icon||'☾');
+ const sub=m=>{const pr=m.profile||{};return [pr.role,pr.gender,pr.age?(/[歳才]$/.test(pr.age)?pr.age:pr.age+'歳'):''].filter(Boolean).join('・')};
+ const memberRow=m=>`<div class="pvRow">${pvAvatar(m,44)}
+  <button type="button" class="pvRowMain" data-pv-member="${esc(m.id)}" aria-label="${esc(m.name||'')}の詳しい情報">
+   <span class="pvRowTitle"><b>${esc(m.name||'')}</b></span>
+   ${sub(m)?`<span class="pvRowSub">${esc(sub(m))}</span>`:''}
+  </button><span class="pvChevron" aria-hidden="true">${lu('chevronRight','16px')}</span></div>`;
  let body='';
  if(!share){
-  body=`<div class="empty">${friend?'この家は、まだ何も見せていません。':'まだ見せている記録はありません'}</div>`;
+  body=`<p class="pvEmpty">${friend?'この家は、まだ何も見せていません。':'まだ見せている記録はありません。'}</p>`;
  }else if(friendTab==='members'){
-  body=members.length?`<div class="profileGrid">${members.map(m=>`<div class="gridTile ${m.id===currentId?'friendCurrent':''}"><span class="gridAvatar">${avatar(m)}</span><span class="gridName">${esc(m.name)}</span>${m.id===currentId?'<span class="gridSub">今出ている</span>':''}</div>`).join('')}</div>`
-   :share.current?.name?`<div class="profileGrid"><div class="gridTile friendCurrent"><span class="gridAvatar">${avatar(share.current)}</span><span class="gridName">${esc(share.current.name)}</span><span class="gridSub">今出ている</span></div></div>`
-   :'<div class="empty">人格の一覧は見せていません。</div>';
-  if(share.details){
-   const d=share.details;
-   body+=`<section class="card friendDetails"><h3>今の状態</h3><p>心 ${esc(d.mind||'—')}　体 ${esc(d.body||'—')}${d.method?'　'+esc(d.method):''}</p>
-    ${Object.entries(d.fields||{}).slice(0,12).map(([k,v])=>`<div class="tiny"><b>${esc(k)}</b> ${esc(Array.isArray(v)?v.join('、'):v)}</div>`).join('')}</section>`;
-  }
+  if(members.length){
+   const now=members.find(m=>m.id===currentId);
+   const rest=members.filter(m=>m.id!==currentId);
+   body=`${now?`<h3 class="pvSectionTitle">今出ている</h3><div class="pvGroup">${memberRow(now)}</div>`:cur?.popup?`<h3 class="pvSectionTitle">今出ている</h3><div class="pvGroup"><div class="pvRow">${pvAvatar(null,44,{popup:true})}<span class="pvRowMain pvRowStatic"><span class="pvRowTitle"><b>ポップアップ中</b></span></span></div></div>`:''}
+    <h3 class="pvSectionTitle">人格<span class="pvCount">${members.length}人</span></h3><div class="pvGroup">${rest.map(memberRow).join('')}</div>`;
+  }else if(cur?.name&&!cur.popup){
+   body=`<h3 class="pvSectionTitle">今出ている</h3><div class="pvGroup">${memberRow(cur)}</div>`;
+  }else body='<p class="pvEmpty">人格の一覧は見せてもらっていません。</p>';
+ }else if(friendTab==='connections'){
+  const nm=id=>memberMap.get(id)||{id,name:'不明'};
+  const pairs=new Map();
+  for(const c of conns){const k=[c.from,c.to].sort().join('|');const g=pairs.get(k)||{a:c.from,b:c.to,fw:false,rv:false,instant:false};
+   if(c.from===g.a)g.fw=g.fw||c.easy||c.instant;else g.rv=g.rv||c.easy||c.instant;g.instant=g.instant||c.instant;pairs.set(k,g)}
+  const list=[...pairs.values()].map(g=>(!g.fw&&g.rv)?{...g,a:g.b,b:g.a,fw:true,rv:false}:g);
+  body=`<div class="pvGroup">${list.map(g=>{const A=nm(g.a),B=nm(g.b),both=g.fw&&g.rv;
+   return `<div class="pvRow pvConn"><span class="pvConnPair">${pvAvatar(A,36)}${pvAvatar(B,36)}</span>
+    <span class="pvRowMain pvRowStatic"><span class="pvRowTitle"><b class="pvConnNames"><button type="button" class="pvLinkName" data-pv-member="${esc(A.id)}">${esc(A.name||'')}</button><span class="pvConnArrow" aria-label="${both?'両方向':'から'}">${lu(both?'arrowLeftRight':'arrowRight','14px')}</span><button type="button" class="pvLinkName" data-pv-member="${esc(B.id)}">${esc(B.name||'')}</button></b></span>
+     <span class="pvRowSub">${both?'両方向':'片方向'}${g.instant?'・瞬時交代':''}</span></span>
+    ${g.instant?`<span class="pvConnBolt" aria-hidden="true">${lu('zap','16px')}</span>`:''}</div>`}).join('')}</div>`;
  }else if(friendTab==='switches'){
-  const list=Array.isArray(share.switches)?share.switches:null;
-  body=list?`<section class="card">${list.map(r=>`<div class="friendSwitch"><b>${esc(r.name)}</b><span>${esc(r.timeUnknown?'時刻不明':popupDayTime(new Date(r.when).toISOString()))}</span><small>心 ${esc(r.mind||'—')} 体 ${esc(r.body||'—')}${r.by?'　'+esc(r.by)+'が記録':''}</small></div>`).join('')||'<div class="empty">記録はありません</div>'}</section>`
-   :'<div class="empty">交代の履歴は見せていません。</div>';
+  const all=Array.isArray(share.switches)?share.switches:null;
+  if(!all)body='<p class="pvEmpty">交代の履歴は見せてもらっていません。</p>';
+  else if(!all.length)body='<p class="pvEmpty">まだ交代の記録はありません。</p>';
+  else{
+   const groups=[];
+   all.forEach((r,i)=>{const label=pvDayLabel(r.when);let g=groups[groups.length-1];if(!g||g.label!==label){g={label,rows:[]};groups.push(g)}g.rows.push(pvSwitchRow(r,i,all,memberMap))});
+   body=groups.map(g=>`<h3 class="pvDayTitle">${esc(g.label)}</h3><div class="pvGroup">${g.rows.join('')}</div>`).join('');
+  }
  }else{
-  body=link&&share.meds?.doses&&share.allow?.meds?friendMedsHtml(share):'<div class="empty">服薬の状況は見せていません。</div>';
+  body=link&&share.allow?.meds?pvMedsHtml(supporting||{...link,canMeds:false},share):'<p class="pvEmpty">服薬の状況は見せてもらっていません。</p>';
  }
- return `<div class="pushBar"><button type="button" class="ghost pushBack" data-friend-back aria-label="戻る">${lu('chevronLeft','22px')}</button><b>${esc(socialName(uid))}</b><span></span></div>
- <section class="profileHead">
-  <div class="profileTop">
-   <span class="profileAvatar">${socialIcon(uid,86)}</span>
-   <div class="profileStats">
-    <span class="profileStat"><b>${share?.current?(share.current.popup?'?':esc(share.current.name||'—')):'—'}</b><span>今出ている人格</span></span>
+ const name=socialName(uid);
+ const nowName=cur?(cur.popup?'ポップアップ中':(cur.name||'')):'';
+ return `<div class="pushBar"><button type="button" class="ghost pushBack" data-friend-back aria-label="戻る">${lu('chevronLeft','22px')}</button><b>${esc(name)}</b><span></span></div>
+ <div class="pvPage fpPage">
+  <section class="fpHead">
+   <span class="fpAvatar">${socialIcon(uid,96)}</span>
+   <h1 class="fpName">${esc(name)}</h1>
+   <p class="fpMeta">${[p?.friendId?'@'+esc(p.friendId):'',p?.type==='partner'?'パートナー':'',link?(link.did===me?'あなたの家のパートナー':'あなたが支えている家'):''].filter(Boolean).join('<span class="pvDot">・</span>')}</p>
+   ${p?.bio?`<p class="fpBio">${esc(p.bio)}</p>`:''}
+   ${nowName?`<p class="fpNow"><span class="fpNowDot" aria-hidden="true"></span>今は ${esc(nowName)}</p>`:''}
+   <div class="fpActions">
+    ${friend?`<button type="button" class="ghost" data-friend-dm="${esc(uid)}">${lu('messageCircle','16px')} メッセージ</button>
+     <button type="button" class="ghost" data-friend-menu="${esc(uid)}">${lu('userCheck','16px')} フレンド中</button>`
+    :`<button type="button" class="primary" data-friend-request="${esc(uid)}">${lu('userPlus','16px')} フレンド申請</button>`}
    </div>
-  </div>
-  <div class="profileText">
-   <h1 class="profileName">${esc(socialName(uid))}</h1>
-   ${p?.friendId?`<span class="profileId">@${esc(p.friendId)}</span>`:''}
-   ${p?.type==='partner'?'<span class="friendType">パートナー</span>':''}
-   ${p?.bio?`<p class="profileBio">${esc(p.bio)}</p>`:''}
-  </div>
-  <div class="profileActions">
-   ${friend?`<button type="button" class="profileBtn" data-friend-dm="${esc(uid)}">${lu('messageCircle','16px')} メッセージ</button>
-    <button type="button" class="profileBtn" data-friend-menu="${esc(uid)}">${lu('userCheck','16px')} フレンド中</button>`
-   :`<button type="button" class="profileBtn" data-friend-request="${esc(uid)}">${lu('userPlus','16px')} フレンド申請</button>`}
-  </div>
-  ${link?`<p class="tiny muted friendLinkNote">${link.did===me?'あなたの家のパートナーです':'あなたが支えている家です'}</p>`:''}
- </section>
- <div class="profileTabsWrap"><div class="profileTabs" role="tablist">
-  ${tabs.map(([id,label,icon])=>`<button type="button" role="tab" class="profileTab ${friendTab===id?'active':''}" aria-selected="${friendTab===id}" data-friend-tab="${id}">${lu(icon,'22px')}<span>${label}</span></button>`).join('')}
- </div></div>
- <div class="friendBody">${body}</div>`;
-}
-
-function friendMedsHtml(share){
- const meds=share.meds;
- const byTiming={};
- for(const m of meds.list){
-  const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:m.timings;
-  for(const t of ts)(byTiming[t]=byTiming[t]||[]).push(m);
- }
- const order=['朝','昼','夜','寝る前','いつでも','頓服'];
- return `<section class="card">${order.filter(t=>byTiming[t]).map(t=>`<h3>${esc(t)}</h3>${byTiming[t].map(m=>{
-  const recs=meds.doses.filter(r=>r.med===m.id&&r.timing===t&&r.day===meds.day);
-  const taken=recs.filter(r=>r.status==='服用した');
-  const skipped=recs.some(r=>r.status==='スキップ');
-  return `<div class="friendMed"><b>${esc(m.name)}</b><span>${taken.length?'飲んだ '+taken.map(r=>esc(popupClock(r.when))+(r.by?'（'+esc(r.by)+'が記録）':'')).join('・'):skipped?'スキップ':'まだ'}</span></div>`;
- }).join('')}`).join('')||'<div class="empty">薬は登録されていません</div>'}</section>`;
+  </section>
+  ${share&&tabs.length>1?`<div class="pvSegment fpSegment" role="tablist" aria-label="見る内容">${tabs.map(([id,label])=>`<button type="button" role="tab" aria-selected="${friendTab===id}" class="${friendTab===id?'on':''}" data-friend-tab="${id}">${label}</button>`).join('')}</div>`:''}
+  <div class="fpBody">${body}</div>
+ </div>`;
 }
 
 function openFriendMenu(uid){
@@ -10545,6 +10606,11 @@ function partnerHouse(){
  * ・人格のアイコンは押すと全画面で見られる（写真がある時）。
  * ・人格の行を押すと、その人格に登録されていることを全部見られるシートが開く。 */
 function pvShare(){const link=partnerHouse();return {link,share:link?socialState().shares[link.did]||null:null}}
+// 今の画面で見ている家（相手の家のページを開いている時はその家、それ以外はパートナーの今の家）
+function pvViewShare(){
+ if(page==='friend'&&friendView){const me=myUid();return {link:partnerLinkFor(friendView,me)||null,share:socialState().shares[friendView]||null}}
+ return pvShare();
+}
 function pvMembers(share){return new Map((Array.isArray(share?.members)?share.members:[]).map(m=>[m.id,m]))}
 function pvAvatar(m,size=44,{popup=false}={}){
  if(popup)return `<span class="pvAvatar pvAvatarPopup" style="--pv-size:${size}px" aria-hidden="true">?</span>`;
@@ -10568,7 +10634,7 @@ function pvSwitchRow(r,i,list,members){
  // 次の交代＝この行より新しい行のうち、時刻が分かっているいちばん近いもの（時刻不明の行は飛ばす）
  const newer=list.slice(0,i).reverse().find(x=>!x.timeUnknown)||null;
  const dur=r.timeUnknown?'':pvDuration(r.when,newer?newer.when:null);
- const ongoing=!r.timeUnknown&&!newer&&r.to===pvShare().share?.current?.id;
+ const ongoing=!r.timeUnknown&&!newer&&r.to===pvViewShare().share?.current?.id;
  const reason=[r.method,r.memo].map(x=>String(x||'').trim()).filter(Boolean).join('　');
  const cond=[r.mind?'心 '+r.mind:'',r.body?'体 '+r.body:''].filter(Boolean).join('　');
  return `<div class="pvRow pvSwitchRow">
@@ -10608,8 +10674,8 @@ function openImageViewer(src,label=''){
 }
 // 人格の詳しい情報のシート
 function openPartnerMember(memberId){
- const {link,share}=pvShare();
- if(!link||!share)return;
+ const {share}=pvViewShare();
+ if(!share)return;
  const m=pvMembers(share).get(memberId)||(share.current?.id===memberId?share.current:null);
  if(!m){appAlert('この人格の情報は見せてもらっていません。');return}
  const p=m.profile||(share.details?.memberId===memberId?share.details.profile:null);
@@ -10705,9 +10771,12 @@ function partnerMedsPage(){
  const list0=supportedHouses();
  if(!list0.length)return head('服薬','')+`<div class="pvEmptyState">${lu('pill','40px')}<b>まだ支えている家はありません</b><p>家のアカウントから「パートナーにする」と、ここにその家の服薬が出ます。</p></div>`;
  const {link,share}=pvShare();
+ return head('服薬','')+`<div class="pvPage">${pvHousePicker()}<h2 class="pvLargeTitle">${esc(socialName(link.did))}の服薬</h2>${pvMedsHtml(link,share)}</div>`;
+}
+// 服薬の中身（パートナーの服薬タブと、相手の家のページで同じものを使う）
+function pvMedsHtml(link,share){
  const meds=share?.meds;
- const title=`<h2 class="pvLargeTitle">${esc(socialName(link.did))}の服薬</h2>`;
- if(!meds)return head('服薬','')+`<div class="pvPage">${pvHousePicker()}${title}<p class="pvEmpty">服薬の状況は見せてもらっていません。</p></div>`;
+ if(!meds)return '<p class="pvEmpty">服薬の状況は見せてもらっていません。</p>';
  const order=['朝','昼','夜','寝る前','いつでも','頓服'];
  const by={};
  for(const m of meds.list||[]){const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:(m.timings||[]);for(const t of ts)(by[t]=by[t]||[]).push(m)}
@@ -10724,7 +10793,7 @@ function partnerMedsPage(){
   const skip=recs.find(r=>r.status==='スキップ');
   const state=took.length?`<span class="pmState pmTook">${lu('check','14px')}${took.map(r=>esc(popupClock(r.when))).join('・')}</span>`
    :skip?`<span class="pmState pmSkip">スキップ</span>`:seen?`<span class="pmState">まだ</span>`:'';
-  const btn=link.canMeds&&!(t!=='頓服'&&t!=='いつでも'&&(took.length||skip))?`<button type="button" class="primary pmBtn" data-partner-dose="${esc(m.id)}" data-timing="${esc(t)}">飲んだ</button>`:'';
+  const btn=link.canMeds&&!(t!=='頓服'&&t!=='いつでも'&&(took.length||skip))?`<button type="button" class="primary pmBtn" data-partner-dose="${esc(m.id)}" data-did="${esc(link.did)}" data-timing="${esc(t)}">飲んだ</button>`:'';
   return `<div class="pvRow pmRow"><span class="pmIcon" aria-hidden="true">${lu('pill','20px')}</span>
    <span class="pvRowStatic"><span class="pvRowTitle"><b>${esc(m.name)}</b></span>${m.dose?`<span class="pvRowSub">${esc(m.dose)}</span>`:''}</span>
    <span class="pmRight">${state}${btn}</span></div>`;
@@ -10732,12 +10801,11 @@ function partnerMedsPage(){
  const sections=order.filter(t=>by[t]).map(t=>`<h3 class="pvDayTitle">${esc(t)}</h3><div class="pvGroup">${by[t].map(m=>row(m,t)).join('')}</div>`).join('');
  const yesterday=seen?doses.filter(r=>r.day!==meds.day&&r.status==='服用した'):[];
  const yHtml=yesterday.length?`<h3 class="pvSectionTitle">昨日の記録</h3><div class="pvGroup">${yesterday.slice(-20).reverse().map(r=>{const m=(meds.list||[]).find(x=>x.id===r.med);return `<div class="pvRow pmRow"><span class="pmIcon" aria-hidden="true">${lu('pill','20px')}</span><span class="pvRowStatic"><span class="pvRowTitle"><b>${esc(m?.name||'薬')}</b><span class="pvRowTime">${esc(r.timing||'')}</span></span>${r.by?`<span class="pvRowMeta">${esc(r.by)}が記録</span>`:''}</span><span class="pmRight"><span class="pmState pmTook">${lu('check','14px')}${esc(popupClock(r.when))}</span></span></div>`}).join('')}</div>`:'';
- return head('服薬','')+`<div class="pvPage">${pvHousePicker()}${title}
+ return `
   ${total&&seen?`<section class="pmSummary" aria-label="今日の進み具合"><div class="pmRing" style="--pm:${pct}"><b>${done}</b><small>/${total}</small></div><div><b class="pmSummaryTitle">今日の分</b><p class="pmSummaryText">${done>=total?'今日の決まった分は、すべて記録されています':`あと${total-done}つ`}</p></div></section>`:''}
   ${sections||'<p class="pvEmpty">薬は登録されていません。</p>'}
   ${yHtml}
-  ${link.canMeds?'<p class="pvFootnote">「飲んだ」を押すと、相手の家に「あなたが記録」として入ります。</p>':''}
- </div>`;
+  ${link.canMeds?'<p class="pvFootnote">「飲んだ」を押すと、相手の家に「あなたが記録」として入ります。</p>':''}`;
 }
 
 function partnerMyPage(){
@@ -10793,7 +10861,7 @@ document.addEventListener('click',e=>{
  const z=e.target.closest('[data-pv-zoom]');
  if(z){
   e.stopPropagation();
-  const {share}=pvShare();
+  const {share}=pvViewShare();
   const id=z.dataset.pvZoom;
   const m=pvMembers(share).get(id)||(share?.current?.id===id?share.current:null);
   if(m)openImageViewer(m.photo,m.name||'');
@@ -10823,7 +10891,7 @@ document.addEventListener('click',async e=>{
  else if(t.hasAttribute('data-friend-id-edit'))openFriendIdEditor();
  else if(t.hasAttribute('data-story-requests'))openFriendFind();
  else if(d.partnerDose){
-  const link=partnerHouse();
+  const link=d.did?partnerLinkFor(d.did,myUid()):partnerHouse();
   if(!link?.canMeds)return;
   t.disabled=true;
   try{await social().sendPartnerRecord(link.did,'dose',{med:d.partnerDose,timing:d.timing,when:new Date().toISOString()});appToast('記録しました（相手の家に届きます）')}
