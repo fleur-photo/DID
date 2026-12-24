@@ -6658,6 +6658,25 @@ html body .pvRowStatic{flex:1;min-width:0;display:flex;flex-direction:column;gap
 html body .pvSegment{display:flex;gap:2px;padding:3px;margin:0 0 12px;border-radius:999px;background:var(--pv-chip)}
 html body .pvSegment>button{flex:1;min-height:36px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:600;color:var(--pv-ink2)}
 html body .pvSegment>button.on{background:var(--pv-surface);color:var(--pv-ink);box-shadow:0 2px 8px rgba(44,71,91,.14)}
+html body .pmSummary{display:flex;align-items:center;gap:16px;padding:16px;margin:8px 0 4px;border-radius:20px;background:var(--pv-surface);border:1px solid var(--pv-edge);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+html body .pmRing{--pm:0;position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:baseline;justify-content:center;padding-top:19px;box-sizing:border-box}
+html body .pmRing::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#34a36e calc(var(--pm) * 1%),var(--pv-chip) 0);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+html body .pmRing b{font-size:20px;font-weight:700;color:var(--pv-ink)}
+html body .pmRing small{font-size:12px;color:var(--pv-ink3)}
+html body .pmSummaryTitle{font-size:17px;font-weight:700;color:var(--pv-ink)}
+html body .pmSummaryText{margin:2px 0 0;font-size:14px;color:var(--pv-ink2)}
+html body .pmRow{min-height:60px}
+html body .pmRow+.pmRow::before{left:64px}
+html body .pmIcon{flex:0 0 auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(63,108,138,.12);color:var(--lg-accent)}
+html body .pmRight{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+html body .pmState{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--pv-ink3);font-variant-numeric:tabular-nums}
+html body .pmTook{color:#1f7a55;font-weight:600}
+html.dark body .pmTook{color:#7fd6ae}
+html body .pmSkip{color:#9a6410}
+html.dark body .pmSkip{color:#f0c06a}
+html body button.primary.pmBtn{min-height:36px!important;padding:6px 14px!important;font-size:14px!important;font-weight:700}
+html body .pvFootnote{margin:16px;font-size:13px;line-height:1.5;color:var(--pv-ink3)}
 /* 人格の詳しい情報のシート（連絡先のカードと同じく、大きなアイコンと名前を真ん中に） */
 html body .pvSheet{color:var(--pv-ink)}
 html body .pvSheetHead{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 18px}
@@ -10520,12 +10539,6 @@ function partnerHouse(){
  return list.find(l=>l.did===id)||list[0]||null;
 }
 
-function partnerHouseSwitcher(){
- const list=supportedHouses();
- if(!list.length)return `<div class="empty">まだ支えている家はありません</div>`;
- const cur=partnerHouse();
- return `<div class="partnerHouses" role="tablist" aria-label="今見ている家">${list.map(l=>`<button type="button" role="tab" class="partnerHouse ${l.did===cur?.did?'active':''}" aria-selected="${l.did===cur?.did}" data-partner-house="${esc(l.did)}">${socialIcon(l.did,28)}<span>${esc(socialName(l.did))}</span></button>`).join('')}</div>`;
-}
 
 /* ---------- パートナーの画面の共通部品（Apple の「ヘルスケア」「連絡先」に寄せた、まとまった一覧） ----------
  * pv で始まる名前は、パートナーの画面だけで使う部品。
@@ -10686,21 +10699,45 @@ function partnerHistoryPage(){
   <h3 class="pvSectionTitle">交代の記録</h3>${body}${popHtml}</div>`;
 }
 
+// パートナーの服薬（Apple の「ヘルスケア」の「服薬」と同じ作り：
+// 上に今日の進み具合、その下に時間帯ごとの一覧。1行＝1つの薬で、右に「飲んだ時刻」か「飲んだ」ボタン）
 function partnerMedsPage(){
- const link=partnerHouse();
- const share=link?socialState().shares[link.did]:null;
+ const list0=supportedHouses();
+ if(!list0.length)return head('服薬','')+`<div class="pvEmptyState">${lu('pill','40px')}<b>まだ支えている家はありません</b><p>家のアカウントから「パートナーにする」と、ここにその家の服薬が出ます。</p></div>`;
+ const {link,share}=pvShare();
  const meds=share?.meds;
- if(!link)return head('服薬','')+partnerHouseSwitcher();
- if(!meds)return head('服薬','')+partnerHouseSwitcher()+'<div class="empty">服薬の状況は見せてもらっていません。</div>';
+ const title=`<h2 class="pvLargeTitle">${esc(socialName(link.did))}の服薬</h2>`;
+ if(!meds)return head('服薬','')+`<div class="pvPage">${pvHousePicker()}${title}<p class="pvEmpty">服薬の状況は見せてもらっていません。</p></div>`;
  const order=['朝','昼','夜','寝る前','いつでも','頓服'];
  const by={};
- for(const m of meds.list){const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:m.timings;for(const t of ts)(by[t]=by[t]||[]).push(m)}
- return head('服薬',esc(socialName(link.did))+' の今日の分')+partnerHouseSwitcher()+`<section class="card">${order.filter(t=>by[t]).map(t=>`<h3>${esc(t)}</h3>${by[t].map(m=>{
-  const recs=(meds.doses||[]).filter(r=>r.med===m.id&&r.timing===t&&r.day===meds.day&&r.status==='服用した');
-  return `<div class="friendMed"><span><b>${esc(m.name)}</b><small>${esc(m.dose||'')}</small></span><span>${recs.length?'飲んだ '+recs.map(r=>esc(popupClock(r.when))).join('・'):share.allow?.meds?'まだ':''}</span>
-   ${link.canMeds?`<button type="button" class="primary small" data-partner-dose="${esc(m.id)}" data-timing="${esc(t)}">飲んだ</button>`:''}</div>`;
- }).join('')}`).join('')||'<div class="empty">薬は登録されていません</div>'}</section>
- ${link.canMeds?'<p class="tiny muted">相手の家に「あなたが記録」として入ります。</p>':''}`;
+ for(const m of meds.list||[]){const ts=m.scheduleType==='anytime'?['いつでも']:m.scheduleType==='prn'?['頓服']:(m.timings||[]);for(const t of ts)(by[t]=by[t]||[]).push(m)}
+ const doses=Array.isArray(meds.doses)?meds.doses:[];
+ const seen=share.allow?.meds;
+ const recFor=(m,t,day)=>doses.filter(r=>r.med===m.id&&r.timing===t&&r.day===day);
+ // 進み具合は、決まった時間に飲む薬だけで数える（いつでも・頓服は数えない）
+ let total=0,done=0;
+ for(const t of order.filter(t=>by[t]&&t!=='いつでも'&&t!=='頓服'))for(const m of by[t]){total++;if(recFor(m,t,meds.day).some(r=>r.status==='服用した'||r.status==='スキップ'))done++}
+ const pct=total?Math.round(done/total*100):0;
+ const row=(m,t)=>{
+  const recs=recFor(m,t,meds.day);
+  const took=recs.filter(r=>r.status==='服用した');
+  const skip=recs.find(r=>r.status==='スキップ');
+  const state=took.length?`<span class="pmState pmTook">${lu('check','14px')}${took.map(r=>esc(popupClock(r.when))).join('・')}</span>`
+   :skip?`<span class="pmState pmSkip">スキップ</span>`:seen?`<span class="pmState">まだ</span>`:'';
+  const btn=link.canMeds&&!(t!=='頓服'&&t!=='いつでも'&&(took.length||skip))?`<button type="button" class="primary pmBtn" data-partner-dose="${esc(m.id)}" data-timing="${esc(t)}">飲んだ</button>`:'';
+  return `<div class="pvRow pmRow"><span class="pmIcon" aria-hidden="true">${lu('pill','20px')}</span>
+   <span class="pvRowStatic"><span class="pvRowTitle"><b>${esc(m.name)}</b></span>${m.dose?`<span class="pvRowSub">${esc(m.dose)}</span>`:''}</span>
+   <span class="pmRight">${state}${btn}</span></div>`;
+ };
+ const sections=order.filter(t=>by[t]).map(t=>`<h3 class="pvDayTitle">${esc(t)}</h3><div class="pvGroup">${by[t].map(m=>row(m,t)).join('')}</div>`).join('');
+ const yesterday=seen?doses.filter(r=>r.day!==meds.day&&r.status==='服用した'):[];
+ const yHtml=yesterday.length?`<h3 class="pvSectionTitle">昨日の記録</h3><div class="pvGroup">${yesterday.slice(-20).reverse().map(r=>{const m=(meds.list||[]).find(x=>x.id===r.med);return `<div class="pvRow pmRow"><span class="pmIcon" aria-hidden="true">${lu('pill','20px')}</span><span class="pvRowStatic"><span class="pvRowTitle"><b>${esc(m?.name||'薬')}</b><span class="pvRowTime">${esc(r.timing||'')}</span></span>${r.by?`<span class="pvRowMeta">${esc(r.by)}が記録</span>`:''}</span><span class="pmRight"><span class="pmState pmTook">${lu('check','14px')}${esc(popupClock(r.when))}</span></span></div>`}).join('')}</div>`:'';
+ return head('服薬','')+`<div class="pvPage">${pvHousePicker()}${title}
+  ${total&&seen?`<section class="pmSummary" aria-label="今日の進み具合"><div class="pmRing" style="--pm:${pct}"><b>${done}</b><small>/${total}</small></div><div><b class="pmSummaryTitle">今日の分</b><p class="pmSummaryText">${done>=total?'今日の決まった分は、すべて記録されています':`あと${total-done}つ`}</p></div></section>`:''}
+  ${sections||'<p class="pvEmpty">薬は登録されていません。</p>'}
+  ${yHtml}
+  ${link.canMeds?'<p class="pvFootnote">「飲んだ」を押すと、相手の家に「あなたが記録」として入ります。</p>':''}
+ </div>`;
 }
 
 function partnerMyPage(){
