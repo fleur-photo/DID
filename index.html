@@ -6837,6 +6837,37 @@ img,video,canvas,svg{max-width:100%}
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=',';','0'].includes(e.key))e.preventDefault()});
 })();
 </script>
+<script>
+/* 下から出る小窓（#modal）の中で文字を打つ時、iPhone のキーボードに入力欄が隠れないようにする。
+   キーボードが出ている間は、小窓を「今見えている範囲」（visualViewport）の中に収め、打っている欄が見える所まで送る。 */
+(function(){
+ const root=document.documentElement;
+ let last=false;
+ const update=()=>{
+  const v=window.visualViewport;
+  if(!v)return;
+  const kb=Math.max(0,innerHeight-v.height-v.offsetTop);
+  const a=document.activeElement;
+  const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.closest('#modal');
+  const open=typing&&kb>100;
+  root.style.setProperty('--vv-top',v.offsetTop+'px');
+  root.style.setProperty('--vv-h',v.height+'px');
+  root.classList.toggle('sheetKeyboard',open);
+  if(open&&!last)requestAnimationFrame(()=>a.scrollIntoView({block:'nearest'}));
+  last=open;
+ };
+ window.visualViewport?.addEventListener('resize',update,{passive:true});
+ window.visualViewport?.addEventListener('scroll',update,{passive:true});
+ document.addEventListener('focusin',()=>setTimeout(update,60));
+ document.addEventListener('focusout',()=>setTimeout(update,60));
+})();
+</script>
+<style id="sheet-keyboard" data-no-dark>
+html.sheetKeyboard #modal{top:var(--vv-top,0px)!important;bottom:auto!important;height:var(--vv-h,100%)!important;place-items:end center!important;padding:0!important}
+html.sheetKeyboard #modal>section{max-height:calc(var(--vv-h,100vh) - 8px)!important;padding-bottom:8px!important}
+html.sheetKeyboard #modal .memoThreadComposer{background:#eef4f8;margin:0 -16px;padding:8px 16px;box-shadow:0 -1px 0 rgba(60,84,104,.12)}
+html.dark.sheetKeyboard #modal .memoThreadComposer{background:#1b2a36;box-shadow:0 -1px 0 rgba(190,222,242,.12)}
+</style>
 <style id="popup-rec2">
 /* ポップアップ記録のモーダル（2026-12-18 Coffiest の見本どおり）。
    スマホでは下から出るシート、パソコンでは真ん中のカード。
