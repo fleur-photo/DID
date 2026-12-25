@@ -6866,6 +6866,40 @@ img,video,canvas,svg{max-width:100%}
  document.addEventListener('focusout',()=>setTimeout(update,60));
 })();
 </script>
+<style id="theme-color-page" data-no-dark>
+/* テーマカラーの選択画面。見本（.tcPreview）の色は、選んでいる色で直接塗る（アプリ全体の色とは別） */
+html body .tcPage{max-width:560px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+html body .tcPreview{border:1px solid;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:background .25s}
+html body .tcPvHead{display:flex;align-items:center;gap:8px;padding:2px 4px}
+html body .tcPvHead img{width:28px;height:28px;border-radius:8px}
+html body .tcPvHead b{font-size:15px;letter-spacing:.02em}
+html body .tcPvCard{border:1px solid;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+html body .tcPvLabel{font-size:12px;font-weight:600}
+html body .tcPvCard strong{font-size:18px}
+html body .tcPvChips{display:flex;gap:6px}
+html body .tcPvChips span{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650}
+html body .tcPvBtn{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;min-height:36px;border-radius:999px;font-size:14px;font-weight:700}
+html body .tcPvRow{flex-direction:row;align-items:center;gap:10px;font-size:15px;font-weight:600}
+html body .tcPvIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px}
+html body .tcPvChev{margin-left:auto;display:grid}
+html body .tcPvNav{display:flex;justify-content:space-around;border:1px solid;border-radius:16px;padding:8px 0}
+html body .tcPvNav span{display:grid}
+html body .tcSwatch{flex:none;display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+html body .tcList{border-radius:20px;background:var(--pv-surface);border:1px solid var(--pv-edge);overflow:hidden}
+html body .tcRow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--pv-ink)!important;text-align:left}
+html body .tcRow+.tcRow{border-top:1px solid var(--pv-sep)!important}
+html body .tcRow:active{background:var(--pv-press)!important}
+html body .tcName{flex:1;font-size:17px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+html body .tcName small{font-size:12px;font-weight:600;color:var(--pv-ink3)}
+html body .tcNow{font-size:12px;font-weight:650;color:var(--pv-ink3)}
+html body .tcCheck{width:24px;display:grid;place-items:center;color:var(--accent,#3f6c8a)}
+html body .tcApply{width:100%;min-height:52px;font-size:17px}
+html body .tcApply:disabled{opacity:.45}
+html body .tcNote{display:flex;gap:8px;margin:0 4px;font-size:13px;line-height:1.6;color:var(--pv-ink3)}
+html body .tcNote .lu{flex:none;margin-top:3px}
+html body .hmThemeNow{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+html body .hmItemNext{margin-top:0}
+</style>
 <style id="visit-notes" data-no-dark>
 /* 通院メモ（全画面）。白地に薄い青、角の丸いカード。押せる所は44px以上。 */
 html body .vnPage{max-width:720px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -7719,7 +7753,8 @@ html.dark body .medScreen .medRowInfo,html.dark body .medScreen .medRowBtn,html.
 <div class="headerMenu" id="headerMenu" role="menu" aria-label="アカウント" hidden>
  <div class="hmAccount"><span class="hmIcon" id="headerMenuIcon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span><div class="hmText"><small id="headerMenuHouse">ログイン中</small><b id="headerMenuEmail"></b></div></div>
  <div class="hmStatus"><span class="hmStatusDot" id="headerMenuStatusDot"></span><span id="storageStatus"></span></div>
- <button type="button" class="hmItem" id="headerMenuSettings" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></button>
+ <button type="button" class="hmItem" id="headerMenuTheme" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>テーマカラー</span><span class="hmThemeNow"><span class="tcSwatch" id="headerThemeSwatch"></span><span id="headerThemeName">ブルー</span></span></button>
+ <button type="button" class="hmItem hmItemNext" id="headerMenuSettings" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>設定</span></button>
  <button type="button" class="hmLogout" id="headerMenuLogout" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>ログアウト</span></button>
 </div>
 <div class="shell">
@@ -8242,7 +8277,8 @@ function openHeaderMenu(){
  menu.style.top=Math.round(document.querySelector('header.top').getBoundingClientRect().bottom+6)+'px';
  menu.hidden=false;menu.classList.remove('leaving');
  btn.setAttribute('aria-expanded','true');
- document.getElementById('headerMenuSettings').focus({preventScroll:true});
+ paintThemeMenu();
+ document.getElementById('headerMenuTheme').focus({preventScroll:true});
 }
 function closeHeaderMenu(){
  const menu=document.getElementById('headerMenu'),btn=document.getElementById('headerMenuBtn');
@@ -8263,6 +8299,7 @@ async function confirmLogout(){
 }
 document.getElementById('headerMenuLogout').addEventListener('click',()=>{closeHeaderMenu();confirmLogout()});
 document.getElementById('headerMenuSettings').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')go('settings')});
+document.getElementById('headerMenuTheme').addEventListener('click',()=>{closeHeaderMenu();openThemeColor()});
 document.getElementById('headerBellBtn').addEventListener('click',()=>{closeHeaderMenu();if(cloudPhase==='ready')openNoticeList()});
 
 function normalizeData(raw){
@@ -8773,7 +8810,7 @@ function navIcon(id){
 
 // 下のメニュー。マスタは家のアイコン（丸）、トークは未読の数を赤で出す（インスタと同じ）。
 function navButton([id,ic,t]){
- const current=(page==='settings'?settingsFrom:page==='visit'?visitFrom:page)===id;
+ const current=(page==='settings'?settingsFrom:page==='visit'?visitFrom:page==='themeColor'?themeFrom:page)===id;
  const unread=id==='chat'?talkUnreadCount():0;
  const icon=id==='master'
   ?`<span class="navHouse">${houseIcon(26)}</span>`
@@ -8878,7 +8915,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,visit:visitPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
+function render(){syncThemeColor();applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,visit:visitPage,themeColor:themeColorPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -11424,6 +11461,105 @@ function bindSharedMemo(){
   };
   row.addEventListener('pointerup',end);
   row.addEventListener('pointercancel',end);
+ });
+}
+
+/* テーマカラー：右上のメニューから開く選択画面。
+ * 色を押すと見本だけが切り替わり、「このテーマを適用」で初めてアプリ全体が変わる。適用せずに戻れば元のまま。
+ * 選んだ色はアカウントの設定（data.settings.themeColor）としてクラウドに保存し、同じアカウントのほかの端末にも反映する。
+ * 色の塗り替えの本体は public/theme.js（青系の色だけをテーマの色に塗り替える）。 */
+let themePick='blue';
+let themeFrom='home';
+function themeApi(){return window.memoriaTheme||null}
+function themeCurrent(){return themeApi()?.validTint?.(data.settings.themeColor)||'blue'}
+function themeName(t){return themeApi()?.tints?.().find(x=>x.id===t)?.name||'ブルー'}
+function themeColorOf(hex,t,kind){return themeApi()?.color?.(hex,t,kind)||hex}
+function themeSwatch(t,size=28){
+ return `<span class="tcSwatch" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${themeColorOf('#7099b6',t)} 0 50%,${themeColorOf('#3f6c8a',t)} 50% 100%)" aria-hidden="true"></span>`;
+}
+// アカウントの設定とこの端末の色が違えば、設定の方に合わせる（ほかの端末で変えた時・ログインし直した時）
+function syncThemeColor(){
+ const api=themeApi();
+ if(!api||cloudPhase!=='ready')return;
+ const t=themeCurrent();
+ if(api.tint()!==t)api.setTint(t);
+ paintThemeMenu();
+}
+function paintThemeMenu(){
+ const t=themeApi()?.tint?.()||'blue';
+ const sw=document.getElementById('headerThemeSwatch');
+ if(sw)sw.outerHTML=themeSwatch(t,20).replace('class="tcSwatch"','class="tcSwatch" id="headerThemeSwatch"');
+ const nm=document.getElementById('headerThemeName');
+ if(nm)nm.textContent=themeName(t);
+}
+function openThemeColor(){
+ if(cloudPhase!=='ready')return;
+ if(page!=='themeColor')themeFrom=page;
+ themePick=themeCurrent();
+ go('themeColor');
+ window.scrollTo(0,0);
+}
+function themePreviewHtml(t){
+ const c=(hex,kind)=>themeColorOf(hex,t,kind);
+ const bg=c('#eaf3fa'),card=c('#ffffff'),line=c('#dce7ef','line'),ink=c('#1d3445','text'),sub=c('#5e7383','text');
+ const accent=c('#3f6c8a'),chip=c('#e3edf3'),chipInk=c('#3f6c8a','text'),nav=c('#f8fbfd'),navInk=c('#7a8c99','text'),brand=c('#2f4f66','text');
+ const sfx=t==='blue'?'':'-'+t; // 見本のロゴは「#見本」を付け、適用中の色への差し替え（theme.js）を受けないようにする
+ return `<div class="tcPreview" style="background:${bg};border-color:${line}" aria-label="${esc(themeName(t))}の見本">
+  <div class="tcPvHead"><img src="/icon${sfx}.png#preview" alt=""><b style="color:${brand}">MEMORIA</b></div>
+  <div class="tcPvCard" style="background:${card};border-color:${line}">
+   <span class="tcPvLabel" style="color:${sub}">今の人</span>
+   <strong style="color:${ink}">凪希</strong>
+   <span class="tcPvChips"><span style="background:${chip};color:${chipInk}">心 ◯</span><span style="background:${chip};color:${chipInk}">体 ◯</span></span>
+   <span class="tcPvBtn" style="background:${accent};color:#fff">${lu('plus','14px')}交代を記録</span>
+  </div>
+  <div class="tcPvCard tcPvRow" style="background:${card};border-color:${line}">
+   <span class="tcPvIcon" style="background:${chip};color:${chipInk}">${lu('clipboardList','16px')}</span>
+   <span style="color:${ink}">通院メモ</span>
+   <span class="tcPvChev" style="color:${sub}">${lu('chevronRight','16px')}</span>
+  </div>
+  <div class="tcPvNav" style="background:${nav};border-color:${line}">
+   ${['house','history','clipboardList','messageCircle','pill'].map((ic,i)=>`<span style="color:${i===0?accent:navInk}">${lu(ic,'18px')}</span>`).join('')}
+  </div>
+ </div>`;
+}
+function themeColorPage(){
+ const api=themeApi();
+ const list=api?.tints?.()||[{id:'blue',name:'ブルー'}];
+ const cur=themeCurrent();
+ if(!list.some(x=>x.id===themePick))themePick=cur;
+ return `<div class="pushBar"><button type="button" class="ghost pushBack" data-theme-back aria-label="戻る">${lu('chevronLeft','22px')}</button><b>テーマカラー</b><span></span></div>
+ <div class="tcPage">
+  ${themePreviewHtml(themePick)}
+  <div class="tcList" role="radiogroup" aria-label="テーマカラー">
+   ${list.map(x=>`<button type="button" role="radio" aria-checked="${x.id===themePick}" class="tcRow${x.id===themePick?' on':''}" data-theme-pick="${esc(x.id)}">
+    ${themeSwatch(x.id)}
+    <span class="tcName">${esc(x.name)}${x.id==='blue'?'<small>標準</small>':''}</span>
+    ${x.id===cur?'<span class="tcNow">使用中</span>':''}
+    <span class="tcCheck">${x.id===themePick?lu('check','20px'):''}</span>
+   </button>`).join('')}
+  </div>
+  <button type="button" class="primary tcApply" data-theme-apply ${themePick===cur?'disabled':''}>このテーマを適用</button>
+  <p class="tcNote">${lu('info','15px')}<span>iPhone などのホーム画面に置いたアイコンは、置いた時の色のまま変わりません（端末の決まりのため）。アイコンの色も変えたい時は、テーマを適用してから、Safari で開いて「ホーム画面に追加」し直してください。追加し直したアイコンでは、ログインし直しが必要です。記録はクラウドにあるので消えません。古いアイコンは、新しい方で記録が見えるのを確かめてから消してください。</span></p>
+ </div>`;
+}
+function bindThemeColorPage(){
+ if(page!=='themeColor')return;
+ const app=document.getElementById('app');
+ app.querySelector('[data-theme-back]')?.addEventListener('click',()=>go(themeFrom||'home'));
+ app.querySelectorAll('[data-theme-pick]').forEach(b=>b.onclick=()=>{themePick=b.dataset.themePick;render()});
+ app.querySelector('[data-theme-apply]')?.addEventListener('click',async e=>{
+  const btn=e.currentTarget;
+  const api=themeApi();
+  if(!api)return;
+  const t=api.validTint(themePick);
+  const before=data.settings.themeColor;
+  btn.disabled=true;
+  data.settings.themeColor=t;
+  if(!await save()){data.settings.themeColor=before;btn.disabled=false;return}
+  api.setTint(t);
+  paintThemeMenu();
+  appToast(`${themeName(t)}にしました`);
+  go(themeFrom||'home');
  });
 }
 
@@ -19520,7 +19656,7 @@ const GLIDER_GROUPS=[
 ];
 const gliderLast=new Map(),gliderLook=new Map();
 /* 明るさを切り替えたら、覚えていた「選んでいる印」の色を捨てて塗り直す */
-window.addEventListener('memoria-theme',()=>{gliderLook.clear();if(typeof placeGliders==='function')requestAnimationFrame(placeGliders)});
+window.addEventListener('memoria-theme',()=>{gliderLook.clear();/* 色が変わったら、選択中の印を作り直して新しい色を読み直す */document.querySelectorAll('.segGlider').forEach(g=>g.remove());document.querySelectorAll('.gliderOn').forEach(b=>b.classList.remove('gliderOn'));if(typeof placeGliders==='function')requestAnimationFrame(placeGliders)});
 function placeGliders(){
  for(const [selector,activeSelector,partSelector] of GLIDER_GROUPS){
   document.querySelectorAll(selector).forEach((box,index)=>{
@@ -23156,7 +23292,7 @@ function rlSegmentColors(n){
   let k=i%2;
   /* 最後の扇が最初の扇と同じ色で隣り合わないようにする */
   if(n>1&&i===n-1&&k===0)k=2;
-  return RL_COLORS[k];
+  return RL_COLORS[k].map(c=>window.memoriaTheme?.rawTint?.(c)||c);
  });
 }
 function rlPoint(r,deg){
@@ -23719,7 +23855,7 @@ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.da
 document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));bindMedicationMaster();
 document.querySelectorAll('[data-medication-cutoff]')
 .forEach(b=>b.onclick=openMedicationCutoff);
-document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});bindSharedMemo();document.querySelectorAll('[data-visit-open]').forEach(x=>x.onclick=openVisitNotes);bindVisitPage();if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});bindSharedMemo();document.querySelectorAll('[data-visit-open]').forEach(x=>x.onclick=openVisitNotes);bindVisitPage();bindThemeColorPage();if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
