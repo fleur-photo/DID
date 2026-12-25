@@ -19,7 +19,8 @@ import {
   writeBatch,
   serverTimestamp,
   deleteField,
-  limit
+  limit,
+  getCountFromServer
 } from "firebase/firestore";
 
 // 画面が読む今の状態。リスナーが届くたびに書き換える。
@@ -36,6 +37,7 @@ const state = {
   inbox: [], // パートナーが記録したもの（自分あて）
   chats: [],
   messages: {}, // chatId → メッセージの配列（開いているチャットだけ）
+  unread: {}, // chatId → まだ読んでいないメッセージの数
   ready: false
 };
 
@@ -78,6 +80,34 @@ function listen(q, apply, kind) {
   );
 }
 
+// トークごとの未読の数。最後に読んだ時刻より後のメッセージを数える（数えるだけなので、中身は読み込まない）。
+const unreadKeys = new Map();
+async function refreshUnread() {
+  const me = state.uid;
+  let touched = false;
+  for (const c of state.chats) {
+    const last = (c.lastReadAt || {})[me] || "";
+    if (!c.lastMessageAt || c.lastMessageAt <= last) {
+      if (state.unread[c.id]) { state.unread[c.id] = 0; touched = true; }
+      unreadKeys.delete(c.id);
+      continue;
+    }
+    const key = c.lastMessageAt + "|" + last;
+    if (unreadKeys.get(c.id) === key) continue;
+    unreadKeys.set(c.id, key);
+    try {
+      const snap = await getCountFromServer(query(collection(db, "chats", c.id, "messages"), where("when", ">", last)));
+      if (unreadKeys.get(c.id) !== key) continue;
+      state.unread[c.id] = Math.max(1, snap.data().count);
+    } catch {
+      state.unread[c.id] = 1;
+    }
+    touched = true;
+  }
+  for (const id of Object.keys(state.unread)) if (!state.chats.some(c => c.id === id)) { delete state.unread[id]; touched = true; }
+  if (touched) changed("unread");
+}
+
 export function start(uid) {
   if (state.uid === uid) return;
   stop();
@@ -117,6 +147,7 @@ export function start(uid) {
   listen(query(collection(db, "chats"), where("members", "array-contains", uid)), list => {
     state.chats = list;
     list.forEach(c => c.members.forEach(watchProfile));
+    refreshUnread();
   }, "chats");
   watchProfile(uid);
   unsubs.push(
@@ -137,8 +168,9 @@ export function stop() {
   profileUnsubs = new Map();
   Object.assign(state, {
     uid: null, profile: null, incoming: [], outgoing: [], friendships: [], profiles: {},
-    shares: {}, myShares: {}, partnerLinks: [], inbox: [], chats: [], messages: {}, ready: false
+    shares: {}, myShares: {}, partnerLinks: [], inbox: [], chats: [], messages: {}, unread: {}, ready: false
   });
+  unreadKeys.clear();
 }
 
 export function getState() {

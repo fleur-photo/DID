@@ -6418,6 +6418,9 @@ h1{letter-spacing:-.02em}
 .navHouse .houseIconEmpty svg{width:22px!important;height:22px!important}
 button.active .navHouse:has(img){box-shadow:0 0 0 1.5px var(--lg-bg,#fff),0 0 0 3px currentColor}
 /* トークの未読の数（赤い丸） */
+.talkRoomSide{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.talkUnreadCount{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ff3040;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+.socialChatRow .talkUnreadCount{margin-left:auto}
 .navBadge{position:absolute;top:-6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--lg-glass-strong,#fff);font-variant-numeric:tabular-nums;letter-spacing:0}
 /* 右上のメニューの「設定」 */
 .hmItem{width:100%;min-height:48px;margin-top:6px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:transparent;color:var(--ink);font-weight:650;text-align:left}
@@ -9832,6 +9835,8 @@ function socialNotify(){
  socialSeen.chats=latest;
 }
 
+// 一覧の行の右に出す、未読の数（LINE と同じ緑ではなく、下のメニューと同じ赤）
+function talkUnreadBadge(n){return n?`<span class="talkUnreadCount" aria-label="未読 ${n}件">${n>99?'99+':n}</span>`:''}
 function socialUnreadCount(){
  const me=myUid();
  return socialState().chats.filter(c=>c.lastMessageAt&&c.lastMessageAt>((c.lastReadAt||{})[me]||'')).length;
@@ -10405,12 +10410,12 @@ function socialChatRows(){
  const chats=socialState().chats.slice().sort((a,b)=>String(b.lastMessageAt||'').localeCompare(String(a.lastMessageAt||'')));
  if(!chats.length)return '';
  return `<div class="talkSectionTitle">ほかの家</div>${chats.map(c=>{
-  const unread=c.lastMessageAt&&c.lastMessageAt>((c.lastReadAt||{})[me]||'');
+  const unread=socialChatUnread(c);
   const other=c.members.find(u=>u!==me);
   return `<button type="button" class="talkRoomRow socialChatRow" data-social-chat="${esc(c.id)}">
    <span class="rouletteHistoryIcon">${c.type==='dm'?socialIcon(other,40):`<span class="houseIcon houseIconEmpty" style="width:40px;height:40px">${lu('users','18px')}</span>`}</span>
    <span class="socialChatInfo"><b>${esc(chatTitle(c))}${c.type==='group'?` <small>${c.members.length}家</small>`:''}</b><small>${esc(c.lastText||'まだメッセージはありません')}</small></span>
-   ${unread?'<span class="socialUnread" aria-label="未読"></span>':''}
+   ${talkUnreadBadge(unread)}
   </button>`;
  }).join('')}`;
 }
@@ -16053,9 +16058,10 @@ function talkRoomRow(room,member){
     ''
    }</span>
   </span>
-  <span class="talkRoomTime">
-   ${last?esc(memoDay(last.when)===memoDay()
-    ?talkTime(last.when):memoDay(last.when).slice(5)):''}
+  <span class="talkRoomSide">
+   <span class="talkRoomTime">${last?esc(memoDay(last.when)===memoDay()
+    ?talkTime(last.when):memoDay(last.when).slice(5)):''}</span>
+   ${talkUnreadBadge(talkRoomUnread(room))}
   </span>
  </button>`;
 }
@@ -18589,23 +18595,49 @@ function talkMessageTime(m){
  const t=Date.parse(m?.when||'');
  return Number.isFinite(t)?t:0;
 }
+// 家の中のトークは、部屋ごとに「最後に開いた時刻」を持つ（data.settings.talkRoomReadAt）。
+// まだ一度も開いていない部屋は、前からある talkLastReadAt を基準にする。どちらも無ければ 0（昔の分を全部未読にしない）。
+function talkRoomKey(room,owner=data.currentMember){return room==='group'?'group':[owner||'',room].sort().join('|')}
+function talkRoomUnread(room,owner=data.currentMember){
+ if(cloudPhase!=='ready')return 0;
+ const map=data.settings.talkRoomReadAt||{};
+ const base=Date.parse(map[talkRoomKey(room,owner)]||data.settings.talkLastReadAt||'');
+ if(!Number.isFinite(base))return 0;
+ return talkRoomMessages(room,owner).filter(m=>m.author!==owner&&!(room==='group'&&talkEnded(m.id))&&talkMessageTime(m)>base).length;
+}
+function socialChatUnread(c){
+ const me=myUid();
+ if(!(c.lastMessageAt&&c.lastMessageAt>((c.lastReadAt||{})[me]||'')))return 0;
+ return socialState().unread?.[c.id]||1;
+}
 function talkUnreadCount(){
  if(cloudPhase!=='ready')return 0;
- const last=Date.parse(data.settings.talkLastReadAt||'');
- const social=typeof socialUnreadCount==='function'?socialUnreadCount():0;
- if(!Number.isFinite(last))return social;
- return data.messages.filter(m=>m.kind==='talk-message'&&talkMessageTime(m)>last).length+social;
+ const social=socialState().chats.reduce((n,c)=>n+socialChatUnread(c),0);
+ if(isPartnerAccount())return social;
+ const owner=data.currentMember;
+ let inside=0;
+ if(owner){
+  inside+=talkRoomUnread('group',owner);
+  for(const m of data.members)if(m.id!==owner)inside+=talkRoomUnread(m.id,owner);
+ }
+ return inside+social;
 }
 let talkReadSaving=false;
 function markTalkRead(){
- if(page!=='chat'||cloudPhase!=='ready'||talkReadSaving)return;
- const latest=Math.max(0,...data.messages.filter(m=>m.kind==='talk-message').map(talkMessageTime));
- const last=Date.parse(data.settings.talkLastReadAt||'');
- // 時刻がまだなければ今の時刻、あれば一番新しいメッセージの時刻まで進める（戻しはしない）
- const next=Number.isFinite(last)?Math.max(last,latest):Math.max(Date.now(),latest);
- if(Number.isFinite(last)&&next<=last)return;
+ if(page!=='chat'||cloudPhase!=='ready'||talkReadSaving||isPartnerAccount())return;
+ const map={...(data.settings.talkRoomReadAt||{})};
+ let dirty=false;
+ // 基準の時刻がまだ無ければ、今を基準にする（それより前のメッセージは未読にしない）
+ if(!Number.isFinite(Date.parse(data.settings.talkLastReadAt||''))){data.settings.talkLastReadAt=new Date().toISOString();dirty=true}
+ const room=talkRoom;
+ if(room&&!(typeof room==='string'&&room.startsWith('x:'))&&data.currentMember){
+  const key=talkRoomKey(room);
+  const latest=Math.max(0,...talkRoomMessages(room).map(talkMessageTime));
+  const last=Date.parse(map[key]||data.settings.talkLastReadAt||'');
+  if(latest&&(!Number.isFinite(last)||latest>last)){map[key]=new Date(latest).toISOString();data.settings.talkRoomReadAt=map;dirty=true}
+ }
+ if(!dirty)return;
  talkReadSaving=true;
- data.settings.talkLastReadAt=new Date(next).toISOString();
  Promise.resolve(save()).finally(()=>{talkReadSaving=false;nav()});
 }
 
