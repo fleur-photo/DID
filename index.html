@@ -6291,6 +6291,10 @@ button.setRow:active:not(:disabled){scale:1;background:#f2f6f9}
 /* 家の名前の入力欄。最後に「家」を置いて、名前に家を入れなくてよいことを見せる */
 .houseNameField{position:relative;display:block}
 .houseNameField input{width:100%;padding-right:44px!important}
+.houseSuffixChoices{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.houseSuffixChip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--lg-edge,rgba(60,84,104,.16))!important;background:var(--lg-chip,rgba(63,108,138,.08))!important;color:var(--ink)!important;font-weight:600;font-size:15px;box-shadow:none!important}
+.houseSuffixChip.on{background:#3f6c8a!important;color:#fff!important;border-color:transparent!important}
+.houseSuffixInput{margin-bottom:8px}
 .houseNameSuffix{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:17px;font-weight:600;color:#3a5566;pointer-events:none}
 html.dark body .houseNameSuffix{color:#cfe0ec}
 .housePick{position:relative;align-self:center;padding:0;background:transparent;border-radius:28%;margin:4px 0 4px}
@@ -9753,7 +9757,7 @@ function myUid(){return socialState().uid||window.firebaseCurrentUser?.uid||''}
 function accountType(){return data.settings.accountType==='partner'?'partner':'did'}
 function isPartnerAccount(){return accountType()==='partner'}
 function socialProfile(uid){return socialState().profiles[uid]||null}
-function socialName(uid){const p=socialProfile(uid);return p?.type==='partner'?(p?.name||'パートナー'):(houseLabel(p?.name)||'名前のない家')}
+function socialName(uid){const p=socialProfile(uid);return p?.type==='partner'?(p?.name||'パートナー'):(houseLabel(p?.name,typeof p?.suffix==='string'?p.suffix:'家')||'名前のない家')}
 function socialIcon(uid,size=44){
  const icon=socialProfile(uid)?.icon;
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
@@ -9815,7 +9819,7 @@ async function publishMyProfile(){
  const api=social();
  if(!api||!myUid())return;
  const icon=typeof data.settings.systemIcon==='string'&&data.settings.systemIcon.length<300000?data.settings.systemIcon:'';
- const fields={type:accountType(),name:houseName(),icon,bio:houseBio()};
+ const fields={type:accountType(),name:houseName(),icon,bio:houseBio(),...(isPartnerAccount()?{}:{suffix:houseSuffix()})};
  const text=JSON.stringify(fields);
  if(text===lastPublished)return;
  try{await api.publishProfile(fields);lastPublished=text}catch(e){console.warn('プロフィールを公開できませんでした',e)}
@@ -18546,9 +18550,13 @@ ${i===latestVersionIndex?'<span style="background:#e7f2f9;color:#4b7491;padding:
 function houseName(){return String(data.settings.systemName||'').trim()}
 // 家の名前は「雫月」のように「家」を付けずに持ち、画面に出すときに「雫月家」にする（Coffiest 指定）。
 // すでに「雫月家」と最後が家の名前は、そのまま（「雫月家家」にしない）。
-function houseLabel(name){const n=String(name||'').trim();return !n?'':/家$/.test(n)?n:n+'家'}
+// 家の名前の後ろに付ける言葉（総称）。家・系・チームなど好きに選べる。決めていなければ「家」。空なら何も付けない。
+const HOUSE_SUFFIX_CHOICES=['家','系','チーム'];
+function houseSuffix(){const v=data.settings.houseSuffix;return typeof v==='string'?v.trim().slice(0,8):'家'}
+function houseLabel(name,suffix='家'){const n=String(name||'').trim();const x=String(suffix??'').trim();return !n?'':!x||n.endsWith(x)?n:n+x}
+function stripHouseSuffix(name,suffix){const n=String(name||'').trim();const x=String(suffix||'').trim();return x&&n.length>x.length&&n.endsWith(x)?n.slice(0,-x.length).trim():n}
 // 自分の名前の出し方。DIDの家は「○○家」、パートナー（人）は名前そのまま。
-function myDisplayName(){return isPartnerAccount()?houseName():houseLabel(houseName())}
+function myDisplayName(){return isPartnerAccount()?houseName():houseLabel(houseName(),houseSuffix())}
 function houseIcon(size=56){
  const icon=data.settings.systemIcon;
  if(typeof icon==='string'&&icon.startsWith('data:image/'))return `<img class="houseIcon" src="${esc(icon)}" alt="" style="width:${size}px;height:${size}px">`;
@@ -19036,7 +19044,12 @@ function houseFormHtml({profile=false}={}){
   ${isPartnerAccount()?`<label for="houseNameInput">名前</label>
   <input id="houseNameInput" maxlength="30" placeholder="例：なおゆき" autocomplete="off" value="${esc(houseName())}">`
   :`<label for="houseNameInput">家の名前</label>
-  <span class="houseNameField"><input id="houseNameInput" maxlength="30" placeholder="例：雫月" autocomplete="off" value="${esc(houseName().replace(/家$/,''))}"><span class="houseNameSuffix" aria-hidden="true">家</span></span>`}
+  <span class="houseNameField"><input id="houseNameInput" maxlength="30" placeholder="例：雫月" autocomplete="off" value="${esc(stripHouseSuffix(houseName(),houseSuffix()))}"><span class="houseNameSuffix" aria-hidden="true" data-house-suffix-view>${esc(houseSuffix())}</span></span>
+  <label>後ろに付ける言葉</label>
+  <div class="houseSuffixChoices" role="radiogroup" aria-label="後ろに付ける言葉">
+   ${[...HOUSE_SUFFIX_CHOICES.map(v=>[v,v]),['','付けない'],['__custom','自分で入力']].map(([v,l])=>{const cur=houseSuffix();const on=v==='__custom'?!HOUSE_SUFFIX_CHOICES.includes(cur)&&cur!=='':v===cur;return `<button type="button" role="radio" aria-checked="${on}" class="houseSuffixChip${on?' on':''}" data-house-suffix="${esc(v)}">${esc(l)}</button>`}).join('')}
+  </div>
+  <input id="houseSuffixInput" class="houseSuffixInput" maxlength="8" placeholder="例：一家、ファミリー" autocomplete="off" value="${esc(HOUSE_SUFFIX_CHOICES.includes(houseSuffix())?'':houseSuffix())}" ${!HOUSE_SUFFIX_CHOICES.includes(houseSuffix())&&houseSuffix()!==''?'':'hidden'}>`}
   <p class="tiny muted houseHint">ホームやメニューに出る名前です。あとから設定でいつでも変えられます。</p>
   ${profile?`<label for="houseBioInput">自己紹介</label>
   <textarea id="houseBioInput" maxlength="150" rows="3" placeholder="この家のことを短く紹介する（150文字まで）">${esc(houseBio())}</textarea>
@@ -19074,16 +19087,33 @@ function bindHouseForm(root){
   const count=()=>{counter.textContent=`${[...bio.value].length} / 150`};
   bio.addEventListener('input',count);count();
  }
+ // 後ろに付ける言葉の選択。押すとすぐ名前の欄の後ろの字が変わる
+ state.suffix=houseSuffix();
+ const suffixView=root.querySelector('[data-house-suffix-view]');
+ const suffixInput=root.querySelector('#houseSuffixInput');
+ const nameInput=root.querySelector('#houseNameInput');
+ const paintSuffix=()=>{if(suffixView)suffixView.textContent=state.suffix;nameInput?.style.setProperty('padding-right',state.suffix?`${Math.max(44,[...state.suffix].length*18+28)}px`:'16px','important')};
+ root.querySelectorAll('[data-house-suffix]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.houseSuffix;
+  root.querySelectorAll('[data-house-suffix]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  if(v==='__custom'){suffixInput.hidden=false;state.suffix=suffixInput.value.trim();suffixInput.focus()}
+  else{suffixInput.hidden=true;state.suffix=v}
+  paintSuffix();
+ });
+ suffixInput?.addEventListener('input',()=>{state.suffix=suffixInput.value.trim().slice(0,8);paintSuffix()});
+ if(nameInput&&suffixView)paintSuffix();
  state.read=()=>({
   // DIDの家は、後ろの「家」は画面で付けるので、入れられても外して持つ
-  name:isPartnerAccount()?root.querySelector('#houseNameInput').value.trim():root.querySelector('#houseNameInput').value.trim().replace(/家+$/,'').trim(),
+  name:isPartnerAccount()?root.querySelector('#houseNameInput').value.trim():stripHouseSuffix(root.querySelector('#houseNameInput').value,state.suffix),
+  ...(isPartnerAccount()?{}:{suffix:state.suffix}),
   icon:state.icon,
   ...(bio?{bio:[...bio.value.trim()].slice(0,150).join('')}:{})
  });
  return state;
 }
-async function saveHouse({name,icon,bio}){
- const before={name:data.settings.systemName,icon:data.settings.systemIcon,bio:data.settings.houseBio};
+async function saveHouse({name,icon,bio,suffix}){
+ const before={name:data.settings.systemName,icon:data.settings.systemIcon,bio:data.settings.houseBio,suffix:data.settings.houseSuffix};
+ if(suffix!==undefined)data.settings.houseSuffix=suffix;
  data.settings.systemName=name;
  data.settings.systemIcon=icon;
  if(bio!==undefined)data.settings.houseBio=bio;
@@ -19091,6 +19121,7 @@ async function saveHouse({name,icon,bio}){
   data.settings.systemName=before.name;
   data.settings.systemIcon=before.icon;
   if(bio!==undefined)data.settings.houseBio=before.bio;
+  if(suffix!==undefined)data.settings.houseSuffix=before.suffix;
   return false;
  }
  return true;
