@@ -6866,6 +6866,82 @@ img,video,canvas,svg{max-width:100%}
  document.addEventListener('focusout',()=>setTimeout(update,60));
 })();
 </script>
+<style id="visit-notes" data-no-dark>
+/* 通院メモ（全画面）。白地に薄い青、角の丸いカード。押せる所は44px以上。 */
+html body .vnPage{max-width:720px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html body .vnGroup{border-radius:20px;background:var(--pv-surface);border:1px solid var(--pv-edge);overflow:hidden;margin:0 0 16px;box-shadow:0 1px 2px rgba(44,71,91,.06)}
+html body .vnHospital{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left;color:var(--pv-ink)!important}
+html body .vnHospital+.vnHospital{border-top:1px solid var(--pv-sep)!important}
+html body .vnHospital:active{background:var(--pv-press)!important}
+html body .vnHospIcon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e3eff7;color:#3f6c8a}
+html body .vnHospital.off .vnHospIcon{background:rgba(120,140,155,.14);color:#7b8d99}
+html body .vnHospMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .vnHospMain strong{font-size:17px;font-weight:650;line-height:1.35;word-break:break-word}
+html body .vnHospMain span{font-size:13px;color:var(--pv-ink3)}
+html body .vnHospCount{flex:none;padding:4px 10px;border-radius:999px;background:#3f6c8a;color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+html body .vnChevron{flex:none;color:var(--pv-ink3);display:grid}
+html body .vnSection{margin:20px 4px 8px;font-size:14px;font-weight:650;color:var(--pv-ink2)}
+html body .vnEmpty{margin:24px 8px;color:var(--pv-ink3);font-size:15px;line-height:1.6;text-align:center}
+html body .vnNotice{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(120,140,155,.12);color:var(--pv-ink2);font-size:14px;line-height:1.5}
+html body .vnNotice .lu{flex:none;margin-top:2px}
+html body .vnSegment{margin-bottom:16px}
+html body .vnAdd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0 0 16px;border-radius:16px!important;border:1.5px dashed rgba(63,108,138,.4)!important;background:rgba(227,239,247,.6)!important;color:#2f5b78!important;font-size:16px;font-weight:650;box-shadow:none!important}
+html body .vnCards{display:flex;flex-direction:column;gap:12px}
+html body .vnCard{position:relative;padding:12px 16px 14px;border-radius:20px;background:var(--pv-surface);border:1px solid var(--pv-edge);box-shadow:0 1px 3px rgba(44,71,91,.08)}
+html body .vnCard.important{border-color:rgba(63,108,138,.45);box-shadow:inset 4px 0 0 #3f6c8a,0 1px 3px rgba(44,71,91,.08)}
+html body .vnCardHead{display:flex;align-items:center;gap:8px;min-height:44px}
+html body .vnWho{flex:1;min-width:0;font-size:14px;font-weight:650;color:var(--pv-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .vnAvatar{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#e3eff7;color:#3f6c8a;font-size:14px}
+html body .vnAvatar img{width:100%;height:100%;object-fit:cover}
+html body .vnAvatarNone{background:rgba(120,140,155,.16);color:#7b8d99}
+html body .vnPin{display:grid;color:#3f6c8a}
+html body .vnMore{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--pv-ink2)!important}
+html body .vnMore:active{background:var(--pv-press)!important}
+html body .vnCheck{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body .vnCheck span{width:24px;height:24px;border-radius:50%;border:2px solid #7f9db1;transition:background .15s,border-color .15s}
+html body .vnCheck.on span{background:#3f6c8a;border-color:#3f6c8a}
+html body .vnCarried{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:2px 8px;border-radius:999px;background:#e3eff7;color:#2f5b78;font-size:12px;font-weight:600}
+html body .vnText{margin:0;font-size:17px;line-height:1.55;color:var(--pv-ink);white-space:pre-wrap;word-break:break-word}
+html body .vnMeta{display:flex;align-items:center;gap:4px;margin:8px 0 0;font-size:13px;color:var(--pv-ink3)}
+html body .vnDone{margin-top:2px;color:#2f6b55}
+html body .vnReply{margin-top:12px;padding:10px 12px;border-radius:14px;background:#eaf4ee;border-left:3px solid #4d8b6f}
+html body .vnReplyLabel{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#2f6b55}
+html body .vnReply p{margin:4px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--pv-ink)}
+html body .vnReplyAdd{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 12px!important;border-radius:12px!important;border:1px dashed rgba(77,139,111,.5)!important;background:transparent!important;color:#2f6b55!important;font-size:14px;font-weight:600;box-shadow:none!important}
+html body .vnFilters{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+html body .vnSearch{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--pv-chip);color:var(--pv-ink3)}
+html body .vnSearch input,html body .vnSearch input[type=search]{-webkit-appearance:none;appearance:none;outline:0;flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:42px;font-size:16px;color:var(--pv-ink)}
+html body .vnFilterRow{display:flex;gap:8px}
+html body .vnFilterRow select{flex:1;min-width:0;min-height:44px;margin:0;font-size:15px}
+html body .vnEdit{display:flex;flex-direction:column;gap:8px}
+html body .vnLabel{margin-top:8px;font-size:14px;font-weight:650;color:var(--pv-ink2)}
+html body .vnEdit textarea{min-height:140px;font-size:17px;line-height:1.55;resize:vertical}
+html body .vnChips{display:flex;flex-wrap:wrap;gap:8px}
+html body .vnChip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px!important;border-radius:999px!important;border:1px solid var(--pv-sep)!important;background:var(--pv-surface)!important;color:var(--pv-ink)!important;font-size:15px;font-weight:600;box-shadow:none!important}
+html body .vnChip:last-child{padding-left:14px!important}
+html body .vnChip.on{background:#3f6c8a!important;border-color:#3f6c8a!important;color:#fff!important}
+html body .vnToggle{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin-top:8px;padding:0 16px!important;border-radius:14px!important;border:1px solid var(--pv-sep)!important;background:var(--pv-surface)!important;color:var(--pv-ink)!important;font-size:16px;font-weight:600;box-shadow:none!important;text-align:left}
+html body .vnToggle .lu{color:#3f6c8a}
+html body .vnSwitch{margin-left:auto;width:51px;height:31px;border-radius:999px;background:rgba(120,140,155,.32);position:relative;transition:background .2s}
+html body .vnSwitch span{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+html body .vnToggle.on .vnSwitch{background:#3f6c8a}
+html body .vnToggle.on .vnSwitch span{transform:translateX(20px)}
+html body .vnSave{width:100%;min-height:52px;margin-top:16px;font-size:17px}
+html body .vnSheet{display:flex;flex-direction:column;gap:0;border-radius:16px;overflow:hidden;background:var(--pv-surface);border:1px solid var(--pv-edge)}
+html body .vnSheet>button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--pv-ink)!important;font-size:17px;font-weight:500;text-align:left}
+html body .vnSheet>button+button{border-top:1px solid var(--pv-sep)!important}
+html body .vnSheet>button:active{background:var(--pv-press)!important}
+html body .vnSheet>button.vnDanger{color:#d23c3c!important}
+html body .vnSheet>button.on{font-weight:700}
+html body .vnSheet>button>.lu:last-child:not(:first-child){margin-left:auto;color:#3f6c8a}
+html.dark body .vnHospIcon,html.dark body .vnAvatar,html.dark body .vnCarried{background:rgba(120,170,205,.18);color:#a9cde4}
+html.dark body .vnHospCount,html.dark body .vnChip.on,html.dark body .vnToggle.on .vnSwitch,html.dark body .vnCheck.on span{background:#3d7aa0!important;border-color:#3d7aa0!important}
+html.dark body .vnAdd{background:rgba(61,122,160,.16)!important;border-color:rgba(150,195,225,.4)!important;color:#a9cde4!important}
+html.dark body .vnReply{background:rgba(77,139,111,.16);border-left-color:#6fb391}
+html.dark body .vnReplyLabel,html.dark body .vnDone,html.dark body .vnReplyAdd{color:#8fd0ae!important}
+html.dark body .vnPin,html.dark body .vnToggle .lu{color:#a9cde4}
+html.dark body .vnCard.important{box-shadow:inset 4px 0 0 #6aa3c6}
+</style>
 <style id="sheet-keyboard" data-no-dark>
 html.sheetKeyboard #modal{top:var(--vv-top,0px)!important;bottom:auto!important;height:var(--vv-h,100%)!important;place-items:end center!important;padding:0!important}
 html.sheetKeyboard #modal>section{max-height:calc(var(--vv-h,100vh) - 8px)!important;padding-bottom:8px!important}
@@ -7237,32 +7313,8 @@ html body .sm2List>li:last-child .sm2Text,html body .sm2List>li:last-child .sm2E
 @media(prefers-reduced-motion:reduce){html body .sm2Chevron,html body .sm2Swipe{transition:none!important}}
 
 /* 通院メモ（ホームの右の列）と、暮らし・病院・連絡先の小さなボタン */
-html body .visitTabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-html body .visitTabs button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px!important;border-radius:18px!important;border:1px solid #cfe0eb!important;background:transparent!important;color:#36596f;font-size:14px;font-weight:600}
-html body .visitTabs button.on{background:#427695!important;border-color:#427695!important;color:#fff}
-html body .visitTabs button span{min-width:18px;padding:0 5px;border-radius:9px;background:rgba(66,118,149,.15);font-size:11px}
-html body .visitTabs button.on span{background:rgba(255,255,255,.25)}
-html body .visitCompose{display:flex;align-items:flex-end;gap:8px}
-html body .visitCompose textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:10px 12px;resize:none;font-size:16px;line-height:1.45}
-html body .visitSend{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0!important;border-radius:50%!important;background:#427695!important;color:#fff!important}
-html body .visitFrom{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 4px;padding:0 4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#4b7591;font-size:13px}
-html body .visitGroup{margin-top:8px}
-html body .visitWho{margin:0;padding:8px 0 2px;font-size:15px;font-weight:700;color:#36596f}
-html body .visitModal .sm2Swipe{padding:0;align-items:flex-start}
-html body .visitCheck{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-10px}
-html body .visitCheck input{width:22px;height:22px;margin:0;accent-color:#427695}
-html body .visitText{flex:1;min-width:0;padding:11px 0;border-bottom:1px solid var(--list-sep);font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-html body .visitMeta{display:block;margin-top:2px;font-size:12px;color:#6b7f8e}
-html body .visitRow.done .visitText{color:#8a99a4;text-decoration:line-through}
-html body .visitRow.done .visitMeta{text-decoration:none}
-html body .visitEmpty{margin:16px 0;color:#6b7f8e;line-height:1.6;font-size:14px}
-html body .visitClear{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:16px;border:0!important;background:transparent!important;box-shadow:none!important;color:#c0392b!important;font-size:15px}
 html.dark body .visitHomeIcon,html.dark body .visitWho,html.dark body .visitFrom{color:#9cc3dc}
 html.dark body .visitHomeCount,html.dark body .visitTabs button.on,html.dark body .visitSend{background:#3d7aa0!important;border-color:#3d7aa0!important}
-html.dark body .visitTabs button{border-color:#3a3a3c!important;color:#c7d6e0}
-html.dark body .visitText{border-bottom-color:rgba(84,84,88,.6)}
-html.dark body .visitMeta,html.dark body .visitHomeEmpty,html.dark body .visitEmpty{color:#98989f}
-html.dark body .visitRow.done .visitText{color:#8e8e93}
 </style>
 <style id="qr-scanner" data-no-dark>
 /* QRコードの読み込み：全画面のカメラ（インスタと同じ形） */
@@ -7696,6 +7748,13 @@ const LUCIDE={
  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
  thumbsUp:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+ hospital:'<path d="M12 6v4"/><path d="M14 14h-4"/><path d="M14 18h-4"/><path d="M14 8h-4"/><path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"/>',
+ ellipsis:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+ repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+ stethoscope:'<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+ calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+ undo2:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
  mapPin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
@@ -8714,7 +8773,7 @@ function navIcon(id){
 
 // 下のメニュー。マスタは家のアイコン（丸）、トークは未読の数を赤で出す（インスタと同じ）。
 function navButton([id,ic,t]){
- const current=(page==='settings'?settingsFrom:page)===id;
+ const current=(page==='settings'?settingsFrom:page==='visit'?visitFrom:page)===id;
  const unread=id==='chat'?talkUnreadCount():0;
  const icon=id==='master'
   ?`<span class="navHouse">${houseIcon(26)}</span>`
@@ -8819,7 +8878,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,visit:visitPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -11368,132 +11427,340 @@ function bindSharedMemo(){
  });
 }
 
-/* 通院メモ：通院で伝えたいことを、病院ごと・書いた人ごとに並べる。
+/* 通院メモ：病院ごとに、通院で先生に伝えたいことを書いておく全画面。
+ * 画面の流れ：ホーム → 病院一覧 → 病院ごとのメモ一覧（未伝達／伝達済み） → メモの追加・編集。
  * 1件ずつ data.notes に kind:'visit-note' で保存する（2台で同時に書いても消えないように）。
- * 話せたらチェックを付ける。チェックした項目も残し、左に払うか「チェック済みを消す」で消す。 */
-let visitHospital=null; // 選んでいる病院のid。''＝病院を決めていない分
-let visitFromAuthor=null; // null＝今の人格、''＝名前なし
+ * 1件の中身：
+ *   text 本文 / author 書いた人（''＝不明） / at 書いた時刻 / important 重要
+ *   hospitalId 病院のid / hospitalName 病院の名前の写し（病院が消えても名前が分かるように）
+ *   done 伝達済み / doneAt 伝達日時 / doneBy 伝達した人（''＝不明。前からの記録で無いものも不明として出す）
+ *   reply 先生の返答 / carriedFrom 前回の相談から引き継いだ元のid
+ * 病院はホームの「病院」で登録したものを使い、ここでは病院を足したり直したりしない。 */
+let visitView={screen:'hospitals',hosp:null,tab:'open',editId:null,draft:null,q:'',fAuthor:'',fDay:''};
+let visitFrom='home';
+let visitFocus=null;
 
 function visitNotes(){
  return data.notes.filter(n=>n.kind==='visit-note'&&typeof n.text==='string');
 }
-function visitHospitalKey(n){
- return hospitalList().some(h=>h.id===n.hospitalId)?n.hospitalId:'';
-}
-function visitTabs(){
- const hs=hospitalList().filter(h=>h.id);
- const tabs=hs.map(h=>({id:h.id,name:h.name||'名称未設定'}));
- if(!tabs.length||visitNotes().some(n=>visitHospitalKey(n)===''))tabs.push({id:'',name:tabs.length?'病院を決めない':'通院メモ'});
- return tabs;
-}
-function visitCurrentTab(){
- const tabs=visitTabs();
- if(visitHospital===null||!tabs.some(t=>t.id===visitHospital)){
-  // 最初は、まだ話していない項目がいちばん多い病院を開く
-  const open=id=>visitNotes().filter(n=>!n.done&&visitHospitalKey(n)===id).length;
-  visitHospital=[...tabs].sort((a,b)=>open(b.id)-open(a.id))[0].id;
+function visitHospitals(){return hospitalList().filter(h=>h.id)}
+function visitHospitalTitle(h){return String(h?.name||'').trim()||'名称未設定の病院'}
+/* メモがどの病院の分かを決める。
+ * ・病院が今もある → その病院
+ * ・病院は消えたが、同じ名前の病院がまた登録されている → その病院（自動で戻る）
+ * ・病院は消えて、名前の写しがある → 「登録解除済みの病院」（'del:'＋名前）
+ * ・病院を決めていない、または名前が分からない → ''（病院を決めていないメモ） */
+function visitKey(n){
+ const hs=visitHospitals();
+ if(n.hospitalId&&hs.some(h=>h.id===n.hospitalId))return n.hospitalId;
+ const name=String(n.hospitalName||'').trim();
+ if(name){
+  const same=hs.find(h=>String(h.name||'').trim()===name);
+  return same?same.id:'del:'+name;
  }
- return visitHospital;
+ return '';
 }
-function visitFromName(){
- const id=visitFromAuthor===null?data.currentMember:visitFromAuthor;
- return data.members.find(m=>m.id===id)?.name||'名前なし';
+function visitPlace(key){
+ if(key==='')return {key,name:'病院を決めていないメモ',active:true,none:true};
+ if(String(key).startsWith('del:'))return {key,name:key.slice(4),active:false};
+ const h=visitHospitals().find(x=>x.id===key);
+ return h?{key,name:visitHospitalTitle(h),active:true,hospital:h}:{key:'',name:'病院を決めていないメモ',active:true,none:true};
 }
-function visitBody(){
- const tab=visitCurrentTab(),tabs=visitTabs();
- const list=visitNotes().filter(n=>visitHospitalKey(n)===tab);
- const groups=new Map();
- for(const n of list.sort((a,b)=>new Date(a.at)-new Date(b.at))){
-  const k=n.author||'';
-  if(!groups.has(k))groups.set(k,[]);
-  groups.get(k).push(n);
- }
- // 今の人を先頭に、残りはあいうえお順。名前なしは最後
- const keys=[...groups.keys()].sort((a,b)=>
-  (b===data.currentMember)-(a===data.currentMember)||(a==='')-(b==='')||
-  (memberName(a)||'').localeCompare(memberName(b)||'','ja'));
- const day=v=>{const d=new Date(v);return `${d.getMonth()+1}/${d.getDate()}`};
- const done=list.filter(n=>n.done).length;
- return `${tabs.length>1?`<div class="visitTabs" role="tablist">${tabs.map(t=>{
-   const c=visitNotes().filter(n=>!n.done&&visitHospitalKey(n)===t.id).length;
-   return `<button type="button" role="tab" aria-selected="${t.id===tab}" class="${t.id===tab?'on':''}" data-visit-tab="${esc(t.id)}">${esc(t.name)}${c?`<span>${c}</span>`:''}</button>`}).join('')}</div>`:''}
-  <div class="visitCompose">
-   <textarea id="visitInput" rows="1" placeholder="伝えたいことを書く" enterkeyhint="send"></textarea>
-   <button type="button" class="visitSend" id="visitSend" aria-label="追加">${lu('arrowUp','20px')}</button>
-  </div>
-  <button type="button" class="visitFrom" id="visitFrom"><b>${esc(visitFromName())}</b> として書く${lu('chevronDown','14px')}</button>
-  ${keys.length?keys.map(k=>`<div class="visitGroup">
-   <h3 class="visitWho">${esc(k?memberName(k)||'名前なし':'名前なし')}</h3>
-   <ul class="sm2List">${groups.get(k).map(n=>`<li class="sm2Row visitRow${n.done?' done':''}" data-visit-row="${esc(n.id)}">
-    <div class="sm2Swipe">
-     <label class="visitCheck"><input type="checkbox" data-visit-check="${esc(n.id)}" ${n.done?'checked':''} aria-label="話せた：${esc(n.text)}"></label>
-     <div class="visitText">${esc(n.text)}<span class="visitMeta">${day(n.at)}${n.done&&n.doneAt?`・${day(n.doneAt)} 話せた`:''}</span></div>
-     <button type="button" class="sm2Delete" data-visit-del="${esc(n.id)}" tabindex="-1">削除</button>
-    </div>
-   </li>`).join('')}</ul>
-  </div>`).join(''):'<p class="visitEmpty">まだありません。通院で言いたいことを1つずつ書いておくと、誰が何を伝えたいか分かります。</p>'}
-  ${done?`<button type="button" class="visitClear" id="visitClear">${lu('trash','16px')} チェック済みを消す（${done}件）</button>`:''}`;
+function visitOf(key){return visitNotes().filter(n=>visitKey(n)===key)}
+function visitOpenCount(key){return visitOf(key).filter(n=>!n.done).length}
+function visitTime(v,withTime=true){
+ const d=new Date(v);
+ if(!Number.isFinite(d.getTime()))return '';
+ const w='日月火水木金土'[d.getDay()];
+ const now=new Date();
+ const y=d.getFullYear()!==now.getFullYear()?`${d.getFullYear()}/`:'';
+ return `${y}${d.getMonth()+1}/${d.getDate()}(${w})${withTime?' '+d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''}`;
 }
+function visitDay(v){const d=new Date(v);return Number.isFinite(d.getTime())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:''}
+function visitWho(id){
+ if(!id)return {name:'不明',avatar:`<span class="vnAvatar vnAvatarNone">${lu('user','16px')}</span>`};
+ const m=data.members.find(x=>x.id===id);
+ return {name:m?.name||'名前のない人格',avatar:`<span class="vnAvatar">${memberAvatar(m)}</span>`};
+}
+
 function openVisitNotes(){
- let m=document.querySelector('.visitModal');
- if(!m){
-  m=modal('通院メモ','<div class="visitBodyWrap"></div>','閉じる');
-  m.classList.add('visitModal');
-  m.querySelector('#modalSave').onclick=()=>m.remove();
- }
- const wrap=m.querySelector('.visitBodyWrap');
- wrap.innerHTML=visitBody();
- bindVisitNotes(m,wrap);
+ if(page!=='visit')visitFrom=page;
+ visitView={screen:'hospitals',hosp:null,tab:'open',editId:null,draft:null,q:'',fAuthor:'',fDay:''};
+ visitBackfillNames();
+ go('visit');
+ window.scrollTo(0,0);
 }
-async function visitSave(next){
+// 病院の名前の写しを付けておく（あとで病院を消しても、どの病院の分か分かるように）。足すだけで、ほかは変えない。
+function visitBackfillNames(){
+ const hs=visitHospitals();
+ const need=visitNotes().filter(n=>{
+  const h=hs.find(x=>x.id===n.hospitalId);
+  return h&&String(h.name||'').trim()&&String(n.hospitalName||'')!==String(h.name).trim();
+ });
+ if(!need.length)return;
+ const ids=new Set(need.map(n=>n.id));
+ memoCommit(notes=>notes.map(n=>{
+  if(!ids.has(n.id))return n;
+  const h=hs.find(x=>x.id===n.hospitalId);
+  return stampSyncRecord({...n,hospitalName:String(h.name).trim()},n);
+ })).then(ok=>{if(ok&&page==='visit')render()});
+}
+function visitGo(next){
+ visitView={...visitView,...next};
+ render();
+ window.scrollTo(0,0);
+}
+async function visitCommit(next){
  const ok=await memoCommit(next);
  if(ok)render();
- if(document.querySelector('.visitModal'))openVisitNotes();
  return ok;
 }
-function bindVisitNotes(m,wrap){
- wrap.querySelectorAll('[data-visit-tab]').forEach(b=>b.onclick=()=>{visitHospital=b.dataset.visitTab;openVisitNotes()});
- const input=wrap.querySelector('#visitInput');
- const fit=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'};
- input.oninput=fit;
- const send=async()=>{
-  const text=input.value.trim();
-  if(!text)return;
-  const author=visitFromAuthor===null?(data.currentMember||''):visitFromAuthor;
-  const now=new Date().toISOString();
-  const rec=stampSyncRecord({id:uid(),kind:'visit-note',hospitalId:visitCurrentTab(),text,author,at:now,done:false});
-  input.value='';
-  if(await visitSave(notes=>[...notes,rec])){
-   visitFromAuthor=null;
-   openVisitNotes();
-   document.querySelector('.visitModal #visitInput')?.focus({preventScroll:true});
-  }else input.value=text;
- };
- wrap.querySelector('#visitSend').onclick=send;
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
- wrap.querySelector('#visitFrom').onclick=()=>{
-  const current=visitFromAuthor===null?(data.currentMember||''):visitFromAuthor;
-  const members=data.members.filter(x=>!['いない','統合'].includes(x.presence)||x.id===current);
-  const s=modal('書く人',`<label for="visitAuthor">書いた人</label><select id="visitAuthor"><option value="">名前なし</option>${members.map(x=>`<option value="${esc(x.id)}" ${x.id===current?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`,'決定');
-  s.querySelector('#modalSave').onclick=()=>{
-   const v=s.querySelector('#visitAuthor').value;
-   visitFromAuthor=v===(data.currentMember||'')?null:v;
-   s.remove();openVisitNotes();
-  };
- };
- wrap.querySelectorAll('[data-visit-check]').forEach(b=>b.onchange=()=>{
-  const id=b.dataset.visitCheck,on=b.checked;
-  visitSave(notes=>notes.map(n=>n.id!==id?n:stampSyncRecord({...n,done:on,doneAt:on?new Date().toISOString():null,doneBy:on?(data.currentMember||''):null},n)));
+function visitUpdate(id,patch){
+ return visitCommit(notes=>notes.map(n=>n.id!==id?n:stampSyncRecord({...n,...patch},n)));
+}
+
+function visitPage(){
+ const v=visitView;
+ if(v.screen==='edit')return visitEditPage();
+ if(v.screen==='list'&&v.hosp!==null)return visitListPage();
+ return visitHospitalsPage();
+}
+function visitBar(title,back='data-visit-back'){
+ return `<div class="pushBar"><button type="button" class="ghost pushBack" ${back} aria-label="戻る">${lu('chevronLeft','22px')}</button><b>${esc(title)}</b><span></span></div>`;
+}
+function visitHospitalCard(p,count,total){
+ return `<button type="button" class="vnHospital${p.active?'':' off'}" data-visit-hosp="${esc(p.key)}">
+  <span class="vnHospIcon">${p.none?lu('clipboardList','22px'):lu('hospital','22px')}</span>
+  <span class="vnHospMain"><strong>${esc(p.name)}</strong><span>${total?`全${total}件`:'メモはまだありません'}</span></span>
+  ${count?`<span class="vnHospCount" aria-label="未伝達 ${count}件">未伝達 ${count}</span>`:''}
+  <span class="vnChevron">${lu('chevronRight','18px')}</span>
+ </button>`;
+}
+function visitHospitalsPage(){
+ const hs=visitHospitals();
+ const keys=new Set(visitNotes().map(visitKey));
+ const removed=[...keys].filter(k=>String(k).startsWith('del:')).sort((a,b)=>a.localeCompare(b,'ja'));
+ const none=keys.has('')||!hs.length;
+ return `${visitBar('通院メモ')}
+ <div class="vnPage">
+  ${hs.length?`<section class="vnGroup">${hs.map(h=>visitHospitalCard(visitPlace(h.id),visitOpenCount(h.id),visitOf(h.id).length)).join('')}</section>`
+  :`<p class="vnEmpty">ホームの「病院」で病院を登録すると、ここに病院ごとに並びます。</p>`}
+  ${none?`<section class="vnGroup">${visitHospitalCard(visitPlace(''),visitOpenCount(''),visitOf('').length)}</section>`:''}
+  ${removed.length?`<h3 class="vnSection">登録解除済みの病院</h3><section class="vnGroup">${removed.map(k=>visitHospitalCard(visitPlace(k),visitOpenCount(k),visitOf(k).length)).join('')}</section>`:''}
+ </div>`;
+}
+function visitSortOpen(a,b){return (!!b.important-!!a.important)||(new Date(b.at)-new Date(a.at))}
+function visitCard(n,place){
+ const who=visitWho(n.author);
+ const done=!!n.done;
+ const by=done?visitWho(n.doneBy||''):null;
+ return `<article class="vnCard${n.important?' important':''}${done?' done':''}" data-visit-card="${esc(n.id)}">
+  <div class="vnCardHead">
+   ${done?'':`<button type="button" class="vnCheck" data-visit-check="${esc(n.id)}" aria-label="伝達済みにする"><span></span></button>`}
+   ${who.avatar}<span class="vnWho">${esc(who.name)}</span>
+   ${n.important?`<span class="vnPin" aria-label="重要">${lu('pin','16px',true)}</span>`:''}
+   <button type="button" class="vnMore" data-visit-menu="${esc(n.id)}" aria-label="操作">${lu('ellipsis','20px')}</button>
+  </div>
+  ${n.carriedFrom?`<p class="vnCarried">${lu('repeat','13px')}前回の相談から引き継ぎ</p>`:''}
+  <p class="vnText">${esc(n.text)}</p>
+  <p class="vnMeta">書いた日時 ${esc(visitTime(n.at))}</p>
+  ${done?`<p class="vnMeta vnDone">${lu('check','13px')}伝達 ${esc(n.doneAt?visitTime(n.doneAt):'日時不明')}・${esc(by.name)}</p>`:''}
+  ${n.reply?`<div class="vnReply"><span class="vnReplyLabel">${lu('stethoscope','14px')}先生の返答</span><p>${esc(n.reply)}</p></div>`
+   :done?`<button type="button" class="vnReplyAdd" data-visit-reply="${esc(n.id)}">${lu('plus','16px')}先生の返答を記録</button>`:''}
+ </article>`;
+}
+function visitListPage(){
+ const v=visitView;
+ const place=visitPlace(v.hosp);
+ const all=visitOf(place.key);
+ const open=all.filter(n=>!n.done).sort(visitSortOpen);
+ const done=all.filter(n=>n.done);
+ const tab=v.tab==='done'?'done':'open';
+ let body='';
+ if(tab==='open'){
+  body=`${place.active?`<button type="button" class="vnAdd" data-visit-add>${lu('plus','20px')}メモを追加</button>`:''}
+  ${open.length?`<div class="vnCards">${open.map(n=>visitCard(n,place)).join('')}</div>`:`<p class="vnEmpty">${place.active?'まだ伝えていないことはありません。':'まだ伝えていないメモはありません。'}</p>`}`;
+ }else{
+  const authors=[...new Set(done.map(n=>n.author||''))];
+  const days=[...new Set(done.map(n=>visitDay(n.doneAt)||'none'))].sort().reverse();
+  const q=v.q.trim().toLowerCase();
+  const list=done.filter(n=>(!q||String(n.text).toLowerCase().includes(q)||String(n.reply||'').toLowerCase().includes(q))
+   &&(!v.fAuthor||(v.fAuthor==='__none'?!n.author:n.author===v.fAuthor))
+   &&(!v.fDay||(visitDay(n.doneAt)||'none')===v.fDay))
+   .sort((a,b)=>(new Date(b.doneAt||0)-new Date(a.doneAt||0))||(new Date(b.at)-new Date(a.at)));
+  const groups=new Map();
+  for(const n of list){const k=visitDay(n.doneAt)||'none';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)}
+  body=`<div class="vnFilters">
+   <label class="vnSearch">${lu('search','18px')}<input id="visitSearch" type="search" placeholder="メモと返答を検索" value="${esc(v.q)}" autocomplete="off"></label>
+   <div class="vnFilterRow">
+    <select id="visitFilterAuthor" aria-label="書いた人で絞り込む"><option value="">書いた人：すべて</option>${authors.map(a=>`<option value="${esc(a||'__none')}" ${v.fAuthor===(a||'__none')?'selected':''}>${esc(visitWho(a).name)}</option>`).join('')}</select>
+    <select id="visitFilterDay" aria-label="伝達日で絞り込む"><option value="">伝達日：すべて</option>${days.map(d=>`<option value="${esc(d)}" ${v.fDay===d?'selected':''}>${esc(d==='none'?'伝達日不明':visitTime(d+'T12:00:00',false))}</option>`).join('')}</select>
+   </div>
+  </div>
+  ${list.length?[...groups].map(([k,rows])=>`<h3 class="vnSection">${esc(k==='none'?'伝達日不明':visitTime(k+'T12:00:00',false))}</h3><div class="vnCards">${rows.map(n=>visitCard(n,place)).join('')}</div>`).join('')
+   :`<p class="vnEmpty">${done.length?'当てはまるメモはありません。':'まだ伝達済みのメモはありません。'}</p>`}`;
+ }
+ return `${visitBar(place.name)}
+ <div class="vnPage">
+  ${place.active?'':`<p class="vnNotice">${lu('info','16px')}ホームの「病院」から外した病院です。見る・直す・消す・先生の返答の記録はできます。</p>`}
+  <div class="pvSegment vnSegment" role="tablist">
+   <button type="button" role="tab" class="${tab==='open'?'on':''}" aria-selected="${tab==='open'}" data-visit-tab="open">未伝達（${open.length}）</button>
+   <button type="button" role="tab" class="${tab==='done'?'on':''}" aria-selected="${tab==='done'}" data-visit-tab="done">伝達済み（${done.length}）</button>
+  </div>
+  ${body}
+ </div>`;
+}
+function visitEditPage(){
+ const v=visitView;
+ const n=v.editId?visitNotes().find(x=>x.id===v.editId):null;
+ if(v.draft===null)v.draft={text:n?.text||'',author:n?n.author||'':(data.currentMember||''),important:!!n?.important};
+ const d=v.draft;
+ const members=data.members.filter(m=>!isDepartedMember(m)||m.id===d.author);
+ return `${visitBar(n?'メモを編集':'メモを追加','data-visit-cancel')}
+ <div class="vnPage vnEdit">
+  <label class="vnLabel" for="visitText">伝えたいこと</label>
+  <textarea id="visitText" rows="5" placeholder="先生に伝えたいこと・聞きたいこと">${esc(d.text)}</textarea>
+  <span class="vnLabel">書いた人</span>
+  <div class="vnChips" role="radiogroup" aria-label="書いた人">
+   ${members.map(m=>`<button type="button" role="radio" aria-checked="${d.author===m.id}" class="vnChip${d.author===m.id?' on':''}" data-visit-author="${esc(m.id)}"><span class="vnAvatar">${memberAvatar(m)}</span>${esc(m.name)}</button>`).join('')}
+   <button type="button" role="radio" aria-checked="${!d.author}" class="vnChip${!d.author?' on':''}" data-visit-author="">不明</button>
+  </div>
+  <button type="button" class="vnToggle${d.important?' on':''}" data-visit-important aria-pressed="${d.important}">${lu('pin','18px',d.important)}重要<span class="vnSwitch"><span></span></span></button>
+  ${n?`<p class="vnMeta">書いた日時 ${esc(visitTime(n.at))}</p>`:'<p class="vnMeta">書いた日時は保存した時に自動で記録します。</p>'}
+  <button type="button" class="primary vnSave" data-visit-save>保存</button>
+ </div>`;
+}
+
+function visitActionSheet(title,items){
+ const m=modal(title,`<div class="vnSheet">${items.map((it,i)=>`<button type="button" class="${it.danger?'vnDanger':''}" data-sheet-i="${i}">${it.icon?lu(it.icon,'18px'):''}${esc(it.label)}</button>`).join('')}</div>`);
+ m.querySelector('#modalSave').parentElement.remove();
+ sheetBottomClose(m);
+ m.querySelectorAll('[data-sheet-i]').forEach(b=>b.onclick=()=>{m.remove();items[+b.dataset.sheetI].run()});
+}
+function visitPickMember(title,current,allowUnknown=true){
+ return new Promise(resolve=>{
+  const members=data.members.filter(m=>!isDepartedMember(m)||m.id===current);
+  const m=modal(title,`<div class="vnSheet">${members.map(x=>`<button type="button" data-pick="${esc(x.id)}" class="${x.id===current?'on':''}"><span class="vnAvatar">${memberAvatar(x)}</span>${esc(x.name)}${x.id===current?lu('check','18px'):''}</button>`).join('')}${allowUnknown?`<button type="button" data-pick="" class="${!current?'on':''}"><span class="vnAvatar vnAvatarNone">${lu('user','16px')}</span>不明${!current?lu('check','18px'):''}</button>`:''}</div>`);
+  m.querySelector('#modalSave').parentElement.remove();
+  sheetBottomClose(m);
+  let done=false;
+  m.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{done=true;m.remove();resolve(b.dataset.pick)});
+  new MutationObserver((_,o)=>{if(!m.isConnected){o.disconnect();if(!done)resolve(null)}}).observe(document.body,{childList:true});
  });
- const remove=ids=>{ids.forEach(id=>recordDeletion('notes',id));return visitSave(notes=>notes.filter(n=>!ids.includes(n.id)))};
- wrap.querySelectorAll('[data-visit-del]').forEach(b=>b.onclick=()=>remove([b.dataset.visitDel]));
- const clear=wrap.querySelector('#visitClear');
- if(clear)clear.onclick=async()=>{
-  const tab=visitCurrentTab();
-  const ids=visitNotes().filter(n=>n.done&&visitHospitalKey(n)===tab).map(n=>n.id);
-  if(await appConfirm(`チェック済みの ${ids.length}件を削除しますか？`))remove(ids);
+}
+function visitLocalInput(iso){
+ const d=new Date(iso||Date.now());
+ const p=x=>String(x).padStart(2,'0');
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function visitEditDoneAt(n){
+ const m=modal('伝達日時を変える',`<label for="visitDoneAt">伝達日時</label><input id="visitDoneAt" type="datetime-local" value="${esc(visitLocalInput(n.doneAt))}">`,'保存');
+ m.querySelector('#modalSave').onclick=async()=>{
+  const v=m.querySelector('#visitDoneAt').value;
+  const d=new Date(v);
+  if(!v||!Number.isFinite(d.getTime())){appAlert('日時を入れてください。');return}
+  if(await visitUpdate(n.id,{doneAt:d.toISOString()}))m.remove();
  };
- bindSwipeDelete(wrap);
+}
+function visitEditReply(n){
+ const m=modal('先生の返答',`<textarea id="visitReplyText" rows="5" placeholder="先生が言ったこと・決まったこと">${esc(n.reply||'')}</textarea>`,'保存');
+ m.querySelector('#modalSave').onclick=async()=>{
+  if(await visitUpdate(n.id,{reply:m.querySelector('#visitReplyText').value.trim()}))m.remove();
+ };
+ setTimeout(()=>m.querySelector('#visitReplyText')?.focus(),80);
+}
+function visitMoveHospital(n){
+ const hs=visitHospitals();
+ if(!hs.length){appAlert('先にホームの「病院」で病院を登録してください。');return}
+ visitActionSheet('どの病院に移しますか',hs.map(h=>({label:visitHospitalTitle(h),icon:'hospital',run:()=>visitUpdate(n.id,{hospitalId:h.id,hospitalName:String(h.name||'').trim()})})));
+}
+async function visitDelete(n){
+ if(!await appConfirm('このメモを削除しますか？\n元に戻せません。'))return;
+ recordDeletion('notes',n.id);
+ visitCommit(notes=>notes.filter(x=>x.id!==n.id));
+}
+function visitMenu(id){
+ const n=visitNotes().find(x=>x.id===id);
+ if(!n)return;
+ const place=visitPlace(visitKey(n));
+ const edit={label:'編集',icon:'pencil',run:()=>visitGo({screen:'edit',editId:n.id,draft:null})};
+ const del={label:'削除',icon:'trash',danger:true,run:()=>visitDelete(n)};
+ if(!n.done){
+  visitActionSheet('メモの操作',[
+   edit,
+   {label:n.important?'重要を外す':'重要にする',icon:'pin',run:()=>visitUpdate(n.id,{important:!n.important})},
+   ...(n.reply?[{label:'先生の返答を編集',icon:'stethoscope',run:()=>visitEditReply(n)}]:[]),
+   ...(place.none?[{label:'病院を決める',icon:'hospital',run:()=>visitMoveHospital(n)}]:[]),
+   del
+  ]);
+  return;
+ }
+ visitActionSheet('メモの操作',[
+  edit,
+  {label:'伝達者を変える',icon:'userCheck',run:async()=>{const v=await visitPickMember('伝達した人',n.doneBy||'');if(v!==null)visitUpdate(n.id,{doneBy:v})}},
+  {label:'伝達日時を変える',icon:'calendar',run:()=>visitEditDoneAt(n)},
+  {label:n.reply?'先生の返答を編集':'先生の返答を記録',icon:'stethoscope',run:()=>visitEditReply(n)},
+  {label:'未伝達へ戻す',icon:'undo2',run:()=>visitUpdate(n.id,{done:false,doneAt:null,doneBy:null})},
+  ...(place.active?[{label:'次回も相談する',icon:'repeat',run:()=>visitCarry(n)}]:[]),
+  ...(place.none?[{label:'病院を決める',icon:'hospital',run:()=>visitMoveHospital(n)}]:[]),
+  del
+ ]);
+}
+async function visitCarry(n){
+ const rec=stampSyncRecord({id:uid(),kind:'visit-note',hospitalId:n.hospitalId||'',hospitalName:n.hospitalName||'',text:n.text,author:n.author||'',at:new Date().toISOString(),important:!!n.important,done:false,carriedFrom:n.id});
+ if(await visitCommit(notes=>[...notes,rec]))appToast('未伝達に追加しました');
+}
+async function visitSaveEdit(){
+ const v=visitView,d=v.draft;
+ const text=String(d?.text||'').trim();
+ if(!text){appAlert('伝えたいことを書いてください。');return}
+ if(v.editId){
+  if(await visitUpdate(v.editId,{text,author:d.author||'',important:!!d.important}))visitGo({screen:'list',editId:null,draft:null});
+  return;
+ }
+ const place=visitPlace(v.hosp);
+ const h=place.hospital;
+ const rec=stampSyncRecord({id:uid(),kind:'visit-note',hospitalId:h?.id||'',hospitalName:h?String(h.name||'').trim():'',text,author:d.author||'',at:new Date().toISOString(),important:!!d.important,done:false});
+ if(await visitCommit(notes=>[...notes,rec]))visitGo({screen:'list',tab:'open',editId:null,draft:null});
+}
+function bindVisitPage(){
+ if(page!=='visit')return;
+ const root=document.querySelector('.vnPage');
+ if(!root)return;
+ const app=document.getElementById('app');
+ app.querySelector('[data-visit-back]')?.addEventListener('click',()=>{
+  if(visitView.screen==='list'){visitGo({screen:'hospitals',hosp:null,q:'',fAuthor:'',fDay:''});return}
+  go(visitFrom||'home');
+ });
+ app.querySelector('[data-visit-cancel]')?.addEventListener('click',()=>visitGo({screen:'list',editId:null,draft:null}));
+ root.querySelectorAll('[data-visit-hosp]').forEach(b=>b.onclick=()=>visitGo({screen:'list',hosp:b.dataset.visitHosp,tab:'open',q:'',fAuthor:'',fDay:''}));
+ root.querySelectorAll('[data-visit-tab]').forEach(b=>b.onclick=()=>{visitView.tab=b.dataset.visitTab;render()});
+ root.querySelector('[data-visit-add]')?.addEventListener('click',()=>visitGo({screen:'edit',editId:null,draft:null}));
+ root.querySelectorAll('[data-visit-check]').forEach(b=>b.onclick=()=>{
+  b.classList.add('on');
+  visitUpdate(b.dataset.visitCheck,{done:true,doneAt:new Date().toISOString(),doneBy:data.currentMember||''});
+ });
+ root.querySelectorAll('[data-visit-menu]').forEach(b=>b.onclick=()=>visitMenu(b.dataset.visitMenu));
+ root.querySelectorAll('[data-visit-reply]').forEach(b=>b.onclick=()=>{const n=visitNotes().find(x=>x.id===b.dataset.visitReply);if(n)visitEditReply(n)});
+ const search=root.querySelector('#visitSearch');
+ if(search)search.oninput=()=>{visitView.q=search.value;visitFocus={id:'visitSearch',pos:search.selectionStart};render()};
+ const fa=root.querySelector('#visitFilterAuthor');if(fa)fa.onchange=()=>{visitView.fAuthor=fa.value;render()};
+ const fd=root.querySelector('#visitFilterDay');if(fd)fd.onchange=()=>{visitView.fDay=fd.value;render()};
+ const text=root.querySelector('#visitText');
+ if(text){
+  text.oninput=()=>{visitView.draft.text=text.value};
+  text.onfocus=()=>{visitFocus={id:'visitText'}};
+  text.onblur=()=>{if(visitFocus?.id==='visitText')visitFocus=null};
+ }
+ root.querySelectorAll('[data-visit-author]').forEach(b=>b.onclick=()=>{visitView.draft.author=b.dataset.visitAuthor;render()});
+ root.querySelector('[data-visit-important]')?.addEventListener('click',()=>{visitView.draft.important=!visitView.draft.important;render()});
+ root.querySelector('[data-visit-save]')?.addEventListener('click',visitSaveEdit);
+ // 描き直しても、打っている欄から外れないようにする
+ if(visitFocus){
+  const el=document.getElementById(visitFocus.id);
+  if(el){el.focus({preventScroll:true});const p=visitFocus.pos??el.value.length;try{el.setSelectionRange(p,p)}catch{}}
+  if(visitFocus.id==='visitSearch')visitFocus=null;
+ }
 }
 // 左に払うと「削除」が出る（共有メモと同じ動き）
 function bindSwipeDelete(box){
@@ -23452,7 +23719,7 @@ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b.da
 document.querySelectorAll('[data-edit-switch]').forEach(b=>b.onclick=()=>openSwitch(b.dataset.editSwitch));document.querySelectorAll('[data-delete-switch]').forEach(b=>b.onclick=()=>deleteSwitchRecord(b.dataset.deleteSwitch));document.querySelectorAll('[data-edit-member]').forEach(b=>b.onclick=()=>openMember(b.dataset.editMember));document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.editNote));document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>confirmDelete('メモ',()=>{recordDeletion('notes',b.dataset.deleteNote);data.notes=data.notes.filter(x=>x.id!==b.dataset.deleteNote)}));bindMedicationMaster();
 document.querySelectorAll('[data-medication-cutoff]')
 .forEach(b=>b.onclick=openMedicationCutoff);
-document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});bindSharedMemo();document.querySelectorAll('[data-visit-open]').forEach(x=>x.onclick=openVisitNotes);if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
+document.querySelectorAll('[data-edit-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.editMed));document.querySelectorAll('[data-delete-med]').forEach(b=>b.onclick=()=>openMed(b.dataset.deleteMed));document.querySelectorAll('[data-delete-dose]').forEach(b=>b.onclick=()=>confirmDelete('服薬履歴',()=>{recordDeletion('doses',b.dataset.deleteDose);data.doses=data.doses.filter(x=>x.id!==b.dataset.deleteDose)}));document.querySelectorAll('[data-dose]').forEach(b=>b.onclick=()=>recordDose(b.dataset.dose));document.querySelectorAll('[data-note-filter]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFilter;render()});document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>{homeInfoTab=b.dataset.homeTab;render()});bindSharedMemo();document.querySelectorAll('[data-visit-open]').forEach(x=>x.onclick=openVisitNotes);bindVisitPage();if(document.getElementById('query'))document.getElementById('query').oninput=searchRecords}
 function recordDeletion(collection,id,rouletteCreatedAt){
   if(!id)return;
   data.sync=data.sync||{tombstones:[],conflicts:[]};
