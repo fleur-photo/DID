@@ -8687,6 +8687,25 @@ function navButton([id,ic,t]){
 }
 function nav(){const html=navList().map(navButton).join('');document.getElementById('sideNav').innerHTML=`<div class="nav-label">MENU</div>${html}`;document.getElementById('mobileNav').innerHTML=html;updateNoticeBell()}
 
+// メモタブを開いた時・日付を変えた時は、いちばん新しい投稿が見えるところまで送る（交代直前の様子をすぐ見たいので）
+let memoScrollKey='';
+function memoScrollArea(){return document.querySelector('.memoScreen .screenScrollArea')}
+// 描き直す前のスクロール位置（同じ日を見ている間は、描き直しても位置を変えない）
+function memoScrollSnapshot(){
+ const a=page==='notes'?memoScrollArea():null;
+ return a?{top:a.scrollTop,bottom:a.scrollHeight-a.clientHeight-a.scrollTop<4}:null;
+}
+function memoScrollToLatest(prev){
+ if(page!=='notes'){memoScrollKey='';return}
+ const key=memoView+'|'+memoDate;
+ const fresh=key!==memoScrollKey;
+ memoScrollKey=key;
+ const area=memoScrollArea();
+ if(!area)return;
+ const toEnd=()=>{area.scrollTop=area.scrollHeight};
+ if(fresh||!prev||prev.bottom){toEnd();requestAnimationFrame(toEnd)}
+ else area.scrollTop=prev.top;
+}
 function prepareFixedScreen(){
  const app=document.getElementById('app');
 
@@ -8762,7 +8781,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
+function render(){applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
