@@ -1,0 +1,18 @@
+{
+  "name": "MEMORIA",
+  "short_name": "MEMORIA",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#192941",
+  "theme_color": "#eaf3fa",
+  "icons": [
+    {
+      "src": "/icon-navyred.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

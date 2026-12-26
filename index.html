@@ -7719,6 +7719,10 @@ html.dark body .medScreen .medRowTag.warn{color:#f3b46b}
 html.dark body .medScreen .medRow.skipped .medRowName b{color:#9aabb8}
 html.dark body .medScreen .medRowInfo,html.dark body .medScreen .medRowBtn,html.dark body .medScreen .medRowLink{color:#9fd0ee!important}
 </style>
+<style id="theme-palettes" data-no-dark>
+html body .appearanceNote{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(120,140,155,.14);font-size:14px;line-height:1.5}
+html body .appearanceNote .lu{flex:none;margin-top:2px}
+</style>
 <style id="home-shizuku">
 /* ホーム：しずくの暦のホームに寄せる（Coffiest 指定）。
    ・今の人は横いっぱいの箱の中央に、大きなアイコン・名前・経過時間を出す
@@ -11504,7 +11508,8 @@ function bindSharedMemo(){
 /* テーマカラー：右上のメニューから開く選択画面。
  * 色を押すと見本だけが切り替わり、「このテーマを適用」で初めてアプリ全体が変わる。適用せずに戻れば元のまま。
  * 選んだ色はアカウントの設定（data.settings.themeColor）としてクラウドに保存し、同じアカウントのほかの端末にも反映する。
- * 色の塗り替えの本体は public/theme.js（青系の色だけをテーマの色に塗り替える）。 */
+ * 色の塗り替えの本体は public/theme.js（青系の色をメインの色に、主なボタンを差し色に塗り替える）。
+ * 黒や紺が背景の配色は、明るさの設定にかかわらず、いつも暗い表示になる。 */
 let themePick='blue';
 let themeFrom='home';
 function themeApi(){return window.memoriaTheme||null}
@@ -11512,7 +11517,9 @@ function themeCurrent(){return themeApi()?.validTint?.(data.settings.themeColor)
 function themeName(t){return themeApi()?.tints?.().find(x=>x.id===t)?.name||'ブルー'}
 function themeColorOf(hex,t,kind){return themeApi()?.color?.(hex,t,kind)||hex}
 function themeSwatch(t,size=28){
- return `<span class="tcSwatch" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${themeColorOf('#7099b6',t)} 0 50%,${themeColorOf('#3f6c8a',t)} 50% 100%)" aria-hidden="true"></span>`;
+ // 元の配色の3色を、斜めに3つに分けて見せる
+ const sw=themeApi()?.tints?.().find(x=>x.id===t)?.swatch||['#7099b6','#3f6c8a','#eaf3fa'];
+ return `<span class="tcSwatch" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${sw[0]} 0 34%,${sw[1]} 34% 67%,${sw[2]} 67% 100%)" aria-hidden="true"></span>`;
 }
 // アカウントの設定とこの端末の色が違えば、設定の方に合わせる（ほかの端末で変えた時・ログインし直した時）
 function syncThemeColor(){
@@ -11540,6 +11547,7 @@ function themePreviewHtml(t){
  const c=(hex,kind)=>themeColorOf(hex,t,kind);
  const bg=c('#eaf3fa'),card=c('#ffffff'),line=c('#dce7ef','line'),ink=c('#1d3445','text'),sub=c('#5e7383','text');
  const accent=c('#3f6c8a'),chip=c('#e3edf3'),chipInk=c('#3f6c8a','text'),nav=c('#f8fbfd'),navInk=c('#7a8c99','text'),brand=c('#2f4f66','text');
+ const btn=themeApi()?.accent?.(t)||{bg:accent,ink:'#fff'};
  const sfx=t==='blue'?'':'-'+t; // 見本のロゴは「#見本」を付け、適用中の色への差し替え（theme.js）を受けないようにする
  return `<div class="tcPreview" style="background:${bg};border-color:${line}" aria-label="${esc(themeName(t))}の見本">
   <div class="tcPvHead"><img src="/icon${sfx}.png#preview" alt=""><b style="color:${brand}">MEMORIA</b></div>
@@ -11547,7 +11555,7 @@ function themePreviewHtml(t){
    <span class="tcPvLabel" style="color:${sub}">今の人</span>
    <strong style="color:${ink}">凪希</strong>
    <span class="tcPvChips"><span style="background:${chip};color:${chipInk}">心 ◯</span><span style="background:${chip};color:${chipInk}">体 ◯</span></span>
-   <span class="tcPvBtn" style="background:${accent};color:#fff">${lu('plus','14px')}交代を記録</span>
+   <span class="tcPvBtn" style="background:${btn.bg};color:${btn.ink}">${lu('plus','14px')}交代を記録</span>
   </div>
   <div class="tcPvCard tcPvRow" style="background:${card};border-color:${line}">
    <span class="tcPvIcon" style="background:${chip};color:${chipInk}">${lu('clipboardList','16px')}</span>
@@ -11570,7 +11578,7 @@ function themeColorPage(){
   <div class="tcList" role="radiogroup" aria-label="テーマカラー">
    ${list.map(x=>`<button type="button" role="radio" aria-checked="${x.id===themePick}" class="tcRow${x.id===themePick?' on':''}" data-theme-pick="${esc(x.id)}">
     ${themeSwatch(x.id)}
-    <span class="tcName">${esc(x.name)}${x.id==='blue'?'<small>標準</small>':''}</span>
+    <span class="tcName">${esc(x.name)}${x.id==='blue'?'<small>標準</small>':x.dark?'<small>いつも暗い表示</small>':''}</span>
     ${x.id===cur?'<span class="tcNow">使用中</span>':''}
     <span class="tcCheck">${x.id===themePick?lu('check','20px'):''}</span>
    </button>`).join('')}
@@ -19032,12 +19040,14 @@ function openNavStyle(){
  m.querySelector('#modalSave').parentElement.remove();
 }
 function appearanceLabel(){
+ if(window.memoriaTheme?.forcedDark?.())return '暗い表示（テーマカラー）';
  const v=window.memoriaTheme?.get?.()||'auto';
  return (APPEARANCE_OPTIONS.find(o=>o[0]===v)||APPEARANCE_OPTIONS[0])[1];
 }
 function openAppearance(){
  const cur=window.memoriaTheme?.get?.()||'auto';
  const m=modal('明るさ',`<div class="appearanceList" role="radiogroup" aria-label="明るさ">
+  ${window.memoriaTheme?.forcedDark?.()?`<p class="appearanceNote">${lu('info','15px')}<span>今のテーマカラーは、いつも暗い表示です。ここで選んだ明るさは、ほかのテーマカラーにした時に使います。</span></p>`:''}
   ${APPEARANCE_OPTIONS.map(([id,label,icon,hint])=>`<button type="button" class="appearanceOption${id===cur?' on':''}" role="radio" aria-checked="${id===cur}" data-appearance="${id}">
    <span class="setRowIcon blue">${lu(icon,'18px')}</span><span class="appearanceText"><b>${label}</b><small>${hint}</small></span><span class="appearanceCheck">${id===cur?lu('check','20px'):''}</span></button>`).join('')}
  </div>`,'閉じる');
