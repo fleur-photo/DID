@@ -6,8 +6,10 @@
  index.html の </head> の直前（すべての style の後）で読み込む。前に置くと CSS をまだ読めない。
  選んだ明るさは端末ごとに localStorage に置く（「自動」は端末の設定に合わせるため、端末ごとの方が自然）。
 
- テーマカラー（ブルー・ピンク・ラベンダー・ミント・グレー・モノクロ）も、ここで切り替える。
- しくみはダークモードと同じで、すべての style の色を読み取り、青系の色だけをテーマの色に塗り替えた style を作る。
+ テーマカラー（ブルーと、Coffiest が選んだ7つの配色）も、ここで切り替える。
+ しくみはダークモードと同じで、すべての style の色を読み取り、青系の色だけをテーマのメインの色に塗り替えた style を作る。
+ 3色目の差し色は、主なボタン（交代を記録・保存など）の色にする。
+ 黒や紺が背景の配色（dark:true）は、明るさの設定にかかわらず、いつも暗い表示にする。
  赤・緑・黄などの意味のある色（警告・削除・服薬の状態・心身の状態）は青系ではないので、そのまま残る。
  人格ごとの色は style ではなく、それぞれの要素に直接書いているので、これも変わらない。
  色を足したり直したりする時は、下の TINTS の表を1行変えるだけでよい。
@@ -26,9 +28,12 @@
   try{var v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:'auto'}catch(e){return 'auto'}
  }
  function isDark(p){
+  if(!p&&TINTS[tintNow]&&TINTS[tintNow].dark)return true;
   p=p||pref();
   return p==='dark'||(p==='auto'&&!!mq&&mq.matches);
  }
+ /* その配色で表示した時に暗いか（いつも暗い配色なら、設定にかかわらず暗い） */
+ function darkFor(t){return !!(TINTS[t]&&TINTS[t].dark)||isDark(pref())}
 
  /* ---- 色の変換 ----
   人の目の明るさに近い OKLab という色の表し方に直してから、明るさだけを入れ替える。
@@ -176,15 +181,20 @@
   if(first)first.parentNode.insertBefore(el,first);else document.head.appendChild(el);
  }
  /* ---- テーマカラー ----
-  hue：OKLab の色相（度）。元の青（およそ238度）をこの色相へ回す。
-  chroma：色の濃さの倍率。グレーは薄く、モノクロは 0（色なし）。 */
+  hue：OKLab の色相（度）。元の青（およそ238度）を、メインの色の色相へ回す。
+  chroma：色の濃さの倍率（元の青に比べて何倍か）。
+  dark：いつも暗い表示にする配色。bgHue・bgChroma は、暗い面（背景・カード）の色相と濃さの倍率（0 なら黒）。
+  accent・accentInk：主なボタンの色と、その上の文字の色。文字と背景の差（コントラスト比）が 4.5 以上になる明るさにしてある。
+  swatch：選ぶ画面の色見本（元の画像の3色）。 */
  var TINTS={
-  blue:{name:'ブルー',hue:238,chroma:1},
-  pink:{name:'ピンク',hue:355,chroma:1},
-  lavender:{name:'ラベンダー',hue:295,chroma:1.05},
-  mint:{name:'ミント',hue:172,chroma:.95},
-  gray:{name:'グレー',hue:238,chroma:.35},
-  mono:{name:'モノクロ',hue:238,chroma:0}
+  blue:{name:'ブルー',hue:238,chroma:1,swatch:['#7099b6','#3f6c8a','#eaf3fa']},
+  pinkblue:{name:'ピンク×ブルー',hue:349,chroma:1.1,accent:'#8caffe',accentInk:'#17233f',swatch:['#f6ccdf','#ffffff','#8caffe']},
+  yellowblack:{name:'イエロー×ブラック',hue:94,chroma:2,dark:true,bgHue:94,bgChroma:0,accent:'#f0c701',accentInk:'#111111',swatch:['#f0c701','#000000','#fcf7dd']},
+  blueorange:{name:'ブルー×オレンジ',hue:260,chroma:2.2,accent:'#d14813',accentInk:'#ffffff',swatch:['#0059d6','#ffffff','#f65004']},
+  navyred:{name:'ネイビー×レッド',hue:242,chroma:.45,accent:'#dc302b',accentInk:'#ffffff',swatch:['#f2f7fc','#1f2d38','#eb4038']},
+  turqgold:{name:'ターコイズ×ゴールド',hue:194,chroma:1.8,dark:true,bgHue:194,bgChroma:0,accent:'#d4a017',accentInk:'#111111',swatch:['#000000','#13c4c2','#d4a017']},
+  tealivory:{name:'ティール×アイボリー',hue:204,chroma:1.7,dark:true,bgHue:190,bgChroma:1,accent:'#e8e4d3',accentInk:'#031211',swatch:['#031211','#e8e4d3','#00aebb']},
+  cobaltred:{name:'コバルト×レッド',hue:262,chroma:2,dark:true,bgHue:264,bgChroma:5,accent:'#de1110',accentInk:'#ffffff',swatch:['#021861','#255dce','#de1110']}
  };
  var SHORTHANDS={};
  ['top','right','bottom','left'].forEach(function(e){SHORTHANDS['border-'+e+'-color']=['border-'+e,'border-color','border']});
@@ -199,7 +209,13 @@
   var lab=rgbToLab(r,g,b),L=lab[0],C=Math.hypot(lab[1],lab[2]);
   var H=(Math.atan2(lab[2],lab[1])*180/Math.PI+360)%360;
   if(C<.004||H<BLUE_FROM||H>BLUE_TO)return [r,g,b];
-  var nh=(H+th.hue-SRC_HUE)*Math.PI/180,nC=C*th.chroma,out;
+  var hue=th.hue,cs=th.chroma;
+  if(th.dark){
+   /* 暗い面（L が低い色）は背景の色に、明るい色はメインの色に。間はなめらかにつなぐ */
+   var w=Math.max(0,Math.min(1,(L-.25)/.2));
+   hue=th.bgHue+(th.hue-th.bgHue)*w;cs=th.bgChroma+(th.chroma-th.bgChroma)*w;
+  }
+  var nh=(H+hue-SRC_HUE)*Math.PI/180,nC=C*cs,out;
   for(var i=0;i<14;i++){
    out=labToRgb(L,nC*Math.cos(nh),nC*Math.sin(nh));
    if(inGamut(out))break;
@@ -299,6 +315,11 @@
   }
   /* アプリの中のロゴ（月と花びら）も、同じ色のものに替える */
   /* 公開時にロゴの名前は assets/icon-（ハッシュ）.png に変わるので、その形にも当てる */
+  var th=TINTS[t];
+  if(th.accent){
+   /* 主なボタンは差し色にする */
+   css+=':where(html.tint-'+t+') :is(button.primary,.appDialogOk,.pr2Primary,.authSubmit,.currentActions>button.primary){--mgb-tint:'+th.accent+'!important;--mgb-ink:'+th.accentInk+'!important;color:'+th.accentInk+'!important;text-shadow:none!important}\n';
+  }
   css+=':where(html.tint-'+t+') :is(img[src="icon.png"],img[src="/icon.png"],img[src="./icon.png"],img[src*="assets/icon-"]){content:url("/icon-'+t+'.png")}\n';
   if(!el){
    el=document.createElement('style');
@@ -330,7 +351,7 @@
  function previewColor(hex,t,kind){
   var c=parseColor(hex,null,null,null,null,hex.replace('#',''),null);
   var rgb=[c[0],c[1],c[2]];
-  if(isDark())rgb=mapRGB(rgb[0],rgb[1],rgb[2],kind||'surface');
+  if(darkFor(validTint(t)))rgb=mapRGB(rgb[0],rgb[1],rgb[2],kind||'surface');
   return hexOf(tintRGB(rgb[0],rgb[1],rgb[2],validTint(t)));
  }
 
@@ -351,7 +372,10 @@
    try{if(p==='auto')localStorage.removeItem(KEY);else localStorage.setItem(KEY,p)}catch(e){}
    apply();
   },
-  tints:function(){return Object.keys(TINTS).map(function(k){return {id:k,name:TINTS[k].name}})},
+  tints:function(){return Object.keys(TINTS).map(function(k){return {id:k,name:TINTS[k].name,dark:!!TINTS[k].dark,swatch:TINTS[k].swatch.slice()}})},
+  /* 主なボタンの色と文字の色（見本用）。差し色の無い配色はメインの色で塗る */
+  accent:function(t){t=validTint(t==null?tintNow:t);var th=TINTS[t];return th.accent?{bg:th.accent,ink:th.accentInk}:{bg:previewColor('#3f6c8a',t),ink:'#ffffff'}},
+  forcedDark:function(t){t=validTint(t==null?tintNow:t);return !!TINTS[t].dark},
   tint:function(){return tintNow},
   validTint:validTint,
   /* テーマカラーを切り替える。この端末にも覚えておく（次に開いた時のちらつき防止） */
