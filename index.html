@@ -7723,6 +7723,95 @@ html.dark body .medScreen .medRowInfo,html.dark body .medScreen .medRowBtn,html.
 html body .appearanceNote{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(120,140,155,.14);font-size:14px;line-height:1.5}
 html body .appearanceNote .lu{flex:none;margin-top:2px}
 </style>
+<style id="talk-mentions">
+/* @メンションの候補（入力欄の上）と、吹き出しの中の @名前 */
+html body .mentionStrip{display:flex;gap:8px;overflow-x:auto;padding:8px 4px 10px;margin:0 0 4px;scrollbar-width:none}
+html body .mentionStrip::-webkit-scrollbar{display:none}
+html body .mentionStrip[hidden]{display:none}
+html body .mentionOption{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px!important;border-radius:999px!important;background:#fff!important;border:1px solid #d7e5ef!important;box-shadow:0 2px 8px rgba(44,71,91,.1)!important;color:#1d3445!important;text-align:left}
+html body .mentionFace{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#e3eff7;color:#3f6c8a;font-size:18px;flex:none}
+html body .mentionFace img{width:100%;height:100%;object-fit:cover}
+html body .mentionText{display:flex;flex-direction:column;line-height:1.2}
+html body .mentionText b{font-size:15px}
+html body .mentionText small{font-size:12px;color:#5e7383;font-weight:500}
+html body .mentionTag{font-weight:700;color:#2f6f9e}
+html body .memoMessage.mine .mentionTag{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* DM の部屋の一覧 */
+html body .sxRooms .talkList{margin-top:8px}
+html body .sxRooms .talkOtherHouses{margin-top:16px}
+html body .sxHint{margin:16px 4px;line-height:1.6}
+</style>
+<style id="talk-apple" data-no-dark>
+/* トーク（一覧と部屋）を iPhone の「メッセージ」に寄せる。
+ * 一覧：大きい見出し、角丸のリスト、52px の顔、名前 17px・本文 15px・時刻 14px、未読は太字。
+ * 部屋：自分の吹き出しは濃い青に白い字、相手は白。区切り線は字の位置から始める（iPhone の一覧と同じ）。
+ * 色はライト/ダークの両方をここで持つ（data-no-dark）。並び方（高さ・位置）は元の決まりのまま変えない。 */
+html body .talkHome{display:flex;flex-direction:column;gap:8px}
+html body .talkLargeTitle{display:flex;align-items:center;gap:8px;padding:8px 4px 0;min-height:56px}
+html body .talkLargeTitle h2{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-weight:800;color:#183246}
+html body .talkAs{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;font-weight:600;color:#4f6a7d;background:rgba(63,108,138,.1);padding:6px 12px;border-radius:999px;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .talkLargeTitle .talkNewButton{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;padding:0}
+html body .talkHome .talkSectionTitle{margin:16px 16px 0;font-size:13px;font-weight:600;color:#5e7383;letter-spacing:.02em}
+html body .talkHome .talkList{background:#fff;border:0;border-radius:16px;box-shadow:0 1px 2px rgba(24,50,70,.06);overflow:hidden}
+html body .talkHome .talkRoomRow,html body .sxRooms .talkRoomRow{position:relative;gap:12px;min-height:76px;padding:12px 16px;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;transition:background-color .12s ease}
+html body .talkHome .talkRoomRow:active,html body .sxRooms .talkRoomRow:active{background:rgba(63,108,138,.08)!important;transform:none}
+html body .talkHome .talkRoomRow+.talkRoomRow::before,html body .sxRooms .talkRoomRow+.talkRoomRow::before{content:"";position:absolute;top:0;left:80px;right:0;height:1px;background:#e3ebf1;transform:scaleY(.5);transform-origin:top}
+html body .talkHome .talkAvatar,html body .sxRooms .talkAvatar{width:52px;height:52px;flex:0 0 52px;font-size:24px;background:#e5eff6;color:#3f6c8a}
+html body .talkHome .talkAvatar .houseIcon{width:52px!important;height:52px!important}
+html body .talkHome .talkRoomInfo,html body .sxRooms .talkRoomInfo{gap:2px}
+html body .talkHome .talkRoomInfo strong,html body .sxRooms .talkRoomInfo strong{font-size:17px;font-weight:600;color:#183246;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .talkHome .talkRoomInfo strong small{font-size:13px;font-weight:500;color:#5e7383}
+html body .talkHome .talkPreview,html body .sxRooms .talkPreview{font-size:15px;line-height:1.35;color:#5e7383;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .talkHome .talkRoomSide,html body .sxRooms .talkRoomSide{align-self:flex-start;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:2px}
+html body .talkHome .talkRoomTime,html body .sxRooms .talkRoomTime{font-size:14px;color:#6b7f8e}
+html body .talkHome .talkRoomRow.unread strong{font-weight:800}
+html body .talkHome .talkRoomRow.unread .talkPreview{color:#2b4558}
+html body .talkHome .talkRoomRow.unread .talkRoomTime{color:#3f6c8a;font-weight:600}
+html body .talkAddRow{min-height:60px!important}
+html body .talkAddRow .talkAddIcon{background:transparent!important;color:#3f6c8a!important;border:1.5px dashed #a9c2d3}
+html body .talkAddRow strong{color:#3f6c8a!important;font-weight:600!important}
+/* 部屋 */
+html body .talkRoomLayout .talkRoomHeader{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:4px 0 8px}
+html body .talkRoomLayout .talkRoomHeader>button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:15px}
+html body .talkRoomLayout .talkRoomHeader strong{text-align:center;font-size:17px;font-weight:700;color:#183246;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .talkRoomLayout .talkRoomHeader strong small{display:block;font-size:12px;font-weight:500;color:#5e7383}
+html body .sxRooms .talkRoomHeader{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:4px 0 8px}
+html body .sxRooms .talkRoomHeader>button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+html body .sxRooms .talkRoomHeader strong{text-align:center;font-size:17px;font-weight:700;color:#183246}
+html body .sxRooms .talkList{background:#fff;border:0;border-radius:16px;box-shadow:0 1px 2px rgba(24,50,70,.06);overflow:hidden}
+html body .talkRoomLayout .talkTimeline{gap:8px;padding:8px 4px 16px}
+html body .talkRoomLayout .talkDate{background:transparent;color:#6b7f8e;font-size:12px;font-weight:600;padding:8px 0 4px}
+html body .talkRoomLayout .memoMessage .memoMessageName{font-size:12px;color:#6b7f8e;margin:0 0 2px 12px}
+html body .talkRoomLayout .memoMessage.mine .memoMessageName{display:none}
+html body .talkRoomLayout .memoMessage.mine>.rouletteHistoryIcon{display:none}
+html body .talkRoomLayout .memoMessage .memoMessageBubble{border-radius:20px;padding:8px 14px;font-size:16px;line-height:1.45;background:#fff;color:#183246;border:0;box-shadow:0 1px 1px rgba(24,50,70,.08)}
+html body .talkRoomLayout .memoMessage .memoMessageBubble::before,html body .talkRoomLayout .memoMessage .memoMessageBubble::after{display:none}
+html body .talkRoomLayout .memoMessage.mine .memoMessageBubble{background:#3f6c8a;color:#fff;box-shadow:none}
+html body .talkRoomLayout .memoMessage.mine .mentionTag{color:#fff;text-decoration:none;font-weight:800}
+html body .talkRoomLayout .memoMessageMeta{font-size:12px;color:#6b7f8e;gap:12px}
+html body .talkRoomLayout .memoMessageMeta button{min-height:32px;font-size:12px;color:#3f6c8a}
+html body .talkRoomLayout .talkComposer{border:0;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 2px 12px rgba(24,50,70,.1);padding:8px}
+html body .talkRoomLayout .talkComposer textarea{border-radius:20px;background:#f2f6f9;border:1px solid #dce7ef;padding:9px 14px}
+html body .talkRoomLayout .socialSender{border-radius:999px;font-weight:600}
+html.dark body .talkLargeTitle h2,html.dark body .talkHome .talkRoomInfo strong,html.dark body .sxRooms .talkRoomInfo strong,html.dark body .talkRoomLayout .talkRoomHeader strong,html.dark body .sxRooms .talkRoomHeader strong{color:#e8f0f6}
+html.dark body .talkAs{color:#c4d6e3;background:rgba(143,184,212,.16)}
+html.dark body .talkHome .talkSectionTitle,html.dark body .talkHome .talkPreview,html.dark body .sxRooms .talkPreview,html.dark body .talkHome .talkRoomTime,html.dark body .sxRooms .talkRoomTime,html.dark body .talkRoomLayout .talkDate,html.dark body .talkRoomLayout .memoMessage .memoMessageName,html.dark body .talkRoomLayout .memoMessageMeta,html.dark body .talkRoomLayout .talkRoomHeader strong small{color:#9fb3c2}
+html.dark body .talkHome .talkList,html.dark body .sxRooms .talkList{background:#16212a;box-shadow:none}
+html.dark body .talkHome .talkRoomRow+.talkRoomRow::before,html.dark body .sxRooms .talkRoomRow+.talkRoomRow::before{background:#2a3945}
+html.dark body .talkHome .talkAvatar,html.dark body .sxRooms .talkAvatar{background:#223140;color:#a9c7dc}
+html.dark body .talkHome .talkRoomRow.unread .talkPreview{color:#d6e2eb}
+html.dark body .talkHome .talkRoomRow.unread .talkRoomTime,html.dark body .talkAddRow strong,html.dark body .talkAddRow .talkAddIcon,html.dark body .talkRoomLayout .memoMessageMeta button{color:#9cc4e0!important}
+html.dark body .talkAddRow .talkAddIcon{border-color:#3d5566}
+html.dark body .talkRoomLayout .memoMessage .memoMessageBubble{background:#1f2c36;color:#e8f0f6;box-shadow:none}
+html.dark body .talkRoomLayout .memoMessage.mine .memoMessageBubble{background:#4f86ad;color:#fff}
+html.dark body .talkRoomLayout .talkComposer{background:rgba(22,33,42,.94);box-shadow:none}
+html.dark body .talkRoomLayout .talkComposer textarea{background:#0f181f;border-color:#2a3945;color:#e8f0f6}
+html.dark body .mentionOption{background:#1f2c36!important;border-color:#2a3945!important;color:#e8f0f6!important}
+html.dark body .mentionText small{color:#9fb3c2}
+html.dark body .mentionFace{background:#223140;color:#a9c7dc}
+html.dark body .mentionTag{color:#9cc4e0}
+@media (prefers-reduced-motion:reduce){html body .talkHome .talkRoomRow{transition:none}}
+</style>
 <style id="home-shizuku">
 /* ホーム：しずくの暦のホームに寄せる（Coffiest 指定）。
    ・今の人は横いっぱいの箱の中央に、大きなアイコン・名前・経過時間を出す
@@ -7852,6 +7941,7 @@ const LUCIDE={
  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
  slidersHorizontal:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
  userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+ squarePen:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
  userCheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
  qrCode:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
@@ -8920,7 +9010,7 @@ function prepareFixedScreen(){
   const list=app.querySelector('.talkList');
   const group=list?.firstElementChild;
 
-  if(list&&group){
+  if(list&&group&&list.parentElement===app){
    app.insertBefore(group,list);
    split(app,list);
   }
@@ -8956,7 +9046,7 @@ function prepareFixedScreen(){
  }
 }
 
-function render(){syncThemeColor();applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,visit:visitPage,themeColor:themeColorPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();if(popupRecOpen)drawPopupRecorder()}
+function render(){syncThemeColor();applyNavStyle();captureGliders();nav();const el=document.getElementById('app');if(renderCloudGate(el))return;const partner=isPartnerAccount();if(partner&&page==='notes')page='home';const pages={home:partner?partnerHomePage:homePage,switches:partner?partnerHistoryPage:switchPage,members:membersPage,notes:notesPage,chat:chatPage,visit:visitPage,themeColor:themeColorPage,meds:partner?partnerMedsPage:medsPage,settings:settingsScreen,master:partner?partnerMyPage:masterPage,friend:friendPage};const memoPrevScroll=memoScrollSnapshot();el.innerHTML=(pages[page]||pages.home)();prepareFixedScreen();bind();memoScrollToLatest(memoPrevScroll);if(page==='chat')bindSocialRoom();updateTalkRoomLayout();checkTalkMentions();if(popupRecOpen)drawPopupRecorder()}
 function switchDay(record){
  const date=new Date(record.when);
  if(!Number.isFinite(date.getTime()))return '';
@@ -9998,9 +10088,12 @@ function socialNotify(){
   for(const c of st.chats){
    const prev=socialSeen.chats[c.id]||'';
    const mine=(c.lastReadAt||{})[me]||'';
-   const viewing=page==='chat'&&talkRoom==='x:'+c.id&&!document.hidden;
+   const viewing=page==='chat'&&typeof talkRoom==='string'&&(talkRoom==='x:'+c.id||talkRoom.startsWith('x:'+c.id+'#'))&&!document.hidden;
    if(c.lastMessageAt&&c.lastMessageAt>prev&&c.lastMessageAt>mine&&!viewing){
-    addNotice({id:'dm-'+c.id+'-'+c.lastMessageAt,type:'dm',title:chatTitle(c),body:c.lastText||'新しいメッセージ',target:'chat:'+c.id});
+    // この家か、この家の人格に「@」が付いていれば、メンションとして知らせる
+    const text=String(c.lastText||'');
+    const hit=text.includes('@'+socialName(me))||data.members.filter(m=>!isDepartedMember(m)&&m.name).some(m=>text.includes('@'+m.name));
+    addNotice({id:(hit?'mention-':'dm-')+c.id+'-'+c.lastMessageAt,type:hit&&noticePrefs().mention?'mention':'dm',title:hit?`${chatTitle(c)}からのメンション`:chatTitle(c),body:text||'新しいメッセージ',target:'chat:'+c.id});
    }
   }
  }
@@ -10577,19 +10670,23 @@ function chatTitle(c){
  return c.name||'グループ';
 }
 
+function talkRowTime(when){
+ if(!when)return '';
+ return memoDay(when)===memoDay()?talkTime(when):memoDay(when).slice(5).replace('-','/');
+}
+// ほかの家とのトークの行（家の中のトークの行と同じ形）
 function socialChatRows(){
  const me=myUid();
  const chats=socialState().chats.slice().sort((a,b)=>String(b.lastMessageAt||'').localeCompare(String(a.lastMessageAt||'')));
- if(!chats.length)return '';
- return `<div class="talkSectionTitle">ほかの家</div>${chats.map(c=>{
+ return chats.map(c=>{
   const unread=socialChatUnread(c);
   const other=c.members.find(u=>u!==me);
-  return `<button type="button" class="talkRoomRow socialChatRow" data-social-chat="${esc(c.id)}">
-   <span class="rouletteHistoryIcon">${c.type==='dm'?socialIcon(other,40):`<span class="houseIcon houseIconEmpty" style="width:40px;height:40px">${lu('users','18px')}</span>`}</span>
-   <span class="socialChatInfo"><b>${esc(chatTitle(c))}${c.type==='group'?` <small>${c.members.length}家</small>`:''}</b><small>${esc(c.lastText||'まだメッセージはありません')}</small></span>
-   ${talkUnreadBadge(unread)}
+  return `<button type="button" class="talkRoomRow socialChatRow ${unread?'unread':''}" data-social-chat="${esc(c.id)}">
+   <span class="talkAvatar">${c.type==='dm'?socialIcon(other,52):`<span class="houseIcon houseIconEmpty">${lu('users','22px')}</span>`}</span>
+   <span class="talkRoomInfo"><strong>${esc(chatTitle(c))}${c.type==='group'?` <small>${c.members.length}家</small>`:''}</strong><span class="talkPreview">${esc(c.lastText||'まだメッセージはありません')}</span></span>
+   <span class="talkRoomSide"><span class="talkRoomTime">${esc(talkRowTime(c.lastMessageAt))}</span>${talkUnreadBadge(unread)}</span>
   </button>`;
- }).join('')}`;
+ }).join('');
 }
 
 function openNewSocialChat(){
@@ -10639,6 +10736,169 @@ function senderLabel(){
  return name?`${house}・${name}`:house;
 }
 
+/* ---------- ほかの家との DM の「人格あて」の部屋 ----------
+ * DM の中に、家全体の部屋と、人格ごとの部屋を作る（LINE の個別トークと同じ考え方）。
+ * 部屋はメッセージの room で分ける。'' は家全体、'<家のuid>:<人格のid>' はその家のその人格あて。
+ * 新しい保存先は作らず、今の DM のメッセージに印を付けるだけなので、Firebase の安全ルールは変えなくてよい。
+ * 人格あての部屋を作れるのは、相手の家が見せている人格だけ。相手から自分の家の人格あてに作られた部屋も出る。 */
+function socialMsgRoom(m){return typeof m?.room==='string'?m.room:''}
+function socialRoomParse(r=talkRoom){
+ if(typeof r!=='string'||!r.startsWith('x:'))return null;
+ const body=r.slice(2),i=body.indexOf('#');
+ if(i<0)return {chatId:body,room:null};
+ const room=body.slice(i+1);
+ return {chatId:body.slice(0,i),room:room==='house'?'':room};
+}
+function socialRoomCode(chatId,room){return 'x:'+chatId+'#'+(room||'house')}
+function socialRoomAlter(room){
+ const i=String(room||'').indexOf(':');
+ if(i<0)return null;
+ const uid=room.slice(0,i),alterId=room.slice(i+1);
+ const me=myUid();
+ const member=uid===me?data.members.find(m=>m.id===alterId):(socialState().shares[uid]?.members||[]).find(m=>m.id===alterId);
+ return {uid,alterId,mine:uid===me,member:member||null,name:member?.name||'（見えなくなった人格）'};
+}
+function socialRoomTitle(chat,room){
+ if(!room)return chatTitle(chat);
+ const a=socialRoomAlter(room);
+ return a.mine?`${a.name}あて`:`${chatTitle(chat)}・${a.name}`;
+}
+function socialRoomMessages(chatId,room){
+ return (socialState().messages[chatId]||[]).filter(m=>socialMsgRoom(m)===(room||''));
+}
+function socialRoomsOf(chat){
+ const set=new Set(['']);
+ for(const m of socialState().messages[chat.id]||[])set.add(socialMsgRoom(m));
+ return [...set];
+}
+function socialRoomReadKey(chatId,room){return chatId+'#'+(room||'house')}
+function socialRoomUnread(chat,room){
+ const me=myUid();
+ const map=data.settings.socialRoomReadAt||{};
+ const base=map[socialRoomReadKey(chat.id,room)]||(chat.lastReadAt||{})[me]||'';
+ return socialRoomMessages(chat.id,room).filter(m=>m.from!==me&&String(m.when||'')>base).length;
+}
+let socialRoomReadSaving=false;
+// 開いている部屋を既読にする。DM のすべての部屋を読み終えた時だけ、DM 全体も既読にする
+function markSocialRoomRead(chat,room){
+ if(document.hidden||cloudPhase!=='ready')return;
+ const api=social();
+ const list=socialRoomMessages(chat.id,room);
+ const latest=list.length?list[list.length-1].when:'';
+ const key=socialRoomReadKey(chat.id,room);
+ const map={...(data.settings.socialRoomReadAt||{})};
+ if(latest&&String(map[key]||'')<latest&&!socialRoomReadSaving){
+  map[key]=latest;data.settings.socialRoomReadAt=map;
+  socialRoomReadSaving=true;
+  Promise.resolve(save()).finally(()=>{socialRoomReadSaving=false;nav()});
+ }
+ const others=chat.type==='dm'?socialRoomsOf(chat).filter(r=>r!==(room||'')).reduce((n,r)=>n+socialRoomUnread(chat,r),0):0;
+ if(!others)api?.markRead(chat.id).catch(()=>{});
+}
+
+/* ---------- @メンション ----------
+ * 入力欄で「@」を打つと、候補が入力欄の上に出る。押すと「@名前 」が入る。
+ * メッセージには mentions:[{u:家のuid（家の中のトークでは無し）,a:人格のid（家全体なら ''）,n:名前}] を付ける。
+ * 吹き出しでは「@名前」の部分に色を付ける。 */
+let mentionPending=[];
+function mentionCandidates(ctx){
+ const out=[];
+ const alive=list=>(list||[]).filter(m=>m&&m.id&&m.name&&!isDepartedMember(m));
+ if(ctx.kind==='talk'){
+  for(const m of alive(data.members))out.push({a:m.id,n:m.name,sub:'',face:memberAvatar(m)});
+  return out;
+ }
+ const me=myUid();
+ if(!isPartnerAccount())for(const m of alive(data.members))out.push({u:me,a:m.id,n:m.name,sub:'この家',face:memberAvatar(m)});
+ for(const u of (ctx.chat?.members||[]).filter(x=>x!==me)){
+  const house=socialName(u);
+  out.push({u,a:'',n:house,sub:'家全体',face:socialIcon(u,32)});
+  for(const m of (socialState().shares[u]?.members||[]).filter(x=>x&&x.id&&x.name))out.push({u,a:m.id,n:m.name,sub:house,face:socialMemberFace(m)});
+ }
+ return out;
+}
+function socialMemberFace(m){
+ return validMemberPhoto(m?.photo)?`<img class="memberPhoto" src="${esc(m.photo)}" alt="">`:esc(m?.icon||'☾');
+}
+function mentionsFor(text){
+ const seen=new Set();
+ return mentionPending.filter(m=>{
+  const k=(m.u||'')+'|'+m.a;
+  if(seen.has(k)||!text.includes('@'+m.n))return false;
+  seen.add(k);return true;
+ }).map(({u,a,n})=>u?{u,a,n}:{a,n});
+}
+// 本文を安全に出し、@名前 の部分だけ色を付ける
+function mentionHtml(text,mentions){
+ let html=esc(text||'');
+ const names=[...new Set((Array.isArray(mentions)?mentions:[]).map(m=>String(m?.n||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ for(const n of names){
+  const token=esc('@'+n);
+  html=html.split(token).join(`<span class="mentionTag">${token}</span>`);
+ }
+ return html;
+}
+// その人格・家あてのメンションか
+function mentionHitsMe(mentions,{uid='',alterIds=[]}={}){
+ return (Array.isArray(mentions)?mentions:[]).some(m=>(uid?m.u===uid:!m.u)&&(m.a===''?!!uid:alterIds.includes(m.a)));
+}
+function bindMentionInput(input,ctx){
+ if(!input)return;
+ const host=input.closest('.talkComposer');
+ if(!host)return;
+ let strip=host.querySelector('.mentionStrip');
+ if(!strip){strip=document.createElement('div');strip.className='mentionStrip';strip.setAttribute('role','listbox');strip.setAttribute('aria-label','メンションの候補');strip.hidden=true;host.prepend(strip)}
+ const hide=()=>{strip.hidden=true;strip.innerHTML='';requestAnimationFrame(()=>scheduleTalkRoomLayout())};
+ const draw=()=>{
+  const caret=input.selectionStart??input.value.length;
+  const before=input.value.slice(0,caret);
+  const hit=/(^|\s)@([^\s@]{0,20})$/.exec(before);
+  if(!hit){hide();return}
+  const q=hit[2].normalize('NFKC').toLowerCase();
+  const list=mentionCandidates(ctx).filter(c=>c.n.normalize('NFKC').toLowerCase().includes(q)).slice(0,30);
+  if(!list.length){hide();return}
+  strip.innerHTML=list.map((c,i)=>`<button type="button" role="option" class="mentionOption" data-mention-pick="${i}"><span class="mentionFace">${c.face}</span><span class="mentionText"><b>${esc(c.n)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</span></button>`).join('');
+  strip.hidden=false;
+  strip.querySelectorAll('[data-mention-pick]').forEach(b=>{
+   b.onpointerdown=e=>e.preventDefault(); // 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
+   b.onclick=()=>{
+    const c=list[+b.dataset.mentionPick];
+    const start=before.length-hit[2].length-1;
+    const insert='@'+c.n+' ';
+    input.value=input.value.slice(0,start)+insert+input.value.slice(caret);
+    const pos=start+insert.length;
+    input.setSelectionRange(pos,pos);
+    mentionPending.push({u:c.u,a:c.a,n:c.n});
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    hide();input.focus();
+   };
+  });
+  requestAnimationFrame(()=>scheduleTalkRoomLayout());
+ };
+ input.addEventListener('input',draw);
+ input.addEventListener('click',draw);
+ input.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))draw()});
+ input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==input)hide()},150));
+}
+
+// 家の中のトークで、この家の人格あてのメンションを通知する。
+// 開いた直後に既にあったものは通知しない（この端末で見たことにする）。
+let talkMentionSeen=null;
+function checkTalkMentions(){
+ if(cloudPhase!=='ready'||isPartnerAccount())return;
+ const list=talkMessages().filter(m=>Array.isArray(m.mentions)&&m.mentions.length);
+ if(!talkMentionSeen){talkMentionSeen=new Set(list.map(m=>m.id));return}
+ for(const m of list){
+  if(talkMentionSeen.has(m.id))continue;
+  talkMentionSeen.add(m.id);
+  if(messageIsCancelled('talk',m.id))continue;
+  const names=[...new Set(m.mentions.map(x=>x.n).filter(Boolean))].join('・');
+  const local=talkLocalSent.has(m.id);
+  addNotice({id:'mention-talk-'+m.id,type:'mention',title:`${memberName(m.author)}から ${names}へ`,body:talkPreview(m.text),target:m.recipient?'chat':'talk:group'},{banner:!local});
+ }
+}
+const talkLocalSent=new Set();
+
 function socialBubble(chat,msg){
  const me=myUid();
  const mine=msg.from===me;
@@ -10649,27 +10909,77 @@ function socialBubble(chat,msg){
   <span class="rouletteHistoryIcon">${socialIcon(msg.from,36)}</span>
   <div class="memoMessageContent">
    <div class="memoMessageName">${esc(msg.sender||socialName(msg.from))}</div>
-   <div class="memoMessageBubble" role="button" tabindex="0" data-social-react-open="${esc(msg.id)}">${msg.image&&/^data:image\/(jpeg|png|webp);base64,/.test(msg.image)?`<img class="socialImage" src="${esc(msg.image)}" alt="送られた画像">`:''}${msg.text?esc(msg.text):''}</div>
+   <div class="memoMessageBubble" role="button" tabindex="0" data-social-react-open="${esc(msg.id)}">${msg.image&&/^data:image\/(jpeg|png|webp);base64,/.test(msg.image)?`<img class="socialImage" src="${esc(msg.image)}" alt="送られた画像">`:''}${msg.text?mentionHtml(msg.text,msg.mentions):''}</div>
    ${counts.length?`<div class="socialReactions">${counts.map(([k,n,minez])=>`<button type="button" class="${minez?'mine':''}" data-social-react="${esc(msg.id)}" data-kind="${k}" aria-label="${esc((REACTIONS.find(r=>r[0]===k)||[])[1]||'')}">${lu(k,'14px')}<span>${n}</span></button>`).join('')}</div>`:''}
    <div class="memoMessageMeta"><span>${esc(talkTime(msg.when))}</span>${mine&&readers?`<span class="socialRead">${chat.type==='dm'?'既読':'既読 '+readers}</span>`:''}${mine?`<button type="button" data-social-del="${esc(msg.id)}">取り消す</button>`:''}</div>
   </div>
  </div>`;
 }
 
+// DM を開いた時の、部屋の一覧（家全体と、人格あての部屋）
+function socialHouseRoomsPage(chat){
+ const me=myUid();
+ const other=chat.members.find(u=>u!==me);
+ const rooms=socialRoomsOf(chat).map(r=>{const list=socialRoomMessages(chat.id,r);return {r,last:list[list.length-1]}})
+  .sort((a,b)=>(a.r===''?-1:b.r===''?1:String(b.last?.when||'').localeCompare(String(a.last?.when||''))));
+ const row=({r,last})=>{
+  const a=r?socialRoomAlter(r):null;
+  const face=!r?socialIcon(other,44):a.mine?memberAvatar(a.member):socialMemberFace(a.member);
+  const title=!r?'家全体':a.mine?`${a.name}あて`:a.name;
+  const sub=!r?socialName(other):a.mine?'この家の人格あて':`${socialName(other)}の人格`;
+  const when=last?(memoDay(last.when)===memoDay()?talkTime(last.when):memoDay(last.when).slice(5).replace('-','/')):'';
+  return `<button type="button" class="talkRoomRow sxRoomRow" data-sx-room="${esc(r||'house')}">
+   <span class="talkAvatar">${face}</span>
+   <span class="talkRoomInfo"><strong>${esc(title)}</strong><span class="talkPreview">${last?esc(talkPreview(last.image?'画像':last.text)):esc(sub)}</span></span>
+   <span class="talkRoomSide"><span class="talkRoomTime">${esc(when)}</span>${talkUnreadBadge(socialRoomUnread(chat,r))}</span>
+  </button>`;
+ };
+ const canStart=(socialState().shares[other]?.members||[]).some(m=>m&&m.id&&m.name);
+ return `<div class="sxRooms" data-chat="${esc(chat.id)}">
+  <div class="talkRoomHeader">
+   <button class="ghost" id="talkBack" aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
+   <strong>${esc(chatTitle(chat))}</strong>
+   <button class="ghost talkSearchButton" id="socialChatMenu" aria-label="相手の家のページ">${lu('user','20px')}</button>
+  </div>
+  <section class="talkList">${rooms.map(row).join('')}</section>
+  ${canStart?`<button type="button" class="talkOtherHouses" id="sxNewRoom">${lu('plus','18px')} 人格あてのトークを始める</button>`:`<p class="tiny muted sxHint">相手の家が人格を見せていないので、人格あてのトークは始められません。</p>`}
+ </div>`;
+}
+function openSocialAlterPicker(chat){
+ const me=myUid();
+ const other=chat.members.find(u=>u!==me);
+ const list=(socialState().shares[other]?.members||[]).filter(m=>m&&m.id&&m.name);
+ const m=modal('だれあてに話す？',`<div class="talkMemberGrid">${list.map(x=>`<button type="button" data-sx-alter="${esc(x.id)}"><span class="talkAvatar">${socialMemberFace(x)}</span><span>${esc(x.name)}</span></button>`).join('')||'<div class="talkEmpty">見せている人格がいません</div>'}</div>`,'閉じる');
+ m.querySelector('#modalSave').parentElement.remove();
+ m.querySelectorAll('[data-sx-alter]').forEach(b=>b.onclick=()=>{m.remove();openSocialRoom(chat.id,other+':'+b.dataset.sxAlter)});
+}
+function openSocialRoom(chatId,room){
+ talkRoom=socialRoomCode(chatId,room);
+ socialDraft='';mentionPending=[];
+ const a=room?socialRoomAlter(room):null;
+ // 自分の家の人格あての部屋では、その人格として話すのを初めに選んでおく
+ if(a?.mine&&a.member&&!isDepartedMember(a.member))socialSender=a.alterId;
+ render();
+ requestAnimationFrame(()=>{const t=document.getElementById('talkTimeline');if(t)t.scrollTop=t.scrollHeight});
+}
+
 function socialRoomPage(){
- const chatId=talkRoom.slice(2);
+ const parsed=socialRoomParse();
+ const chatId=parsed?.chatId;
  const chat=socialState().chats.find(c=>c.id===chatId);
  if(!chat){talkRoom=null;return talkListPage()}
  social()?.watchChat(chatId);
- const msgs=socialState().messages[chatId]||[];
+ if(chat.type==='dm'&&parsed.room===null)return socialHouseRoomsPage(chat);
+ const roomKey=chat.type==='dm'?(parsed.room||''):null;
+ const msgs=roomKey===null?(socialState().messages[chatId]||[]):socialRoomMessages(chatId,roomKey);
  let prev='';
  const timeline=msgs.map(m=>{const day=memoDay(m.when);const sep=day!==prev?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';prev=day;return sep+socialBubble(chat,m)}).join('');
  const canSendAs=!isPartnerAccount()&&data.members.length;
- return `<div class="talkRoomLayout socialRoom" data-chat="${esc(chatId)}">
+ return `<div class="talkRoomLayout socialRoom" data-chat="${esc(chatId)}" data-room="${esc(roomKey===null?'':roomKey)}">
   <div class="talkRoomHeader">
-   <button class="ghost" id="talkBack" aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
-   <strong>${esc(chatTitle(chat))}${chat.type==='group'?` <small>${chat.members.length}家</small>`:''}</strong>
-   <button class="ghost talkSearchButton" id="socialChatMenu">${chat.type==='group'?'メンバー':'相手'}</button>
+   <button class="ghost" id="talkBack" aria-label="${chat.type==='dm'?'部屋の一覧へ戻る':'トーク一覧へ戻る'}">${lu('chevronLeft','22px')}</button>
+   <strong>${esc(roomKey===null?chatTitle(chat):socialRoomTitle(chat,roomKey))}${chat.type==='group'?` <small>${chat.members.length}家</small>`:''}</strong>
+   <button class="ghost talkSearchButton" id="socialChatMenu" aria-label="${chat.type==='group'?'メンバー':'相手の家のページ'}">${lu(chat.type==='group'?'users':'user','20px')}</button>
   </div>
   <div class="talkTimeline" id="talkTimeline">${timeline||'<div class="talkEmpty">メッセージはまだありません。</div>'}</div>
   <section class="talkComposer socialComposer">
@@ -10693,7 +11003,7 @@ function refreshSocialTimeline(){
  if(!chat||!t)return;
  const atBottom=t.scrollHeight-t.scrollTop-t.clientHeight<80;
  let prev='';
- t.innerHTML=(socialState().messages[chatId]||[]).map(m=>{const day=memoDay(m.when);const sep=day!==prev?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';prev=day;return sep+socialBubble(chat,m)}).join('')||'<div class="talkEmpty">メッセージはまだありません。</div>';
+ t.innerHTML=(chat.type==='dm'?socialRoomMessages(chatId,room.dataset.room||''):(socialState().messages[chatId]||[])).map(m=>{const day=memoDay(m.when);const sep=day!==prev?`<div class="talkDate">${esc(day.replace(/-/g,'/'))}</div>`:'';prev=day;return sep+socialBubble(chat,m)}).join('')||'<div class="talkEmpty">メッセージはまだありません。</div>';
  if(atBottom)t.scrollTop=t.scrollHeight;
  bindSocialRoom(true);
 }
@@ -10715,12 +11025,24 @@ async function compressChatImage(file){
  }finally{URL.revokeObjectURL(url)}
 }
 
+function bindSocialRooms(){
+ const box=document.querySelector('.sxRooms');
+ if(!box)return;
+ const chat=socialState().chats.find(c=>c.id===box.dataset.chat);
+ if(!chat)return;
+ box.querySelectorAll('[data-sx-room]').forEach(b=>b.onclick=()=>openSocialRoom(chat.id,b.dataset.sxRoom==='house'?'':b.dataset.sxRoom));
+ document.getElementById('sxNewRoom')?.addEventListener('click',()=>openSocialAlterPicker(chat));
+ document.getElementById('socialChatMenu')?.addEventListener('click',()=>openChatMenu(chat.id));
+}
 function bindSocialRoom(onlyTimeline=false){
+ bindSocialRooms();
  const room=document.querySelector('.socialRoom');
  if(!room)return;
  const chatId=room.dataset.chat;
  const api=social();
- if(!document.hidden)api?.markRead(chatId).catch(()=>{});
+ const chatNow=socialState().chats.find(c=>c.id===chatId);
+ if(chatNow?.type==='dm')markSocialRoomRead(chatNow,room.dataset.room||'');
+ else if(!document.hidden)api?.markRead(chatId).catch(()=>{});
  room.querySelectorAll('[data-social-react-open]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.socialReactOpen;
   const m=modal('リアクション',`<div class="reactPick">${REACTIONS.map(([k,l])=>`<button type="button" data-k="${k}">${lu(k,'24px')}<span>${l}</span></button>`).join('')}</div>`,'閉じる');
@@ -10741,8 +11063,10 @@ function bindSocialRoom(onlyTimeline=false){
   const btn=document.getElementById('socialSend');
   btn.disabled=true;
   try{
-   await api.sendMessage(chatId,{text,sender:senderLabel(),alterId:isPartnerAccount()?'':(socialSender||data.currentMember||''),...extra});
-   if(!extra.image){input.value='';socialDraft='';resize()}
+   const isDm=socialState().chats.find(c=>c.id===chatId)?.type==='dm';
+   const mentions=extra.image?[]:mentionsFor(text);
+   await api.sendMessage(chatId,{text,sender:senderLabel(),alterId:isPartnerAccount()?'':(socialSender||data.currentMember||''),...(isDm&&room.dataset.room?{room:room.dataset.room}:{}),...(mentions.length?{mentions}:{}),...extra});
+   if(!extra.image){input.value='';socialDraft='';mentionPending=[];resize()}
   }catch{appAlert('送れませんでした。フレンドでなくなったか、通信が切れています。')}
   finally{btn.disabled=false}
  };
@@ -10753,6 +11077,7 @@ function bindSocialRoom(onlyTimeline=false){
   if(!file)return;
   try{const image=await compressChatImage(file);await send({image,text:''})}catch(err){appAlert(err?.message||'画像を送れませんでした。')}
  };
+ bindMentionInput(input,{kind:'social',chat:chatNow});
  document.getElementById('socialSender').onclick=()=>{
   const list=data.members.filter(m=>!isDepartedMember(m));
   const m=modal('送り主',`<p class="tiny muted">「${esc(myDisplayName()||'家')}・人格」の形で相手に表示されます。</p><div class="popupChips">${list.map(x=>`<button type="button" data-as="${esc(x.id)}" class="${(socialSender||data.currentMember)===x.id?'selected':''}">${esc(x.name)}</button>`).join('')}</div>`,'閉じる');
@@ -16518,7 +16843,7 @@ function talkRoomRow(room,member){
  const last=records[records.length-1];
 
  return `<button type="button"
-  class="talkRoomRow ${group?'group':''}"
+  class="talkRoomRow ${group?'group':''} ${talkRoomUnread(room)?'unread':''}"
   data-talk-room="${esc(room)}">
   <span class="talkAvatar">
    ${group?`<svg class="talkGroupIcon"
@@ -16538,21 +16863,24 @@ function talkRoomRow(room,member){
    <strong>${group?'グループトーク':esc(member.name)}</strong>
    <span class="talkPreview">${
     last?esc(talkPreview(visibleMessageBody('talk',last))):
-    ''
+    'まだメッセージはありません'
    }</span>
   </span>
   <span class="talkRoomSide">
-   <span class="talkRoomTime">${last?esc(memoDay(last.when)===memoDay()
-    ?talkTime(last.when):memoDay(last.when).slice(5)):''}</span>
+   <span class="talkRoomTime">${last?esc(talkRowTime(last.when)):''}</span>
    ${talkUnreadBadge(talkRoomUnread(room))}
   </span>
  </button>`;
 }
 
 function talkListPage(){
+ const social=socialChatRows();
+ const newHouse=`<button type="button" class="talkRoomRow talkAddRow" data-social-new><span class="talkAvatar talkAddIcon">${lu('plus','22px')}</span><span class="talkRoomInfo"><strong>ほかの家と話す</strong></span></button>`;
  if(isPartnerAccount()){
-  return head('トーク','',`<button class="talkNewButton" data-social-new aria-label="ほかの家と話す">${lu('plus','20px')}</button>`)+
-   `<section class="talkList">${socialChatRows()||'<div class="talkEmpty">まだトークはありません</div>'}</section>`;
+  return `<div class="talkHome">
+   <div class="talkLargeTitle"><h2>トーク</h2></div>
+   <section class="talkList">${social}${newHouse}</section>
+  </div>`;
  }
  const owner=data.currentMember;
  const members=data.members.filter(m=>
@@ -16563,22 +16891,20 @@ function talkListPage(){
   return talkSort(bb[bb.length-1],aa[aa.length-1]);
  });
 
- return head('トーク','',`
-  <button class="talkNewButton"
-   id="talkNew" aria-label="新規トーク">${lu('plus','20px')}</button>
- `)+`
- <div class="talkCurrent" aria-label="現在の人格">
-  ${lu('userCheck','16px')}${esc(owner?memberName(owner):'未設定')}
+ return `<div class="talkHome">
+ <div class="talkLargeTitle">
+  <h2>トーク</h2>
+  <span class="talkAs">${lu('userCheck','16px')}${esc(owner?memberName(owner)+'として':'人格が未設定')}</span>
+  <button class="talkNewButton" id="talkNew" aria-label="家の中で新しいトーク">${lu('squarePen','20px')}</button>
  </div>
- <button type="button" class="talkOtherHouses" data-social-new>${lu('messageCircle','18px')} ほかの家と話す</button>
- ${socialChatRows()?`<section class="talkList socialTalkList">${socialChatRows()}</section>`:''}
  <div class="talkSectionTitle">家の中</div>
  <section class="talkList">
   ${talkRoomRow('group')}
   ${owner?members.map(m=>talkRoomRow(m.id,m)).join(''):''}
-  ${owner&&!members.length
-   ?'<div class="talkEmpty">個別トークはまだありません</div>':''}
- </section>`;
+ </section>
+ <div class="talkSectionTitle">ほかの家</div>
+ <section class="talkList socialTalkList">${social}${newHouse}</section>
+ </div>`;
 }
 
 function talkBubble(m){
@@ -16594,7 +16920,7 @@ function talkBubble(m){
    <div class="memoMessageBubble reactionTarget"
      role="button" tabindex="0"
      data-reaction-open="talk"
-     data-reaction-target="${esc(m.id)}">${esc(visibleMessageBody('talk',m))}</div>
+     data-reaction-target="${esc(m.id)}">${messageIsCancelled('talk',m.id)?esc(visibleMessageBody('talk',m)):mentionHtml(visibleMessageBody('talk',m),m.mentions)}</div>
     ${reactionMarkup('talk',m.id)}
    <div class="memoMessageMeta">
     <span>${esc(talkTime(m.when))}</span>
@@ -16825,7 +17151,7 @@ function chatPage(){
    aria-label="トーク一覧へ戻る">${lu('chevronLeft','22px')}</button>
   <strong>${talkRoom==='group'
    ?'グループトーク':esc(memberName(talkRoom))}</strong>
-  <button class="ghost talkSearchButton" id="talkSearch">検索</button>
+  <button class="ghost talkSearchButton" id="talkSearch" aria-label="トークを検索">${lu('search','20px')}</button>
  </div>
  ${talkRoom==='group'?`
   <label class="talkEndedToggle">
@@ -16848,6 +17174,7 @@ function chatPage(){
 }
 
 function openTalkRoom(room){
+ mentionPending=[];
  talkShowEnded=false;
  talkRoom=room;
  talkOwner=data.currentMember;
@@ -16958,8 +17285,10 @@ async function sendTalk(){
   author,
   ...(room==='group'?{}:{recipient:room}),
   text,
+  ...(mentionsFor(text).length?{mentions:mentionsFor(text)}:{}),
   when:new Date().toISOString()
  });
+ talkLocalSent.add(message.id);
 
  const saved=await talkCommit(records=>{
   if(data.currentMember!==author||
@@ -16971,7 +17300,7 @@ async function sendTalk(){
  });
 
  if(saved){
-  talkDraft='';
+  talkDraft='';mentionPending=[];
   render();
   requestAnimationFrame(()=>{
    const timeline=document.getElementById('talkTimeline');
@@ -17047,8 +17376,9 @@ function bindTalkPage(){
 
  document.getElementById('talkBack')
   ?.addEventListener('click',()=>{
-   talkRoom=null;
-   talkDraft='';
+   const sx=socialRoomParse();
+   talkRoom=sx&&sx.room!==null?'x:'+sx.chatId:null;
+   talkDraft='';mentionPending=[];
    render();
   });
 
@@ -17074,6 +17404,7 @@ function bindTalkPage(){
   };
 
   resize();
+  if(!document.querySelector('.socialRoom'))bindMentionInput(input,{kind:'talk'});
  }
 
  document.getElementById('talkSend')
@@ -19141,12 +19472,13 @@ const NOTICE_KEEP_DAYS=30;
 const NOTICE_TYPES=[
  ['med','薬の時刻','pill'],
  ['dm','他の家からのメッセージ','messageCircle'],
+ ['mention','メンション（@）','atSign'],
  ['social','フレンド申請など','userPlus']
 ];
 function noticePrefs(){
  const p=data.settings.noticePrefs&&typeof data.settings.noticePrefs==='object'?data.settings.noticePrefs:{};
  return {
-  med:p.med!==false,dm:p.dm!==false,social:p.social!==false,
+  med:p.med!==false,dm:p.dm!==false,mention:p.mention!==false,social:p.social!==false,
   quietOn:p.quietOn===true,
   quietFrom:/^\d{2}:\d{2}$/.test(p.quietFrom)?p.quietFrom:'23:00',
   quietTo:/^\d{2}:\d{2}$/.test(p.quietTo)?p.quietTo:'07:00',
@@ -19201,6 +19533,7 @@ function openNoticeTarget(n){
  if(!n?.target||typeof n.target!=='string')return;
  if(n.target==='friends')return openFriendFind();
  if(n.target.startsWith('chat:'))return openSocialChat(n.target.slice(5));
+ if(n.target==='talk:group'){page='chat';return openTalkRoom('group')}
  go(n.target);
 }
 
