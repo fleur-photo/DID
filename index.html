@@ -7812,6 +7812,50 @@ html.dark body .mentionFace{background:#223140;color:#a9c7dc}
 html.dark body .mentionTag{color:#9cc4e0}
 @media (prefers-reduced-motion:reduce){html body .talkHome .talkRoomRow{transition:none}}
 </style>
+<style id="sheet-apple" data-no-dark>
+/* すべてのポップアップ（下から出るシート・薬の編集）を iPhone の形にそろえる。
+ * ・項目の見出し：13px の灰色の小見出し（iPhone の設定と同じ「グループの見出し」）
+ * ・入力欄：高さ 48px・文字 16px（iPhone で勝手に拡大されない大きさ）・角丸 12px
+ * ・値を見せるだけの所：左に名前、右に値の「角丸のリスト」（sheetList）
+ * ・薬の編集：まん中の白い箱から、ほかと同じガラスの「下から出るシート」に変える（白い箱だと入力欄が見えなかった）
+ * 色はライト/ダークの両方をここで持つ（data-no-dark）。 */
+html body #modal section>label:not(:has(input,select,textarea)),html body #modal .field>label,html body .medEditorSection>label,html body .sheetCaption{display:block;margin:16px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.01em;color:#5e7383}
+html body #modal section>.sheetHead+label,html body #modal section>.sheetHead+*>label:first-child{margin-top:4px}
+html body #modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html body #modal select,html body .medicationEditorBody input:not([type=checkbox]),html body .medicationEditorBody select{min-height:48px;font-size:16px}
+html body #modal textarea,html body .medicationEditorBody textarea{font-size:16px;line-height:1.5}
+html body .sheetList{margin:0;padding:0;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.88);overflow:hidden}
+html body .sheetList>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:12px 16px;position:relative}
+html body .sheetList>div+div::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:rgba(60,84,104,.14)}
+html body .sheetList dt{margin:0;font-size:16px;color:#183246;font-weight:500;flex:none}
+html body .sheetList dd{margin:0;font-size:16px;color:#5e7383;text-align:right;min-width:0;overflow-wrap:anywhere}
+html body .sheetListText{padding:12px 16px;font-size:16px;line-height:1.6;color:#183246;white-space:pre-wrap;overflow-wrap:anywhere}
+html body #modal .switchDetailProfile{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+html body #modal .switchDetailProfile b{font-size:20px;letter-spacing:-.01em}
+html body #modal .switchDetailActions{display:flex;gap:10px;margin-top:20px}
+html body #modal .switchDetailActions>button{flex:1 1 0;min-height:50px;border-radius:14px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* 薬の編集 */
+html body .medicationEditorOverlay{background:var(--lg-scrim,#29445a55)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body .medicationEditor{background:var(--lg-glass-strong,#f4f8fb)!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--lg-edge,rgba(255,255,255,.8));box-shadow:0 20px 60px rgba(24,50,70,.25)}
+html body .medicationEditorHeader{border-bottom:0!important;padding:12px 16px 4px!important}
+html body .medicationEditorBody{padding:4px 16px 16px!important}
+html body .medicationEditorFooter{border-top:0!important;background:transparent!important;display:flex!important;gap:10px!important;padding:8px 16px 16px!important}
+html body .medicationEditorFooter>button{flex:1 1 0!important;min-height:50px!important;border-radius:14px!important;font-size:16px!important;width:auto!important;margin:0!important}
+html body .medicationEditorBody .medFixedUnit select{min-width:104px;padding-right:28px}
+html body .medicationEditorBody .medFixedUnit{gap:8px}
+@media(max-width:760px){
+ html body .medicationEditorOverlay{place-items:end center!important;padding:0!important}
+ html body .medicationEditor{width:100%!important;max-height:92dvh!important;border-radius:30px 30px 0 0!important;padding-top:18px;padding-bottom:env(safe-area-inset-bottom);position:relative;animation:mSheetUp .45s var(--spring) both}
+ html body .medicationEditor::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted,#7a8c99);opacity:.45}
+ html body .medicationEditorOverlay.sheetLeaving .medicationEditor{animation:mSheetDown .22s var(--spring-out) both}
+}
+@media (prefers-reduced-motion:reduce){html body .medicationEditor{animation:none!important}}
+html.dark body #modal section>label:not(:has(input,select,textarea)),html.dark body #modal .field>label,html.dark body .medEditorSection>label,html.dark body .sheetCaption{color:#9fb3c2}
+html.dark body .sheetList{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+html.dark body .sheetList>div+div::before{background:rgba(190,222,242,.14)}
+html.dark body .sheetList dt,html.dark body .sheetListText{color:#e8f0f6}
+html.dark body .sheetList dd{color:#9fb3c2}
+html.dark body .medicationEditor{box-shadow:0 20px 60px rgba(0,0,0,.5)}
+</style>
 <style id="home-shizuku">
 /* ホーム：しずくの暦のホームに寄せる（Coffiest 指定）。
    ・今の人は横いっぱいの箱の中央に、大きなアイコン・名前・経過時間を出す
@@ -12627,19 +12671,20 @@ function openSwitchHistoryDetail(id){
     <div class="tiny muted">${esc(switchDateTime(r))}</div>
    </div>
   </div>
-  <div class="switchDetailFields">
-   <div>交代前：${esc(memberName(r.from))}</div>
-   <div>体 ${esc(r.body||'—')}　心 ${esc(r.mind||'—')}</div>
-   <div>交代方法：${esc(r.method||'未設定')}</div>
-   <div>経過時間：${esc(
+  <dl class="sheetList switchDetailList">
+   <div><dt>交代前</dt><dd>${esc(memberName(r.from))}</dd></div>
+   <div><dt>体</dt><dd>${esc(r.body||'—')}</dd></div>
+   <div><dt>心</dt><dd>${esc(r.mind||'—')}</dd></div>
+   <div><dt>交代方法</dt><dd>${esc(r.method||'未設定')}</dd></div>
+   <div><dt>経過時間</dt><dd>${esc(
     switchHistoryDurations().get(r.id)||'時間不明'
-   )}</div>
-   <div>備考</div>
-   <div class="switchDetailMemo">${esc(r.memo||'なし')}</div>
-  </div>
-  <div class="actions switchDetailActions">
-   <button class="ghost" id="switchDetailEdit">編集</button>
-   <button class="danger" id="switchDetailDelete">削除</button>
+   )}</dd></div>
+  </dl>
+  <div class="sheetCaption">備考</div>
+  <div class="sheetList sheetListText">${esc(r.memo||'なし')}</div>
+  <div class="actions sheetFoot switchDetailActions">
+   <button class="ghost" id="switchDetailEdit">${lu('pencil','18px')} 編集</button>
+   <button class="danger" id="switchDetailDelete">${lu('trash','18px')} 削除</button>
   </div>
  `);
 
