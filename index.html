@@ -3426,7 +3426,6 @@ body:has(.talkRoomLayout){
  flex:1;
  min-width:0;
  min-height:40px;
- max-height:120px;
  resize:none;
  border-radius:12px;
  margin:0;
@@ -3532,12 +3531,7 @@ body:has(.talkRoomLayout){
   min-height:0;
  }
 
- body.talkKeyboardOpen .talkComposer textarea{
-  height:40px!important;
-  min-height:40px;
-  max-height:40px;
-  overflow-y:auto;
- }
+ /* キーボードが開いていても、改行に合わせて入力欄を広げる（メモと同じ。高さは resizeTalkDraft が決める） */
 }
 
 /* Talk threads and search */
@@ -7744,7 +7738,7 @@ html body .sxHint{margin:16px 4px;line-height:1.6}
 <style id="talk-apple" data-no-dark>
 /* トーク（一覧と部屋）を iPhone の「メッセージ」に寄せる。
  * 一覧：大きい見出し、角丸のリスト、52px の顔、名前 17px・本文 15px・時刻 14px、未読は太字。
- * 部屋：自分の吹き出しは濃い青に白い字、相手は白。区切り線は字の位置から始める（iPhone の一覧と同じ）。
+ * 部屋：吹き出しはメモと同じ淡い色と形（Coffiest の指示）。区切り線は字の位置から始める（iPhone の一覧と同じ）。
  * 色はライト/ダークの両方をここで持つ（data-no-dark）。並び方（高さ・位置）は元の決まりのまま変えない。 */
 html body .talkHome{display:flex;flex-direction:column;gap:8px}
 html body .talkLargeTitle{display:flex;align-items:center;gap:8px;padding:8px 4px 0;min-height:56px}
@@ -7784,10 +7778,6 @@ html body .talkRoomLayout .talkDate{background:transparent;color:#6b7f8e;font-si
 html body .talkRoomLayout .memoMessage .memoMessageName{font-size:12px;color:#6b7f8e;margin:0 0 2px 12px}
 html body .talkRoomLayout .memoMessage.mine .memoMessageName{display:none}
 html body .talkRoomLayout .memoMessage.mine>.rouletteHistoryIcon{display:none}
-html body .talkRoomLayout .memoMessage .memoMessageBubble{border-radius:20px;padding:8px 14px;font-size:16px;line-height:1.45;background:#fff;color:#183246;border:0;box-shadow:0 1px 1px rgba(24,50,70,.08)}
-html body .talkRoomLayout .memoMessage .memoMessageBubble::before,html body .talkRoomLayout .memoMessage .memoMessageBubble::after{display:none}
-html body .talkRoomLayout .memoMessage.mine .memoMessageBubble{background:#3f6c8a;color:#fff;box-shadow:none}
-html body .talkRoomLayout .memoMessage.mine .mentionTag{color:#fff;text-decoration:none;font-weight:800}
 html body .talkRoomLayout .memoMessageMeta{font-size:12px;color:#6b7f8e;gap:12px}
 html body .talkRoomLayout .memoMessageMeta button{min-height:32px;font-size:12px;color:#3f6c8a}
 html body .talkRoomLayout .talkComposer{border:0;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 2px 12px rgba(24,50,70,.1);padding:8px}
@@ -7802,8 +7792,6 @@ html.dark body .talkHome .talkAvatar,html.dark body .sxRooms .talkAvatar{backgro
 html.dark body .talkHome .talkRoomRow.unread .talkPreview{color:#d6e2eb}
 html.dark body .talkHome .talkRoomRow.unread .talkRoomTime,html.dark body .talkAddRow strong,html.dark body .talkAddRow .talkAddIcon,html.dark body .talkRoomLayout .memoMessageMeta button{color:#9cc4e0!important}
 html.dark body .talkAddRow .talkAddIcon{border-color:#3d5566}
-html.dark body .talkRoomLayout .memoMessage .memoMessageBubble{background:#1f2c36;color:#e8f0f6;box-shadow:none}
-html.dark body .talkRoomLayout .memoMessage.mine .memoMessageBubble{background:#4f86ad;color:#fff}
 html.dark body .talkRoomLayout .talkComposer{background:rgba(22,33,42,.94);box-shadow:none}
 html.dark body .talkRoomLayout .talkComposer textarea{background:#0f181f;border-color:#2a3945;color:#e8f0f6}
 html.dark body .mentionOption{background:#1f2c36!important;border-color:#2a3945!important;color:#e8f0f6!important}
@@ -9116,8 +9104,12 @@ function compareSwitchHistory(a,b){
  const dayOrder=switchDay(b).localeCompare(switchDay(a));
  if(dayOrder)return dayOrder;
 
+ // 時刻不明の交代は、同じ日の中で「記録ボタンを押した順」に並べる（Coffiest の指示）。
+ // 押した時刻（作った時刻）が分からない古い記録だけ、前と同じく「その日のいちばん最後」にする。
  if(a.timeUnknown||b.timeUnknown){
+  const ca=Date.parse(a.syncMeta?.createdAt||''),cb=Date.parse(b.syncMeta?.createdAt||'');
   if(Boolean(a.timeUnknown)!==Boolean(b.timeUnknown)){
+   if(Number.isFinite(ca)&&Number.isFinite(cb)&&ca!==cb)return cb-ca;
    return a.timeUnknown?-1:1;
   }
 
@@ -11098,7 +11090,7 @@ function bindSocialRoom(onlyTimeline=false){
  room.querySelectorAll('[data-social-del]').forEach(b=>b.onclick=async()=>{if(await appConfirm('このメッセージを取り消しますか？'))api.deleteMessage(chatId,b.dataset.socialDel).catch(()=>{})});
  if(onlyTimeline)return;
  const input=document.getElementById('talkText');
- const resize=()=>{input.style.height='auto';input.style.height=Math.min(120,Math.max(40,input.scrollHeight))+'px'};
+ const resize=()=>resizeTalkDraft(input);
  input.oninput=()=>{socialDraft=input.value;resize()};
  resize();
  const send=async(extra={})=>{
@@ -12492,7 +12484,7 @@ function switchPage(){
 }
 
 
-// 時刻不明の交代は、履歴の表示と同じく「その日のいちばん最後」に起きたものとして並べる。
+// 時刻不明の交代は、履歴の表示と同じく「同じ日の中で記録した順」に並べる。
 // こうすると、時刻不明で分からなくなるのは「その1つ前の人の長さ」と「時刻不明の人の長さ」だけになる
 // （前は、その日の交代すべての長さが「時間不明」になっていた）。
 function switchTimelineOrder(records){
@@ -17110,6 +17102,21 @@ function updateTalkRoomLayout(){
  );
 }
 
+// トークの入力欄を、改行に合わせて広げる（メモと同じ決まり）。上限は、見えている画面（キーボードを除く）の半分
+function resizeTalkDraft(input){
+ if(!input)return;
+ input.style.height='auto';
+ const visible=window.visualViewport?.height||window.innerHeight;
+ const limit=Math.max(120,Math.floor(visible/2));
+ input.style.maxHeight=limit+'px';
+ input.style.height=Math.min(limit,Math.max(40,input.scrollHeight))+'px';
+ input.style.overflowY=input.scrollHeight>limit?'auto':'hidden';
+ scheduleTalkRoomLayout();
+}
+window.visualViewport?.addEventListener('resize',()=>{
+ const t=document.getElementById('talkText');
+ if(t)resizeTalkDraft(t);
+});
 let resizeMemoDraft=null;
 window.visualViewport?.addEventListener('resize',()=>{
  if(document.getElementById('memoDraft'))resizeMemoDraft?.();
@@ -17438,10 +17445,7 @@ function bindTalkPage(){
  const input=document.getElementById('talkText');
 
  if(input){
-  const resize=()=>{
-   input.style.height='auto';
-   input.style.height=Math.min(120,Math.max(40,input.scrollHeight))+'px';
-  };
+  const resize=()=>resizeTalkDraft(input);
 
   input.oninput=()=>{
    talkDraft=input.value;
